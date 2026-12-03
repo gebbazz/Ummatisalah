@@ -6248,7 +6248,7 @@ Maanta: Subax ${minsToHHMM(ts.adhan.Fajr)}, Duhur ${minsToHHMM(ts.adhan.Dhuhr)},
           }
           const ts = getPrayerScheduleForDate(targetM, dk.iso);
           const jIq = ts.jumuahIqamah || null;
-          const iqamahInfo = jIq || tr('noCong');
+          const iqamahInfo = jIq || tr('scheduleUnverified');
           const msgs = {
             en: `Jumu'ah at ${targetM.name}: Khutbah ${ts.jumuah}; Iqamah / Salah ${iqamahInfo}.`,
             da: `Jumu'ah i ${targetM.name}: khutbah ${ts.jumuah}; iqamah / bøn ${iqamahInfo}.`,
@@ -6276,7 +6276,7 @@ Maanta: Subax ${minsToHHMM(ts.adhan.Fajr)}, Duhur ${minsToHHMM(ts.adhan.Dhuhr)},
 
         const targetM = scored[0]?.mosque || mosque;
         const ts = getPrayerScheduleForDate(targetM, dk.iso);
-        const summary = congregationVerified
+        const summary = targetM.scheduleVerified !== false
           ? `Fajr ${minsToHHMM(ts.adhan.Fajr)} (Iq ${minsToHHMM(ts.iqamah.Fajr)}), Dhuhr ${minsToHHMM(ts.adhan.Dhuhr)} (Iq ${minsToHHMM(ts.iqamah.Dhuhr)}), Asr ${minsToHHMM(ts.adhan.Asr)} (Iq ${minsToHHMM(ts.iqamah.Asr)}), Maghrib ${minsToHHMM(ts.adhan.Maghrib)} (Iq ${minsToHHMM(ts.iqamah.Maghrib)}), Isha ${minsToHHMM(ts.adhan.Isha)} (Iq ${minsToHHMM(ts.iqamah.Isha)})`
           : `Fajr ${minsToHHMM(ts.adhan.Fajr)}, Dhuhr ${minsToHHMM(ts.adhan.Dhuhr)}, Asr ${minsToHHMM(ts.adhan.Asr)}, Maghrib ${minsToHHMM(ts.adhan.Maghrib)}, Isha ${minsToHHMM(ts.adhan.Isha)} (${tr('scheduleUnverified')})`;
         const prefixes = {
