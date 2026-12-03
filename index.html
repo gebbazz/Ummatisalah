@@ -2563,7 +2563,7 @@
       const jMins = congregationVerified ? hhmmToMins(sched.jumuah) : null;
       document.getElementById('jumuah-khutbah-time').textContent = congregationVerified ? sched.jumuah : tr('scheduleUnverified');
       document.getElementById('jumuah-iqamah-time').textContent = congregationVerified
-        ? (sched.jumuahIqamah || minsToHHMM(jMins + 25))
+        ? (sched.jumuahIqamah || tr('scheduleUnverified'))
         : tr('scheduleUnverified');
 
       const prayerOrder = [
