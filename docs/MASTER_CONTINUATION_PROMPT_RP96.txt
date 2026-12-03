@@ -31,7 +31,7 @@ RP-95: localized unverified-schedule messaging in seven languages; suppresses un
 RP-96: fixes temporal-dead-zone error in prayer rendering; limits SW cleanup to previous UmmahSalah app-shell caches; preserves Quran audio/user caches; removes broad CacheStorage deletion from version updates; fixes generated SW and stale RP-15 metadata; adds four Node.js service-worker regression tests and a pull-request CI workflow.
 
 RP-96 VALIDATION
-All three inline JS blocks and standalone SW parse. Static checks passed. Mocked CacheStorage activation verified old UmmahSalah app-shell caches are removed while Quran audio, user-data and unrelated caches remain. Node.js test suite: 4 passed, 0 failed. GitHub Actions has been configured to run it for pull requests; check PR #5 for the result. Real browser/device/live API/staging/production checks remain outstanding.
+All three inline JS blocks and standalone SW parse. Static checks passed. Mocked CacheStorage activation verified old UmmahSalah app-shell caches are removed while Quran audio, user-data and unrelated caches remain. Node.js test suite: 4 passed, 0 failed. GitHub Actions pull-request regression workflow completed successfully on the latest RP-96 commit: https://github.com/gebbazz/Ummatisalah/actions/runs/47162855107. Real browser/device/live API/staging/production checks remain outstanding.
 
 NON-NEGOTIABLE DATA/SECURITY
 Never invent prayer or congregation times. OSM is location data, not official prayer timetable data. Preserve Masjid al-Iman and authorized schedules. Never expose API secrets. Do not scrape private dashboards. Never rewrite Quran text or bypass validation. Preserve bookmarks, progress and audio caches. Do not clear browser storage. Cache cleanup must only delete clearly identified old UmmahSalah app-shell caches.
@@ -40,13 +40,12 @@ RELEASE HONESTY
 Distinguish source/static, mocked, live-provider, staging, device and production verification. Syntax checks are not browser tests. Draft PRs are not releases. A patch-only ZIP is not a full project archive.
 
 NEXT TASKS
-1. Inspect GitHub Actions result for PR #5.
-2. Browser-test prayer view after declaration-order fix.
-3. Test actual browser CacheStorage preservation and offline navigation.
-4. Extend regression coverage to generated service-worker output and prayer-view provenance.
-5. Test mosque discovery in Copenhagen, London, Berlin, Nairobi, Italy and unmatched locations; distinguish live results from fixtures.
-6. Test selected mosque persistence, timezone/prayer calculations and PWA updates.
-7. Review PR chain RP-92 → RP-93 → RP-94 → RP-95 → RP-96. Do not merge unless explicitly approved.
+1. Browser-test prayer view after declaration-order fix.
+2. Test actual browser CacheStorage preservation and offline navigation.
+3. Extend regression coverage to generated service-worker output and prayer-view provenance.
+4. Test mosque discovery in Copenhagen, London, Berlin, Nairobi, Italy and unmatched locations; distinguish live results from fixtures.
+5. Test selected mosque persistence, timezone/prayer calculations and PWA updates.
+6. Review PR chain RP-92 → RP-93 → RP-94 → RP-95 → RP-96. Do not merge unless explicitly approved.
 
 EVERY MILESTONE
 Commit on GitHub, open/update PR, run tests, create downloadable RP ZIP, update chronological prompt history, project summary and this master prompt, and report exact validation limits.
