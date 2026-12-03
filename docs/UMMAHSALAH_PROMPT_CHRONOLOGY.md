@@ -184,3 +184,15 @@ PR #3: https://github.com/gebbazz/Ummatisalah/pull/3
 - Do not merge or deploy without explicit approval.
 - State clearly what was source-tested, mocked, live-tested, staging-tested, device-tested and production-deployed.
 - Batch work efficiently; avoid unnecessary questions and duplicate unchanged tests.
+
+
+## 13. RP-95 — hide unverified congregation times — 3 December 2026
+
+A review of RP-94 found that the mosque directory marked a discovered mosque's congregation schedule as unverified, but the main prayer cards and weekly timetable could still display calculated Adhan values as if they were Iqamah values. The Jumu'ah panel could also derive a time from the placeholder value.
+
+RP-95 fixes this by adding localized unverified-schedule wording in all seven supported languages, suppressing unverified Iqamah/Jumu'ah values in the main prayer view and seven-day timetable, and preserving the visible warning in the directory and timetable subtitle.
+
+Branch: rp-95-unverified-iqamah-ui  
+PR #4: https://github.com/gebbazz/Ummatisalah/pull/4
+
+Static JavaScript parsing and focused static checks passed. Browser/device/live timetable testing remains outstanding.
