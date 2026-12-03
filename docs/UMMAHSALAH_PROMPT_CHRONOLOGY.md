@@ -196,3 +196,33 @@ Branch: rp-95-unverified-iqamah-ui
 PR #4: https://github.com/gebbazz/Ummatisalah/pull/4
 
 Static JavaScript parsing and focused static checks passed. Browser/device/live timetable testing remains outstanding.
+
+
+## 14. RP-96 — runtime initialization and offline cache preservation — 3 December 2026
+
+A code review of RP-95 identified a temporal-dead-zone bug: the prayer view referenced `congregationVerified` before its `const` initialization. RP-96 moves the declaration before the timetable subtitle uses it.
+
+The review also found broad CacheStorage deletion in both service-worker activation and the in-app version-update check. RP-96 now:
+- Deletes only old cache names matching the UmmahSalah app-shell naming convention, including the legacy timestamp suffix.
+- Preserves unrelated CacheStorage entries such as Quran audio and user-created caches.
+- Removes broad CacheStorage deletion from the version-update path.
+- Aligns the downloadable service-worker generator with the safe cache policy.
+- Restricts generated service-worker caching to app-shell requests and provides an explicit offline 503 fallback for uncached non-navigation shell assets.
+- Corrects the downloadable version metadata to RP-96 and a current timestamp.
+- Bumps app, manifest, service-worker and version metadata.
+
+Branch: `rp-96-cache-preservation-runtime-fix`  
+PR #5: https://github.com/gebbazz/Ummatisalah/pull/5
+
+Validation:
+- All three inline JavaScript blocks parsed successfully.
+- The standalone service-worker script parsed successfully.
+- Focused static checks passed for declaration order, version consistency, removal of broad cache clearing and app-shell-only cache cleanup.
+- A mocked CacheStorage activation test confirmed that old UmmahSalah app-shell caches are removed while Quran audio, user-data and unrelated caches are preserved.
+- Added a Node.js built-in regression suite at `tests/service-worker-cache-policy.test.js` covering cache activation, offline navigation fallback, explicit 503 behavior and exclusion of non-app-shell/cross-origin requests.
+- Added a GitHub Actions pull-request workflow at `.github/workflows/test.yml` to run the regression suite on Node.js 22.
+- Local Node.js test run: 4 tests passed, 0 failed.
+- Recursive repository-tree inspection confirmed `main` and RP-95 are monolithic; the separate modular RP-91 package is not in this GitHub repository snapshot.
+- GitHub Actions PR workflow completed successfully on the latest RP-96 commit.
+- Recursive repository-tree inspections of main and RP-95 confirmed the current GitHub project is monolithic; the modular RP-91 package is not present in this repository snapshot and its separate source remains unlocated.
+- Live browser, physical-device, staging and production tests remain outstanding.
