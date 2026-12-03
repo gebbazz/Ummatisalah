@@ -219,4 +219,8 @@ Validation:
 - The standalone service-worker script parsed successfully.
 - Focused static checks passed for declaration order, version consistency, removal of broad cache clearing and app-shell-only cache cleanup.
 - A mocked CacheStorage activation test confirmed that old UmmahSalah app-shell caches are removed while Quran audio, user-data and unrelated caches are preserved.
+- Added a Node.js built-in regression suite at `tests/service-worker-cache-policy.test.js` covering cache activation, offline navigation fallback, explicit 503 behavior and exclusion of non-app-shell/cross-origin requests.
+- Added a GitHub Actions pull-request workflow at `.github/workflows/test.yml` to run the regression suite on Node.js 22.
+- Local Node.js test run: 4 tests passed, 0 failed.
+- Recursive repository-tree inspection confirmed `main` and RP-95 are monolithic; the separate modular RP-91 package is not in this GitHub repository snapshot.
 - Live browser, physical-device, staging and production tests remain outstanding.
