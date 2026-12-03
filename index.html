@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="UmmahSalah" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="theme-color" content="#064e3b" />
-  <meta name="app-version" content="2026.12.03-RP94" />
+  <meta name="app-version" content="2026.12.03-RP95" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/jpeg" href="./icon-512.jpg" />
   <link rel="apple-touch-icon" sizes="180x180" href="./icon-512.jpg" />
@@ -2557,11 +2557,15 @@
       }
       document.getElementById('hero-api-status').textContent = sched.source;
       document.getElementById('mosque-detail-city').textContent = `${mosque.city} (${mosque.area})`;
-      document.getElementById('timetable-subtitle').textContent = `${mosque.name} · ${mosque.city}`;
+      document.getElementById('timetable-subtitle').textContent =
+        `${mosque.name} · ${mosque.city}` + (congregationVerified ? '' : ' · ' + tr('scheduleUnverified'));
 
-      const jMins = hhmmToMins(sched.jumuah);
-      document.getElementById('jumuah-khutbah-time').textContent = sched.jumuah;
-      document.getElementById('jumuah-iqamah-time').textContent = sched.jumuahIqamah || minsToHHMM(jMins + 25);
+      const congregationVerified = mosque.scheduleVerified !== false;
+      const jMins = congregationVerified ? hhmmToMins(sched.jumuah) : null;
+      document.getElementById('jumuah-khutbah-time').textContent = congregationVerified ? sched.jumuah : tr('scheduleUnverified');
+      document.getElementById('jumuah-iqamah-time').textContent = congregationVerified
+        ? (sched.jumuahIqamah || minsToHHMM(jMins + 25))
+        : tr('scheduleUnverified');
 
       const prayerOrder = [
         { key: 'Fajr', label: 'Fajr', ar: 'الفجر', sub: 'Dawn' },
@@ -2589,7 +2593,8 @@
       prayerOrder.forEach(p => {
         const isNext = p.key === nextKey;
         const adhanStr = minsToHHMM(sched.adhan[p.key]);
-        const iqamahStr = sched.iqamah[p.key] !== null ? minsToHHMM(sched.iqamah[p.key]) : '—';
+        const iqamahStr = !congregationVerified ? tr('scheduleUnverified')
+          : sched.iqamah[p.key] !== null ? minsToHHMM(sched.iqamah[p.key]) : '—';
         const card = document.createElement('div');
         card.className = isNext
           ? 'rounded-2xl p-4 bg-gradient-to-br from-emerald-800 to-teal-900 text-white shadow-md ring-2 ring-amber-400/80 transition-all'
@@ -2631,12 +2636,12 @@
             <div class="font-semibold text-stone-900 dark:text-stone-100">${dateLabel}</div>
             <div class="text-[11px] text-stone-500 dark:text-stone-400">${h.day} ${h.monthName}</div>
           </td>
-          <td class="py-2.5 px-2"><div>${minsToHHMM(dSched.adhan.Fajr)}</div><div class="text-[10px] text-emerald-700 dark:text-emerald-400">${minsToHHMM(dSched.iqamah.Fajr)}</div></td>
+          <td class="py-2.5 px-2"><div>${minsToHHMM(dSched.adhan.Fajr)}</div><div class="text-[10px] text-emerald-700 dark:text-emerald-400">${congregationVerified ? minsToHHMM(dSched.iqamah.Fajr) : '—'}</div></td>
           <td class="py-2.5 px-2 text-stone-500">${minsToHHMM(dSched.adhan.Sunrise)}</td>
-          <td class="py-2.5 px-2"><div>${minsToHHMM(dSched.adhan.Dhuhr)}</div><div class="text-[10px] text-emerald-700 dark:text-emerald-400">${minsToHHMM(dSched.iqamah.Dhuhr)}</div></td>
-          <td class="py-2.5 px-2"><div>${minsToHHMM(dSched.adhan.Asr)}</div><div class="text-[10px] text-emerald-700 dark:text-emerald-400">${minsToHHMM(dSched.iqamah.Asr)}</div></td>
-          <td class="py-2.5 px-2"><div>${minsToHHMM(dSched.adhan.Maghrib)}</div><div class="text-[10px] text-emerald-700 dark:text-emerald-400">${minsToHHMM(dSched.iqamah.Maghrib)}</div></td>
-          <td class="py-2.5 pl-2"><div>${minsToHHMM(dSched.adhan.Isha)}</div><div class="text-[10px] text-emerald-700 dark:text-emerald-400">${minsToHHMM(dSched.iqamah.Isha)}</div></td>
+          <td class="py-2.5 px-2"><div>${minsToHHMM(dSched.adhan.Dhuhr)}</div><div class="text-[10px] text-emerald-700 dark:text-emerald-400">${congregationVerified ? minsToHHMM(dSched.iqamah.Dhuhr) : '—'}</div></td>
+          <td class="py-2.5 px-2"><div>${minsToHHMM(dSched.adhan.Asr)}</div><div class="text-[10px] text-emerald-700 dark:text-emerald-400">${congregationVerified ? minsToHHMM(dSched.iqamah.Asr) : '—'}</div></td>
+          <td class="py-2.5 px-2"><div>${minsToHHMM(dSched.adhan.Maghrib)}</div><div class="text-[10px] text-emerald-700 dark:text-emerald-400">${congregationVerified ? minsToHHMM(dSched.iqamah.Maghrib) : '—'}</div></td>
+          <td class="py-2.5 pl-2"><div>${minsToHHMM(dSched.adhan.Isha)}</div><div class="text-[10px] text-emerald-700 dark:text-emerald-400">${congregationVerified ? minsToHHMM(dSched.iqamah.Isha) : '—'}</div></td>
         `;
         tbody.appendChild(tr);
       }
@@ -2744,7 +2749,7 @@
             <div><div class="text-stone-400">Isha</div><div class="font-bold">${minsToHHMM(sched.adhan.Isha)}</div></div>
           </div>
           <div class="flex items-center justify-between gap-2 pt-1">
-            <span class="text-xs text-stone-500 dark:text-stone-400">${m.scheduleVerified === false ? 'Congregation schedule: Not verified' : "Jumu'ah: " + escapeHTML(sched.jumuah)}</span>
+            <span class="text-xs text-stone-500 dark:text-stone-400">${m.scheduleVerified === false ? tr('scheduleUnverified') : "Jumu'ah: " + escapeHTML(sched.jumuah)}</span>
             <div class="flex items-center gap-1.5">
               <a href="${escapeHTML(getMosqueWebsiteUrl(m))}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-amber-400/50 bg-amber-50 dark:bg-amber-950/30 hover:bg-amber-100 dark:hover:bg-amber-900/40 text-amber-800 dark:text-amber-300 transition-colors">${m.website ? tr('websiteLbl') + ' &#8599;' : tr('findSiteLbl') + ' &#8599;'}</a><a href="${getGoogleMapsUrl(m)}" target="_blank" rel="noopener noreferrer" class="px-2 py-1.5 rounded-lg text-xs font-semibold border border-stone-300 dark:border-stone-700 hover:bg-stone-100 dark:hover:bg-stone-800 text-stone-700 dark:text-stone-300 transition-colors" title="Directions in Google Maps">${tr('mapLbl')} &#8599;</a>
               <button data-select-mosque="${escapeHTML(m.id)}" class="select-mosque-btn px-3 py-1.5 rounded-lg text-xs font-semibold ${isSel ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-300' : 'bg-emerald-700 hover:bg-emerald-800 text-white'} transition-colors">
@@ -3529,7 +3534,7 @@
       }
     const I18N = {
       en: {
-        allCities: 'All Cities in Denmark', firstDayFast: 'First Day of Fasting', last10Nights: 'Last 10 Nights', qadrWindow: 'Laylat al-Qadr Window', hijriProgress: 'Hijri Year 1448 Progress', calPrev: '← Prev', calNext: 'Next →', resetDefault: 'Reset Default', saveSchedule: 'Save Schedule', noCong: 'No Congregation', saveFav: '☆ Save Fav', savedFav: '★ Saved', favBtn: '★ Favorites', soundOn: 'Sound On', soundMuted: 'Muted', enabledLbl: 'Enabled', offLbl: 'Off', notifyOn: 'Notify On', removeLbl: 'Remove', markPrayed: 'Mark Prayed', prayedLbl: '✓ Prayed', totalLbl: 'Total', mapBtn: 'Map', calibrateBtn: 'Calibrate',
+        allCities: 'All Cities in Denmark', firstDayFast: 'First Day of Fasting', last10Nights: 'Last 10 Nights', qadrWindow: 'Laylat al-Qadr Window', hijriProgress: 'Hijri Year 1448 Progress', calPrev: '← Prev', calNext: 'Next →', resetDefault: 'Reset Default', saveSchedule: 'Save Schedule', noCong: 'No Congregation', scheduleUnverified: 'Congregation schedule not verified', saveFav: '☆ Save Fav', savedFav: '★ Saved', favBtn: '★ Favorites', soundOn: 'Sound On', soundMuted: 'Muted', enabledLbl: 'Enabled', offLbl: 'Off', notifyOn: 'Notify On', removeLbl: 'Remove', markPrayed: 'Mark Prayed', prayedLbl: '✓ Prayed', totalLbl: 'Total', mapBtn: 'Map', calibrateBtn: 'Calibrate',
         islamicEvent: 'Islamic Event', whiteDays: 'White Days', wMon: 'Mon', wTue: 'Tue', wWed: 'Wed', wThu: 'Thu', wFri: 'Fri', wSat: 'Sat', wSun: 'Sun', qiblahLbl: 'Qiblah', qiblahLocked: '✓ QIBLAH LOCKED', totalLbl: 'Total',
         enabledLbl: 'Enabled', offLbl: 'Off', soundOnLbl: 'Sound On', mutedLbl: 'Muted', notifyOnLbl: 'Notify On', removeLbl: 'Remove', viewTimesLbl: 'View Times', selectedLbl: 'Selected', websiteLbl: 'Website', findSiteLbl: 'Find Site', mapLbl: 'Map', qiblahLbl: 'Qiblah',
         playAdhan: 'Play Adhan', stopAdhan: 'Stop Adhan', habitTrackerTitle: 'Daily Prayer Habit Tracker', qadaTrackerTitle: 'Qada (Missed Prayer) Tracker', quranReaderTitle: 'Quran Reader & Audio Recitation', adhkarTitle: 'Daily Adhkar & Tasbih Counter', loadSurah: 'Load Surah', resetBtn: 'Reset',
@@ -3555,7 +3560,7 @@
         openWeb: 'Open Website', findWeb: 'Find Website', copyUrl: 'Copy URL', viewTimes: 'View Times', selected: 'Selected', navHabits: 'Quran & Habits', makkahAdhanBtn: 'Masjid Haram Adhan', highLatLabel: 'High-Latitude (≥48°)', hijriOffsetLabel: 'Hijri Sighting Offset', habitTrackerTitle: 'Daily Prayer Habit Tracker', qadaTrackerTitle: 'Qada (Missed Prayer) Tracker', quranReaderTitle: 'Quran Reader & Audio Recitation', loadSurah: 'Load', adhkarTitle: 'Daily Adhkar & Tasbih Counter', resetBtn: 'Reset', browserAlerts: 'Browser Alerts', addBtn: 'Add', adhanSound: 'Silent Buzzer & Vibrate (Prayer Hall)', customRemPh: 'e.g., Taraweeh / Quran Circle'
       },
       da: {
-        allCities: 'Alle byer i Danmark', firstDayFast: 'Første fastedag', last10Nights: 'Sidste 10 nætter', qadrWindow: 'Laylat al-Qadr periode', hijriProgress: 'Hijri år 1448 fremgang', calPrev: '← Forrige', calNext: 'Næste →', resetDefault: 'Nulstil', saveSchedule: 'Gem tider', noCong: 'Ingen fællesbøn', saveFav: '☆ Gem fav', savedFav: '★ Gemt', favBtn: '★ Favoritter', soundOn: 'Lyd til', soundMuted: 'Lydløs', enabledLbl: 'Aktiv', offLbl: 'Fra', notifyOn: 'Alarm til', removeLbl: 'Fjern', markPrayed: 'Marker bedt', prayedLbl: '✓ Bedt', totalLbl: 'I alt', mapBtn: 'Kort', calibrateBtn: 'Kalibrer',
+        allCities: 'Alle byer i Danmark', firstDayFast: 'Første fastedag', last10Nights: 'Sidste 10 nætter', qadrWindow: 'Laylat al-Qadr periode', hijriProgress: 'Hijri år 1448 fremgang', calPrev: '← Forrige', calNext: 'Næste →', resetDefault: 'Nulstil', saveSchedule: 'Gem tider', noCong: 'Ingen fællesbøn', scheduleUnverified: 'Menighedens tider er ikke bekræftet', saveFav: '☆ Gem fav', savedFav: '★ Gemt', favBtn: '★ Favoritter', soundOn: 'Lyd til', soundMuted: 'Lydløs', enabledLbl: 'Aktiv', offLbl: 'Fra', notifyOn: 'Alarm til', removeLbl: 'Fjern', markPrayed: 'Marker bedt', prayedLbl: '✓ Bedt', totalLbl: 'I alt', mapBtn: 'Kort', calibrateBtn: 'Kalibrer',
         islamicEvent: 'Islamisk Begivenhed', whiteDays: 'Hvide Dage', wMon: 'Man', wTue: 'Tir', wWed: 'Ons', wThu: 'Tor', wFri: 'Fre', wSat: 'Lør', wSun: 'Søn', qiblahLbl: 'Qiblah', qiblahLocked: '✓ QIBLAH LÅST', totalLbl: 'Total',
         enabledLbl: 'Aktiveret', offLbl: 'Fra', soundOnLbl: 'Lyd Til', mutedLbl: 'Lydløs', notifyOnLbl: 'Alarm Til', removeLbl: 'Fjern', viewTimesLbl: 'Se Tider', selectedLbl: 'Valgt', websiteLbl: 'Hjemmeside', findSiteLbl: 'Find Side', mapLbl: 'Kort', qiblahLbl: 'Qiblah',
         playAdhan: 'Afspil Adhan', stopAdhan: 'Stop Adhan', habitTrackerTitle: 'Daglig Bønnevane-tracker', qadaTrackerTitle: 'Qada (Forsømte Bønner)', quranReaderTitle: 'Koranlæser & Lydrecitation', adhkarTitle: 'Daglig Adhkar & Tasbih', loadSurah: 'Indlæs Sura', resetBtn: 'Nulstil',
@@ -3581,7 +3586,7 @@
         openWeb: 'Åbn Hjemmeside', findWeb: 'Find Hjemmeside', copyUrl: 'Kopiér Link', viewTimes: 'Se Tider', selected: 'Valgt', navHabits: 'Koran & Vaner', makkahAdhanBtn: 'Masjid Haram Adhan', highLatLabel: 'Høj Breddegrad (≥48°)', hijriOffsetLabel: 'Hijri Månejustering', habitTrackerTitle: 'Daglig Bønnevane-tracker', qadaTrackerTitle: 'Qada (Forsømte Bønner)', quranReaderTitle: 'Koranlæser & Lydrecitation', loadSurah: 'Indlæs', adhkarTitle: 'Daglig Adhkar & Tasbih-tæller', resetBtn: 'Nulstil', browserAlerts: 'Browseralarmer', addBtn: 'Tilføj', adhanSound: 'Lydløs Buzzer & Vibration (Bedesal)', customRemPh: 'f.eks. Taraweeh / Korancirkel'
       },
       ar: {
-        allCities: 'جميع المدن في الدنمارك', firstDayFast: 'أول أيام الصيام', last10Nights: 'العشر الأواخر', qadrWindow: 'ليالي ليلة القدر', hijriProgress: 'تقدم السنة الهجرية ١٤٤٨', calPrev: '← السابق', calNext: 'التالي →', resetDefault: 'إعادة ضبط', saveSchedule: 'حفظ الجدول', noCong: 'بدون جماعة', saveFav: '☆ حفظ', savedFav: '★ محفوظ', favBtn: '★ المفضلة', soundOn: 'الصوت مفعل', soundMuted: 'صامت', enabledLbl: 'مفعل', offLbl: 'إيقاف', notifyOn: 'تنبيه مفعل', removeLbl: 'حذف', markPrayed: 'تمت الصلاة', prayedLbl: '✓ صليت', totalLbl: 'المجموع', mapBtn: 'خريطة', calibrateBtn: 'معايرة',
+        allCities: 'جميع المدن في الدنمارك', firstDayFast: 'أول أيام الصيام', last10Nights: 'العشر الأواخر', qadrWindow: 'ليالي ليلة القدر', hijriProgress: 'تقدم السنة الهجرية ١٤٤٨', calPrev: '← السابق', calNext: 'التالي →', resetDefault: 'إعادة ضبط', saveSchedule: 'حفظ الجدول', noCong: 'بدون جماعة', scheduleUnverified: 'لم يتم التحقق من مواعيد الجماعة', saveFav: '☆ حفظ', savedFav: '★ محفوظ', favBtn: '★ المفضلة', soundOn: 'الصوت مفعل', soundMuted: 'صامت', enabledLbl: 'مفعل', offLbl: 'إيقاف', notifyOn: 'تنبيه مفعل', removeLbl: 'حذف', markPrayed: 'تمت الصلاة', prayedLbl: '✓ صليت', totalLbl: 'المجموع', mapBtn: 'خريطة', calibrateBtn: 'معايرة',
         islamicEvent: 'مناسبة إسلامية', whiteDays: 'الأيام البيض', wMon: 'إثنين', wTue: 'ثلاثاء', wWed: 'أربعاء', wThu: 'خميس', wFri: 'جمعة', wSat: 'سبت', wSun: 'أحد', qiblahLbl: 'القبلة', qiblahLocked: '✓ تم تثبيت القبلة', totalLbl: 'المجموع',
         enabledLbl: 'مُفعّل', offLbl: 'إيقاف', soundOnLbl: 'الصوت يعمل', mutedLbl: 'صامت', notifyOnLbl: 'التنبيه يعمل', removeLbl: 'حذف', viewTimesLbl: 'عرض الأوقات', selectedLbl: 'مختار', websiteLbl: 'الموقع', findSiteLbl: 'بحث عن موقع', mapLbl: 'الخريطة', qiblahLbl: 'القبلة',
         playAdhan: 'تشغيل الأذان', stopAdhan: 'إيقاف الأذان', habitTrackerTitle: 'متابع الصلوات اليومية', qadaTrackerTitle: 'متابع صلوات القضاء', quranReaderTitle: 'قارئ القرآن والتلاوة الصوتية', adhkarTitle: 'الأذكار اليومية والمسبحة', loadSurah: 'تحميل السورة', resetBtn: 'تصفير',
@@ -3607,7 +3612,7 @@
         openWeb: 'فتح الموقع', findWeb: 'بحث عن الموقع', copyUrl: 'نسخ الرابط', viewTimes: 'عرض الأوقات', selected: 'مختار', navHabits: 'القرآن والأذكار', makkahAdhanBtn: 'أذان المسجد الحرام', highLatLabel: 'خط العرض العالي (≥48°)', hijriOffsetLabel: 'تعديل رؤية الهلال', habitTrackerTitle: 'متابع الصلوات اليومية', qadaTrackerTitle: 'متابع صلوات القضاء', quranReaderTitle: 'قارئ القرآن والتلاوة الصوتية', loadSurah: 'تحميل', adhkarTitle: 'الأذكار اليومية والمسبحة', resetBtn: 'إعادة ضبط', browserAlerts: 'تنبيهات المتصفح', addBtn: 'إضافة', adhanSound: 'جرس صامت واهتزاز (للمساجد)', customRemPh: 'مثلاً: صلاة التراويح / حلقة قرآن'
       },
       tr: {
-        allCities: 'Danimarka Tüm Şehirler', firstDayFast: 'İlk Oruç Günü', last10Nights: 'Son 10 Gece', qadrWindow: 'Kadir Gecesi Aralığı', hijriProgress: 'Hicri 1448 Yılı İlerlemesi', calPrev: '← Önceki', calNext: 'Sonraki →', resetDefault: 'Sıfırla', saveSchedule: 'Kaydet', noCong: 'Cemaat Yok', saveFav: '☆ Favori', savedFav: '★ Kayıtlı', favBtn: '★ Favoriler', soundOn: 'Ses Açık', soundMuted: 'Sessiz', enabledLbl: 'Açık', offLbl: 'Kapalı', notifyOn: 'Bildirim Açık', removeLbl: 'Kaldır', markPrayed: 'Kılındı İşaretle', prayedLbl: '✓ Kılındı', totalLbl: 'Toplam', mapBtn: 'Harita', calibrateBtn: 'Kalibre Et',
+        allCities: 'Danimarka Tüm Şehirler', firstDayFast: 'İlk Oruç Günü', last10Nights: 'Son 10 Gece', qadrWindow: 'Kadir Gecesi Aralığı', hijriProgress: 'Hicri 1448 Yılı İlerlemesi', calPrev: '← Önceki', calNext: 'Sonraki →', resetDefault: 'Sıfırla', saveSchedule: 'Kaydet', noCong: 'Cemaat Yok', scheduleUnverified: 'Cemaat saatleri doğrulanmadı', saveFav: '☆ Favori', savedFav: '★ Kayıtlı', favBtn: '★ Favoriler', soundOn: 'Ses Açık', soundMuted: 'Sessiz', enabledLbl: 'Açık', offLbl: 'Kapalı', notifyOn: 'Bildirim Açık', removeLbl: 'Kaldır', markPrayed: 'Kılındı İşaretle', prayedLbl: '✓ Kılındı', totalLbl: 'Toplam', mapBtn: 'Harita', calibrateBtn: 'Kalibre Et',
         islamicEvent: 'Dini Gün', whiteDays: 'Eyyam-ı Biyd', wMon: 'Pzt', wTue: 'Sal', wWed: 'Çar', wThu: 'Per', wFri: 'Cum', wSat: 'Cmt', wSun: 'Paz', qiblahLbl: 'Kıble', qiblahLocked: '✓ KIBLE KİLİTLENDİ', totalLbl: 'Toplam',
         enabledLbl: 'Açık', offLbl: 'Kapalı', soundOnLbl: 'Ses Açık', mutedLbl: 'Sessiz', notifyOnLbl: 'Bildirim Açık', removeLbl: 'Kaldır', viewTimesLbl: 'Vakitler', selectedLbl: 'Seçili', websiteLbl: 'Web Sitesi', findSiteLbl: 'Site Bul', mapLbl: 'Harita', qiblahLbl: 'Kıble',
         playAdhan: 'Ezan Oku', stopAdhan: 'Ezanı Durdur', habitTrackerTitle: 'Günlük Namaz Takibi', qadaTrackerTitle: 'Kaza Namazı Takibi', quranReaderTitle: 'Kuran Okuyucu & Sesli Tilavet', adhkarTitle: 'Günlük Zikir & Tesbih', loadSurah: 'Sure Yükle', resetBtn: 'Sıfırla',
@@ -3633,7 +3638,7 @@
         openWeb: 'Web Sitesi', findWeb: 'Site Bul', copyUrl: 'Linki Kopyala', viewTimes: 'Vakitler', selected: 'Seçili', navHabits: 'Kur’an & İbadet', makkahAdhanBtn: 'Mescid-i Haram Ezanı', highLatLabel: 'Yüksek Enlem (≥48°)', hijriOffsetLabel: 'Hicri Hilal Ayarı', habitTrackerTitle: 'Günlük Namaz Takibi', qadaTrackerTitle: 'Kaza Namazı Takibi', quranReaderTitle: 'Kur’an Okuyucu ve Sesli Tilavet', loadSurah: 'Yükle', adhkarTitle: 'Günlük Zikir ve Tesbih', resetBtn: 'Sıfırla', browserAlerts: 'Tarayıcı Uyarıları', addBtn: 'Ekle', adhanSound: 'Sessiz Titreşim & Uyarı (Cami Modu)', customRemPh: 'örn. Teravih / Kur’an Dersi'
       },
       ur: {
-        allCities: 'ڈنمارک کے تمام شہر', firstDayFast: 'پہلا روزہ', last10Nights: 'آخری عشرہ', qadrWindow: 'شبِ قدر کا عشرہ', hijriProgress: 'ہجری سال 1448 کی پیشرفت', calPrev: '← پچھلا', calNext: 'اگلا →', resetDefault: 'ڈیفالٹ بحال', saveSchedule: 'محفوظ کریں', noCong: 'جماعت نہیں', saveFav: '☆ محفوظ کریں', savedFav: '★ محفوظ', favBtn: '★ پسندیدہ', soundOn: 'آواز آن', soundMuted: 'خاموش', enabledLbl: 'فعال', offLbl: 'بند', notifyOn: 'اطلاع آن', removeLbl: 'ہٹائیں', markPrayed: 'پڑھی گئی', prayedLbl: '✓ ادا کی', totalLbl: 'کل', mapBtn: 'نقشہ', calibrateBtn: 'کیلیبریٹ',
+        allCities: 'ڈنمارک کے تمام شہر', firstDayFast: 'پہلا روزہ', last10Nights: 'آخری عشرہ', qadrWindow: 'شبِ قدر کا عشرہ', hijriProgress: 'ہجری سال 1448 کی پیشرفت', calPrev: '← پچھلا', calNext: 'اگلا →', resetDefault: 'ڈیفالٹ بحال', saveSchedule: 'محفوظ کریں', noCong: 'جماعت نہیں', scheduleUnverified: 'جماعت کے اوقات کی تصدیق نہیں ہوئی', saveFav: '☆ محفوظ کریں', savedFav: '★ محفوظ', favBtn: '★ پسندیدہ', soundOn: 'آواز آن', soundMuted: 'خاموش', enabledLbl: 'فعال', offLbl: 'بند', notifyOn: 'اطلاع آن', removeLbl: 'ہٹائیں', markPrayed: 'پڑھی گئی', prayedLbl: '✓ ادا کی', totalLbl: 'کل', mapBtn: 'نقشہ', calibrateBtn: 'کیلیبریٹ',
         islamicEvent: 'اسلامی تقریب', whiteDays: 'ایامِ بیض', wMon: 'پیر', wTue: 'منگل', wWed: 'بدھ', wThu: 'جمعرات', wFri: 'جمعہ', wSat: 'ہفتہ', wSun: 'اتوار', qiblahLbl: 'قبلہ', qiblahLocked: '✓ قبلہ مقرر', totalLbl: 'کل',
         enabledLbl: 'فعال', offLbl: 'بند', soundOnLbl: 'آواز آن', mutedLbl: 'خاموش', notifyOnLbl: 'اطلاع آن', removeLbl: 'ہٹائیں', viewTimesLbl: 'اوقات دیکھیں', selectedLbl: 'منتخب', websiteLbl: 'ویب سائٹ', findSiteLbl: 'سائٹ تلاش', mapLbl: 'نقشہ', qiblahLbl: 'قبلہ',
         playAdhan: 'اذان چلائیں', stopAdhan: 'اذان روکیں', habitTrackerTitle: 'روزانہ نماز ٹریکر', qadaTrackerTitle: 'قضا نماز ٹریکر', quranReaderTitle: 'قرآن ریڈر اور تلاوت', adhkarTitle: 'روزانہ اذکار اور تسبیح', loadSurah: 'سورہ لوڈ کریں', resetBtn: 'ری سیٹ',
@@ -3659,7 +3664,7 @@
         openWeb: 'ویب سائٹ کھولیں', findWeb: 'ویب سائٹ تلاش کریں', copyUrl: 'لنک کاپی کریں', viewTimes: 'اوقات دیکھیں', selected: 'منتخب', navHabits: 'قرآن و اذکار', makkahAdhanBtn: 'مسجد الحرام اذان', highLatLabel: 'بلند عرض بلد (≥48°)', hijriOffsetLabel: 'ہجری تاریخ کی تبدیلی', habitTrackerTitle: 'روزانہ نماز ٹریکر', qadaTrackerTitle: 'قضاء نماز ٹریکر', quranReaderTitle: 'قرآن ریڈر اور تلاوت', loadSurah: 'لوڈ کریں', adhkarTitle: 'روزانہ اذکار و تسبیح', resetBtn: 'ری سیٹ', browserAlerts: 'براؤزر الرٹس', addBtn: 'شامل کریں', adhanSound: 'خاموش بزر اور وائبریشن (مسجد موڈ)', customRemPh: 'مثلاً تراویح / درسِ قرآن'
       },
       sw: {
-        allCities: 'Miji Yote Denmark', firstDayFast: 'Siku ya Kwanza ya Saumu', last10Nights: 'Usiku 10 wa Mwisho', qadrWindow: 'Kipindi cha Laylat al-Qadr', hijriProgress: 'Maendeleo ya Mwaka 1448 AH', calPrev: '← Nyuma', calNext: 'Mbele →', resetDefault: 'Rejesha', saveSchedule: 'Hifadhi Ratiba', noCong: 'Hakuna Jamaa', saveFav: '☆ Hifadhi', savedFav: '★ Imehifadhiwa', favBtn: '★ Vipendwa', soundOn: 'Sauti Imewashwa', soundMuted: 'Kimya', enabledLbl: 'Imewashwa', offLbl: 'Zima', notifyOn: 'Arifa Imewashwa', removeLbl: 'Ondoa', markPrayed: 'Weka Imeswaliwa', prayedLbl: '✓ Imeswaliwa', totalLbl: 'Jumla', mapBtn: 'Ramani', calibrateBtn: 'Rekebisha',
+        allCities: 'Miji Yote Denmark', firstDayFast: 'Siku ya Kwanza ya Saumu', last10Nights: 'Usiku 10 wa Mwisho', qadrWindow: 'Kipindi cha Laylat al-Qadr', hijriProgress: 'Maendeleo ya Mwaka 1448 AH', calPrev: '← Nyuma', calNext: 'Mbele →', resetDefault: 'Rejesha', saveSchedule: 'Hifadhi Ratiba', noCong: 'Hakuna Jamaa', scheduleUnverified: 'Ratiba ya swala ya jamaa haijathibitishwa', saveFav: '☆ Hifadhi', savedFav: '★ Imehifadhiwa', favBtn: '★ Vipendwa', soundOn: 'Sauti Imewashwa', soundMuted: 'Kimya', enabledLbl: 'Imewashwa', offLbl: 'Zima', notifyOn: 'Arifa Imewashwa', removeLbl: 'Ondoa', markPrayed: 'Weka Imeswaliwa', prayedLbl: '✓ Imeswaliwa', totalLbl: 'Jumla', mapBtn: 'Ramani', calibrateBtn: 'Rekebisha',
         islamicEvent: 'Tukio la Kiislamu', whiteDays: 'Siku Nyeupe', wMon: 'Jtt', wTue: 'Jnn', wWed: 'Jtn', wThu: 'Alh', wFri: 'Ijm', wSat: 'Jms', wSun: 'Jpl', qiblahLbl: 'Qiblah', qiblahLocked: '✓ QIBLAH IMEFUNGWA', totalLbl: 'Jumla',
         enabledLbl: 'Imewashwa', offLbl: 'Zima', soundOnLbl: 'Sauti Iko', mutedLbl: 'Kimya', notifyOnLbl: 'Taarifa Iko', removeLbl: 'Ondoa', viewTimesLbl: 'Ona Nyakati', selectedLbl: 'Umechaguliwa', websiteLbl: 'Tovuti', findSiteLbl: 'Tafuta Tovuti', mapLbl: 'Ramani', qiblahLbl: 'Qiblah',
         playAdhan: 'Cheza Adhana', stopAdhan: 'Simamisha Adhana', habitTrackerTitle: 'Kifuatiliaji cha Swala', qadaTrackerTitle: 'Kifuatiliaji cha Qada', quranReaderTitle: 'Msomaji wa Quran & Sauti', adhkarTitle: 'Adhkar za Kila Siku & Tasbih', loadSurah: 'Pakia Sura', resetBtn: 'Weka Upya',
@@ -3685,7 +3690,7 @@
         openWeb: 'Fungua Tovuti', findWeb: 'Tafuta Tovuti', copyUrl: 'Nakili Kiungo', viewTimes: 'Ona Nyakati', selected: 'Umechaguliwa', navHabits: 'Qur’an & Ibada', makkahAdhanBtn: 'Adhana ya Masjid Haram', highLatLabel: 'Latitudo ya Juu (≥48°)', hijriOffsetLabel: 'Marekebisho ya Mwezi', habitTrackerTitle: 'Ufuatiliaji wa Swala za Kila Siku', qadaTrackerTitle: 'Ufuatiliaji wa Qada', quranReaderTitle: 'Msomaji wa Qur’an na Sauti', loadSurah: 'Pakia', adhkarTitle: 'Adhkar za Kila Siku & Tasbih', resetBtn: 'Weka Upya', browserAlerts: 'Arifa za Kivinjari', addBtn: 'Ongeza', adhanSound: 'Mtetemo Kimya (Ukumbi wa Swala)', customRemPh: 'mf. Taraweeh / Darasa la Qur’an'
       },
       so: {
-        allCities: 'Dhammaan Magaalooyinka Denmark', firstDayFast: 'Maalinta Kowaad ee Soonka', last10Nights: '10-ka Habeen ee Ugu Dambeeya', qadrWindow: 'Xilliga Laylatul Qadr', hijriProgress: 'Horumarka Sannadka 1448 AH', calPrev: '← Hore', calNext: 'Xiga →', resetDefault: 'Soo Celi', saveSchedule: 'Kaydi Jadwalka', noCong: 'Jamaaco Ma Jiro', saveFav: '☆ Kaydi', savedFav: '★ La Kaydiyay', favBtn: '★ La Jecel Yahay', soundOn: 'Codku Wuu Shidan Yahay', soundMuted: 'Aamusan', enabledLbl: 'Shidan', offLbl: 'Daran', notifyOn: 'Ogeysiis Shidan', removeLbl: 'Ka Saar', markPrayed: 'Calaamadee Tukaday', prayedLbl: '✓ La Tukaday', totalLbl: 'Wadarta', mapBtn: 'Khariidad', calibrateBtn: 'Hagaaji',
+        allCities: 'Dhammaan Magaalooyinka Denmark', firstDayFast: 'Maalinta Kowaad ee Soonka', last10Nights: '10-ka Habeen ee Ugu Dambeeya', qadrWindow: 'Xilliga Laylatul Qadr', hijriProgress: 'Horumarka Sannadka 1448 AH', calPrev: '← Hore', calNext: 'Xiga →', resetDefault: 'Soo Celi', saveSchedule: 'Kaydi Jadwalka', noCong: 'Jamaaco Ma Jiro', scheduleUnverified: 'Jadwalka jamaacada lama xaqiijin', saveFav: '☆ Kaydi', savedFav: '★ La Kaydiyay', favBtn: '★ La Jecel Yahay', soundOn: 'Codku Wuu Shidan Yahay', soundMuted: 'Aamusan', enabledLbl: 'Shidan', offLbl: 'Daran', notifyOn: 'Ogeysiis Shidan', removeLbl: 'Ka Saar', markPrayed: 'Calaamadee Tukaday', prayedLbl: '✓ La Tukaday', totalLbl: 'Wadarta', mapBtn: 'Khariidad', calibrateBtn: 'Hagaaji',
         islamicEvent: 'Munaasabad Islaami ah', whiteDays: 'Maalmaha Cadcad', wMon: 'Isn', wTue: 'Tal', wWed: 'Arb', wThu: 'Kha', wFri: 'Jim', wSat: 'Sab', wSun: 'Axa', qiblahLbl: 'Qiblah', qiblahLocked: '✓ QIBLADA WAA LA XIRAY', totalLbl: 'Wadarta',
         enabledLbl: 'Daaran', offLbl: 'Damsan', soundOnLbl: 'Codku Waa Daaran', mutedLbl: 'Cod La’aan', notifyOnLbl: 'Ogeysiis Daaran', removeLbl: 'Ka Saar', viewTimesLbl: 'Arag Waqtiyada', selectedLbl: 'La Doortay', websiteLbl: 'Websaytka', findSiteLbl: 'Raadi Bogga', mapLbl: 'Khariidad', qiblahLbl: 'Qiblada',
         playAdhan: 'Shid Aadaanka', stopAdhan: 'Jooji Aadaanka', habitTrackerTitle: 'La Socodka Salaadda', qadaTrackerTitle: 'La Socodka Qadada', quranReaderTitle: 'Akhriyaha Quraanka & Codka', adhkarTitle: 'Adkaarta & Tasbiixda', loadSurah: 'Soo Rogo Suuradda', resetBtn: 'Nadiifi',
@@ -4724,7 +4729,7 @@
       }
     }
 
-    const APP_VERSION = '2026.12.03-RP94';
+    const APP_VERSION = '2026.12.03-RP95';
 
     function registerUniversalAutoUpdate() {
       try {
@@ -5313,7 +5318,7 @@
         triggerFileDownload('manifest.json', JSON.stringify(manifest, null, 2), 'application/manifest+json');
       });
       document.getElementById('dl-sw-btn').addEventListener('click', () => {
-        const sw = `const CACHE='ummahsalah-v94-20261203';\nconst CORE=['./','./index.html','./manifest.json','./version.json'];\nself.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(CACHE).then(c=>Promise.all(CORE.map(u=>c.add(new Request(u,{cache:'reload'})).catch(()=>{})))));});\nself.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));});\nself.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;const u=new URL(e.request.url);if(e.request.mode==='navigate'||u.pathname==='/'||u.pathname.endsWith('/index.html')||u.pathname.endsWith('/manifest.json')||u.pathname.endsWith('/version.json')){e.respondWith(fetch(new Request(e.request.url,{cache:'no-store'})).then(r=>{if(r&&r.ok){const cl=r.clone();caches.open(CACHE).then(c=>c.put(e.request,cl));}return r;}).catch(()=>caches.match(e.request).then(m=>m||caches.match('./index.html'))));return;}e.respondWith(fetch(e.request).then(r=>{if(r&&r.ok&&u.origin===location.origin){const cl=r.clone();caches.open(CACHE).then(c=>c.put(e.request,cl));}return r;}).catch(()=>caches.match(e.request)));});`;
+        const sw = `const CACHE='ummahsalah-v95-20261203';\nconst CORE=['./','./index.html','./manifest.json','./version.json'];\nself.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(CACHE).then(c=>Promise.all(CORE.map(u=>c.add(new Request(u,{cache:'reload'})).catch(()=>{})))));});\nself.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));});\nself.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;const u=new URL(e.request.url);if(e.request.mode==='navigate'||u.pathname==='/'||u.pathname.endsWith('/index.html')||u.pathname.endsWith('/manifest.json')||u.pathname.endsWith('/version.json')){e.respondWith(fetch(new Request(e.request.url,{cache:'no-store'})).then(r=>{if(r&&r.ok){const cl=r.clone();caches.open(CACHE).then(c=>c.put(e.request,cl));}return r;}).catch(()=>caches.match(e.request).then(m=>m||caches.match('./index.html'))));return;}e.respondWith(fetch(e.request).then(r=>{if(r&&r.ok&&u.origin===location.origin){const cl=r.clone();caches.open(CACHE).then(c=>c.put(e.request,cl));}return r;}).catch(()=>caches.match(e.request)));});`;
         triggerFileDownload('sw.js', sw, 'application/javascript');
       });
       const dlAllBtn = document.getElementById('dl-all-btn');
