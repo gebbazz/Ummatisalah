@@ -37,7 +37,8 @@ test('activation deletes only previous UmmahSalah app-shell caches', async () =>
     'quran-audio-v2',
     'user-data-cache',
     'other-app-cache',
-    'ummahsalah-v96-20261203'
+    'ummahsalah-v96-20261203',
+    'ummahsalah-v97-20261203'
   ];
   const harness = createHarness({ cacheNames: names });
   let activation;
@@ -46,7 +47,8 @@ test('activation deletes only previous UmmahSalah app-shell caches', async () =>
 
   assert.deepEqual(harness.deletedCaches, [
     'ummahsalah-v95-20261203',
-    'ummahsalah-v15-20261126-0705'
+    'ummahsalah-v15-20261126-0705',
+    'ummahsalah-v96-20261203'
   ]);
   assert.ok(names.includes('quran-audio-v2'));
   assert.ok(names.includes('user-data-cache'));
@@ -81,4 +83,33 @@ test('non-app-shell and cross-origin requests are not intercepted', () => {
   const remoteAsset = new Request('https://cdn.example/audio.mp3');
   harness.handlers.fetch({ request: remoteAsset, respondWith() { intercepted = true; } });
   assert.equal(intercepted, false);
+});
+
+const appSource = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+
+test('unverified congregation schedules cannot trigger Iqamah alerts or windows', () => {
+  assert.match(appSource, /const congregationVerified = mosque\.scheduleVerified !== false;/);
+  assert.match(appSource, /if \(dow === 5 && congregationVerified\)/);
+  assert.match(appSource, /if \(congregationVerified\) for \(const k of order\)/);
+  assert.match(appSource, /if \(!congregationVerified\) nextIqamahMins = null;/);
+  assert.match(appSource, /next-prayer-iqamah[\s\S]{0,180}tr\('scheduleUnverified'\)/);
+  assert.match(appSource, /if \(wIqamah\)[\s\S]{0,180}tr\('scheduleUnverified'\)/);
+});
+
+test('Rafiki does not report unverified Jumuah or derived Iqamah times', () => {
+  assert.match(appSource, /if \(targetM\.scheduleVerified === false\) \{[\s\S]{0,180}tr\('scheduleUnverified'\)/);
+  assert.match(appSource, /const jIq = ts\.jumuahIqamah \|\| null;/);
+  assert.match(appSource, /const jumuahSummary = top\.mosque\.scheduleVerified === false/);
+  assert.match(appSource, /const summary = targetM\.scheduleVerified !== false[\s\S]{0,600}scheduleUnverified/);
+  assert.doesNotMatch(appSource, /jumuahIqamah \|\| minsToHHMM\([^)]*\+ 25\)/);
+});
+
+test('downloadable service worker stays on the current safe cache policy', () => {
+  const generatedWorkerLine = appSource.split('\n').find((line) => line.includes("const sw = `const CACHE="));
+  assert.ok(generatedWorkerLine, 'downloadable service-worker source is present');
+  assert.match(generatedWorkerLine, /ummahsalah-v97-20261203/);
+  assert.match(generatedWorkerLine, /isAppShellCache/);
+  assert.match(generatedWorkerLine, /status:503/);
+  assert.match(serviceWorkerSource, /ummahsalah-v97-20261203/);
+  assert.doesNotMatch(generatedWorkerLine, /ummahsalah-v96-20261203/);
 });

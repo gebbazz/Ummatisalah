@@ -226,3 +226,27 @@ Validation:
 - GitHub Actions PR workflow completed successfully on the latest RP-96 commit.
 - Recursive repository-tree inspections of main and RP-95 confirmed the current GitHub project is monolithic; the modular RP-91 package is not present in this repository snapshot and its separate source remains unlocated.
 - Live browser, physical-device, staging and production tests remain outstanding.
+
+
+## RP-97 — unverified congregation schedule safeguards and provenance audit — 3 December 2026
+
+A source audit found that explicitly unverified OSM-discovered mosque records were already hidden in the main prayer cards, but some secondary surfaces could still expose derived values. RP-97:
+- Disables Iqamah arrival alerts, vibration and notification triggers for records marked `scheduleVerified: false`.
+- Skips Adhan-to-Iqamah countdown windows for unverified records and keeps the countdown Adhan-based.
+- Shows the localized unverified label in the next-prayer Iqamah field and iOS widget.
+- Skips Friday Khutbah reminders when the selected mosque's Jumu'ah schedule is explicitly unverified.
+- Guards Rafiki's Jumu'ah response and mosque-switch summary against unverified Jumu'ah/Iqamah values.
+- Removes the fabricated Khutbah + 25-minute fallback for missing Jumu'ah Iqamah in the prayer view and Rafiki response.
+- Adds two source regression tests (six tests total) and a provenance audit document.
+
+Important additional finding: the static `MOSQUES` array contains 147 built-in records and none has an explicit `scheduleVerified` flag. Since existing code treats missing flags as verified, these records are permissively displayed as verified. RP-97 does not blindly flip all 147 records to unverified, because that could suppress mosque-authorized schedules including Masjid Al-Iman and user data. The new audit document requires per-record official source, field coverage, validity period and verification date before migration.
+
+Branch: `rp-97-unverified-iqamah-assistant-guard`  
+PR #6: https://github.com/gebbazz/Ummatisalah/pull/6
+
+Static JavaScript syntax parsing passed for all three inline scripts. Six regression tests are included; CI execution is pending at the time of this handover. Browser/device/live timetable and production testing remain outstanding.
+
+
+## RP-97 validation update
+
+RP-97 adds seven Node.js regression tests, including source assertions for Iqamah countdown/alerts, Rafiki Jumu'ah handling, and the downloadable service-worker version/cache policy. GitHub Actions first exposed an outdated RP-96 cache fixture: the test correctly observed RP-96 as a prior cache after the cache version was bumped. The fixture was corrected to expect removal of RP-96 and preservation of RP-97. Final run passed: https://github.com/gebbazz/Ummatisalah/actions/runs/47167189993.

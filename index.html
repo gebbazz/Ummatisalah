@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="UmmahSalah" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="theme-color" content="#064e3b" />
-  <meta name="app-version" content="2026.12.03-RP96" />
+  <meta name="app-version" content="2026.12.03-RP97" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/jpeg" href="./icon-512.jpg" />
   <link rel="apple-touch-icon" sizes="180x180" href="./icon-512.jpg" />
@@ -2563,7 +2563,7 @@
       const jMins = congregationVerified ? hhmmToMins(sched.jumuah) : null;
       document.getElementById('jumuah-khutbah-time').textContent = congregationVerified ? sched.jumuah : tr('scheduleUnverified');
       document.getElementById('jumuah-iqamah-time').textContent = congregationVerified
-        ? (sched.jumuahIqamah || minsToHHMM(jMins + 25))
+        ? (sched.jumuahIqamah || tr('scheduleUnverified'))
         : tr('scheduleUnverified');
 
       const prayerOrder = [
@@ -3109,6 +3109,9 @@
       }
 
       // Next Prayer OR Active Iqamah Window Detection
+      // OSM-discovered mosques have no verified congregation schedule. Do not
+      // trigger Iqamah countdowns, buzzers, reminders or widgets from placeholders.
+      const congregationVerified = mosque.scheduleVerified !== false;
       const arabicMap = { Fajr: 'الفجر', Dhuhr: 'الظهر', Asr: 'العصر', Maghrib: 'المغرب', Isha: 'العشاء' };
       const nowSecs = dk.hour * 3600 + dk.minute * 60 + dk.second;
       const order = ['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'];
@@ -3122,7 +3125,7 @@
       try {
         const [jy, jm, jd] = dk.iso.split('-').map(Number);
         const dow = new Date(Date.UTC(jy, jm - 1, jd, 12, 0, 0)).getUTCDay(); // 5 = Friday
-        if (dow === 5) {
+if (dow === 5 && congregationVerified) {
           const jKhutbahSecs = hhmmToMins(sched.jumuah) * 60;
           if (nowSecs >= jKhutbahSecs - 3600 && nowSecs < jKhutbahSecs) {
             if (window.__lastKahfPromptDate !== dk.iso) {
@@ -3134,7 +3137,7 @@
       } catch (e) {}
 
       // Check exact Iqamah arrival (short buzz + vibration once per prayer) & Adhan-to-Iqamah window
-      for (const k of order) {
+if (congregationVerified) for (const k of order) {
         const aSecs = sched.adhan[k] * 60;
         const iqSecs = sched.iqamah[k] * 60;
         if (nowSecs >= iqSecs && nowSecs < iqSecs + 2) {
@@ -3192,6 +3195,7 @@
         iqamahTotalSecs = 15 * 60;
       }
 
+      if (!congregationVerified) nextIqamahMins = null;
       const ch = String(Math.floor(diffSecs / 3600)).padStart(2, '0');
       const cm = String(Math.floor((diffSecs % 3600) / 60)).padStart(2, '0');
       const cs = String(diffSecs % 60).padStart(2, '0');
@@ -3209,7 +3213,8 @@
       document.getElementById('next-prayer-name').textContent = nextP;
       digitalEl.textContent = `${ch}:${cm}:${cs}`;
       document.getElementById('next-prayer-adhan').textContent = minsToHHMM(nextAdhanMins);
-      document.getElementById('next-prayer-iqamah').textContent = minsToHHMM(nextIqamahMins);
+      document.getElementById('next-prayer-iqamah').textContent = congregationVerified && Number.isFinite(nextIqamahMins)
+        ? minsToHHMM(nextIqamahMins) : tr('scheduleUnverified');
 
       // Update Analog Clock & Digital Readout Style per Layout + Iqamah Highlight
       const layout = state.layout || 'classic';
@@ -3358,7 +3363,8 @@
       if (wNext) wNext.textContent = isIqamahMode ? `${nextP} Iqamah` : nextP;
       if (wCd) wCd.textContent = `${ch}:${cm}:${cs}`;
       if (wAdhan) wAdhan.textContent = minsToHHMM(nextAdhanMins);
-      if (wIqamah) wIqamah.textContent = minsToHHMM(nextIqamahMins);
+      if (wIqamah) wIqamah.textContent = congregationVerified && Number.isFinite(nextIqamahMins)
+        ? minsToHHMM(nextIqamahMins) : tr('scheduleUnverified');
 
       const ramadanTargetUtc = Date.UTC(2027, 1, 7, 23, 0, 0); // 2027-02-08 00:00 CET (UTC+1)
       const ny1448Utc = Date.UTC(2026, 5, 15, 22, 0, 0); // 2026-06-16 00:00 CEST (UTC+2)
@@ -4728,7 +4734,7 @@
       }
     }
 
-    const APP_VERSION = '2026.12.03-RP96';
+    const APP_VERSION = '2026.12.03-RP97';
 
     function registerUniversalAutoUpdate() {
       try {
@@ -5317,7 +5323,7 @@
         triggerFileDownload('manifest.json', JSON.stringify(manifest, null, 2), 'application/manifest+json');
       });
       document.getElementById('dl-sw-btn').addEventListener('click', () => {
-        const sw = `const CACHE='ummahsalah-v96-20261203';\nconst CORE=['./','./index.html','./manifest.json','./version.json','./icon-512.jpg'];\nconst isAppShellCache=k=>/^ummahsalah-v\\d+-\\d{8}(?:-\\d{4})?$/.test(k);\nself.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(CACHE).then(c=>Promise.all(CORE.map(u=>c.add(new Request(u,{cache:'reload'})).catch(()=>{})))));});\nself.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE&&isAppShellCache(k)).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));});\nself.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;const u=new URL(e.request.url);if(u.origin!==self.location.origin)return;const core=e.request.mode==='navigate'||u.pathname==='/'||u.pathname.endsWith('/index.html')||u.pathname.endsWith('/manifest.json')||u.pathname.endsWith('/version.json')||u.pathname.endsWith('/icon-512.jpg');if(!core)return;e.respondWith(fetch(new Request(e.request.url,{cache:'no-store'})).then(r=>{if(r&&r.ok){const cl=r.clone();caches.open(CACHE).then(c=>c.put(e.request,cl));}return r;}).catch(()=>caches.match(e.request).then(m=>m||(e.request.mode==='navigate'?caches.match('./index.html'):new Response('',{status:503,statusText:'Offline'})))));});`;
+        const sw = `const CACHE='ummahsalah-v97-20261203';\nconst CORE=['./','./index.html','./manifest.json','./version.json','./icon-512.jpg'];\nconst isAppShellCache=k=>/^ummahsalah-v\\d+-\\d{8}(?:-\\d{4})?$/.test(k);\nself.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(CACHE).then(c=>Promise.all(CORE.map(u=>c.add(new Request(u,{cache:'reload'})).catch(()=>{})))));});\nself.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE&&isAppShellCache(k)).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));});\nself.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;const u=new URL(e.request.url);if(u.origin!==self.location.origin)return;const core=e.request.mode==='navigate'||u.pathname==='/'||u.pathname.endsWith('/index.html')||u.pathname.endsWith('/manifest.json')||u.pathname.endsWith('/version.json')||u.pathname.endsWith('/icon-512.jpg');if(!core)return;e.respondWith(fetch(new Request(e.request.url,{cache:'no-store'})).then(r=>{if(r&&r.ok){const cl=r.clone();caches.open(CACHE).then(c=>c.put(e.request,cl));}return r;}).catch(()=>caches.match(e.request).then(m=>m||(e.request.mode==='navigate'?caches.match('./index.html'):new Response('',{status:503,statusText:'Offline'})))));});`;
         triggerFileDownload('sw.js', sw, 'application/javascript');
       });
       const dlAllBtn = document.getElementById('dl-all-btn');
@@ -6176,11 +6182,13 @@
           if (scored.length === 1 || top.score >= (second ? second.score + 12 : 0) || wantsSwitch) {
             switchMosqueFromRafiki(top.mosque);
             const ts = getPrayerScheduleForDate(top.mosque, getDenmarkNowParts(top.mosque.tz || 'Europe/Copenhagen').iso);
+            const jumuahSummary = top.mosque.scheduleVerified === false
+              ? tr('scheduleUnverified') : "Jumu'ah: " + ts.jumuah;
             const msgs = {
               en: `With pleasure! I have switched the app to ${top.mosque.name} (${top.mosque.address}).
-Today: Fajr ${minsToHHMM(ts.adhan.Fajr)}, Dhuhr ${minsToHHMM(ts.adhan.Dhuhr)}, Asr ${minsToHHMM(ts.adhan.Asr)}, Maghrib ${minsToHHMM(ts.adhan.Maghrib)}, Isha ${minsToHHMM(ts.adhan.Isha)} | Jumu'ah ${ts.jumuah}.`,
+Today: Fajr ${minsToHHMM(ts.adhan.Fajr)}, Dhuhr ${minsToHHMM(ts.adhan.Dhuhr)}, Asr ${minsToHHMM(ts.adhan.Asr)}, Maghrib ${minsToHHMM(ts.adhan.Maghrib)}, Isha ${minsToHHMM(ts.adhan.Isha)} | ${jumuahSummary}.`,
               da: `Med glæde! Jeg har skiftet appen til ${top.mosque.name} (${top.mosque.address}).
-I dag: Fajr ${minsToHHMM(ts.adhan.Fajr)}, Dhuhr ${minsToHHMM(ts.adhan.Dhuhr)}, Asr ${minsToHHMM(ts.adhan.Asr)}, Maghrib ${minsToHHMM(ts.adhan.Maghrib)}, Isha ${minsToHHMM(ts.adhan.Isha)} | Jumu'ah ${ts.jumuah}.`,
+ I dag: Fajr ${minsToHHMM(ts.adhan.Fajr)}, Dhuhr ${minsToHHMM(ts.adhan.Dhuhr)}, Asr ${minsToHHMM(ts.adhan.Asr)}, Maghrib ${minsToHHMM(ts.adhan.Maghrib)}, Isha ${minsToHHMM(ts.adhan.Isha)} | ${jumuahSummary}.`,
               ar: `بكل سرور! تم تحويل التطبيق إلى ${top.mosque.name} (${top.mosque.address}).
 اليوم: الفجر ${minsToHHMM(ts.adhan.Fajr)}، الظهر ${minsToHHMM(ts.adhan.Dhuhr)}، العصر ${minsToHHMM(ts.adhan.Asr)}، المغرب ${minsToHHMM(ts.adhan.Maghrib)}، العشاء ${minsToHHMM(ts.adhan.Isha)}.`,
               tr: `Memnuniyetle! Uygulamayı ${top.mosque.name} (${top.mosque.address}) camisine geçirdim.
@@ -6235,16 +6243,20 @@ Maanta: Subax ${minsToHHMM(ts.adhan.Fajr)}, Duhur ${minsToHHMM(ts.adhan.Dhuhr)},
 
         if (isJumuahQ) {
           const targetM = scored[0]?.mosque || mosque;
+          if (targetM.scheduleVerified === false) {
+            return { text: `${targetM.name}: ${tr('scheduleUnverified')}.`, choices: [], askFeedback: true };
+          }
           const ts = getPrayerScheduleForDate(targetM, dk.iso);
-          const jIq = ts.jumuahIqamah || minsToHHMM(hhmmToMins(ts.jumuah) + 25);
+          const jIq = ts.jumuahIqamah || null;
+          const iqamahInfo = jIq || tr('scheduleUnverified');
           const msgs = {
-            en: `Certainly! Jumu'ah at ${targetM.name}: Khutbah begins at ${ts.jumuah} and Iqamah / Salah is at ${jIq}.`,
-            da: `Selvfølgelig! Jumu'ah i ${targetM.name}: Khutbah starter kl. ${ts.jumuah} og Iqamah / Bøn er kl. ${jIq}.`,
-            ar: `بكل سرور! صلاة الجمعة في ${targetM.name}: تبدأ الخطبة الساعة ${ts.jumuah} والإقامة الساعة ${jIq}.`,
-            tr: `Elbette! ${targetM.name} Cuma namazı: Hutbe ${ts.jumuah}, Kamet / Namaz ${jIq}.`,
-            ur: `جی ضرور! ${targetM.name} میں جمعہ: خطبہ ${ts.jumuah} بجے اور اقامت / نماز ${jIq} بجے ہے۔`,
-            sw: `Hakika! Ijumaa katika ${targetM.name}: Khutba saa ${ts.jumuah} na Iqamah / Swala saa ${jIq}.`,
-            so: `Hubaal! Jimcaha ${targetM.name}: Khudbaddu waa ${ts.jumuah}, Iqaamada / Salaadduna waa ${jIq}.`
+            en: `Jumu'ah at ${targetM.name}: Khutbah ${ts.jumuah}; Iqamah / Salah ${iqamahInfo}.`,
+            da: `Jumu'ah i ${targetM.name}: khutbah ${ts.jumuah}; iqamah / bøn ${iqamahInfo}.`,
+            ar: `صلاة الجمعة في ${targetM.name}: الخطبة ${ts.jumuah}؛ الإقامة / الصلاة ${iqamahInfo}.`,
+            tr: `${targetM.name} Cuma namazı: hutbe ${ts.jumuah}; kamet / namaz ${iqamahInfo}.`,
+            ur: `${targetM.name} میں جمعہ: خطبہ ${ts.jumuah}؛ اقامت / نماز ${iqamahInfo}۔`,
+            sw: `Ijumaa katika ${targetM.name}: khutba ${ts.jumuah}; iqamah / swala ${iqamahInfo}.`,
+            so: `Jimcaha ${targetM.name}: khudbadda ${ts.jumuah}; iqaamada / salaadda ${iqamahInfo}.`
           };
           return { text: msgs[lang] || msgs.en, choices: [], askFeedback: true };
         }
@@ -6264,7 +6276,9 @@ Maanta: Subax ${minsToHHMM(ts.adhan.Fajr)}, Duhur ${minsToHHMM(ts.adhan.Dhuhr)},
 
         const targetM = scored[0]?.mosque || mosque;
         const ts = getPrayerScheduleForDate(targetM, dk.iso);
-        const summary = `Fajr ${minsToHHMM(ts.adhan.Fajr)} (Iq ${minsToHHMM(ts.iqamah.Fajr)}), Dhuhr ${minsToHHMM(ts.adhan.Dhuhr)} (Iq ${minsToHHMM(ts.iqamah.Dhuhr)}), Asr ${minsToHHMM(ts.adhan.Asr)} (Iq ${minsToHHMM(ts.iqamah.Asr)}), Maghrib ${minsToHHMM(ts.adhan.Maghrib)} (Iq ${minsToHHMM(ts.iqamah.Maghrib)}), Isha ${minsToHHMM(ts.adhan.Isha)} (Iq ${minsToHHMM(ts.iqamah.Isha)})`;
+        const summary = targetM.scheduleVerified !== false
+          ? `Fajr ${minsToHHMM(ts.adhan.Fajr)} (Iq ${minsToHHMM(ts.iqamah.Fajr)}), Dhuhr ${minsToHHMM(ts.adhan.Dhuhr)} (Iq ${minsToHHMM(ts.iqamah.Dhuhr)}), Asr ${minsToHHMM(ts.adhan.Asr)} (Iq ${minsToHHMM(ts.iqamah.Asr)}), Maghrib ${minsToHHMM(ts.adhan.Maghrib)} (Iq ${minsToHHMM(ts.iqamah.Maghrib)}), Isha ${minsToHHMM(ts.adhan.Isha)} (Iq ${minsToHHMM(ts.iqamah.Isha)})`
+          : `Fajr ${minsToHHMM(ts.adhan.Fajr)}, Dhuhr ${minsToHHMM(ts.adhan.Dhuhr)}, Asr ${minsToHHMM(ts.adhan.Asr)}, Maghrib ${minsToHHMM(ts.adhan.Maghrib)}, Isha ${minsToHHMM(ts.adhan.Isha)} (${tr('scheduleUnverified')})`;
         const prefixes = {
           en: `Here are today's 24h prayer times for ${targetM.name} (${targetM.city}):
 ${summary}.

@@ -1,8 +1,8 @@
 # UmmahSalah — portable project continuation summary
 
 Checkpoint: 2026-12-03  
-Latest working branch: `rp-96-cache-preservation-runtime-fix`  
-App version: `2026.12.03-RP96`  
+Latest working branch: `rp-97-unverified-iqamah-assistant-guard`  
+App version: `2026.12.03-RP97`  
 Repository: https://github.com/gebbazz/Ummatisalah  
 Default branch: `main`  
 Production deployment: not performed or verified in this work session.
@@ -26,6 +26,7 @@ This document is the handover source for another ChatGPT account or agent. Read 
 | RP-94 | `rp-94-mosque-schedule-provenance` | [#3](https://github.com/gebbazz/Ummatisalah/pull/3) | RP-93 | Open, draft, unmerged |
 | RP-95 | `rp-95-unverified-iqamah-ui` | [#4](https://github.com/gebbazz/Ummatisalah/pull/4) | RP-94 | Open, draft, unmerged |
 | RP-96 | `rp-96-cache-preservation-runtime-fix` | [#5](https://github.com/gebbazz/Ummatisalah/pull/5) | RP-95 | Open, draft, unmerged |
+| RP-97 | `rp-97-unverified-iqamah-assistant-guard` | [#6](https://github.com/gebbazz/Ummatisalah/pull/6) | RP-96 | Open, draft, unmerged |
 
 Review dependency order: RP-92 → RP-93 → RP-94 → RP-95 → RP-96. PR #2 currently targets main despite being based on RP-92; PR #3 is based on RP-93; PR #4 is based on RP-94; PR #5 is based on RP-95. Retarget PRs as needed after earlier merges. Do not merge without approval.
 
@@ -35,6 +36,7 @@ Branch links:
 - https://github.com/gebbazz/Ummatisalah/tree/rp-94-mosque-schedule-provenance
 - https://github.com/gebbazz/Ummatisalah/tree/rp-95-unverified-iqamah-ui
 - https://github.com/gebbazz/Ummatisalah/tree/rp-96-cache-preservation-runtime-fix
+- https://github.com/gebbazz/Ummatisalah/tree/rp-97-unverified-iqamah-assistant-guard
 
 ## 3. Restore-point history
 
@@ -71,7 +73,22 @@ RP-96 validation:
 - GitHub Actions pull-request workflow completed successfully on the latest RP-96 commit: [run 47162855107](https://github.com/gebbazz/Ummatisalah/actions/runs/47162855107).
 - Live browser, physical-device, staging and production tests remain outstanding.
 
-## 4. Source-lineage finding
+## 4. RP-97 — unverified congregation schedule safeguards and provenance audit
+
+- Disables Iqamah arrival alerts, vibration and notifications for mosques explicitly marked unverified.
+- Skips Adhan-to-Iqamah countdown windows for unverified mosques; next-prayer countdown remains Adhan-based.
+- Shows localized unverified labels in the next-prayer Iqamah field and iOS widget.
+- Skips Friday Khutbah reminders for unverified mosque schedules.
+- Guards Rafiki Jumu'ah answers and mosque-switch summaries against unverified values.
+- Removes the invented Khutbah + 25-minute fallback for missing Jumu'ah Iqamah.
+- Adds two source regression tests; total suite is six tests.
+- Adds `docs/RP-97-SCHEDULE-PROVENANCE-AUDIT.md`.
+
+Critical provenance finding: the built-in `MOSQUES` array contains 147 static records and none has an explicit `scheduleVerified` flag. Missing flags are currently treated as verified. RP-97 does not change all records to unverified without a safe per-record review, because that could suppress official/authorized timetables and user data. The audit defines evidence required before migration. CI result pending. Browser/device/live timetable testing outstanding.
+
+PR #6: https://github.com/gebbazz/Ummatisalah/pull/6
+
+## 5. Source-lineage finding
 
 The older RP-91 handover describes a modular project with files such as `assets/js/app.js`, `auth-ui.js`, Quran controllers, provider adapters, a Supabase Edge Function and an npm test suite.
 
@@ -79,7 +96,7 @@ Recursive GitHub tree inspections of both `main` and the RP-95 branch show a mon
 
 **Conclusion:** the modular RP-91 package is not part of the current GitHub repository snapshot. Its separate location/source lineage remains unknown. The GitHub repository is the current working source of truth unless the user supplies the original RP-91 package for comparison. Do not import modules or assume tests from the absent architecture.
 
-## 5. Historical feature and requirement inventory — verify actual tree
+## 6. Historical feature and requirement inventory — verify actual tree
 
 Project history mentions:
 - Seven languages: English, Danish, Arabic, Turkish, Urdu, Swahili and Somali.
@@ -93,7 +110,7 @@ Project history mentions:
 
 Historical handover mentions do not prove every feature exists in the current GitHub branch. Verify the actual code.
 
-## 6. Non-negotiable rules
+## 7. Non-negotiable rules
 
 ### Prayer and mosque data
 - OSM is location metadata, not an authoritative prayer timetable.
@@ -122,7 +139,7 @@ Historical handover mentions do not prove every feature exists in the current Gi
 ### Release and deployment honesty
 Distinguish source/static-tested, mocked-provider-tested, live-provider-tested, staging-deployed, physical-device-tested and production-deployed. Syntax parsing is not browser testing. A draft PR is not a release. A ZIP is not deployment.
 
-## 7. Next priorities
+## 8. Next priorities
 
 1. The GitHub Actions regression workflow is green; next, browser-test prayer view after the declaration-order fix.
 2. Browser-test prayer view after the declaration-order fix.
@@ -135,7 +152,7 @@ Distinguish source/static-tested, mocked-provider-tested, live-provider-tested, 
 9. Review PR dependency sequencing; do not merge without user approval.
 10. At the next milestone, create the next RP, update versions/cache names, generate a ZIP and update both handover files.
 
-## 8. Required deliverables every milestone
+## 9. Required deliverables every milestone
 
 1. GitHub branch and source commits.
 2. Draft/review PR link.
@@ -144,6 +161,6 @@ Distinguish source/static-tested, mocked-provider-tested, live-provider-tested, 
 5. Updated portable project summary and master continuation prompt.
 6. Honest test results and outstanding limitations.
 
-## 9. Instruction to the next agent
+## 10. Instruction to the next agent
 
-Continue from `rp-96-cache-preservation-runtime-fix`. The current GitHub repository is monolithic; the separate modular RP-91 package has not been located. Focus next on PR checks and browser validation of prayer rendering, CacheStorage preservation and offline behavior. Preserve all features and data. Do not merge, deploy, invent schedules, expose secrets or claim live verification without evidence.
+Continue from `rp-97-unverified-iqamah-assistant-guard`. The current GitHub repository is monolithic; the separate modular RP-91 package has not been located. Focus next on PR checks and browser validation of prayer rendering, CacheStorage preservation and offline behavior. Preserve all features and data. Do not merge, deploy, invent schedules, expose secrets or claim live verification without evidence.
