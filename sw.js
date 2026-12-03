@@ -1,4 +1,4 @@
-const CACHE = 'ummahsalah-v96-20261203';
+const CACHE = 'ummahsalah-v97-20261203';
 const CORE = ['./', './index.html', './manifest.json', './version.json', './icon-512.jpg'];
 const isAppShellCache = (name) => /^ummahsalah-v\d+-\d{8}(?:-\d{4})?$/.test(name);
 
