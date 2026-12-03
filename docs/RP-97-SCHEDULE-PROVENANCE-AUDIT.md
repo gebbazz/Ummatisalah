@@ -46,7 +46,7 @@ Preserve the Masjid Al-Iman official schedule and any other independently confir
 ## Validation status
 
 - Inline JavaScript syntax parsing: passed (three inline scripts).
-- Regression tests: added; check the RP-97 GitHub Actions run for execution result.
+- Regression tests: seven passed in GitHub Actions: https://github.com/gebbazz/Ummatisalah/actions/runs/47167189993.
 - Static data audit: 147 built-in mosque records; 0 explicit verification flags in the static array.
 - Browser/device tests: not run; no browser automation tool is available in this session.
 - Live mosque timetable verification: not run.
