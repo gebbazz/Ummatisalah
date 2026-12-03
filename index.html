@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="UmmahSalah" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="theme-color" content="#064e3b" />
-  <meta name="app-version" content="2026.12.03-RP92" />
+  <meta name="app-version" content="2026.12.03-RP93" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/jpeg" href="./icon-512.jpg" />
   <link rel="apple-touch-icon" sizes="180x180" href="./icon-512.jpg" />
@@ -2495,7 +2495,12 @@
     }
 
     function getMosqueWebsiteUrl(mosque) {
-      if (mosque.website) return mosque.website;
+      if (mosque.website) {
+        try {
+          const parsed = new URL(mosque.website);
+          if (parsed.protocol === 'https:' || parsed.protocol === 'http:') return parsed.href;
+        } catch (e) { /* use a safe search link for malformed or unsafe URLs */ }
+      }
       return `https://www.google.com/search?q=${encodeURIComponent(mosque.name + ' ' + mosque.city + ' mosque')}`;
     }
 
@@ -2642,6 +2647,37 @@
         `${mosque.city} Day 1: Fajr (Suhoor ends) ${minsToHHMM(ramSched.adhan.Fajr)} · Maghrib (Iftar) ${minsToHHMM(ramSched.adhan.Maghrib)}`;
     }
 
+    function escapeHTML(value) {
+      return String(value ?? '').replace(/[&<>"']/g, char => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      })[char]);
+    }
+
+    function ensureMosqueCityFilterOption(mosque) {
+      const select = document.getElementById('mosque-city-filter');
+      if (!select || !mosque) return;
+      const country = getMosqueCountry(mosque);
+      let group = [...select.querySelectorAll('optgroup')].find(item => item.label === country);
+      if (!group) {
+        group = document.createElement('optgroup');
+        group.label = country;
+        select.appendChild(group);
+      }
+      const countryValue = 'COUNTRY:' + country;
+      if (![...group.options].some(option => option.value === countryValue)) {
+        const allOption = document.createElement('option');
+        allOption.value = countryValue;
+        allOption.textContent = 'All in ' + country;
+        group.prepend(allOption);
+      }
+      if (![...select.options].some(option => option.value === mosque.city)) {
+        const cityOption = document.createElement('option');
+        cityOption.value = mosque.city;
+        cityOption.textContent = mosque.city + ' (' + country + ')';
+        group.appendChild(cityOption);
+      }
+    }
+
     function getMosqueCountry(m) {
       if (!m.tz || m.tz === 'Europe/Copenhagen') return 'Denmark';
       const areaCountries = ['United Kingdom', 'Kenya', 'Tanzania', 'Uganda', 'Burundi', 'Rwanda', 'Saudi Arabia', 'France', 'Germany', 'Sweden', 'Norway', 'Turkey', 'Egypt', 'United States', 'Canada', 'Australia', 'Indonesia'];
@@ -2694,11 +2730,11 @@
         card.innerHTML = `
           <div>
             <div class="flex items-start justify-between gap-2">
-              <span class="px-2 py-0.5 rounded-md bg-stone-100 dark:bg-stone-800 text-[11px] font-semibold text-stone-700 dark:text-stone-300">${m.city} · ${m.area}</span>
-              <button data-fav="${m.id}" class="fav-btn text-sm px-1.5 py-0.5 rounded-md hover:bg-stone-100 dark:hover:bg-stone-800" title="Toggle favorite">${isFav ? '★' : '☆'}</button>
+              <span class="px-2 py-0.5 rounded-md bg-stone-100 dark:bg-stone-800 text-[11px] font-semibold text-stone-700 dark:text-stone-300">${escapeHTML(m.city)} · ${escapeHTML(m.area)}</span>
+              <button data-fav="${escapeHTML(m.id)}" class="fav-btn text-sm px-1.5 py-0.5 rounded-md hover:bg-stone-100 dark:hover:bg-stone-800" title="Toggle favorite">${isFav ? '★' : '☆'}</button>
             </div>
-            <h3 class="font-bold text-sm sm:text-base mt-2 text-stone-900 dark:text-white">${m.name}</h3>
-            <a href="${getGoogleMapsUrl(m)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-xs text-stone-500 dark:text-stone-400 hover:text-emerald-700 dark:hover:text-emerald-400 underline decoration-stone-300 dark:decoration-stone-700 underline-offset-2 mt-0.5 transition-colors" title="Open in Google Maps"><span>&#x1F4CD;</span><span>${m.address}</span><span>&#8599;</span></a>
+            <h3 class="font-bold text-sm sm:text-base mt-2 text-stone-900 dark:text-white">${escapeHTML(m.name)}</h3>
+            <a href="${escapeHTML(getGoogleMapsUrl(m))}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-xs text-stone-500 dark:text-stone-400 hover:text-emerald-700 dark:hover:text-emerald-400 underline decoration-stone-300 dark:decoration-stone-700 underline-offset-2 mt-0.5 transition-colors" title="Open in Google Maps"><span>&#x1F4CD;</span><span>${escapeHTML(m.address)}</span><span>&#8599;</span></a>
           </div>
           <div class="grid grid-cols-5 gap-1 text-center text-[11px] bg-stone-50 dark:bg-stone-800/60 p-2 rounded-xl tabular-nums">
             <div><div class="text-stone-400">Fajr</div><div class="font-bold">${minsToHHMM(sched.adhan.Fajr)}</div></div>
@@ -2708,10 +2744,10 @@
             <div><div class="text-stone-400">Isha</div><div class="font-bold">${minsToHHMM(sched.adhan.Isha)}</div></div>
           </div>
           <div class="flex items-center justify-between gap-2 pt-1">
-            <span class="text-xs text-stone-500 dark:text-stone-400">Jumu'ah: <strong class="text-stone-800 dark:text-stone-200">${sched.jumuah}</strong></span>
+            <span class="text-xs text-stone-500 dark:text-stone-400">Jumu'ah: <strong class="text-stone-800 dark:text-stone-200">${escapeHTML(sched.jumuah)}</strong></span>
             <div class="flex items-center gap-1.5">
-              <a href="${getMosqueWebsiteUrl(m)}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-amber-400/50 bg-amber-50 dark:bg-amber-950/30 hover:bg-amber-100 dark:hover:bg-amber-900/40 text-amber-800 dark:text-amber-300 transition-colors">${m.website ? tr('websiteLbl') + ' &#8599;' : tr('findSiteLbl') + ' &#8599;'}</a><a href="${getGoogleMapsUrl(m)}" target="_blank" rel="noopener noreferrer" class="px-2 py-1.5 rounded-lg text-xs font-semibold border border-stone-300 dark:border-stone-700 hover:bg-stone-100 dark:hover:bg-stone-800 text-stone-700 dark:text-stone-300 transition-colors" title="Directions in Google Maps">${tr('mapLbl')} &#8599;</a>
-              <button data-select-mosque="${m.id}" class="select-mosque-btn px-3 py-1.5 rounded-lg text-xs font-semibold ${isSel ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-300' : 'bg-emerald-700 hover:bg-emerald-800 text-white'} transition-colors">
+              <a href="${escapeHTML(getMosqueWebsiteUrl(m))}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-amber-400/50 bg-amber-50 dark:bg-amber-950/30 hover:bg-amber-100 dark:hover:bg-amber-900/40 text-amber-800 dark:text-amber-300 transition-colors">${m.website ? tr('websiteLbl') + ' &#8599;' : tr('findSiteLbl') + ' &#8599;'}</a><a href="${getGoogleMapsUrl(m)}" target="_blank" rel="noopener noreferrer" class="px-2 py-1.5 rounded-lg text-xs font-semibold border border-stone-300 dark:border-stone-700 hover:bg-stone-100 dark:hover:bg-stone-800 text-stone-700 dark:text-stone-300 transition-colors" title="Directions in Google Maps">${tr('mapLbl')} &#8599;</a>
+              <button data-select-mosque="${escapeHTML(m.id)}" class="select-mosque-btn px-3 py-1.5 rounded-lg text-xs font-semibold ${isSel ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-300' : 'bg-emerald-700 hover:bg-emerald-800 text-white'} transition-colors">
                 ${isSel ? tr('selectedLbl') : tr('viewTimesLbl')}
               </button>
             </div>
@@ -4688,7 +4724,7 @@
       }
     }
 
-    const APP_VERSION = '2026.12.03-RP92';
+    const APP_VERSION = '2026.12.03-RP93';
 
     function registerUniversalAutoUpdate() {
       try {
@@ -5277,7 +5313,7 @@
         triggerFileDownload('manifest.json', JSON.stringify(manifest, null, 2), 'application/manifest+json');
       });
       document.getElementById('dl-sw-btn').addEventListener('click', () => {
-        const sw = `const CACHE='ummahsalah-v92-20261203';\nconst CORE=['./','./index.html','./manifest.json','./version.json'];\nself.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(CACHE).then(c=>Promise.all(CORE.map(u=>c.add(new Request(u,{cache:'reload'})).catch(()=>{})))));});\nself.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));});\nself.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;const u=new URL(e.request.url);if(e.request.mode==='navigate'||u.pathname==='/'||u.pathname.endsWith('/index.html')||u.pathname.endsWith('/manifest.json')||u.pathname.endsWith('/version.json')){e.respondWith(fetch(new Request(e.request.url,{cache:'no-store'})).then(r=>{if(r&&r.ok){const cl=r.clone();caches.open(CACHE).then(c=>c.put(e.request,cl));}return r;}).catch(()=>caches.match(e.request).then(m=>m||caches.match('./index.html'))));return;}e.respondWith(fetch(e.request).then(r=>{if(r&&r.ok&&u.origin===location.origin){const cl=r.clone();caches.open(CACHE).then(c=>c.put(e.request,cl));}return r;}).catch(()=>caches.match(e.request)));});`;
+        const sw = `const CACHE='ummahsalah-v93-20261203';\nconst CORE=['./','./index.html','./manifest.json','./version.json'];\nself.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(CACHE).then(c=>Promise.all(CORE.map(u=>c.add(new Request(u,{cache:'reload'})).catch(()=>{})))));});\nself.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));});\nself.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;const u=new URL(e.request.url);if(e.request.mode==='navigate'||u.pathname==='/'||u.pathname.endsWith('/index.html')||u.pathname.endsWith('/manifest.json')||u.pathname.endsWith('/version.json')){e.respondWith(fetch(new Request(e.request.url,{cache:'no-store'})).then(r=>{if(r&&r.ok){const cl=r.clone();caches.open(CACHE).then(c=>c.put(e.request,cl));}return r;}).catch(()=>caches.match(e.request).then(m=>m||caches.match('./index.html'))));return;}e.respondWith(fetch(e.request).then(r=>{if(r&&r.ok&&u.origin===location.origin){const cl=r.clone();caches.open(CACHE).then(c=>c.put(e.request,cl));}return r;}).catch(()=>caches.match(e.request)));});`;
         triggerFileDownload('sw.js', sw, 'application/javascript');
       });
       const dlAllBtn = document.getElementById('dl-all-btn');
@@ -5541,13 +5577,30 @@
           const east = Math.min(180, Math.min(box.length === 4 ? box[3] : lon + 0.18, lon + 0.22));
           const bbox = [south, west, north, east].join(',');
           const overpassQuery = '[out:json][timeout:25];(nwr["amenity"="place_of_worship"]["religion"~"muslim|islam",i](' + bbox + ');nwr["building"="mosque"](' + bbox + '););out center tags;';
-          const overpassResponse = await fetch('https://overpass-api.de/api/interpreter', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8', Accept: 'application/json' },
-            body: 'data=' + encodeURIComponent(overpassQuery)
-          });
-          if (!overpassResponse.ok) throw new Error('The map-data service is busy. Please wait a moment and search again.');
-          const overpassData = await overpassResponse.json();
+          const overpassEndpoints = [
+            'https://overpass-api.de/api/interpreter',
+            'https://overpass.kumi.systems/api/interpreter',
+            'https://overpass.private.coffee/api/interpreter'
+          ];
+          let overpassData = null;
+          let lastOverpassError = null;
+          for (const endpoint of overpassEndpoints) {
+            try {
+              const response = await fetch(endpoint, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8', Accept: 'application/json' },
+                body: 'data=' + encodeURIComponent(overpassQuery),
+                signal: AbortSignal.timeout(30000)
+              });
+              if (!response.ok) throw new Error('Map-data service returned HTTP ' + response.status);
+              overpassData = await response.json();
+              break;
+            } catch (error) {
+              lastOverpassError = error;
+            }
+          }
+          if (!overpassData) throw new Error('Mosque map data is temporarily unavailable across the map servers. Please try again later.');
+          if (!Array.isArray(overpassData.elements)) throw new Error('The map-data service returned an unexpected response. Please try again.');
           const seen = new Set();
           const candidates = (overpassData.elements || []).map(element => {
             const tags = element.tags || {};
@@ -5607,6 +5660,7 @@
                   state.customMosques.push(mosque);
                 }
                 state.selectedMosqueId = mosque.id;
+                ensureMosqueCityFilterOption(mosque);
                 state.favorites = Array.isArray(state.favorites) ? state.favorites : [];
                 saveState();
                 if (typeof rebuildHeroDropdown === 'function') rebuildHeroDropdown();
