@@ -82,3 +82,22 @@ test('non-app-shell and cross-origin requests are not intercepted', () => {
   harness.handlers.fetch({ request: remoteAsset, respondWith() { intercepted = true; } });
   assert.equal(intercepted, false);
 });
+
+const appSource = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+
+test('unverified congregation schedules cannot trigger Iqamah alerts or windows', () => {
+  assert.match(appSource, /const congregationVerified = mosque\.scheduleVerified !== false;/);
+  assert.match(appSource, /if \(dow === 5 && congregationVerified\)/);
+  assert.match(appSource, /if \(congregationVerified\) for \(const k of order\)/);
+  assert.match(appSource, /if \(!congregationVerified\) nextIqamahMins = null;/);
+  assert.match(appSource, /next-prayer-iqamah[\s\S]{0,180}tr\('scheduleUnverified'\)/);
+  assert.match(appSource, /if \(wIqamah\)[\s\S]{0,180}tr\('scheduleUnverified'\)/);
+});
+
+test('Rafiki does not report unverified Jumuah or derived Iqamah times', () => {
+  assert.match(appSource, /if \(targetM\.scheduleVerified === false\) \{[\s\S]{0,180}tr\('scheduleUnverified'\)/);
+  assert.match(appSource, /const jIq = ts\.jumuahIqamah \|\| null;/);
+  assert.match(appSource, /const jumuahSummary = top\.mosque\.scheduleVerified === false/);
+  assert.match(appSource, /const summary = targetM\.scheduleVerified !== false[\s\S]{0,600}scheduleUnverified/);
+  assert.doesNotMatch(appSource, /ts\.jumuahIqamah \|\| minsToHHMM\(hhmmToMins\(ts\.jumuah\) \+ 25\)/);
+});
