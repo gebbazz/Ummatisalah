@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="UmmahSalah" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="theme-color" content="#064e3b" />
-  <meta name="app-version" content="2026.12.03-RP93" />
+  <meta name="app-version" content="2026.12.03-RP94" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/jpeg" href="./icon-512.jpg" />
   <link rel="apple-touch-icon" sizes="180x180" href="./icon-512.jpg" />
@@ -2744,7 +2744,7 @@
             <div><div class="text-stone-400">Isha</div><div class="font-bold">${minsToHHMM(sched.adhan.Isha)}</div></div>
           </div>
           <div class="flex items-center justify-between gap-2 pt-1">
-            <span class="text-xs text-stone-500 dark:text-stone-400">Jumu'ah: <strong class="text-stone-800 dark:text-stone-200">${escapeHTML(sched.jumuah)}</strong></span>
+            <span class="text-xs text-stone-500 dark:text-stone-400">${m.scheduleVerified === false ? 'Congregation schedule: Not verified' : "Jumu'ah: " + escapeHTML(sched.jumuah)}</span>
             <div class="flex items-center gap-1.5">
               <a href="${escapeHTML(getMosqueWebsiteUrl(m))}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-amber-400/50 bg-amber-50 dark:bg-amber-950/30 hover:bg-amber-100 dark:hover:bg-amber-900/40 text-amber-800 dark:text-amber-300 transition-colors">${m.website ? tr('websiteLbl') + ' &#8599;' : tr('findSiteLbl') + ' &#8599;'}</a><a href="${getGoogleMapsUrl(m)}" target="_blank" rel="noopener noreferrer" class="px-2 py-1.5 rounded-lg text-xs font-semibold border border-stone-300 dark:border-stone-700 hover:bg-stone-100 dark:hover:bg-stone-800 text-stone-700 dark:text-stone-300 transition-colors" title="Directions in Google Maps">${tr('mapLbl')} &#8599;</a>
               <button data-select-mosque="${escapeHTML(m.id)}" class="select-mosque-btn px-3 py-1.5 rounded-lg text-xs font-semibold ${isSel ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-300' : 'bg-emerald-700 hover:bg-emerald-800 text-white'} transition-colors">
@@ -4724,7 +4724,7 @@
       }
     }
 
-    const APP_VERSION = '2026.12.03-RP93';
+    const APP_VERSION = '2026.12.03-RP94';
 
     function registerUniversalAutoUpdate() {
       try {
@@ -5313,7 +5313,7 @@
         triggerFileDownload('manifest.json', JSON.stringify(manifest, null, 2), 'application/manifest+json');
       });
       document.getElementById('dl-sw-btn').addEventListener('click', () => {
-        const sw = `const CACHE='ummahsalah-v93-20261203';\nconst CORE=['./','./index.html','./manifest.json','./version.json'];\nself.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(CACHE).then(c=>Promise.all(CORE.map(u=>c.add(new Request(u,{cache:'reload'})).catch(()=>{})))));});\nself.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));});\nself.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;const u=new URL(e.request.url);if(e.request.mode==='navigate'||u.pathname==='/'||u.pathname.endsWith('/index.html')||u.pathname.endsWith('/manifest.json')||u.pathname.endsWith('/version.json')){e.respondWith(fetch(new Request(e.request.url,{cache:'no-store'})).then(r=>{if(r&&r.ok){const cl=r.clone();caches.open(CACHE).then(c=>c.put(e.request,cl));}return r;}).catch(()=>caches.match(e.request).then(m=>m||caches.match('./index.html'))));return;}e.respondWith(fetch(e.request).then(r=>{if(r&&r.ok&&u.origin===location.origin){const cl=r.clone();caches.open(CACHE).then(c=>c.put(e.request,cl));}return r;}).catch(()=>caches.match(e.request)));});`;
+        const sw = `const CACHE='ummahsalah-v94-20261203';\nconst CORE=['./','./index.html','./manifest.json','./version.json'];\nself.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(CACHE).then(c=>Promise.all(CORE.map(u=>c.add(new Request(u,{cache:'reload'})).catch(()=>{})))));});\nself.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));});\nself.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;const u=new URL(e.request.url);if(e.request.mode==='navigate'||u.pathname==='/'||u.pathname.endsWith('/index.html')||u.pathname.endsWith('/manifest.json')||u.pathname.endsWith('/version.json')){e.respondWith(fetch(new Request(e.request.url,{cache:'no-store'})).then(r=>{if(r&&r.ok){const cl=r.clone();caches.open(CACHE).then(c=>c.put(e.request,cl));}return r;}).catch(()=>caches.match(e.request).then(m=>m||caches.match('./index.html'))));return;}e.respondWith(fetch(e.request).then(r=>{if(r&&r.ok&&u.origin===location.origin){const cl=r.clone();caches.open(CACHE).then(c=>c.put(e.request,cl));}return r;}).catch(()=>caches.match(e.request)));});`;
         triggerFileDownload('sw.js', sw, 'application/javascript');
       });
       const dlAllBtn = document.getElementById('dl-all-btn');
@@ -5535,13 +5535,23 @@
       }
 
       async function lookupMosqueTimezone(lat, lng) {
+        if (!Number.isFinite(lat) || lat < -90 || lat > 90 || !Number.isFinite(lng) || lng < -180 || lng > 180) {
+          throw new Error('The mosque coordinates are outside valid geographic bounds.');
+        }
         const url = 'https://timeapi.io/api/timezone/coordinate?latitude=' + encodeURIComponent(lat) + '&longitude=' + encodeURIComponent(lng);
-        const response = await fetch(url, { headers: { Accept: 'application/json' } });
+        const response = await fetch(url, {
+          headers: { Accept: 'application/json' },
+          signal: AbortSignal.timeout(15000)
+        });
         if (!response.ok) throw new Error('Timezone lookup is temporarily unavailable.');
         const data = await response.json();
         const zone = data.timeZone || data.timezone || data.timeZoneId;
-        if (!zone || !String(zone).includes('/')) throw new Error('A reliable timezone could not be determined for this location.');
-        return String(zone);
+        if (!zone || typeof zone !== 'string' || !zone.includes('/')) {
+          throw new Error('A reliable timezone could not be determined for this location.');
+        }
+        try { new Intl.DateTimeFormat('en', { timeZone: zone }).format(new Date()); }
+        catch (e) { throw new Error('The timezone service returned an invalid timezone.'); }
+        return zone;
       }
 
       async function searchWorldwideMosques() {
@@ -5651,8 +5661,11 @@
                   id: candidate.id, name: candidate.name, city: candidate.city,
                   area: candidate.country || 'International', address: candidate.address,
                   lat: candidate.lat, lng: candidate.lng, tz: timezone,
-                  website: candidate.website || undefined, jumuah: '13:00',
-                  offsets: { Fajr: 15, Dhuhr: 15, Asr: 15, Maghrib: 5, Isha: 15 }
+                  website: candidate.website || undefined,
+                  // OpenStreetMap does not verify local Adhan/Iqamah or Jumu'ah schedules.
+                  // Never invent congregation times or offsets for a discovered mosque.
+                  scheduleVerified: false, jumuah: 'Not provided',
+                  offsets: { Fajr: 0, Dhuhr: 0, Asr: 0, Maghrib: 0, Isha: 0 }
                 };
                 if (!Array.isArray(state.customMosques)) state.customMosques = [];
                 if (!MOSQUES.some(existing => existing.id === mosque.id)) {
@@ -5662,13 +5675,16 @@
                 state.selectedMosqueId = mosque.id;
                 ensureMosqueCityFilterOption(mosque);
                 state.favorites = Array.isArray(state.favorites) ? state.favorites : [];
+                applyMosqueRegionalDefaults(mosque);
+                syncAladhanApi(true);
                 saveState();
                 if (typeof rebuildHeroDropdown === 'function') rebuildHeroDropdown();
                 renderMosques();
                 renderPrayersView();
-                setGlobalSearchStatus(mosque.name + ' was added. Timezone: ' + timezone + '. Prayer times are calculated locally.');
+                tick();
+                setGlobalSearchStatus(mosque.name + ' was added. Timezone: ' + timezone + '. Adhan times use the local calculation engine; Iqamah and Jumu’ah times are not verified and must be entered from the mosque’s own timetable.');
                 addBtn.textContent = 'Added';
-                showToast('Mosque Added', mosque.name + ' is now in your personal mosque list.');
+                showToast('Mosque Added', mosque.name + ' was saved. Its congregation schedule is unverified.');
               } catch (error) {
                 addBtn.disabled = false;
                 addBtn.textContent = 'Add';
