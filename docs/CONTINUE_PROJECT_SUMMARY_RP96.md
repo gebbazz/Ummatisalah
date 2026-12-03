@@ -68,7 +68,7 @@ RP-96 validation:
 - Static checks passed for declaration order, version consistency and cache policy.
 - Mock CacheStorage activation confirmed old UmmahSalah app-shell caches are removed while Quran audio, user-data and unrelated caches are preserved.
 - Node.js regression suite: **4 passed, 0 failed** (activation cache policy, offline navigation fallback, explicit 503 fallback, non-app-shell/cross-origin bypass).
-- GitHub Actions workflow has been added; inspect PR checks after GitHub completes the run.
+- GitHub Actions pull-request workflow completed successfully on the latest RP-96 commit: [run 47162855107](https://github.com/gebbazz/Ummatisalah/actions/runs/47162855107).
 - Live browser, physical-device, staging and production tests remain outstanding.
 
 ## 4. Source-lineage finding
@@ -124,7 +124,7 @@ Distinguish source/static-tested, mocked-provider-tested, live-provider-tested, 
 
 ## 7. Next priorities
 
-1. Inspect the new GitHub Actions result for PR #5 and ensure the test workflow is green.
+1. The GitHub Actions regression workflow is green; next, browser-test prayer view after the declaration-order fix.
 2. Browser-test prayer view after the declaration-order fix.
 3. Test service-worker activation with real browser CacheStorage containing old app-shell, Quran-audio and unrelated caches.
 4. Test offline navigation and the app-shell 503 fallback.
