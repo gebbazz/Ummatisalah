@@ -1,6 +1,6 @@
 const CACHE = 'ummahsalah-v96-20261203';
 const CORE = ['./', './index.html', './manifest.json', './version.json', './icon-512.jpg'];
-const isAppShellCache = (name) => /^ummahsalah-v\d+-\d{8}$/.test(name);
+const isAppShellCache = (name) => /^ummahsalah-v\d+-\d{8}(?:-\d{4})?$/.test(name);
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();
@@ -48,7 +48,9 @@ self.addEventListener('fetch', (event) => {
         return response;
       })
       .catch(() => caches.match(event.request).then((cached) =>
-        cached || (event.request.mode === 'navigate' ? caches.match('./index.html') : undefined)
+        cached || (event.request.mode === 'navigate'
+          ? caches.match('./index.html')
+          : new Response('', { status: 503, statusText: 'Offline' }))
       ))
   );
 });
