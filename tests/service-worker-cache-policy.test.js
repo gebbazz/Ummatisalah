@@ -99,5 +99,5 @@ test('Rafiki does not report unverified Jumuah or derived Iqamah times', () => {
   assert.match(appSource, /const jIq = ts\.jumuahIqamah \|\| null;/);
   assert.match(appSource, /const jumuahSummary = top\.mosque\.scheduleVerified === false/);
   assert.match(appSource, /const summary = targetM\.scheduleVerified !== false[\s\S]{0,600}scheduleUnverified/);
-  assert.doesNotMatch(appSource, /ts\.jumuahIqamah \|\| minsToHHMM\(hhmmToMins\(ts\.jumuah\) \+ 25\)/);
+  assert.doesNotMatch(appSource, /jumuahIqamah \|\| minsToHHMM\([^)]*\+ 25\)/);
 });
