@@ -1,4 +1,4 @@
-const CACHE = 'ummahsalah-v15-20261126-0705';
+const CACHE = 'ummahsalah-v92-20261203';
 const CORE = ['./', './index.html', './manifest.json', './version.json', './icon-512.jpg'];
 
 self.addEventListener('install', (e) => {

@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="UmmahSalah" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="theme-color" content="#064e3b" />
-  <meta name="app-version" content="2026.11.26-RP15" />
+  <meta name="app-version" content="2026.12.03-RP92" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/jpeg" href="./icon-512.jpg" />
   <link rel="apple-touch-icon" sizes="180x180" href="./icon-512.jpg" />
@@ -755,7 +755,7 @@
           <div class="space-y-2">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <p data-i18n="selMosqueLabel" class="text-[11px] uppercase tracking-wider text-emerald-200/80 font-semibold">Selected Mosque (Quick Dropdown)</p>
-              <button id="hero-change-mosque-btn" title="Open the full 67-mosque directory tab" class="text-xs px-2.5 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-white font-medium transition-colors">Browse All 94</button>
+              <button id="hero-change-mosque-btn" title="Open the full 67-mosque directory tab" class="text-xs px-2.5 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-white font-medium transition-colors">Browse All Mosques</button>
             </div>
             <div class="flex flex-col sm:flex-row gap-2">
               <select id="hero-mosque-dropdown" aria-label="Select a Mosque" class="flex-1 min-w-0 px-3.5 py-2.5 rounded-xl bg-white/15 hover:bg-white/20 text-white border border-amber-300/30 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-amber-400 cursor-pointer">
@@ -1096,6 +1096,20 @@
             </select>
           </div>
         </div>
+      </div>
+
+      <div class="bg-white dark:bg-stone-900 rounded-2xl border border-emerald-200 dark:border-emerald-900/60 p-4 shadow-sm space-y-3">
+        <div>
+          <h3 class="text-sm font-bold text-emerald-800 dark:text-emerald-300">Discover Mosques Worldwide</h3>
+          <p class="text-xs text-stone-500 dark:text-stone-400 mt-1">Search a city or area to find additional mosques mapped by OpenStreetMap. Results are checked before being added to your personal list.</p>
+        </div>
+        <div class="flex flex-col sm:flex-row gap-2">
+          <input id="mosque-global-search-input" type="text" maxlength="120" placeholder="Enter a city or area (e.g. Berlin, Nairobi, Toronto)" class="flex-1 min-w-0 px-3.5 py-2 rounded-xl border border-stone-300 dark:border-stone-700 bg-stone-50 dark:bg-stone-800 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+          <button id="mosque-global-search-btn" type="button" class="px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs sm:text-sm font-semibold transition-colors">Find Mosques</button>
+        </div>
+        <p id="mosque-global-search-status" role="status" aria-live="polite" class="text-xs text-stone-500 dark:text-stone-400">Online search uses OpenStreetMap data. Existing saved mosques remain available offline.</p>
+        <div id="mosque-global-search-results" class="grid grid-cols-1 md:grid-cols-2 gap-2"></div>
+        <p class="text-[10px] text-stone-400">Map data © OpenStreetMap contributors · Search requires an internet connection.</p>
       </div>
 
       <!-- Add Any Global Mosque / Custom Coordinates -->
@@ -2638,6 +2652,18 @@
     }
 
     function renderMosques() {
+      const citySelect = document.getElementById('mosque-city-filter');
+      const heading = document.querySelector('#view-mosques h2');
+      if (heading && citySelect) {
+        const value = citySelect.value;
+        const selectedOption = citySelect.options[citySelect.selectedIndex];
+        heading.textContent = value === 'ALL_WORLD' ? 'Mosques Worldwide'
+          : value === 'ALL_DENMARK' ? 'Mosques Across Denmark'
+          : value.startsWith('COUNTRY:') ? 'Mosques in ' + value.slice(8)
+          : 'Mosques in ' + (selectedOption?.textContent || value);
+      }
+      const navMosques = document.querySelector('button[data-tab="mosques"]');
+      if (navMosques) navMosques.textContent = 'Mosques (' + MOSQUES.length + ')';
       const query = document.getElementById('mosque-search-input').value.trim().toLowerCase();
       const city = document.getElementById('mosque-city-filter').value;
       const dk = getDenmarkNowParts();
@@ -3473,7 +3499,7 @@
         playAdhan: 'Play Adhan', stopAdhan: 'Stop Adhan', habitTrackerTitle: 'Daily Prayer Habit Tracker', qadaTrackerTitle: 'Qada (Missed Prayer) Tracker', quranReaderTitle: 'Quran Reader & Audio Recitation', adhkarTitle: 'Daily Adhkar & Tasbih Counter', loadSurah: 'Load Surah', resetBtn: 'Reset',
         iosAndroid: 'iOS / Android', playAdhan: 'Play Adhan', autoLocate: '📍 Auto-Locate', previewIqamah: 'Preview Iqamah', calibrate: 'Calibrate',
         navPrayers: 'Prayer Times', navHabits: 'Quran & Habits', navMosques: 'Mosques (94)', navRamadan: 'Ramadan', navCalendar: 'Calendar', navAlerts: 'Alerts', navHabits: 'Quran & Habits',
-        testAlert: 'Test Alert', selMosqueLabel: 'Selected Mosque (Quick Dropdown)', browseAll: 'Browse All 94',
+        testAlert: 'Test Alert', selMosqueLabel: 'Selected Mosque (Quick Dropdown)', browseAll: 'Browse All Mosques',
         nextAdhan: 'Next Adhan', iqamahSoon: 'Iqamah Soon', nextPrayer: 'Next Prayer', iqamahIn: 'Iqamah In',
         adhan: 'Adhan', iqamah: 'Iqamah', ramadanCdTitle: 'Ramadan 1448 AH Countdown', ramadanExpected: 'Expected: Monday, Feb 8, 2027',
         details: 'Details', days: 'Days', hours: 'Hours', mins: 'Mins', secs: 'Secs',
@@ -4662,7 +4688,7 @@
       }
     }
 
-    const APP_VERSION = '2026.11.26-RP15';
+    const APP_VERSION = '2026.12.03-RP92';
 
     function registerUniversalAutoUpdate() {
       try {
@@ -5251,7 +5277,7 @@
         triggerFileDownload('manifest.json', JSON.stringify(manifest, null, 2), 'application/manifest+json');
       });
       document.getElementById('dl-sw-btn').addEventListener('click', () => {
-        const sw = `const CACHE='ummahsalah-v15-20261126-0705';\nconst CORE=['./','./index.html','./manifest.json','./version.json'];\nself.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(CACHE).then(c=>Promise.all(CORE.map(u=>c.add(new Request(u,{cache:'reload'})).catch(()=>{})))));});\nself.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));});\nself.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;const u=new URL(e.request.url);if(e.request.mode==='navigate'||u.pathname==='/'||u.pathname.endsWith('/index.html')||u.pathname.endsWith('/manifest.json')||u.pathname.endsWith('/version.json')){e.respondWith(fetch(new Request(e.request.url,{cache:'no-store'})).then(r=>{if(r&&r.ok){const cl=r.clone();caches.open(CACHE).then(c=>c.put(e.request,cl));}return r;}).catch(()=>caches.match(e.request).then(m=>m||caches.match('./index.html'))));return;}e.respondWith(fetch(e.request).then(r=>{if(r&&r.ok&&u.origin===location.origin){const cl=r.clone();caches.open(CACHE).then(c=>c.put(e.request,cl));}return r;}).catch(()=>caches.match(e.request)));});`;
+        const sw = `const CACHE='ummahsalah-v92-20261203';\nconst CORE=['./','./index.html','./manifest.json','./version.json'];\nself.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(CACHE).then(c=>Promise.all(CORE.map(u=>c.add(new Request(u,{cache:'reload'})).catch(()=>{})))));});\nself.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));});\nself.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;const u=new URL(e.request.url);if(e.request.mode==='navigate'||u.pathname==='/'||u.pathname.endsWith('/index.html')||u.pathname.endsWith('/manifest.json')||u.pathname.endsWith('/version.json')){e.respondWith(fetch(new Request(e.request.url,{cache:'no-store'})).then(r=>{if(r&&r.ok){const cl=r.clone();caches.open(CACHE).then(c=>c.put(e.request,cl));}return r;}).catch(()=>caches.match(e.request).then(m=>m||caches.match('./index.html'))));return;}e.respondWith(fetch(e.request).then(r=>{if(r&&r.ok&&u.origin===location.origin){const cl=r.clone();caches.open(CACHE).then(c=>c.put(e.request,cl));}return r;}).catch(()=>caches.match(e.request)));});`;
         triggerFileDownload('sw.js', sw, 'application/javascript');
       });
       const dlAllBtn = document.getElementById('dl-all-btn');
@@ -5457,6 +5483,160 @@
         modal.classList.remove('flex');
         renderPrayersView();
         showToast('Iqamah Saved', `Updated congregation schedule for ${m.name}.`);
+      });
+
+      // OpenStreetMap worldwide mosque discovery (explicit, online-only search)
+      const globalSearchInput = document.getElementById('mosque-global-search-input');
+      const globalSearchBtn = document.getElementById('mosque-global-search-btn');
+      const globalSearchStatus = document.getElementById('mosque-global-search-status');
+      const globalSearchResults = document.getElementById('mosque-global-search-results');
+      let globalSearchBusy = false;
+
+      function setGlobalSearchStatus(message, isError = false) {
+        if (!globalSearchStatus) return;
+        globalSearchStatus.textContent = message;
+        globalSearchStatus.className = 'text-xs ' + (isError ? 'text-rose-600 dark:text-rose-400' : 'text-stone-500 dark:text-stone-400');
+      }
+
+      async function lookupMosqueTimezone(lat, lng) {
+        const url = 'https://timeapi.io/api/timezone/coordinate?latitude=' + encodeURIComponent(lat) + '&longitude=' + encodeURIComponent(lng);
+        const response = await fetch(url, { headers: { Accept: 'application/json' } });
+        if (!response.ok) throw new Error('Timezone lookup is temporarily unavailable.');
+        const data = await response.json();
+        const zone = data.timeZone || data.timezone || data.timeZoneId;
+        if (!zone || !String(zone).includes('/')) throw new Error('A reliable timezone could not be determined for this location.');
+        return String(zone);
+      }
+
+      async function searchWorldwideMosques() {
+        const placeQuery = (globalSearchInput?.value || '').trim();
+        if (placeQuery.length < 2) {
+          setGlobalSearchStatus('Enter a city or area name with at least 2 characters.', true);
+          return;
+        }
+        if (globalSearchBusy) return;
+        globalSearchBusy = true;
+        globalSearchBtn.disabled = true;
+        globalSearchBtn.textContent = 'Searching…';
+        globalSearchResults.replaceChildren();
+        setGlobalSearchStatus('Finding the location and searching OpenStreetMap…');
+
+        try {
+          const geoUrl = 'https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=1&q=' + encodeURIComponent(placeQuery);
+          const geoResponse = await fetch(geoUrl, { headers: { Accept: 'application/json' } });
+          if (!geoResponse.ok) throw new Error('Location search is temporarily unavailable. Please try again later.');
+          const geocoded = await geoResponse.json();
+          if (!Array.isArray(geocoded) || !geocoded.length) throw new Error('We could not find that city or area. Try a nearby larger city.');
+          const place = geocoded[0];
+          const lat = Number(place.lat), lon = Number(place.lon);
+          if (!Number.isFinite(lat) || !Number.isFinite(lon)) throw new Error('The location returned no usable coordinates.');
+
+          const address = place.address || {};
+          const cityName = address.city || address.town || address.village || address.municipality || address.county || place.name || placeQuery;
+          const countryName = address.country || '';
+          const box = Array.isArray(place.boundingbox) ? place.boundingbox.map(Number) : [];
+          const south = Math.max(-90, Math.max(box.length === 4 ? box[0] : lat - 0.12, lat - 0.18));
+          const north = Math.min(90, Math.min(box.length === 4 ? box[1] : lat + 0.12, lat + 0.18));
+          const west = Math.max(-180, Math.max(box.length === 4 ? box[2] : lon - 0.18, lon - 0.22));
+          const east = Math.min(180, Math.min(box.length === 4 ? box[3] : lon + 0.18, lon + 0.22));
+          const bbox = [south, west, north, east].join(',');
+          const overpassQuery = '[out:json][timeout:25];(nwr["amenity"="place_of_worship"]["religion"~"muslim|islam",i](' + bbox + ');nwr["building"="mosque"](' + bbox + '););out center tags;';
+          const overpassResponse = await fetch('https://overpass-api.de/api/interpreter', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8', Accept: 'application/json' },
+            body: 'data=' + encodeURIComponent(overpassQuery)
+          });
+          if (!overpassResponse.ok) throw new Error('The map-data service is busy. Please wait a moment and search again.');
+          const overpassData = await overpassResponse.json();
+          const seen = new Set();
+          const candidates = (overpassData.elements || []).map(element => {
+            const tags = element.tags || {};
+            const mLat = Number(element.lat ?? element.center?.lat);
+            const mLng = Number(element.lon ?? element.center?.lon);
+            if (!Number.isFinite(mLat) || !Number.isFinite(mLng)) return null;
+            const key = element.type + '/' + element.id;
+            if (seen.has(key)) return null;
+            seen.add(key);
+            const name = tags.name || tags['name:en'] || tags['name:ar'] || 'Unnamed mosque';
+            const street = [tags['addr:street'], tags['addr:housenumber']].filter(Boolean).join(' ');
+            const locality = tags['addr:city'] || cityName;
+            const addressText = [street, tags['addr:postcode'], locality, countryName].filter(Boolean).join(', ') || place.display_name;
+            return { id: 'osm-' + key.replace('/', '-'), name, city: locality, country: countryName, address: addressText, lat: mLat, lng: mLng, website: tags.website || tags['contact:website'] || '', source: 'OpenStreetMap' };
+          }).filter(Boolean).slice(0, 40);
+
+          if (!candidates.length) {
+            setGlobalSearchStatus('No mapped mosques were found in this area. Try a wider city or nearby region.');
+            return;
+          }
+          window.__ummahsalahOsmCandidates = candidates;
+          candidates.forEach((candidate, index) => {
+            const card = document.createElement('div');
+            card.className = 'rounded-xl border border-stone-200 dark:border-stone-700 bg-stone-50 dark:bg-stone-800/60 p-3 flex items-start justify-between gap-3';
+            const info = document.createElement('div');
+            info.className = 'min-w-0';
+            const title = document.createElement('p');
+            title.className = 'text-xs font-bold text-stone-900 dark:text-white';
+            title.textContent = candidate.name;
+            const detail = document.createElement('p');
+            detail.className = 'text-[11px] text-stone-500 dark:text-stone-400 mt-1';
+            detail.textContent = candidate.address;
+            const coords = document.createElement('p');
+            coords.className = 'text-[10px] text-stone-400 mt-1';
+            coords.textContent = candidate.lat.toFixed(5) + ', ' + candidate.lng.toFixed(5) + ' · OpenStreetMap';
+            info.append(title, detail, coords);
+            const addBtn = document.createElement('button');
+            addBtn.type = 'button';
+            addBtn.className = 'shrink-0 px-2.5 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-[10px] font-bold';
+            addBtn.textContent = 'Add';
+            addBtn.addEventListener('click', async () => {
+              if (addBtn.disabled) return;
+              addBtn.disabled = true;
+              addBtn.textContent = 'Checking…';
+              try {
+                const timezone = await lookupMosqueTimezone(candidate.lat, candidate.lng);
+                const mosque = {
+                  id: candidate.id, name: candidate.name, city: candidate.city,
+                  area: candidate.country || 'International', address: candidate.address,
+                  lat: candidate.lat, lng: candidate.lng, tz: timezone,
+                  website: candidate.website || undefined, jumuah: '13:00',
+                  offsets: { Fajr: 15, Dhuhr: 15, Asr: 15, Maghrib: 5, Isha: 15 }
+                };
+                if (!Array.isArray(state.customMosques)) state.customMosques = [];
+                if (!MOSQUES.some(existing => existing.id === mosque.id)) {
+                  MOSQUES.unshift(mosque);
+                  state.customMosques.push(mosque);
+                }
+                state.selectedMosqueId = mosque.id;
+                state.favorites = Array.isArray(state.favorites) ? state.favorites : [];
+                saveState();
+                if (typeof rebuildHeroDropdown === 'function') rebuildHeroDropdown();
+                renderMosques();
+                renderPrayersView();
+                setGlobalSearchStatus(mosque.name + ' was added. Timezone: ' + timezone + '. Prayer times are calculated locally.');
+                addBtn.textContent = 'Added';
+                showToast('Mosque Added', mosque.name + ' is now in your personal mosque list.');
+              } catch (error) {
+                addBtn.disabled = false;
+                addBtn.textContent = 'Add';
+                setGlobalSearchStatus(error.message || 'Could not add this mosque because its timezone was not verified.', true);
+              }
+            });
+            card.append(info, addBtn);
+            globalSearchResults.appendChild(card);
+          });
+          setGlobalSearchStatus(candidates.length + ' mapped mosque locations found near ' + cityName + (countryName ? ', ' + countryName : '') + '. Check each result before adding it.');
+        } catch (error) {
+          setGlobalSearchStatus(error.message || 'Mosque discovery failed. Please try again.', true);
+        } finally {
+          globalSearchBusy = false;
+          globalSearchBtn.disabled = false;
+          globalSearchBtn.textContent = 'Find Mosques';
+        }
+      }
+
+      if (globalSearchBtn) globalSearchBtn.addEventListener('click', searchWorldwideMosques);
+      if (globalSearchInput) globalSearchInput.addEventListener('keydown', event => {
+        if (event.key === 'Enter') { event.preventDefault(); searchWorldwideMosques(); }
       });
 
       // Mosque filters
