@@ -1,0 +1,57 @@
+UMMAHSALAH — MASTER CONTINUATION PROMPT (AFTER RP-97)
+
+Repository: https://github.com/gebbazz/Ummatisalah
+Latest branch: rp-97-unverified-iqamah-assistant-guard
+Version: 2026.12.03-RP97
+PR #1 RP-92: https://github.com/gebbazz/Ummatisalah/pull/1 (draft, unmerged)
+PR #2 RP-93: https://github.com/gebbazz/Ummatisalah/pull/2 (draft, unmerged)
+PR #3 RP-94: https://github.com/gebbazz/Ummatisalah/pull/3 (draft, unmerged)
+PR #4 RP-95: https://github.com/gebbazz/Ummatisalah/pull/4 (draft, unmerged)
+PR #5 RP-96: https://github.com/gebbazz/Ummatisalah/pull/5 (draft, unmerged; based on RP-95)
+PR #6 RP-97: https://github.com/gebbazz/Ummatisalah/pull/6 (draft, unmerged; based on RP-96)
+PR #6 RP-97: https://github.com/gebbazz/Ummatisalah/pull/6 (draft, unmerged; based on RP-96)
+Production deployment: not performed or verified.
+
+SOURCE OF TRUTH
+The GitHub repository is currently a monolithic static app: index.html, sw.js, manifest.json, version.json, README.txt, _headers, icon and GitHub Pages workflow. Recursive trees on main and RP-95 contain no assets/js directory, Supabase backend or npm test suite. An older RP-91 handover described a modular architecture, but that package has not been located. Do not mix the architectures. If the user later provides RP-91 source, compare it before porting code. For now, continue from the latest GitHub RP-96 branch.
+
+USER'S STANDING INSTRUCTIONS
+- Continue outstanding work without waiting for “continue” after every small task.
+- Work directly on GitHub with branches, commits and PRs.
+- Generate RP ZIPs here at every milestone.
+- Maintain chronological prompt history, portable project summary and master continuation prompt.
+- Preserve existing UI, functionality, user data, Quran text/audio, mosque schedules, offline behavior, security and accessibility.
+- Do not restart or redesign.
+- Do not merge PRs or deploy without explicit approval.
+- Batch work and avoid unnecessary questions.
+
+RESTORE POINTS
+RP-92: worldwide OSM mosque discovery.
+RP-93: escaped external OSM content, validated HTTP(S) links, Overpass fallbacks/timeouts, dynamic filters.
+RP-94: no invented Jumu'ah/Iqamah defaults; discovered mosque congregation schedule unverified; coordinate/IANA timezone validation and regional refresh.
+RP-95: localized unverified-schedule messaging in seven languages; suppresses unverified Iqamah/Jumu'ah values in prayer cards, Jumu'ah panel and weekly timetable.
+RP-96: fixes temporal-dead-zone error in prayer rendering; limits SW cleanup to previous UmmahSalah app-shell caches; preserves Quran audio/user caches; removes broad CacheStorage deletion from version updates; fixes generated SW and stale RP-15 metadata; adds four Node.js service-worker regression tests and a pull-request CI workflow.
+RP-97: stops unverified congregation schedules from triggering Iqamah alerts/countdowns or being reported by Rafiki; removes fabricated Khutbah+25m Jumu'ah Iqamah fallback; adds three source regression tests (seven tests total) and a 147-record schedule-provenance audit.
+RP-97: stops unverified congregation schedules from triggering Iqamah alerts/countdowns or being reported by Rafiki; removes fabricated Khutbah+25m Jumu'ah Iqamah fallback; adds two source regression tests and a 147-record schedule-provenance audit.
+
+RP-96 VALIDATION
+All three inline JS blocks and standalone SW parse. Static checks passed. Mocked CacheStorage activation verified old UmmahSalah app-shell caches are removed while Quran audio, user-data and unrelated caches remain. Node.js test suite: 4 passed, 0 failed. GitHub Actions pull-request regression workflow completed successfully on the latest RP-96 commit: https://github.com/gebbazz/Ummatisalah/actions/runs/47162855107. Real browser/device/live API/staging/production checks remain outstanding.
+
+NON-NEGOTIABLE DATA/SECURITY
+Never invent prayer or congregation times. OSM is location data, not official prayer timetable data. Preserve Masjid al-Iman and authorized schedules. Never expose API secrets. Do not scrape private dashboards. Never rewrite Quran text or bypass validation. Preserve bookmarks, progress and audio caches. Do not clear browser storage. Cache cleanup must only delete clearly identified old UmmahSalah app-shell caches.
+
+RELEASE HONESTY
+Distinguish source/static, mocked, live-provider, staging, device and production verification. Syntax checks are not browser tests. Draft PRs are not releases. A patch-only ZIP is not a full project archive.
+
+NEXT TASKS
+1. Browser-test prayer view after declaration-order fix.
+2. Test actual browser CacheStorage preservation and offline navigation.
+3. Extend regression coverage to generated service-worker output and prayer-view provenance.
+4. Test mosque discovery in Copenhagen, London, Berlin, Nairobi, Italy and unmatched locations; distinguish live results from fixtures.
+5. Test selected mosque persistence, timezone/prayer calculations and PWA updates.
+6. Review PR chain RP-92 → RP-93 → RP-94 → RP-95 → RP-96. Do not merge unless explicitly approved.
+
+EVERY MILESTONE
+Commit on GitHub, open/update PR, run tests, create downloadable RP ZIP, update chronological prompt history, project summary and this master prompt, and report exact validation limits.
+
+Read docs/UMMAHSALAH_PROMPT_CHRONOLOGY.md, docs/CONTINUE_PROJECT_SUMMARY_RP97.md and docs/MASTER_CONTINUATION_PROMPT_RP97.txt before editing. Review docs/RP-97-SCHEDULE-PROVENANCE-AUDIT.md before modifying built-in mosque schedule flags. Review docs/RP-97-SCHEDULE-PROVENANCE-AUDIT.md before modifying built-in mosque schedule flags.
