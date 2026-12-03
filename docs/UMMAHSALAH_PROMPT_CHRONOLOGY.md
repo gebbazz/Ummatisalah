@@ -249,4 +249,4 @@ Static JavaScript syntax parsing passed for all three inline scripts. Six regres
 
 ## RP-97 validation update
 
-RP-97 adds seven Node.js regression tests, including source assertions for Iqamah countdown/alerts, Rafiki Jumu'ah handling, and the downloadable service-worker version/cache policy. GitHub Actions run: https://github.com/gebbazz/Ummatisalah/actions/runs/47166797709 (queued at last check).
+RP-97 adds seven Node.js regression tests, including source assertions for Iqamah countdown/alerts, Rafiki Jumu'ah handling, and the downloadable service-worker version/cache policy. GitHub Actions first exposed an outdated RP-96 cache fixture: the test correctly observed RP-96 as a prior cache after the cache version was bumped. The fixture was corrected to expect removal of RP-96 and preservation of RP-97. Final run passed: https://github.com/gebbazz/Ummatisalah/actions/runs/47167189993.
