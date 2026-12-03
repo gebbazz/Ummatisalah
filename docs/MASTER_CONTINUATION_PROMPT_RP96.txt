@@ -28,10 +28,10 @@ RP-92: worldwide OSM mosque discovery.
 RP-93: escaped external OSM content, validated HTTP(S) links, Overpass fallbacks/timeouts, dynamic filters.
 RP-94: no invented Jumu'ah/Iqamah defaults; discovered mosque congregation schedule unverified; coordinate/IANA timezone validation and regional refresh.
 RP-95: localized unverified-schedule messaging in seven languages; suppresses unverified Iqamah/Jumu'ah values in prayer cards, Jumu'ah panel and weekly timetable.
-RP-96: fixes temporal-dead-zone error in prayer rendering; limits SW cleanup to previous UmmahSalah app-shell caches; preserves Quran audio/user caches; removes broad CacheStorage deletion from version updates; fixes generated SW and stale RP-15 metadata.
+RP-96: fixes temporal-dead-zone error in prayer rendering; limits SW cleanup to previous UmmahSalah app-shell caches; preserves Quran audio/user caches; removes broad CacheStorage deletion from version updates; fixes generated SW and stale RP-15 metadata; adds four Node.js service-worker regression tests and a pull-request CI workflow.
 
 RP-96 VALIDATION
-All three inline JS blocks and standalone SW parse. Static checks passed. Mocked CacheStorage activation verified old UmmahSalah app-shell caches are removed while Quran audio, user-data and unrelated caches remain. Real browser/device/live API/staging/production checks remain outstanding.
+All three inline JS blocks and standalone SW parse. Static checks passed. Mocked CacheStorage activation verified old UmmahSalah app-shell caches are removed while Quran audio, user-data and unrelated caches remain. Node.js test suite: 4 passed, 0 failed. GitHub Actions has been configured to run it for pull requests; check PR #5 for the result. Real browser/device/live API/staging/production checks remain outstanding.
 
 NON-NEGOTIABLE DATA/SECURITY
 Never invent prayer or congregation times. OSM is location data, not official prayer timetable data. Preserve Masjid al-Iman and authorized schedules. Never expose API secrets. Do not scrape private dashboards. Never rewrite Quran text or bypass validation. Preserve bookmarks, progress and audio caches. Do not clear browser storage. Cache cleanup must only delete clearly identified old UmmahSalah app-shell caches.
@@ -40,10 +40,10 @@ RELEASE HONESTY
 Distinguish source/static, mocked, live-provider, staging, device and production verification. Syntax checks are not browser tests. Draft PRs are not releases. A patch-only ZIP is not a full project archive.
 
 NEXT TASKS
-1. Browser-test prayer view after the declaration-order fix.
-2. Test real browser CacheStorage preservation for Quran audio and unrelated caches.
-3. Test offline navigation and 503 fallback.
-4. Add a minimal repeatable test harness; no package/npm test suite currently exists in this repository.
+1. Inspect GitHub Actions result for PR #5.
+2. Browser-test prayer view after declaration-order fix.
+3. Test actual browser CacheStorage preservation and offline navigation.
+4. Extend regression coverage to generated service-worker output and prayer-view provenance.
 5. Test mosque discovery in Copenhagen, London, Berlin, Nairobi, Italy and unmatched locations; distinguish live results from fixtures.
 6. Test selected mosque persistence, timezone/prayer calculations and PWA updates.
 7. Review PR chain RP-92 → RP-93 → RP-94 → RP-95 → RP-96. Do not merge unless explicitly approved.
