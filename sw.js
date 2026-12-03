@@ -1,46 +1,54 @@
-const CACHE = 'ummahsalah-v95-20261203';
+const CACHE = 'ummahsalah-v96-20261203';
 const CORE = ['./', './index.html', './manifest.json', './version.json', './icon-512.jpg'];
+const isAppShellCache = (name) => /^ummahsalah-v\d+-\d{8}$/.test(name);
 
-self.addEventListener('install', (e) => {
+self.addEventListener('install', (event) => {
   self.skipWaiting();
-  e.waitUntil(
-    caches.open(CACHE).then((c) =>
-      Promise.all(CORE.map((u) => c.add(new Request(u, { cache: 'reload' })).catch(() => {})))
+  event.waitUntil(
+    caches.open(CACHE).then((cache) =>
+      Promise.all(CORE.map((url) => cache.add(new Request(url, { cache: 'reload' })).catch(() => {})))
     )
   );
 });
 
-self.addEventListener('activate', (e) => {
-  e.waitUntil(
+self.addEventListener('activate', (event) => {
+  event.waitUntil(
     caches.keys()
-      .then((ks) => Promise.all(ks.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
+      .then((names) => Promise.all(
+        names
+          .filter((name) => name !== CACHE && isAppShellCache(name))
+          .map((name) => caches.delete(name))
+      ))
       .then(() => self.clients.claim())
   );
 });
 
-self.addEventListener('fetch', (e) => {
-  if (e.request.method !== 'GET') return;
-  const u = new URL(e.request.url);
-  if (u.origin !== self.location.origin) return;
-  if (
-    e.request.mode === 'navigate' ||
-    u.pathname === '/' ||
-    u.pathname.endsWith('/index.html') ||
-    u.pathname.endsWith('/manifest.json') ||
-    u.pathname.endsWith('/version.json')
-  ) {
-    e.respondWith(
-      fetch(new Request(e.request.url, { cache: 'no-store' }))
-        .then((r) => {
-          if (r && r.ok) {
-            const cl = r.clone();
-            caches.open(CACHE).then((c) => c.put(e.request, cl));
-          }
-          return r;
-        })
-        .catch(() => caches.match(e.request))
-    );
-    return;
-  }
-  e.respondWith(caches.match(e.request).then((cached) => cached || fetch(e.request)));
+self.addEventListener('fetch', (event) => {
+  if (event.request.method !== 'GET') return;
+  const url = new URL(event.request.url);
+  if (url.origin !== self.location.origin) return;
+
+  const isAppShellRequest =
+    event.request.mode === 'navigate' ||
+    url.pathname === '/' ||
+    url.pathname.endsWith('/index.html') ||
+    url.pathname.endsWith('/manifest.json') ||
+    url.pathname.endsWith('/version.json') ||
+    url.pathname.endsWith('/icon-512.jpg');
+
+  if (!isAppShellRequest) return;
+
+  event.respondWith(
+    fetch(new Request(event.request.url, { cache: 'no-store' }))
+      .then((response) => {
+        if (response && response.ok) {
+          const copy = response.clone();
+          caches.open(CACHE).then((cache) => cache.put(event.request, copy));
+        }
+        return response;
+      })
+      .catch(() => caches.match(event.request).then((cached) =>
+        cached || (event.request.mode === 'navigate' ? caches.match('./index.html') : undefined)
+      ))
+  );
 });
