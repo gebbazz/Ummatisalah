@@ -196,3 +196,27 @@ Branch: rp-95-unverified-iqamah-ui
 PR #4: https://github.com/gebbazz/Ummatisalah/pull/4
 
 Static JavaScript parsing and focused static checks passed. Browser/device/live timetable testing remains outstanding.
+
+
+## 14. RP-96 — runtime initialization and offline cache preservation — 3 December 2026
+
+A code review of RP-95 identified a temporal-dead-zone bug: the prayer view referenced `congregationVerified` before its `const` initialization. RP-96 moves the declaration before the timetable subtitle uses it.
+
+The review also found broad CacheStorage deletion in both service-worker activation and the in-app version-update check. RP-96 now:
+- Deletes only old cache names matching the UmmahSalah app-shell naming convention, including the legacy timestamp suffix.
+- Preserves unrelated CacheStorage entries such as Quran audio and user-created caches.
+- Removes broad CacheStorage deletion from the version-update path.
+- Aligns the downloadable service-worker generator with the safe cache policy.
+- Restricts generated service-worker caching to app-shell requests and provides an explicit offline 503 fallback for uncached non-navigation shell assets.
+- Corrects the downloadable version metadata to RP-96 and a current timestamp.
+- Bumps app, manifest, service-worker and version metadata.
+
+Branch: `rp-96-cache-preservation-runtime-fix`  
+PR #5: https://github.com/gebbazz/Ummatisalah/pull/5
+
+Validation:
+- All three inline JavaScript blocks parsed successfully.
+- The standalone service-worker script parsed successfully.
+- Focused static checks passed for declaration order, version consistency, removal of broad cache clearing and app-shell-only cache cleanup.
+- A mocked CacheStorage activation test confirmed that old UmmahSalah app-shell caches are removed while Quran audio, user-data and unrelated caches are preserved.
+- Live browser, physical-device, staging and production tests remain outstanding.
