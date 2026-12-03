@@ -37,7 +37,8 @@ test('activation deletes only previous UmmahSalah app-shell caches', async () =>
     'quran-audio-v2',
     'user-data-cache',
     'other-app-cache',
-    'ummahsalah-v96-20261203'
+    'ummahsalah-v96-20261203',
+    'ummahsalah-v97-20261203'
   ];
   const harness = createHarness({ cacheNames: names });
   let activation;
@@ -46,7 +47,8 @@ test('activation deletes only previous UmmahSalah app-shell caches', async () =>
 
   assert.deepEqual(harness.deletedCaches, [
     'ummahsalah-v95-20261203',
-    'ummahsalah-v15-20261126-0705'
+    'ummahsalah-v15-20261126-0705',
+    'ummahsalah-v96-20261203'
   ]);
   assert.ok(names.includes('quran-audio-v2'));
   assert.ok(names.includes('user-data-cache'));
