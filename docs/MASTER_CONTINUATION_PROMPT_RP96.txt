@@ -1,13 +1,14 @@
-UMMAHSALAH — MASTER CONTINUATION PROMPT (AFTER RP-96)
+UMMAHSALAH — MASTER CONTINUATION PROMPT (AFTER RP-97)
 
 Repository: https://github.com/gebbazz/Ummatisalah
-Latest branch: rp-96-cache-preservation-runtime-fix
-Version: 2026.12.03-RP96
+Latest branch: rp-97-unverified-iqamah-assistant-guard
+Version: 2026.12.03-RP97
 PR #1 RP-92: https://github.com/gebbazz/Ummatisalah/pull/1 (draft, unmerged)
 PR #2 RP-93: https://github.com/gebbazz/Ummatisalah/pull/2 (draft, unmerged)
 PR #3 RP-94: https://github.com/gebbazz/Ummatisalah/pull/3 (draft, unmerged)
 PR #4 RP-95: https://github.com/gebbazz/Ummatisalah/pull/4 (draft, unmerged)
 PR #5 RP-96: https://github.com/gebbazz/Ummatisalah/pull/5 (draft, unmerged; based on RP-95)
+PR #6 RP-97: https://github.com/gebbazz/Ummatisalah/pull/6 (draft, unmerged; based on RP-96)
 Production deployment: not performed or verified.
 
 SOURCE OF TRUTH
@@ -29,6 +30,7 @@ RP-93: escaped external OSM content, validated HTTP(S) links, Overpass fallbacks
 RP-94: no invented Jumu'ah/Iqamah defaults; discovered mosque congregation schedule unverified; coordinate/IANA timezone validation and regional refresh.
 RP-95: localized unverified-schedule messaging in seven languages; suppresses unverified Iqamah/Jumu'ah values in prayer cards, Jumu'ah panel and weekly timetable.
 RP-96: fixes temporal-dead-zone error in prayer rendering; limits SW cleanup to previous UmmahSalah app-shell caches; preserves Quran audio/user caches; removes broad CacheStorage deletion from version updates; fixes generated SW and stale RP-15 metadata; adds four Node.js service-worker regression tests and a pull-request CI workflow.
+RP-97: stops unverified congregation schedules from triggering Iqamah alerts/countdowns or being reported by Rafiki; removes fabricated Khutbah+25m Jumu'ah Iqamah fallback; adds two source regression tests and a 147-record schedule-provenance audit.
 
 RP-96 VALIDATION
 All three inline JS blocks and standalone SW parse. Static checks passed. Mocked CacheStorage activation verified old UmmahSalah app-shell caches are removed while Quran audio, user-data and unrelated caches remain. Node.js test suite: 4 passed, 0 failed. GitHub Actions pull-request regression workflow completed successfully on the latest RP-96 commit: https://github.com/gebbazz/Ummatisalah/actions/runs/47162855107. Real browser/device/live API/staging/production checks remain outstanding.
@@ -50,4 +52,4 @@ NEXT TASKS
 EVERY MILESTONE
 Commit on GitHub, open/update PR, run tests, create downloadable RP ZIP, update chronological prompt history, project summary and this master prompt, and report exact validation limits.
 
-Read docs/UMMAHSALAH_PROMPT_CHRONOLOGY.md, docs/CONTINUE_PROJECT_SUMMARY_RP96.md and docs/MASTER_CONTINUATION_PROMPT_RP96.txt before editing.
+Read docs/UMMAHSALAH_PROMPT_CHRONOLOGY.md, docs/CONTINUE_PROJECT_SUMMARY_RP96.md and docs/MASTER_CONTINUATION_PROMPT_RP96.txt before editing. Review docs/RP-97-SCHEDULE-PROVENANCE-AUDIT.md before modifying built-in mosque schedule flags.
