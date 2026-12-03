@@ -1,0 +1,84 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+
+const serviceWorkerSource = fs.readFileSync(path.join(__dirname, '..', 'sw.js'), 'utf8');
+
+function createHarness({ cacheNames = [], fetchImpl = async () => { throw new Error('offline'); }, cachedResponses = {} } = {}) {
+  const handlers = {};
+  const deletedCaches = [];
+  const caches = {
+    async keys() { return [...cacheNames]; },
+    async delete(name) { deletedCaches.push(name); return true; },
+    async open() { return { async add() {}, async put() {} }; },
+    async match(request) {
+      const key = typeof request === 'string' ? request : request.url;
+      return cachedResponses[key] ?? null;
+    }
+  };
+  const self = {
+    location: { origin: 'https://app.example' },
+    clients: { async claim() {} },
+    skipWaiting() {},
+    addEventListener(type, handler) { handlers[type] = handler; }
+  };
+  vm.runInNewContext(serviceWorkerSource, {
+    self, caches, fetch: fetchImpl, URL, Request, Response, Promise
+  });
+  return { handlers, deletedCaches, caches };
+}
+
+test('activation deletes only previous UmmahSalah app-shell caches', async () => {
+  const names = [
+    'ummahsalah-v95-20261203',
+    'ummahsalah-v15-20261126-0705',
+    'quran-audio-v2',
+    'user-data-cache',
+    'other-app-cache',
+    'ummahsalah-v96-20261203'
+  ];
+  const harness = createHarness({ cacheNames: names });
+  let activation;
+  harness.handlers.activate({ waitUntil(promise) { activation = promise; } });
+  await activation;
+
+  assert.deepEqual(harness.deletedCaches, [
+    'ummahsalah-v95-20261203',
+    'ummahsalah-v15-20261126-0705'
+  ]);
+  assert.ok(names.includes('quran-audio-v2'));
+  assert.ok(names.includes('user-data-cache'));
+  assert.ok(names.includes('other-app-cache'));
+});
+
+test('offline navigation falls back to the cached app shell', async () => {
+  const cachedIndex = new Response('<main>cached app</main>', { status: 200 });
+  const harness = createHarness({ cachedResponses: { './index.html': cachedIndex } });
+  let responsePromise;
+  const request = { url: 'https://app.example/index.html', method: 'GET', mode: 'navigate' };
+  harness.handlers.fetch({ request, respondWith(promise) { responsePromise = promise; } });
+  const response = await responsePromise;
+  assert.equal(await response.text(), '<main>cached app</main>');
+});
+
+test('uncached offline app-shell assets return an explicit 503 response', async () => {
+  const harness = createHarness();
+  let responsePromise;
+  const request = new Request('https://app.example/icon-512.jpg', { method: 'GET' });
+  harness.handlers.fetch({ request, respondWith(promise) { responsePromise = promise; } });
+  const response = await responsePromise;
+  assert.equal(response.status, 503);
+  assert.equal(response.statusText, 'Offline');
+});
+
+test('non-app-shell and cross-origin requests are not intercepted', () => {
+  const harness = createHarness();
+  let intercepted = false;
+  const localAsset = new Request('https://app.example/quran/audio/001.mp3');
+  harness.handlers.fetch({ request: localAsset, respondWith() { intercepted = true; } });
+  const remoteAsset = new Request('https://cdn.example/audio.mp3');
+  harness.handlers.fetch({ request: remoteAsset, respondWith() { intercepted = true; } });
+  assert.equal(intercepted, false);
+});
