@@ -1,212 +1,144 @@
 # UmmahSalah — portable project continuation summary
 
-Checkpoint date: 2026-12-03 (RP-95)  
-Latest working RP branch: rp-96-cache-preservation-runtime-fix  
-Latest app version in branch: 2026.12.03-RP96  
+Checkpoint: 2026-12-03  
+Latest working branch: `rp-96-cache-preservation-runtime-fix`  
+App version: `2026.12.03-RP96`  
 Repository: https://github.com/gebbazz/Ummatisalah  
-Default branch: main  
+Default branch: `main`  
 Production deployment: not performed or verified in this work session.
 
-This document is the handover source for another ChatGPT account or agent. Read it before editing code. The current GitHub branch and actual repository files take precedence over older summaries.
+This document is the handover source for another ChatGPT account or agent. Read it before editing. The actual GitHub tree and current source files take precedence over older summaries.
 
-## 1. Immediate resume instructions
+## 1. Start here
 
-1. Open the repository and inspect branches/PRs before changing anything.
-2. Start from rp-95-unverified-iqamah-ui, not main, unless the PR dependency chain has since been merged.
-3. Inspect the complete source tree and reconcile the RP-91 package architecture with the RP-92 GitHub branch before assuming they are the same build.
-4. Continue with the next highest-priority test/fix; do not restart or redesign the app.
-5. For every milestone: commit to GitHub, open/update a draft PR, run appropriate tests, generate a complete downloadable RP ZIP here, and update this summary plus the chronological prompt file.
-6. Never merge PRs or deploy to the live host without explicit user approval.
+1. Inspect current branches, PRs and commit status before editing.
+2. Continue from `rp-96-cache-preservation-runtime-fix`, unless its dependency chain has since been merged.
+3. Preserve the existing application; do not restart or redesign it.
+4. For each milestone, commit to GitHub, open/update a PR, run appropriate tests, generate an RP ZIP, and update this summary plus the chronological prompt history.
+5. Do not merge PRs or deploy to production without explicit user approval.
 
-## 2. GitHub state verified on 3 December 2026
+## 2. Current GitHub state
 
-Repository: gebbazz/Ummatisalah  
-Default branch: main  
-GitHub permissions returned: admin/maintain/push.
-
-| RP | Branch | PR | Base | Status |
+| RP | Branch | PR | Base | State |
 |---|---|---|---|---|
-| RP-92 | rp-92/global-mosque-discovery | #1 | main | Open, draft, unmerged |
-| RP-93 | rp-93/osm-data-safety-and-filter-refresh | #2 | main | Open, draft, unmerged |
-| RP-94 | rp-94-mosque-schedule-provenance | #3 | RP-93 branch | Open, draft, unmerged |
+| RP-92 | `rp-92/global-mosque-discovery` | [#1](https://github.com/gebbazz/Ummatisalah/pull/1) | main | Open, draft, unmerged |
+| RP-93 | `rp-93/osm-data-safety-and-filter-refresh` | [#2](https://github.com/gebbazz/Ummatisalah/pull/2) | main | Open, draft, unmerged |
+| RP-94 | `rp-94-mosque-schedule-provenance` | [#3](https://github.com/gebbazz/Ummatisalah/pull/3) | RP-93 | Open, draft, unmerged |
+| RP-95 | `rp-95-unverified-iqamah-ui` | [#4](https://github.com/gebbazz/Ummatisalah/pull/4) | RP-94 | Open, draft, unmerged |
+| RP-96 | `rp-96-cache-preservation-runtime-fix` | [#5](https://github.com/gebbazz/Ummatisalah/pull/5) | RP-95 | Open, draft, unmerged |
 
-Important dependency note:
-- RP-93 was branched from RP-92, but PR #2 currently targets main; therefore its PR diff includes the RP-92 ancestor changes as well as RP-93 changes.
-- RP-94 was branched from RP-93 and PR #3 targets the RP-93 branch, so it is intentionally incremental.
-- Review/merge order should be RP-92 → RP-93 → RP-94, with PR base retargeting as needed after merges.
-- Do not assume GitHub's mergeable field alone means CI or application testing passed.
+Review dependency order: RP-92 → RP-93 → RP-94 → RP-95 → RP-96. PR #2 currently targets main despite being based on RP-92; PR #3 is based on RP-93; PR #4 is based on RP-94; PR #5 is based on RP-95. Retarget PRs as needed after earlier merges. Do not merge without approval.
 
 Branch links:
-- RP-92: https://github.com/gebbazz/Ummatisalah/tree/rp-92/global-mosque-discovery
-- RP-93: https://github.com/gebbazz/Ummatisalah/tree/rp-93/osm-data-safety-and-filter-refresh
-- RP-94: https://github.com/gebbazz/Ummatisalah/tree/rp-94-mosque-schedule-provenance
-- RP-95: https://github.com/gebbazz/Ummatisalah/tree/rp-95-unverified-iqamah-ui
-- RP-96: https://github.com/gebbazz/Ummatisalah/tree/rp-96-cache-preservation-runtime-fix
+- https://github.com/gebbazz/Ummatisalah/tree/rp-92/global-mosque-discovery
+- https://github.com/gebbazz/Ummatisalah/tree/rp-93/osm-data-safety-and-filter-refresh
+- https://github.com/gebbazz/Ummatisalah/tree/rp-94-mosque-schedule-provenance
+- https://github.com/gebbazz/Ummatisalah/tree/rp-95-unverified-iqamah-ui
+- https://github.com/gebbazz/Ummatisalah/tree/rp-96-cache-preservation-runtime-fix
 
-## 3. RP-92 — worldwide mosque discovery
+## 3. Restore-point history
 
-RP-92 introduced:
-- A worldwide mosque discovery panel in the mosque directory.
-- City/area lookup using OpenStreetMap Nominatim.
-- Mosque lookup using OpenStreetMap Overpass.
-- Candidate result cards, user-controlled Add action and timezone lookup.
-- Saved mosque data in the existing local custom mosque list.
-- Dynamic country/city filtering and worldwide heading behavior.
-- App version and service-worker cache bumped to RP-92.
+### RP-92 — worldwide mosque discovery
+Introduced the discovery panel, Nominatim city/area lookup, Overpass mosque search, candidate cards, user-controlled Add action, timezone lookup, local custom mosque persistence, dynamic directory filters and version/cache bump.
 
-The RP-92 PR #1 is draft and unmerged. The current branch contains this functionality.
+### RP-93 — external-data safety and discovery resilience
+Added escaping for OSM-derived card content, HTTP/HTTPS validation for mosque websites, fallback Overpass endpoints and timeouts, dynamic city/country filter updates and version/cache bump.
 
-## 4. RP-93 — external data safety and discovery resilience
+### RP-94 — schedule provenance and timezone validation
+Removed the invented 13:00 Jumu'ah default and invented congregation offsets for newly discovered OSM mosques. Marks congregation schedules unverified, validates coordinate bounds and IANA timezone results with a 15-second timeout, applies regional defaults and refreshes the selected mosque.
 
-Changes on RP-93:
-- Added escapeHTML() and applied it to externally sourced mosque card text and attributes.
-- Validated mosque website links to allow HTTP/HTTPS only, falling back to a safe Google search URL.
-- Added fallback Overpass endpoints:
-  - https://overpass-api.de/api/interpreter
-  - https://overpass.kumi.systems/api/interpreter
-  - https://overpass.private.coffee/api/interpreter
-- Added a 30-second timeout for Overpass requests.
-- Added new discovered city/country options to the filter immediately.
-- Bumped app metadata and service-worker cache to RP-93.
+### RP-95 — hide unverified congregation times
+Added localized unverified-schedule wording in all seven supported languages. Prevents prayer cards, Jumu'ah fields and seven-day timetable from presenting derived Adhan values as verified Iqamah/Jumu'ah data.
 
-Static validation completed:
+### RP-96 — runtime initialization and offline cache preservation
+- Fixes a temporal-dead-zone bug by initializing `congregationVerified` before the timetable subtitle references it.
+- Removes broad CacheStorage deletion from the in-app version-update path.
+- Service-worker activation now deletes only previous UmmahSalah app-shell caches, including the legacy timestamp-suffix naming format.
+- Preserves Quran audio and unrelated user caches.
+- Aligns the downloadable service-worker generator with the safe policy.
+- Restricts generated service-worker caching to app-shell requests and provides an explicit offline 503 fallback for uncached non-navigation shell assets.
+- Fixes generated version metadata that was incorrectly hardcoded to RP-15.
+- Updates app, manifest, service-worker and version metadata to RP-96.
+
+RP-96 validation:
 - All three inline JavaScript blocks parsed successfully.
-- Static checks confirmed HTML escaping, URL validation, fallback endpoints, dynamic filter update and RP-93 version strings.
+- Standalone service-worker script parsed successfully.
+- Static checks passed for declaration order, version consistency and cache policy.
+- A mocked CacheStorage activation test confirmed that old UmmahSalah app-shell caches are removed while Quran audio, user-data and unrelated caches are preserved.
+- Live browser, physical-device, staging and production tests remain outstanding.
 
-Not verified:
-- Live Overpass requests.
-- Real Nominatim behavior and public-service rate/CORS behavior.
-- Browser/device UI behavior.
-- Production hosting.
+## 4. Source-lineage finding
 
-## 5. RP-94 — schedule provenance and timezone validation
+The older RP-91 handover describes a modular project with files such as `assets/js/app.js`, `auth-ui.js`, Quran controllers, provider adapters, a Supabase Edge Function and an npm test suite.
 
-Changes on RP-94:
-- Removed the invented default Jumu'ah time of 13:00 for newly discovered OSM mosques.
-- Newly discovered mosque records now carry scheduleVerified:false, jumuah:'Not provided' and zero offsets rather than made-up congregation offsets.
-- Directory cards show “Congregation schedule: Not verified” for those entries.
-- Timezone lookup validates geographic coordinate ranges, adds a 15-second timeout and validates the returned IANA timezone using Intl.DateTimeFormat.
-- After adding/selecting a mosque, regional defaults are applied, Aladhan sync is refreshed, state is saved, views are rendered and tick() is called.
-- App, manifest, service-worker cache and version metadata bumped to RP-94.
+Recursive GitHub tree inspections of both `main` and the RP-95 branch show a monolithic project containing `index.html`, `sw.js`, `manifest.json`, `version.json`, `README.txt`, `_headers`, an icon, a static GitHub Pages workflow and documentation. No `assets/js`, backend, Supabase function or npm test suite is present in those trees.
 
-Static validation completed:
-- All three inline JavaScript blocks parsed successfully.
-- Checks confirmed no invented Jumu'ah default, visible unverified schedule status, timeout/timezone validation and regional refresh calls.
+**Conclusion:** the modular RP-91 package is not part of the current GitHub repository snapshot. Its separate location/source lineage remains unknown. The GitHub repository is the current working source of truth unless the user supplies the original RP-91 package for comparison. Do not import modules or assume tests from the absent architecture.
 
-Not verified:
-- Live TimeAPI responses.
-- Live OSM/Overpass/Nominatim searches.
-- Real prayer-time correctness against mosque-authorized schedules.
-- Browser/device and PWA behavior.
+## 5. Historical feature and requirement inventory — verify actual tree
 
-## 6. Critical architecture/source reconciliation warning
-
-The saved RP-91 master handover describes a modular application with files such as:
-- assets/js/app.js
-- assets/js/auth-ui.js
-- assets/js/quran-floating-controller.js
-- assets/js/mosque-search.bundle.js
-- provider adapters/UI modules
-- Supabase Edge Function/backend and an npm test suite.
-
-However, the RP-92 GitHub PR diff inspected in this session modifies a large monolithic index.html plus sw.js, manifest.json and version.json; its UI includes a 94-mosque directory and embedded JavaScript. This is a material source-lineage discrepancy.
-
-Before the next code change, inspect the repository tree on main, RP-91 source package if available, RP-92 branch and the currently deployed website. Determine whether RP-92 was created from a legacy/alternate branch or whether the RP-91 package was not the actual GitHub base. Do not copy modules between these architectures or assume that all RP-91 tests/features exist in the RP-92 branch. Record the chosen canonical source of truth in a follow-up commit.
-
-## 7. Historical feature and requirement inventory
-
-The project history from RP-17 onward includes:
-- Seven-language UI: English, Danish, Arabic, Turkish, Urdu, Swahili and Somali.
-- Prayer calculations with multiple calculation methods, Standard/Hanafi Asr, timezone/DST and high-latitude rules.
-- Official mosque timetable precedence, including Masjid al-Iman 2026 schedule and source-authorized timetable import.
-- Quran Arabic text, translations, Tajweed, bookmarks, reciters, audio player and verse synchronization.
-- Quran offline text/audio downloads, library, search, storage estimates and retention controls.
+Project history mentions:
+- Seven languages: English, Danish, Arabic, Turkish, Urdu, Swahili and Somali.
+- Prayer calculation methods, Standard/Hanafi Asr, timezone/DST and high-latitude rules.
+- Official mosque timetable precedence, including Masjid al-Iman 2026 and authorized schedule imports.
+- Quran Arabic, translations, Tajweed, bookmarks, reciters, audio and verse synchronization.
+- Offline Quran downloads/library/search/storage management.
 - Qiblah, Hijri/Gregorian calendar, reminders, notifications, habits and assistant UI.
 - PWA installation, service-worker update propagation and offline app shell.
-- Security headers/CSP work, accessibility and mobile navigation.
+- Security headers/CSP, accessibility and mobile navigation.
 
-Do not infer that every feature is present in the current GitHub RP-92/93/94 tree merely because it appears in the historical RP-91 handover. Verify the actual tree and tests.
+Historical handover mentions do not prove every feature exists in the current GitHub branch. Verify the actual code.
 
-## 8. Non-negotiable safety, correctness and product rules
+## 6. Non-negotiable rules
 
 ### Prayer and mosque data
-- Never invent mosque names, coordinates, prayer times, Iqamah or Jumu'ah times.
-- OpenStreetMap supplies location metadata, not authoritative prayer timetables.
-- Label calculated Adhan times separately from mosque-verified schedules.
-- Keep unverified Iqamah/Jumu'ah explicitly marked as unverified.
-- Preserve official Masjid al-Iman timetable and all mosque-authorized schedule records.
-- Never overwrite good timetable data on provider error, incomplete payload or stale response.
-- Do not scrape private mosque dashboards.
-- For Masjidbox, use only mosque-authorized iCal/CSV/Excel feeds; do not claim a public prayer-times API exists.
+- OSM is location metadata, not an authoritative prayer timetable.
+- Never invent mosque names, coordinates, Adhan, Iqamah or Jumu'ah times.
+- Label calculated Adhan separately from mosque-verified schedules.
+- Keep unverified Iqamah/Jumu'ah explicitly marked unverified.
+- Preserve official Masjid al-Iman and mosque-authorized schedules.
+- Never overwrite good data after provider failure, incomplete payload or stale response.
+- Do not scrape private mosque dashboards. Use only mosque-authorized iCal/CSV/Excel feeds where applicable.
 
 ### Provider credentials and privacy
-- Never place Masjidi or other provider API secrets in frontend code, localStorage, GitHub or chat.
-- Keep credentials server-side in configured secrets.
-- Local discrepancy reports remain local until explicitly exported/shared; never claim automatic submission if none exists.
+- Never put provider keys in frontend code, browser storage, GitHub or chat.
+- Keep provider secrets server-side.
+- Local discrepancy reports remain local until the user explicitly exports/shares them.
 - Do not clear browser storage as a troubleshooting shortcut.
 
 ### Quran integrity
-- Never rewrite canonical Quran Arabic text to satisfy a validator.
-- Preserve Arabic/translation separation, Tajweed, verse ordering and verse counts.
-- Do not bypass Arabic validation to force a chapter to load.
-- Do not modify audio recordings without an evidence-backed issue and explicit need.
-- Preserve bookmarks, learning progress, cached audio and user preferences.
+- Never rewrite canonical Quran Arabic or bypass validation.
+- Preserve Tajweed, verse order/counts, translations, bookmarks, learning progress and audio caches.
+
+### PWA and CacheStorage
+- Update checks may run on startup, reconnect, foreground/visibility restoration and periodic foreground polling.
+- Do not promise to wake a closed/offline/suspended app.
+- Cache cleanup must preserve Quran audio and unrelated user data. Only retire caches positively identified as old UmmahSalah app-shell caches.
 
 ### Release and deployment honesty
-Use precise labels:
-- source/static-tested
-- mocked-provider-tested
-- live-provider-tested
-- staging-deployed
-- physical-device-tested
-- production-deployed
+Distinguish source/static-tested, mocked-provider-tested, live-provider-tested, staging-deployed, physical-device-tested and production-deployed. Syntax parsing is not browser testing. A draft PR is not a release. A ZIP is not deployment.
 
-Never upgrade one status to another without evidence. A successful JavaScript syntax parse is not a browser test. A mocked Italy result is not live Italian coverage. A draft PR is not a merged release. A ZIP is not a deployment.
+## 7. Next priorities
 
-### PWA updates
-- Update checks can run on startup, reconnect, foreground/visibility restoration and periodic foreground polling.
-- A closed/offline/suspended browser cannot be forcibly awakened or guaranteed to update instantly.
-- Cache cleanup must preserve Quran audio caches and unrelated app data.
+1. Run browser-based functional checks for the prayer view to confirm the RP-95/96 initialization fix.
+2. Test service-worker activation with real browser CacheStorage containing old app-shell, Quran-audio and unrelated caches.
+3. Test offline navigation and the app-shell 503 fallback.
+4. Add a minimal repeatable test harness for the static app and service-worker policy; the current repository has no npm/package test suite.
+5. Test mosque discovery in Copenhagen, London, Berlin, Nairobi, Italy and an unmatched location, clearly distinguishing live data from fixtures.
+6. Verify timezone and prayer calculations independently; do not present calculated times as mosque-verified.
+7. Test selected mosque persistence, refresh/reopen behavior, offline operation and PWA updates.
+8. Review PR dependency sequencing; do not merge without user approval.
+9. At the next milestone, create the next RP, update versions/cache names, generate a ZIP and update both handover files.
 
-## 9. Next priorities
+## 8. Required deliverables every milestone
 
-1. Reconcile RP-91 modular package and RP-92 monolithic GitHub branch lineage.
-2. Obtain/build a complete repository snapshot of RP-94; confirm every required asset, test, backend file and documentation is present.
-3. Re-run the actual repository test suite if present; inspect CI status and PR checks.
-4. Add focused automated tests for RP-92/93/94 discovery, untrusted OSM names/URLs, duplicate records, timezone failure/timeout, persistence, filter refresh and unverified schedules.
-5. Browser-test worldwide discovery with Copenhagen, London, Berlin, Nairobi, Italy and an unmatched city; use live sources only when accessible.
-6. Verify timezone and prayer calculations independently; do not represent calculated times as mosque-verified.
-7. Test selected mosque changes, refresh/reopen persistence, offline behavior and PWA update behavior.
-8. Resolve PR sequencing and prepare review-ready PRs; do not merge without user approval.
-9. Only after tests, create the next RP with version/cache consistency and a complete ZIP.
-10. Update this summary and the chronological prompt file after every milestone.
+1. GitHub branch and source commits.
+2. Draft/review PR link.
+3. Downloadable RP ZIP. If it is only a handover/changeset package, label it honestly and do not call it a full source archive.
+4. Updated chronological prompt history.
+5. Updated portable project summary and master continuation prompt.
+6. Honest test results and outstanding limitations.
 
-## 10. Required deliverables every milestone
+## 9. Instruction to the next agent
 
-Always produce:
-1. GitHub branch with source commits.
-2. Draft/review PR and link.
-3. Complete RP ZIP download in this chat. If only a patch is possible, label it a changeset and do not call it a full project.
-4. Updated chronological user prompt history.
-5. Updated continuation summary.
-6. Honest test report and unresolved limitations.
-
-## 12. Current handover instruction to the next agent
-
-Continue directly from the latest RP-96 branch. First resolve the source-lineage discrepancy between the RP-91 modular application and the RP-92 monolithic GitHub code. Then inspect and test the current mosque-discovery path. Preserve every existing feature and user-data store. Do not merge PRs, deploy, invent schedules, expose secrets or claim live verification without evidence.
-
-
-## 12. RP-95 — hide unverified congregation times
-
-RP-94 correctly marked OSM congregation data as unverified, but a follow-up review found the prayer cards, Jumu'ah panel and seven-day timetable could still display derived Iqamah values. RP-95:
-- Adds localized unverified-schedule wording in all seven supported languages.
-- Prayer cards show an unverified label instead of treating calculated Adhan values as Iqamah.
-- Jumu'ah khutbah/Iqamah fields do not derive times from placeholder data.
-- Seven-day timetable uses placeholders for unverified Iqamah values.
-- Directory and timetable subtitle retain the warning.
-- Bumps app and service-worker metadata to RP-95.
-
-Static validation: all three inline JavaScript blocks parsed; focused static checks passed for all seven language strings and the guarded Iqamah/Jumu'ah/weekly-table display. Live browser, device, prayer timetable and API tests remain outstanding.
-
-Branch: rp-95-unverified-iqamah-ui  
-PR #4: https://github.com/gebbazz/Ummatisalah/pull/4
+Continue from `rp-96-cache-preservation-runtime-fix`. The current GitHub repository is monolithic; the separate modular RP-91 package has not been located. Focus next on browser validation of prayer rendering, CacheStorage preservation and offline behavior. Preserve all features and data. Do not merge, deploy, invent schedules, expose secrets or claim live verification without evidence.
