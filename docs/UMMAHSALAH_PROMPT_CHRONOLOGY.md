@@ -245,3 +245,8 @@ Branch: `rp-97-unverified-iqamah-assistant-guard`
 PR #6: https://github.com/gebbazz/Ummatisalah/pull/6
 
 Static JavaScript syntax parsing passed for all three inline scripts. Six regression tests are included; CI execution is pending at the time of this handover. Browser/device/live timetable and production testing remain outstanding.
+
+
+## RP-97 validation update
+
+RP-97 adds seven Node.js regression tests, including source assertions for Iqamah countdown/alerts, Rafiki Jumu'ah handling, and the downloadable service-worker version/cache policy. GitHub Actions run: https://github.com/gebbazz/Ummatisalah/actions/runs/47166797709 (queued at last check).
