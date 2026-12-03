@@ -50,7 +50,7 @@ Removed the invented 13:00 Jumu'ah default and invented congregation offsets for
 ### RP-95 — hide unverified congregation times
 Added localized unverified-schedule wording in all seven supported languages. Prevents prayer cards, Jumu'ah fields and seven-day timetable from presenting derived Adhan values as verified Iqamah/Jumu'ah data.
 
-### RP-96 — runtime initialization and offline cache preservation
+### RP-96 — runtime initialization, cache preservation and regression tests
 - Fixes a temporal-dead-zone bug by initializing `congregationVerified` before the timetable subtitle references it.
 - Removes broad CacheStorage deletion from the in-app version-update path.
 - Service-worker activation now deletes only previous UmmahSalah app-shell caches, including the legacy timestamp-suffix naming format.
@@ -58,20 +58,24 @@ Added localized unverified-schedule wording in all seven supported languages. Pr
 - Aligns the downloadable service-worker generator with the safe policy.
 - Restricts generated service-worker caching to app-shell requests and provides an explicit offline 503 fallback for uncached non-navigation shell assets.
 - Fixes generated version metadata that was incorrectly hardcoded to RP-15.
+- Adds `tests/service-worker-cache-policy.test.js`, a Node.js built-in regression suite.
+- Adds `.github/workflows/test.yml` to run those tests on pull requests using Node.js 22.
 - Updates app, manifest, service-worker and version metadata to RP-96.
 
 RP-96 validation:
 - All three inline JavaScript blocks parsed successfully.
 - Standalone service-worker script parsed successfully.
 - Static checks passed for declaration order, version consistency and cache policy.
-- A mocked CacheStorage activation test confirmed that old UmmahSalah app-shell caches are removed while Quran audio, user-data and unrelated caches are preserved.
+- Mock CacheStorage activation confirmed old UmmahSalah app-shell caches are removed while Quran audio, user-data and unrelated caches are preserved.
+- Node.js regression suite: **4 passed, 0 failed** (activation cache policy, offline navigation fallback, explicit 503 fallback, non-app-shell/cross-origin bypass).
+- GitHub Actions workflow has been added; inspect PR checks after GitHub completes the run.
 - Live browser, physical-device, staging and production tests remain outstanding.
 
 ## 4. Source-lineage finding
 
 The older RP-91 handover describes a modular project with files such as `assets/js/app.js`, `auth-ui.js`, Quran controllers, provider adapters, a Supabase Edge Function and an npm test suite.
 
-Recursive GitHub tree inspections of both `main` and the RP-95 branch show a monolithic project containing `index.html`, `sw.js`, `manifest.json`, `version.json`, `README.txt`, `_headers`, an icon, a static GitHub Pages workflow and documentation. No `assets/js`, backend, Supabase function or npm test suite is present in those trees.
+Recursive GitHub tree inspections of both `main` and the RP-95 branch show a monolithic project containing `index.html`, `sw.js`, `manifest.json`, `version.json`, `README.txt`, `_headers`, an icon, a static GitHub Pages workflow and documentation. No `assets/js`, backend, Supabase function or npm test suite was present in those trees.
 
 **Conclusion:** the modular RP-91 package is not part of the current GitHub repository snapshot. Its separate location/source lineage remains unknown. The GitHub repository is the current working source of truth unless the user supplies the original RP-91 package for comparison. Do not import modules or assume tests from the absent architecture.
 
@@ -120,15 +124,16 @@ Distinguish source/static-tested, mocked-provider-tested, live-provider-tested, 
 
 ## 7. Next priorities
 
-1. Run browser-based functional checks for the prayer view to confirm the RP-95/96 initialization fix.
-2. Test service-worker activation with real browser CacheStorage containing old app-shell, Quran-audio and unrelated caches.
-3. Test offline navigation and the app-shell 503 fallback.
-4. Add a minimal repeatable test harness for the static app and service-worker policy; the current repository has no npm/package test suite.
-5. Test mosque discovery in Copenhagen, London, Berlin, Nairobi, Italy and an unmatched location, clearly distinguishing live data from fixtures.
-6. Verify timezone and prayer calculations independently; do not present calculated times as mosque-verified.
-7. Test selected mosque persistence, refresh/reopen behavior, offline operation and PWA updates.
-8. Review PR dependency sequencing; do not merge without user approval.
-9. At the next milestone, create the next RP, update versions/cache names, generate a ZIP and update both handover files.
+1. Inspect the new GitHub Actions result for PR #5 and ensure the test workflow is green.
+2. Browser-test prayer view after the declaration-order fix.
+3. Test service-worker activation with real browser CacheStorage containing old app-shell, Quran-audio and unrelated caches.
+4. Test offline navigation and the app-shell 503 fallback.
+5. Extend regression coverage to generated service-worker output and prayer-view version/provenance display.
+6. Test mosque discovery in Copenhagen, London, Berlin, Nairobi, Italy and an unmatched location, clearly distinguishing live data from fixtures.
+7. Verify timezone and prayer calculations independently; do not present calculated times as mosque-verified.
+8. Test selected mosque persistence, refresh/reopen behavior, offline operation and PWA updates.
+9. Review PR dependency sequencing; do not merge without user approval.
+10. At the next milestone, create the next RP, update versions/cache names, generate a ZIP and update both handover files.
 
 ## 8. Required deliverables every milestone
 
@@ -141,4 +146,4 @@ Distinguish source/static-tested, mocked-provider-tested, live-provider-tested, 
 
 ## 9. Instruction to the next agent
 
-Continue from `rp-96-cache-preservation-runtime-fix`. The current GitHub repository is monolithic; the separate modular RP-91 package has not been located. Focus next on browser validation of prayer rendering, CacheStorage preservation and offline behavior. Preserve all features and data. Do not merge, deploy, invent schedules, expose secrets or claim live verification without evidence.
+Continue from `rp-96-cache-preservation-runtime-fix`. The current GitHub repository is monolithic; the separate modular RP-91 package has not been located. Focus next on PR checks and browser validation of prayer rendering, CacheStorage preservation and offline behavior. Preserve all features and data. Do not merge, deploy, invent schedules, expose secrets or claim live verification without evidence.
