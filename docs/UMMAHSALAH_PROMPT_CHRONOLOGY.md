@@ -223,4 +223,6 @@ Validation:
 - Added a GitHub Actions pull-request workflow at `.github/workflows/test.yml` to run the regression suite on Node.js 22.
 - Local Node.js test run: 4 tests passed, 0 failed.
 - Recursive repository-tree inspection confirmed `main` and RP-95 are monolithic; the separate modular RP-91 package is not in this GitHub repository snapshot.
+- GitHub Actions PR workflow completed successfully on the latest RP-96 commit.
+- Recursive repository-tree inspections of main and RP-95 confirmed the current GitHub project is monolithic; the modular RP-91 package is not present in this repository snapshot and its separate source remains unlocated.
 - Live browser, physical-device, staging and production tests remain outstanding.
