@@ -1,0 +1,186 @@
+# UmmahSalah — chronological user prompt and instruction history
+
+Purpose: preserve the user's development instructions and the sequence of priorities so another ChatGPT account or agent can continue without reconstructing the conversation.
+
+Source note: curated from the saved project transcript, prior handover documents, GitHub work and the current conversation. Repeated one-word “continue” messages are grouped by phase. Exact wording is quoted only where it was available; otherwise the intent is summarized.
+
+## 1. RP-16 / RP-17 recovery — 27 November onward
+
+Original request (faithful summary):
+“Continue the UmmahSalah localization and prayer-time verification work from RP-16: translate every user-visible string into all supported languages, verify language switching in a browser with no English leftovers, validate prayer schedules against authoritative local mosque timetables across regions and seasonal/timezone changes, and produce incremented downloadable deliverables only when those checks are complete.”
+
+The user supplied the RP-17 web-host-ready project and asked that existing functionality be preserved.
+
+Standing constraints:
+- Preserve the existing application, design, data, Quran reader, audio and PWA installation features.
+- Do not invent prayer timetable records or replace mosque-published times with estimates.
+- Distinguish calculated prayer times from official mosque timetable values.
+- Test Standard/Shafi and Hanafi Asr, timezones, DST and seasonal transitions.
+- Hold release versioning until meaningful acceptance checks pass.
+- Do not claim browser/device/deployment verification unless it actually occurred.
+
+## 2. RP-17 localization, prayer data and continuous development
+
+The user repeatedly said “continue” to authorize the next outstanding development task without asking for confirmation every time.
+
+Exact standing instruction:
+“keep on continuing fixing without me asking you to everytime”
+
+The user accepted the ongoing development approach, asked whether work could continue in the background, and agreed to a recurring weekly UmmahSalah development check-in. Clarification: work can proceed during active sessions and scheduled check-ins, not as uninterrupted autonomous editing after a session closes.
+
+Priorities:
+- Seven languages: English, Danish, Arabic, Turkish, Urdu, Swahili and Somali.
+- Translate visible controls, settings, dynamic messages and notifications.
+- Preserve Arabic/Urdu RTL.
+- Verify official East London Mosque timetable entries and both Asr conventions.
+- Preserve Friday Jumu'ah distinctions.
+- Expand source-backed mosque schedule coverage without fabricating missing dates.
+- Improve notification scheduling, Quran audio memory management, mobile navigation, accessibility and offline behavior.
+
+## 3. RP-17 security, accessibility and regression phase
+
+Repeated “continue” instructions authorized incremental security and quality work while preserving the existing UI and behavior.
+
+Recorded requests/priorities:
+- Add compatible HTTP security headers.
+- Remove inline event handlers, inline JavaScript, inline CSS and dynamic inline-style assignments where feasible.
+- Investigate replacing the Tailwind browser CDN with a local reproducible build.
+- Self-host fonts.
+- Prepare strict CSP without breaking existing application behavior.
+- Review external API/audio origins.
+- Correct invalid HTML structure.
+- Improve form labels, ARIA and screen-reader behavior.
+- Run functional regression across prayer times, Qiblah, Quran, mosque directory, calendars, dark mode and assistant UI.
+- Preserve offline behavior and service-worker asset paths.
+
+Quality rule: when a migration is blocked by unavailable dependencies or testing tools, document the blocker rather than shipping an incomplete replacement.
+
+## 4. RP-17.8 through RP-24 — PWA and offline Quran development
+
+Repeated “continue” prompts authorized incremental development. Priorities included:
+- Improve Android PWA installability and iOS Add to Home Screen support.
+- Improve offline prayer-time caching.
+- Retain Quran audio safely with user-controlled extended retention.
+- Download individual Surahs and then all 114 Surahs.
+- Provide progress, pause/resume, cancellation and offline library management.
+- Add offline Quran text/translation search.
+- Measure storage usage and warn users before storage becomes full.
+- Preserve bookmarks, audio, user preferences and mosque timetables.
+
+These milestones are historical reports, not a substitute for re-running the current repository test suite.
+
+## 5. RP-72 production-readiness and handover requirement — 2 December 2026
+
+The user requested continued production-readiness work, particularly reliable PWA update propagation and a portable handover prompt.
+
+The saved RP-72 master continuation prompt established:
+- Do not restart or redesign the application.
+- Use the latest complete project package as the source of truth.
+- Preserve all existing functionality and security controls.
+- Prioritize safe deployment and automatic app update checks.
+- Check for updates at startup, reconnect, foreground/visibility restoration, service-worker update checks and periodic foreground polling.
+- Preserve Quran audio caches and unrelated CacheStorage entries when cleaning old app-shell caches.
+- Be honest that closed, offline or OS-suspended apps cannot be forcibly awakened or updated instantly worldwide.
+- Produce complete downloadable packages and a continuation summary at major milestones.
+- Never claim production deployment without evidence.
+
+## 6. RP-78 through RP-82 — authorized mosque data integration
+
+The RP-91 handover records:
+- RP-78: Masjidi provider UI and authenticated Supabase Edge Function proxy. Provider key must remain server-side.
+- RP-79: mosque-authorized CSV/iCalendar timetable import, locally processed, with explicit timezone and validation.
+- RP-80: global mosque text search and coordinate/radius search through Masjidi.
+- RP-81: provider timeouts, response retrieval timestamps and stale-response guards.
+- RP-82: local-first timetable discrepancy reporting with explicit manual export; no automatic upload.
+
+Requirements:
+- Preserve the independent official Masjid al-Iman annual timetable.
+- Never overwrite a valid schedule after a failed or incomplete provider response.
+- Do not scrape private mosque dashboards.
+- Do not put provider keys in frontend code, browser storage, GitHub or chat.
+- Distinguish retrieval timestamp from the provider's actual timetable update time.
+- Do not claim live provider coverage until real requests have been tested.
+
+## 7. RP-83 through RP-88 — Quran reader and audio corrections
+
+The RP-91 handover records:
+- RP-83/RP-84: Quran reader layout and floating player positioning.
+- RP-85: Arabic text isolation and safer validation; preserve Tajweed, translations and bookmarks.
+- RP-86: Arabic Unicode validator correction for U+0640 tatweel; no manual rewriting of Quran text.
+- RP-87: dedicated audio URL mappings for Saad al-Ghamdi and Yasir al-Dawsari.
+- RP-88: smoother verse-to-verse audio transitions and non-blocking cache writes.
+
+Project-wide constraint: preserve Quran text and audio integrity; do not alter recitation recordings or bypass validation to make a test pass.
+
+## 8. RP-89 through RP-91 — worldwide mosque discovery
+
+The RP-91 handover records:
+- RP-89: account-free discovery, local directory matches and online OpenStreetMap discovery; no automatic timetable import from OSM because OSM does not provide verified prayer schedules.
+- RP-90: isolate worldwide search results from the saved directory; avoid stale Denmark results when searching other regions.
+- RP-91: bundle discovery code to avoid .mjs MIME/module initialization issues; dynamic heading and Italy/Italia country alias; no fabricated mosque records.
+
+Known limitations at RP-91:
+- Live Overpass DNS resolution failed in the development environment.
+- Chromium local navigation was blocked by the environment.
+- Italy online results were synthetic fixtures in tests, not live verification.
+- Official Masjidi schedules still require backend credentials and staging configuration.
+- Do not claim global coverage or live deployment without evidence.
+
+## 9. RP-92 — explicit GitHub + ZIP instruction — 3 December 2026
+
+Exact user instruction:
+“continue, but i will still like you to generate here as always the Rp -zip files as well, as we proceed, not only the link — keep working directly on github repsitory though”
+
+The user supplied:
+- RP-92 branch: https://github.com/gebbazz/Ummatisalah/tree/rp-92/global-mosque-discovery
+- RP-92 PR #1: https://github.com/gebbazz/Ummatisalah/pull/1
+
+Standing release workflow:
+1. Work directly in the GitHub repository.
+2. Use sequential RP branches and commits.
+3. Open a pull request for review; do not silently merge or deploy.
+4. Generate a downloadable RP ZIP in this chat for every milestone.
+5. The ZIP must contain a real project snapshot or a clearly labelled complete changeset; never describe a patch-only ZIP as a full project archive.
+
+## 10. RP-93 — mosque discovery hardening — 3 December 2026
+
+Implemented on branch rp-93/osm-data-safety-and-filter-refresh:
+- Escape OSM-derived text before rendering mosque cards.
+- Validate external mosque website URLs.
+- Add fallback Overpass endpoints and timeouts.
+- Refresh the city/country filter after a new mosque is added.
+- Update app, manifest, version and service-worker cache to RP-93.
+
+PR #2: https://github.com/gebbazz/Ummatisalah/pull/2
+
+## 11. Handover files explicitly requested — 3 December 2026
+
+Exact user instruction:
+“continue, and again continue as well to generate my prompts chronological file, and most important a continue project summary file so that, i can continue in future from any other agent or any other ChatGbt account,from where we left off, from here going forward”
+
+This makes both handover files persistent deliverables. Update them after every meaningful milestone.
+
+## 12. RP-94 — discovered mosque timetable provenance — 3 December 2026
+
+Implemented on branch rp-94-mosque-schedule-provenance:
+- Do not assign a made-up 13:00 Jumu'ah time to a newly discovered OSM mosque.
+- Mark discovered mosque congregation schedules as unverified.
+- Keep calculated Adhan times distinct from verified Iqamah/Jumu'ah times.
+- Validate IANA timezone results and apply a 15-second timeout.
+- Refresh regional prayer defaults and rendering after mosque selection.
+- Bump app/manifest/service-worker/version metadata to RP-94.
+
+PR #3: https://github.com/gebbazz/Ummatisalah/pull/3
+
+## Permanent user instructions for future agents
+
+- Continue from the latest GitHub RP branch and latest complete source package; do not restart.
+- Continue fixing outstanding issues without requiring the user to say “continue” after every small task.
+- Work directly on GitHub and also generate downloadable RP ZIPs here.
+- Generate and update both the chronological prompt history and the portable project summary.
+- Preserve all existing app features, user data, official mosque timetables, Quran text/audio, offline storage, security and accessibility.
+- Never fabricate prayer times, Iqamah, Jumu'ah, mosque records, API results, tests or deployments.
+- Never expose provider credentials.
+- Do not merge or deploy without explicit approval.
+- State clearly what was source-tested, mocked, live-tested, staging-tested, device-tested and production-deployed.
+- Batch work efficiently; avoid unnecessary questions and duplicate unchanged tests.

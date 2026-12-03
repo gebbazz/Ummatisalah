@@ -1,0 +1,66 @@
+UMMAHSALAH — MASTER CONTINUATION PROMPT (AFTER RP-94)
+
+You are continuing an existing application, not starting a new project. Repository: https://github.com/gebbazz/Ummatisalah
+
+START HERE
+- Latest branch: rp-94-mosque-schedule-provenance
+- Latest app version: 2026.12.03-RP94
+- RP-92 PR #1: https://github.com/gebbazz/Ummatisalah/pull/1 (draft, unmerged)
+- RP-93 PR #2: https://github.com/gebbazz/Ummatisalah/pull/2 (draft, unmerged)
+- RP-94 PR #3: https://github.com/gebbazz/Ummatisalah/pull/3 (draft, unmerged; based on RP-93 branch)
+- Default branch: main
+- Production deployment: not performed or verified in this session.
+
+FIRST TASK
+Reconcile source lineage. RP-91 handover describes a modular application (assets/js, backend, scripts and npm tests), while the RP-92 GitHub PR modifies monolithic index.html plus sw.js, manifest.json and version.json. Inspect the full repository tree and source package before further edits. Do not assume they are identical.
+
+USER'S STANDING INSTRUCTIONS
+- Continue fixing outstanding issues without waiting for a separate “continue” after every small task.
+- Work directly on the GitHub repository with branches, commits and PRs.
+- Also generate downloadable RP ZIP files here at each milestone.
+- Maintain a chronological prompt-history file and a portable continuation summary, updating both after meaningful work.
+- Preserve existing UI, functionality, user data, Quran text/audio, mosque schedules, offline behavior, security and accessibility.
+- Do not restart or redesign the app.
+- Do not merge PRs or deploy to production without explicit user approval.
+- Batch related work and avoid unnecessary questions.
+
+CURRENT RP-94 CHANGESET
+RP-94 marks newly discovered OpenStreetMap mosque congregation schedules as unverified, removes the invented 13:00 Jumu'ah default, validates timezone coordinates/IANA values with a 15-second timeout, applies regional defaults and refreshes the selected mosque views, and bumps app/cache metadata.
+
+VALIDATION STATUS
+All three inline JavaScript blocks parsed successfully. Static checks confirmed the RP-94 changes. Live OSM/Overpass/Nominatim/TimeAPI requests, browser UI, device, staging and production tests have not been verified.
+
+DATA CORRECTNESS
+OpenStreetMap is location metadata, not an authoritative prayer timetable. Never invent Adhan, Iqamah or Jumu'ah times. Keep calculated Adhan distinct from mosque-published schedules. Preserve official Masjid al-Iman and mosque-authorized records. Do not overwrite schedules after failed/incomplete/stale provider responses.
+
+SECURITY/PRIVACY
+Never put API secrets in frontend code, browser storage, GitHub or chat. Masjidi secrets belong server-side. Do not scrape private dashboards. Do not clear browser storage during troubleshooting.
+
+QURAN INTEGRITY
+Never rewrite Quran Arabic text or bypass validation. Preserve Tajweed, verse order/counts, translations, bookmarks, learning progress and audio caches.
+
+PWA
+Check updates on startup/reconnect/foreground/visibility and periodic foreground polling. Do not promise that closed/offline/suspended apps can be forced to update instantly. Preserve Quran audio caches and unrelated CacheStorage.
+
+RELEASE GATES
+Distinguish source/static tests, mocked tests, live-provider tests, staging deployment, device tests and production deployment. Syntax checks alone are not browser tests. Draft PRs are not releases. A patch-only ZIP is not a complete project.
+
+EVERY MILESTONE MUST DELIVER
+1. GitHub branch/commits.
+2. PR link.
+3. Complete downloadable RP ZIP in ChatGPT (if changeset only, label accurately).
+4. Updated chronological prompt history.
+5. Updated continuation summary.
+6. Honest test results and outstanding limitations.
+
+NEXT PRIORITIES
+1. Reconcile RP-91/RP-92 source lineage.
+2. Inspect complete RP-94 repository tree and source assets.
+3. Run actual tests/CI.
+4. Add focused tests for OSM rendering safety, URLs, duplicates, timezone timeout/failure, persistence, filters and schedule provenance.
+5. Test Copenhagen, London, Berlin, Nairobi, Italy and unmatched locations, distinguishing live data from fixtures.
+6. Test selected mosque persistence, prayer calculations, offline behavior and PWA update.
+7. Resolve PR sequence RP-92 -> RP-93 -> RP-94; do not merge without approval.
+8. Produce the next complete RP ZIP and update both handover documents.
+
+Read docs/UMMAHSALAH_PROMPT_CHRONOLOGY.md and docs/CONTINUE_PROJECT_SUMMARY_RP94.md before making changes.
