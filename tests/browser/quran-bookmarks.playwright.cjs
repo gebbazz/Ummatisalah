@@ -66,11 +66,14 @@ async function configureRoutes(page) {
 
 async function seedLegacyChapterBookmark(page) {
   await page.addInitScript(() => {
-    localStorage.setItem('salam_danmark_state_v1', JSON.stringify({
-      activeTab: 'prayers',
-      lang: 'en',
-      quranBookmarks: [{ num: '18', label: '18. Al-Kahf' }]
-    }));
+    // Seed only a clean browser profile; do not overwrite user data on reload.
+    if (!localStorage.getItem('salam_danmark_state_v1')) {
+      localStorage.setItem('salam_danmark_state_v1', JSON.stringify({
+        activeTab: 'prayers',
+        lang: 'en',
+        quranBookmarks: [{ num: '18', label: '18. Al-Kahf' }]
+      }));
+    }
   });
 }
 
