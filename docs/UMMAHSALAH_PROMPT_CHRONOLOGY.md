@@ -349,3 +349,12 @@ Implementation recorded:
 - Bumped app/PWA/service-worker cache metadata to RP-102 while retaining safe app-shell-only cache cleanup.
 
 Validation: local Node regression suite reports 20 passing tests; four inline scripts and standalone service worker pass syntax checks; JSON metadata parses. Real-browser visual verification remains outstanding. No merge or deployment without explicit approval.
+
+
+## 14. RP-103 — Chromium regression for Quran verse bookmarks — 4 December 2026
+
+The user continued the UmmahSalah project after RP-102. The latest verified RP-102 state was branch `rp-102-quran-verse-bookmarks-ci`, PR #12, GitHub Actions run 47386808004 (success), 21 Node tests passing and artifact `UmmahSalah-RP102-Source` uploaded.
+
+RP-103 adds a separate Playwright/Chromium GitHub Actions job and `tests/browser/quran-bookmarks.playwright.cjs`. It runs at mobile 390x844 and desktop 1365x900 viewports against a local static server. Quran API responses are mocked. The browser test covers legacy chapter bookmark compatibility, per-verse highlighting, context-aware verse/chapter bookmarking, Surah navigation, highlight restoration, localStorage persistence after reload, individual removal, clear-all and uncaught page errors.
+
+This milestone changes test infrastructure only; the application runtime remains `2026.12.04-RP102`. The workflow must be checked after PR creation. Do not report the browser job as passed until its run is confirmed. Live Quran APIs/audio, physical mobile devices and production deployment remain unverified. Do not merge or deploy without explicit user approval.
