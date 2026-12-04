@@ -3044,6 +3044,8 @@
     // =========================================================================
     // 7. LIVE TICKER (DENMARK CLOCK, NEXT PRAYER, RAMADAN COUNTDOWN)
     // =========================================================================
+    let __prayerResumeCatchup = false;
+
     function checkPrayerAdhanAlerts(dk, mosque, sched, options = {}) {
       // "Iqamah" keeps the existing exact congregation-time alert path.
       if (state.alertLead === 'iqamah') return;
@@ -3095,11 +3097,11 @@
       }
     }
 
-    function tick(options = {}) {
+    function tick() {
       const dk = getDenmarkNowParts();
       const mosque = getSelectedMosque();
       const sched = getPrayerScheduleForDate(mosque, dk.iso);
-      checkPrayerAdhanAlerts(dk, mosque, sched, options);
+      checkPrayerAdhanAlerts(dk, mosque, sched, { resume: __prayerResumeCatchup });
       const hijriToday = gregorianToHijri(dk.iso);
 
       const activeTz = getActiveTimezone();
@@ -6979,7 +6981,8 @@ ${summary}.`
     function installPrayerAlertResumeHandlers() {
       const resumePrayerTicker = () => {
         if (document.visibilityState === 'hidden') return;
-        tick({ resume: true });
+        __prayerResumeCatchup = true;
+        try { tick(); } finally { __prayerResumeCatchup = false; }
       };
       document.addEventListener('visibilitychange', () => {
         if (document.visibilityState === 'visible') resumePrayerTicker();
