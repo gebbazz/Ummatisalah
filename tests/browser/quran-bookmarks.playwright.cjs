@@ -131,7 +131,7 @@ async function main() {
       const updateDialog = page.locator('#ummahsalah-update-announcement');
       await updateDialog.waitFor({ state: 'visible', timeout: 10000 });
       assert.match(await updateDialog.innerText(), /UmmahSalah has been updated/);
-      assert.match(await updateDialog.innerText(), /2026\.12\.04-RP105/);
+      assert.match(await updateDialog.innerText(), /2026\.12\.04-RP106/);
       await updateDialog.getByRole('button', { name: 'Continue to UmmahSalah' }).click();
       await page.reload({ waitUntil: 'domcontentloaded' });
       await page.waitForTimeout(300);
