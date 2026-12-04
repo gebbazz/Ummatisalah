@@ -272,3 +272,34 @@ Validation:
 - Node.js regression suite: **10 passed, 0 failed**. GitHub Actions run #22 completed successfully: https://github.com/gebbazz/Ummatisalah/actions/runs/47374672186.
 - EveryAyah public directory listing includes both reciter folders. Exact MP3 file fetch and browser playback were not verified because outbound DNS/network access was unavailable in this build environment.
 - Browser/device playback, offline audio behavior and production deployment remain release gates.
+
+
+## RP-99 — Quran audio source audit and browser-validation checkpoint — 4 December 2026
+
+The user made the restore-point workflow permanent: after every UmmahSalah development prompt/milestone, provide an incremented downloadable source ZIP and updated master continuation, chronological prompts history and portable project summary. Continue outstanding work without requiring repeated “continue” prompts. Preserve the rule against merging or deploying without explicit approval.
+
+RP-99 continues from the RP-98 branch. A fresh browser-validation attempt was made against the supplied static app using the available Chromium binary. Chromium did not complete startup/rendering in this environment (15-second timeout; no DOM output), and outbound DNS resolution for `everyayah.com` failed. Therefore this is **not** a successful browser or audio playback test.
+
+Source-level validation rerun from the RP-98 working tree:
+- Four inline JavaScript blocks: all four pass `node --check`.
+- Standalone `sw.js`: passes `node --check`.
+- Node.js regression suite: **10 passed, 0 failed**.
+- Actual HTTP MP3 requests: blocked by DNS resolution failure for `everyayah.com`; no HTTP status or media decode was obtained.
+
+Independent source audit supports the current EveryAyah directory naming and one-file-per-ayah pattern:
+- Saad al-Ghamdi source folder: `Ghamadi_40kbps`; independent mirror catalogue reports 6,347 ayah files and zero files absent from upstream.
+- Yasir al-Dawsari source folder: `Yasser_Ad-Dussary_128kbps`; independent mirror catalogue reports 6,350 ayah files and zero files absent from upstream.
+- Audio files use `SSSAAA.mp3` naming, with `001001.mp3` representing Al-Fatihah 1:1.
+- Independent sources: https://huggingface.co/datasets/Quran-Auido/saad-al-ghamdi-40kbps ; https://huggingface.co/datasets/maqra-project/yasser-ad-dossari-128kbps ; https://allahservants.com/en/listen/saad-ghamdi ; https://allahservants.com/en/listen/yasser-dosari .
+
+This audit does not prove that the EveryAyah origin is currently serving every MP3 or that browser playback succeeds. Do not switch providers based only on a blocked test. Keep the direct EveryAyah mapping in RP-98 pending a real browser/network playback check. The verified mirror metadata may inform a future controlled fallback only after URL, licensing/attribution, CORS, and playback behavior are validated.
+
+RP-99 does not alter app code or Quran text/audio data. It records the verification boundary and adds a repeatable checklist for the next browser-enabled environment. The app's version/cache remains RP-98 because no runtime code was changed.
+
+Next tasks:
+1. In a network-enabled browser, select Saad al-Ghamdi and Yasir al-Dawsari and play Al-Fatihah, a medium Surah and a longer Surah.
+2. Verify individual verse, full-Surah progression, pause/resume/stop, next/previous verse, and changing reciter while a Surah is loaded.
+3. Confirm no Alafasy word timings/highlighting are applied to the two EveryAyah reciters.
+4. Verify Quran localStorage/cache retention, bookmarks and offline behavior across an RP update.
+5. Continue real-browser prayer view and CacheStorage/offline tests; then mosque discovery/timezone validation.
+6. Keep PRs draft/unmerged and production undeployed until the user explicitly approves.
