@@ -725,19 +725,20 @@ test('RP-110 visibility, pageshow, focus and online events trigger one bounded r
   const start = appSource.indexOf('    function installPrayerAlertResumeHandlers()');
   const end = appSource.indexOf("\n    window.addEventListener('DOMContentLoaded', init);", start);
   assert.ok(start >= 0 && end > start, 'resume lifecycle handler is present');
-  const helper = appSource.slice(start, end) + '\nglobalThis.testInstallPrayerAlertResumeHandlers = installPrayerAlertResumeHandlers;';
+  const helper = 'let __prayerResumeCatchup = false;\\n' +
+    'function tick() { globalThis.recordedTicks.push({ resume: __prayerResumeCatchup }); }\\n' +
+    appSource.slice(start, end) + '\nglobalThis.testInstallPrayerAlertResumeHandlers = installPrayerAlertResumeHandlers;';
   const documentHandlers = {};
   const windowHandlers = {};
   let visibilityState = 'hidden';
   const ticks = [];
   const context = {
-    __prayerResumeCatchup: false,
+    recordedTicks: ticks,
     document: {
       get visibilityState() { return visibilityState; },
       addEventListener(name, fn) { documentHandlers[name] = fn; }
     },
-    window: { addEventListener(name, fn) { windowHandlers[name] = fn; } },
-    tick() { ticks.push({ resume: __prayerResumeCatchup }); }
+    window: { addEventListener(name, fn) { windowHandlers[name] = fn; } }
   };
   vm.runInNewContext(helper, context);
   context.testInstallPrayerAlertResumeHandlers();
