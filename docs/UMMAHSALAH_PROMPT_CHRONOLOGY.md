@@ -306,3 +306,26 @@ Next tasks:
 
 
 RP-99 CI validation update: GitHub Actions pull-request workflow run #26 completed successfully on the RP-99 head commit (https://github.com/gebbazz/Ummatisalah/actions/runs/47377204162). This confirms the configured Node.js regression workflow passed; it does not change the outstanding real-browser, network or audio playback limitations.
+
+
+## RP-100 — Restore floating Quran player for all reciters
+
+User-confirmed acceptance: Saad al-Ghamdi and Yasir al-Dawsari audio both work in the user's browser. Preserve their current EveryAyah mappings exactly; do not change their URLs or reciter selection. The user then reported that the floating Quran audio player disappeared after the RP-98 reciter correction.
+
+Root cause: the floating controller monkey-patched HTMLMediaElement.prototype.play and only attached listeners when audio.src contained islamic.network, alquran or quran. The RP-98 dedicated audio URLs use everyayah.com, so those working audio elements were ignored. The floating UI markup was still present; its event detection was incompatible with the newly added provider.
+
+RP-100 changes:
+- Adds a single createQuranAudio(url) factory and uses it for both full-Surah playlist audio and single-Ayah playback.
+- Dispatches quran:audio-created immediately after assigning the active audio element and before playback starts.
+- Replaces global HTMLMediaElement.prototype.play monkey-patching and hostname filtering with direct play, pause, ended and error listeners on the actual active Quran audio element.
+- Keeps the controller bound to the current audio element when the next Ayah is created.
+- Emits quran:stop from stopFullSurah() so stopping from the main controls also dismisses the floating controller.
+- Adds regression tests for both audio creation paths, provider-independent event binding, the stop lifecycle and retention of both EveryAyah reciters.
+- Updates app, manifest, service worker, generated service-worker source and version metadata to 2026.12.04-RP100 / ummahsalah-v100-20261204.
+- CI now runs every Node.js regression test file and packages the RP-100 source snapshot.
+
+Validation completed locally: 12 Node.js tests passed, 0 failed; four inline JavaScript blocks and standalone sw.js pass node --check. This is source/static and unit-harness validation. A real browser UI test remains pending; the previous Chromium attempt timed out. User confirmation establishes that the two reciter audio sources work in their browser, but does not by itself verify the newly restored floating controller.
+
+Branch: rp-100-quran-floating-player-regression-fix (based on rp-99-browser-validation-and-audio-source-audit). Draft PR and CI status must be verified after push. Do not merge or deploy without approval.
+
+Next tasks: verify the floating controller visually on desktop/mobile while playing each reciter; test single Ayah/full Surah, pause/resume, next/previous, stop, auto-advance, switching reciters and scrolling; then continue PWA CacheStorage/offline and mosque/timezone release tests.

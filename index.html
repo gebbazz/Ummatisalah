@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="UmmahSalah" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="theme-color" content="#064e3b" />
-  <meta name="app-version" content="2026.12.04-RP98" />
+  <meta name="app-version" content="2026.12.04-RP100" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/jpeg" href="./icon-512.jpg" />
   <link rel="apple-touch-icon" sizes="180x180" href="./icon-512.jpg" />
@@ -3821,6 +3821,14 @@ if (congregationVerified) for (const k of order) {
     // Expose the active player to the floating controller, which lives in a later script block.
     Object.defineProperty(window, '__quranAudio', { configurable: true, get: () => __quranAudio });
 
+    // Centralize audio creation so every reciter/source notifies the floating controller.
+    // Do not infer Quran audio from provider hostnames: EveryAyah URLs are valid Quran audio too.
+    function createQuranAudio(url) {
+      __quranAudio = new Audio(url);
+      window.dispatchEvent(new Event('quran:audio-created'));
+      return __quranAudio;
+    }
+
     function parseTajweedSegments(raw) {
       if (!raw) return [];
       const ruleStyle = {
@@ -4022,6 +4030,7 @@ if (congregationVerified) for (const k of order) {
       __quranRepeatCount = 0;
       clearAllWordHighlights();
       if (__quranAudio) { try { __quranAudio.pause(); __quranAudio.currentTime = 0; } catch (e) {} }
+      window.dispatchEvent(new Event('quran:stop'));
       const pBtn = document.getElementById('quran-play-all-btn');
       if (pBtn) pBtn.innerHTML = '&#9654; Play Full Surah';
       document.querySelectorAll('.quran-ayah-row').forEach(r => {
@@ -4105,7 +4114,7 @@ if (congregationVerified) for (const k of order) {
         }
       });
       if (__quranAudio) { try { __quranAudio.pause(); __quranAudio.currentTime = 0; } catch (e) {} }
-      __quranAudio = new Audio(item.url);
+      createQuranAudio(item.url);
       __quranAudio.playbackRate = parseFloat(state.quranSpeed || 1) || 1;
       attachWordSync(__quranAudio, item.rowEl);
       __quranAudio.onended = () => playSurahFromIndex(idx + 1);
@@ -4306,7 +4315,7 @@ if (congregationVerified) for (const k of order) {
             clearAllWordHighlights();
             const rowEl = btn.closest('.quran-ayah-row');
             const startSingleAyah = () => {
-              __quranAudio = new Audio(btn.dataset.ayahAudio);
+              createQuranAudio(btn.dataset.ayahAudio);
               __quranAudio.playbackRate = parseFloat(state.quranSpeed || 1) || 1;
               attachWordSync(__quranAudio, rowEl);
               btn.innerHTML = '&#9208; Playing';
@@ -5353,7 +5362,7 @@ if (congregationVerified) for (const k of order) {
         triggerFileDownload('manifest.json', JSON.stringify(manifest, null, 2), 'application/manifest+json');
       });
       document.getElementById('dl-sw-btn').addEventListener('click', () => {
-        const sw = `const CACHE='ummahsalah-v98-20261204';\nconst CORE=['./','./index.html','./manifest.json','./version.json','./icon-512.jpg'];\nconst isAppShellCache=k=>/^ummahsalah-v\\d+-\\d{8}(?:-\\d{4})?$/.test(k);\nself.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(CACHE).then(c=>Promise.all(CORE.map(u=>c.add(new Request(u,{cache:'reload'})).catch(()=>{})))));});\nself.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE&&isAppShellCache(k)).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));});\nself.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;const u=new URL(e.request.url);if(u.origin!==self.location.origin)return;const core=e.request.mode==='navigate'||u.pathname==='/'||u.pathname.endsWith('/index.html')||u.pathname.endsWith('/manifest.json')||u.pathname.endsWith('/version.json')||u.pathname.endsWith('/icon-512.jpg');if(!core)return;e.respondWith(fetch(new Request(e.request.url,{cache:'no-store'})).then(r=>{if(r&&r.ok){const cl=r.clone();caches.open(CACHE).then(c=>c.put(e.request,cl));}return r;}).catch(()=>caches.match(e.request).then(m=>m||(e.request.mode==='navigate'?caches.match('./index.html'):new Response('',{status:503,statusText:'Offline'})))));});`;
+        const sw = `const CACHE='ummahsalah-v100-20261204';\nconst CORE=['./','./index.html','./manifest.json','./version.json','./icon-512.jpg'];\nconst isAppShellCache=k=>/^ummahsalah-v\\d+-\\d{8}(?:-\\d{4})?$/.test(k);\nself.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(CACHE).then(c=>Promise.all(CORE.map(u=>c.add(new Request(u,{cache:'reload'})).catch(()=>{})))));});\nself.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE&&isAppShellCache(k)).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));});\nself.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;const u=new URL(e.request.url);if(u.origin!==self.location.origin)return;const core=e.request.mode==='navigate'||u.pathname==='/'||u.pathname.endsWith('/index.html')||u.pathname.endsWith('/manifest.json')||u.pathname.endsWith('/version.json')||u.pathname.endsWith('/icon-512.jpg');if(!core)return;e.respondWith(fetch(new Request(e.request.url,{cache:'no-store'})).then(r=>{if(r&&r.ok){const cl=r.clone();caches.open(CACHE).then(c=>c.put(e.request,cl));}return r;}).catch(()=>caches.match(e.request).then(m=>m||(e.request.mode==='navigate'?caches.match('./index.html'):new Response('',{status:503,statusText:'Offline'})))));});`;
         triggerFileDownload('sw.js', sw, 'application/javascript');
       });
       const dlAllBtn = document.getElementById('dl-all-btn');
@@ -5362,7 +5371,7 @@ if (congregationVerified) for (const k of order) {
           document.getElementById('dl-html-btn').click();
           setTimeout(() => document.getElementById('dl-manifest-btn').click(), 250);
           setTimeout(() => document.getElementById('dl-sw-btn').click(), 500);
-          setTimeout(() => triggerFileDownload('version.json', JSON.stringify({ app: 'UmmahSalah', version: APP_VERSION, restorePoint: 'RP-96', timestamp: new Date().toISOString() }, null, 2), 'application/json'), 750);
+          setTimeout(() => triggerFileDownload('version.json', JSON.stringify({ app: 'UmmahSalah', version: APP_VERSION, restorePoint: 'RP-100', timestamp: new Date().toISOString() }, null, 2), 'application/json'), 750);
         });
       }
       const dlRpBtn = document.getElementById('dl-rp-btn');
@@ -6961,24 +6970,34 @@ ${summary}.`
       }
     }
 
-    const origPlay = HTMLMediaElement.prototype.play;
-    HTMLMediaElement.prototype.play = function (...args) {
-      if (!this._qFloatHooked && this.src && (this.src.includes('islamic.network') || this.src.includes('alquran') || this.src.includes('quran'))) {
-        this._qFloatHooked = true;
-        this.addEventListener('play', () => syncPlayState(true));
-        this.addEventListener('pause', () => syncPlayState(false));
-        this.addEventListener('ended', () => {
-          setTimeout(() => {
-            const aud = window.__quranAudio;
-            if (!aud || (aud.ended && aud.paused)) {
-              hasActiveSession = false;
-              updateVisibility();
-            }
-          }, 350);
-        });
-      }
-      return origPlay.apply(this, args);
-    };
+    // Bind to the actual active Quran audio element, regardless of provider hostname.
+    // RP-98 introduced EveryAyah URLs; the former hostname filter silently excluded them.
+    let boundAudio = null;
+    function bindQuranAudio(audio) {
+      if (!audio || audio === boundAudio) return;
+      boundAudio = audio;
+      audio.addEventListener('play', () => syncPlayState(true));
+      audio.addEventListener('pause', () => syncPlayState(false));
+      audio.addEventListener('ended', () => {
+        syncPlayState(false);
+        setTimeout(() => {
+          if (window.__quranAudio === audio && audio.ended && audio.paused) {
+            hasActiveSession = false;
+            updateVisibility();
+          }
+        }, 350);
+      });
+      audio.addEventListener('error', () => {
+        if (window.__quranAudio === audio) {
+          hasActiveSession = false;
+          updateVisibility();
+        }
+      });
+      if (!audio.paused) syncPlayState(true);
+    }
+
+    window.addEventListener('quran:audio-created', () => bindQuranAudio(window.__quranAudio));
+    bindQuranAudio(window.__quranAudio);
 
     playPauseBtn.addEventListener('click', () => {
       const topPause = document.getElementById('quran-pause-btn');
