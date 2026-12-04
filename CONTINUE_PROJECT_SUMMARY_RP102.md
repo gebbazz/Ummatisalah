@@ -15,6 +15,7 @@ RP-102 extends the Quran interface with verse highlighting and both chapter and 
 - Clicking a Quran word still performs the existing word/audio seek action; verse highlighting is separate.
 - The main bookmark button is context-aware: a selected verse in the current Surah bookmarks that Ayah; otherwise it bookmarks the current Surah.
 - Existing chapter records { num, label } are preserved without migration. New verse records use { type: 'verse', num, ayah, label }.
+- Highlight/bookmark labels are translated into all seven supported languages: English, Danish, Arabic, Turkish, Urdu, Swahili and Somali.
 - Mixed chapter/verse bookmarks share the bookmark list and jump dropdown. Opening a verse bookmark loads its Surah, restores its highlight and scrolls it into view.
 - Remove-one and clear-all work for both types.
 
