@@ -582,7 +582,11 @@ test('RP-108 solar prayer cache is isolated by IANA timezone for the same coordi
 
 test('RP-108 app metadata, generated worker and canonical cache identifier are aligned', () => {
   const tick = String.fromCharCode(96);
-  const generatedWorker = appSource.match(new RegExp('const sw = String.raw' + tick + '([\\\\s\\\\S]*?)' + tick + ';'));
+  const marker = 'const sw = String.raw' + tick;
+  const embeddedStart = appSource.indexOf(marker);
+  const embeddedEnd = embeddedStart >= 0 ? appSource.indexOf(tick + ';', embeddedStart + marker.length) : -1;
+  const generatedWorker = embeddedStart >= 0 && embeddedEnd > embeddedStart
+    ? [null, appSource.slice(embeddedStart + marker.length, embeddedEnd)] : null;
   assert.ok(generatedWorker, 'embedded downloadable service worker is present');
   const standaloneWorker = fs.readFileSync(path.join(__dirname, '..', 'sw.js'), 'utf8').trimEnd();
   const manifest = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'manifest.json'), 'utf8'));
