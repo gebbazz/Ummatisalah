@@ -1,0 +1,119 @@
+UMMAHSALAH — MASTER CONTINUATION PROMPT (AFTER RP-111)
+
+Repository: https://github.com/gebbazz/Ummatisalah
+Latest branch: rp-111-global-mosque-discovery-quality
+Base branch: rp-110-prayer-alert-resume-reliability
+App version: 2026.12.04-RP111
+Service-worker cache: ummahsalah-v111-20261204
+Production deployment: not performed.
+
+DEPENDENCY CHAIN
+- PR #15 RP-105 -> rp-104-fix-floating-player-selector.
+- PR #16 RP-106 -> rp-105-global-auto-update.
+- PR #17 RP-107 -> rp-106-offline-update-reliability.
+- PR #18 RP-108 -> rp-107-multi-tab-update-sync.
+- PR #19 RP-109 -> rp-108-timezone-prayer-validation.
+- PR #20 RP-110 -> rp-109-prayer-alert-scheduling.
+- RP-111 should be draft PR #21 targeting rp-110-prayer-alert-resume-reliability.
+- All remain open/unmerged. Never merge or deploy without explicit user approval.
+
+PERMANENT GLOBAL AUTO-UPDATE LOCK
+Read docs/LOCKED_GLOBAL_AUTO_UPDATE.md before update-engine work.
+- Exactly one canonical service worker registration with updateViaCache:none.
+- Check on launch, visible, reconnect, persisted pageshow and every 15 minutes while visible.
+- skipWaiting/clients.claim; each controlled page reloads at most once on controllerchange.
+- One accessible one-time exact-version popup with Continue; persist last-seen version.
+- Covers installed PWAs, tabs and bookmarks at same canonical HTTPS origin.
+- Closed/offline/suspended devices update only on reconnect and next launch/resume.
+- Delete only UmmahSalah app-shell caches; never Quran audio/user data.
+- Required shell cache install must complete before new worker activation; failure preserves old worker.
+- Await shell cache writes; valid network response must survive cache-write failure.
+- Offline navigation fallback: exact cached request then cached index.html.
+- Keep version.json, manifest.json, index.html, app-version meta, embedded worker and sw.js aligned.
+- Preserve user settings/bookmarks in localStorage salam_danmark_state_v1 and window.name fallback; SW never touches localStorage/sessionStorage/IndexedDB.
+- RP-107 Web Locks announcement serialization, localStorage fallback, multi-tab handover test, slow network/cache-write tests must remain.
+- Every update-engine change requires registration uniqueness, foreground/reconnect, controller handover, popup, version, offline safety, worker parity and slow-network regression coverage.
+
+PRAYER-TIME / TIMEZONE REQUIREMENTS
+Read docs/PRAYER_TIMEZONE_REQUIREMENTS.md.
+- Bare GMT/UTC from Intl is offset zero, independent of device timezone.
+- Solar calculation cache key includes IANA timezone.
+- Preserve fractional offsets and northern/southern DST.
+- Keep mosque-local date/time separate from device-local date/time.
+- Do not silently use device offset for a valid mosque timezone.
+- Preserve prayer method, Asr method, high-latitude rule, mosque offsets, Adhan adjustments and verified congregation schedules.
+
+PRAYER ALERT SCHEDULING REQUIREMENTS
+Read docs/PRAYER_ALERT_SCHEDULING.md.
+- Alert Timing 0/10/15 active for mosque-local Adhan reminders; Iqamah mode uses existing exact Iqamah path.
+- Respect prayer toggles and persist delivery keys.
+- Normal foreground ticker uses a one-minute window.
+- On visible visibilitychange, pageshow, focus and online, run immediate recovery.
+- Recovery allows bounded five-minute catch-up only; delayed message states actual scheduled Adhan time.
+- Persisted keys prevent duplicates.
+- This remains foreground/local recovery, not remote push. Closed/suspended browsers may not deliver until resumed; do not promise exact-time background delivery.
+- Never use unverified congregation placeholders for Iqamah alerts.
+
+WORLDWIDE MOSQUE DISCOVERY REQUIREMENTS
+Read docs/MOSQUE_DISCOVERY_REQUIREMENTS.md.
+- Validate geocoded and OSM coordinates: finite latitude [-90,90], longitude [-180,180].
+- Validate IANA zones using Intl.DateTimeFormat. Accept valid UTC/Etc names even without slash; reject invalid identifiers.
+- Unicode NFKC name normalization preserves Arabic and other scripts.
+- Deduplicate same normalized named mosque within 150m; unnamed records only within 30m.
+- Check candidates against saved/built-in mosques.
+- Rank named first then distance from searched place; apply 40-result cap after dedupe/ranking.
+- Keep OSM attribution visible and require user to inspect/add candidates.
+- Do not invent Iqamah/Jumu'ah times, offsets or schedule verification.
+
+RP-111 IMPLEMENTATION
+- Version 2026.12.04-RP111; cache ummahsalah-v111-20261204.
+- Strictly validate coordinates and use Intl.DateTimeFormat for timezone validation, allowing valid UTC/Etc identifiers without slash.
+- Normalize mosque names with Unicode NFKC and Unicode letter/number classes.
+- Deduplicate same named mosque within 150m, unnamed records within 30m, and existing built-in/saved mosques; rank named candidates then nearest to search center; cap 40 after dedupe.
+- Preserve explicit user Add action and unverified congregation schedule messaging.
+- Added Node regression tests for coordinates, IANA zones, Arabic/Latin normalization, duplicates and ranking.
+- CI pending; do not call complete until Node and Chromium pass and complete source ZIP is generated.
+
+RP-110 VERIFIED FOUNDATION
+- Immediate prayer ticker recovery on visible visibilitychange, pageshow, focus and online reconnect.
+- Normal tick 60-second window; explicit lifecycle recovery bounded to 300 seconds.
+- Persisted keys prevent duplicates; recovered messages state actual scheduled Adhan time.
+- Run 47424060399 passed Node 42/42 and Chromium mobile/desktop, offline recovery and RP-109 to RP-110 two-tab update.
+- Complete RP-110 source ZIP generated.
+
+RP-109 VERIFIED FOUNDATION
+- Alert Timing 0/10/15 active for mosque-local Adhan reminders; Iqamah mode uses existing exact Iqamah path.
+- Persisted duplicate keys, prayer toggles and tomorrow-Fajr-before-midnight.
+- Run 47416137246 passed Node 39/39 and Chromium mobile/desktop, offline recovery and RP-108 to RP-109 two-tab handover.
+
+RP-108 VERIFIED FOUNDATION
+- UTC bare GMT offset bug fixed; solar cache key includes IANA timezone.
+- Node 37/37 passed fractional offsets, northern/southern DST and cache isolation.
+- Chromium mobile/desktop, offline recovery and live two-tab RP-107 to RP-108 handover passed.
+- Run 47414797728 passed and full RP-108 source ZIP generated.
+
+RP-107 VERIFIED FOUNDATION
+- Web Locks multi-tab announcement serialization; localStorage fallback.
+- Slow network/cache writes awaited; valid network response returned if CacheStorage write fails.
+- Run 47412729550 passed Node 34/34 and Chromium mobile/desktop, offline recovery and two-tab handover.
+
+QURAN / APP REQUIREMENTS
+- Preserve monolithic static app/PWA and all existing features.
+- Quran bookmarks/highlighting, seven translations, reciter controls and floating player.
+- Saad al-Ghamdi EveryAyah Ghamadi_40kbps.
+- Yasir al-Dawsari EveryAyah Yasser_Ad-Dussary_128kbps.
+- Prayer view, mosque discovery, favorites, mosque timetable, qiblah, adhkar and user state remain intact.
+- Live mosque sync requires existing Masjidi API key and Supabase server configuration; do not invent or expose credentials.
+
+NEXT TASKS
+1. Validate RP-111 Node and Chromium tests; fix failures and regenerate complete source ZIP from final passing commit.
+2. Review global mosque search relevance, timezone lookup resilience and duplicate filtering edge cases.
+3. Review notification permission UX and platform-specific installed-PWA limitations without implying remote push.
+4. Manual checks: Android Chrome, iOS Safari Home Screen, desktop Chrome/Edge/Firefox.
+
+STANDING USER REQUIREMENTS
+- Work directly on GitHub with branches, commits and draft PRs.
+- Generate incremented complete source ZIP after each milestone.
+- Update master continuation prompt, chronological prompt history and portable summary.
+- Preserve all four permanent requirement documents and all tests in every branch and ZIP.
+- Never merge PRs or deploy production without explicit approval.
