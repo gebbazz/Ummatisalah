@@ -131,7 +131,7 @@ async function main() {
       const updateDialog = page.locator('#ummahsalah-update-announcement');
       await updateDialog.waitFor({ state: 'visible', timeout: 10000 });
       assert.match(await updateDialog.innerText(), /UmmahSalah has been updated/);
-      assert.match(await updateDialog.innerText(), /2026\.12\.04-RP105/);
+      assert.match(await updateDialog.innerText(), /2026\.12\.04-RP106/);
       await updateDialog.getByRole('button', { name: 'Continue to UmmahSalah' }).click();
       await page.reload({ waitUntil: 'domcontentloaded' });
       await page.waitForTimeout(300);
@@ -224,6 +224,40 @@ async function main() {
       await context.close();
       console.log('PASS ' + viewport.label + ': bookmark persistence/navigation plus Saad/Yasir floating-player play, pause, next and stop');
     }
+
+    // Exercise the real localhost service worker: first control the page online,
+    // then take the browser offline and prove the last known-good app shell and
+    // browser-owned Quran bookmark state remain available.
+    const offlineContext = await browser.newContext({ viewport: { width: 390, height: 844 } });
+    const offlinePage = await offlineContext.newPage();
+    offlinePage.on('pageerror', error => failures.push('offline recovery: ' + error.message));
+    await configureRoutes(offlinePage);
+    await offlinePage.addInitScript(() => {
+      localStorage.setItem('salam_danmark_state_v1', JSON.stringify({
+        activeTab: 'prayers',
+        lang: 'en',
+        quranBookmarks: [{ num: '18', label: '18. Al-Kahf' }]
+      }));
+    });
+    await offlinePage.goto('http://localhost:' + PORT + '/index.html', { waitUntil: 'domcontentloaded' });
+    await offlinePage.waitForFunction(async () => {
+      if (!('serviceWorker' in navigator)) return false;
+      const registration = await navigator.serviceWorker.ready;
+      return !!registration.active;
+    }, null, { timeout: 15000 });
+    await offlinePage.reload({ waitUntil: 'domcontentloaded' });
+    await offlinePage.waitForFunction(() => !!navigator.serviceWorker?.controller, null, { timeout: 10000 });
+    await offlineContext.setOffline(true);
+    await offlinePage.reload({ waitUntil: 'domcontentloaded', timeout: 15000 });
+    assert.match(await offlinePage.title(), /UmmahSalah/);
+    assert.equal((await readSavedBookmarks(offlinePage)).length, 1, 'Quran bookmark survives offline app-shell recovery');
+    await offlineContext.setOffline(false);
+    await offlinePage.reload({ waitUntil: 'domcontentloaded' });
+    assert.match(await offlinePage.title(), /UmmahSalah/);
+    assert.equal((await readSavedBookmarks(offlinePage)).length, 1, 'Quran bookmark remains after reconnect');
+    await offlineContext.close();
+    console.log('PASS offline recovery: cached app shell, Quran bookmark persistence and online reconnection');
+
     assert.deepEqual(failures, [], 'No uncaught browser page errors');
   } finally {
     await browser.close();

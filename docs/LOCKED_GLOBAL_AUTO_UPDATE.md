@@ -23,6 +23,9 @@ A bookmark is a URL, not a separate app copy. Updates apply when it opens the sa
 8. When offline, retain the existing app shell and user data. On reconnect and next launch/resume, check and apply the latest published update.
 9. Only delete prior UmmahSalah app-shell caches matching the established naming policy. Never delete unrelated origin caches, user data, Quran audio, or user-generated content.
 10. Keep version.json, manifest.json, index.html, embedded/downloadable service worker, and sw.js version/cache identifiers aligned.
+11. A new worker must successfully cache required core shell files before activation; failed required-shell installation must leave the previous active worker/cache available.
+12. Optional icons may fail without blocking the update. Network shell responses must finish their cache write before fetch handling resolves, while cache-write failures must not block a valid network response.
+13. Offline navigation must fall back to the last known-good cached index.html. Do not remove or rewrite localStorage-backed app settings/bookmarks or separate Quran audio/user caches during worker updates.
 
 ## Non-negotiable future-development lock
 - Do not remove, weaken, fork, or duplicate the canonical update manager.
@@ -34,10 +37,10 @@ A bookmark is a URL, not a separate app copy. Updates apply when it opens the sa
 - Do not claim an update is globally deployed until the updated source is published to the canonical live hosting origin.
 
 ## Current implementation
-- Version: 2026.12.04-RP105
-- Cache: ummahsalah-v105-20261204
+- Version: 2026.12.04-RP106
+- Cache: ummahsalah-v106-20261204
 - Update manager: installAppUpdateManager() in index.html
 - Popup: showAppUpdateAnnouncement()
-- Tests: tests/service-worker-cache-policy.test.js
+- Tests: tests/service-worker-cache-policy.test.js and tests/browser/quran-bookmarks.playwright.cjs
 - Service worker: sw.js
-- Generated/downloadable worker: embedded worker source in index.html
+- Generated/downloadable worker: String.raw embedded worker source in index.html; exact parity is regression-tested
