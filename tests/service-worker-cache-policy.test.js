@@ -731,12 +731,13 @@ test('RP-110 visibility, pageshow, focus and online events trigger one bounded r
   let visibilityState = 'hidden';
   const ticks = [];
   const context = {
+    __prayerResumeCatchup: false,
     document: {
       get visibilityState() { return visibilityState; },
       addEventListener(name, fn) { documentHandlers[name] = fn; }
     },
     window: { addEventListener(name, fn) { windowHandlers[name] = fn; } },
-    tick(options) { ticks.push(options); }
+    tick() { ticks.push({ resume: __prayerResumeCatchup }); }
   };
   vm.runInNewContext(helper, context);
   context.testInstallPrayerAlertResumeHandlers();
