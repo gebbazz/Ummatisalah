@@ -19,7 +19,11 @@ Production deployment: not performed.
 - Added Node tests for bounded five-minute recovery, ordinary one-minute cutoff, duplicate suppression, delayed-message accuracy, hidden-page suppression and visibility/pageshow/focus/online handler wiring.
 - Advanced app version/cache to 2026.12.04-RP110 / ummahsalah-v110-20261204; aligned manifest, version.json, standalone and embedded worker, browser test and CI artifact naming.
 - Updated docs/LOCKED_GLOBAL_AUTO_UPDATE.md, docs/PRAYER_ALERT_SCHEDULING.md and README.
-- CI pending at checkpoint creation; do not call complete until Node and Chromium jobs pass and the complete source ZIP is generated from the final passing commit.
+- GitHub Actions run 47423666632 passed both jobs on source commit 9609c2585b55a2b1630a86ff6da7fe4d268d44b2.
+- Node regression suite passed 42/42, including bounded recovery, regular-tick cutoff, lifecycle event wiring, duplicate suppression and delayed-message accuracy.
+- Chromium passed mobile/desktop Quran/player regressions, offline recovery/reconnect and live two-tab RP-109 to RP-110 handover with exactly one announcement.
+- Complete RP-110 source ZIP generated from the tested commit.
+- No production deployment, merge or physical-device verification performed.
 
 ## RP-109 verified foundation
 - Alert Timing 0/10/15 is active for mosque-local Adhan reminders; Iqamah mode uses the existing exact Iqamah-time path.
