@@ -7,7 +7,9 @@ Status: Active project requirement, introduced in RP-109.
 - Values `0`, `10`, and `15` trigger enabled prayer reminders at Adhan time, 10 minutes before, or 15 minutes before, using the selected mosque's local prayer schedule and timezone.
 - Value `iqamah` suppresses the separate Adhan lead reminder and delegates to the existing exact Iqamah-time alert path.
 - Each Fajr, Dhuhr, Asr, Maghrib and Isha reminder respects its corresponding `state.prayerAlerts` toggle.
-- A due alert is delivered once within its scheduled local minute, tolerating ordinary one-second timer drift and foreground resume.
+- A due alert is delivered once within its scheduled local minute during normal foreground ticking.
+- On foreground visibility, pageshow, focus, or online recovery, run an immediate bounded catch-up check. Resume recovery may deliver an enabled reminder up to five minutes after its scheduled local target; ordinary one-second ticks retain the one-minute window.
+- Lifecycle recovery never bypasses persisted duplicate keys. It is not background push delivery and does not promise alerts while the app is closed or suspended.
 - Delivered keys are saved in app state to prevent duplicate reminders after a reload.
 - For a next-day prayer whose lead time falls before local midnight, compute the reminder on the preceding mosque-local date.
 - Browser notifications are shown only when permission is granted; in-app toast feedback remains available without notification permission.
