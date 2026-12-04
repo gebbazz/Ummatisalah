@@ -108,10 +108,10 @@ test('Rafiki does not report unverified Jumuah or derived Iqamah times', () => {
 test('downloadable service worker stays on the current safe cache policy', () => {
   const generatedWorkerLine = appSource.split('\n').find((line) => line.includes("const sw = `const CACHE="));
   assert.ok(generatedWorkerLine, 'downloadable service-worker source is present');
-  assert.match(generatedWorkerLine, /ummahsalah-v98-20261204/);
+  assert.match(generatedWorkerLine, /ummahsalah-v100-20261204/);
   assert.match(generatedWorkerLine, /isAppShellCache/);
   assert.match(generatedWorkerLine, /status:503/);
-  assert.match(serviceWorkerSource, /ummahsalah-v98-20261204/);
+  assert.match(serviceWorkerSource, /ummahsalah-v100-20261204/);
   assert.doesNotMatch(generatedWorkerLine, /ummahsalah-v97-20261203/);
 });
 
@@ -147,4 +147,36 @@ test('dedicated reciter URL resolver builds valid Surah/Ayah MP3 paths', () => {
   assert.equal(context.resolveReciterAudio('everyayah.yasir-al-dawsari', 2, 255), 'https://everyayah.com/data/Yasser_Ad-Dussary_128kbps/002255.mp3');
   assert.equal(context.resolveReciterAudio('everyayah.saad-al-ghamdi', 115, 1), '');
   assert.equal(context.resolveReciterAudio('unknown-reciter', 1, 1), '');
+});
+
+
+test('floating Quran player binds directly to every active audio element, including EveryAyah', () => {
+  assert.match(appSource, /function createQuranAudio\\(url\\)[\\s\\S]{0,220}new Audio\\(url\\)[\\s\\S]{0,180}quran:audio-created/);
+  assert.match(appSource, /createQuranAudio\\(item\\.url\\)/);
+  assert.match(appSource, /createQuranAudio\\(btn\\.dataset\\.ayahAudio\\)/);
+  assert.match(appSource, /window\\.addEventListener\\('quran:audio-created',[\\s\\S]{0,100}bindQuranAudio\\(window\\.__quranAudio\\)/);
+  assert.match(appSource, /audio\\.addEventListener\\('play',[\\s\\S]{0,180}audio\\.addEventListener\\('pause'/);
+  assert.match(appSource, /audio\\.addEventListener\\('ended'/);
+  assert.match(appSource, /audio\\.addEventListener\\('error'/);
+  assert.doesNotMatch(appSource, /HTMLMediaElement\\.prototype\\.play/);
+  assert.match(appSource, /quranFloatingCtrl/);
+  assert.match(appSource, /function stopFullSurah\\(\\)[\\s\\S]{0,420}quran:stop/);
+});
+
+test('Quran audio factory announces the newly assigned audio element before playback', () => {
+  const start = appSource.indexOf('    function createQuranAudio(url) {');
+  const end = appSource.indexOf('\\n    }', start) + 6;
+  assert.ok(start >= 0 && end > start, 'central audio factory exists');
+  const factory = appSource.slice(start, end) + '\\nglobalThis.testCreateQuranAudio = createQuranAudio;';
+  const dispatched = [];
+  class FakeAudio { constructor(url) { this.src = url; } }
+  const context = {
+    Audio: FakeAudio,
+    Event: class { constructor(type) { this.type = type; } },
+    window: { dispatchEvent(event) { dispatched.push(event.type); } }
+  };
+  vm.runInNewContext(factory, context);
+  const audio = context.testCreateQuranAudio('https://everyayah.com/data/Ghamadi_40kbps/001001.mp3');
+  assert.equal(audio.src, 'https://everyayah.com/data/Ghamadi_40kbps/001001.mp3');
+  assert.deepEqual(dispatched, ['quran:audio-created']);
 });
