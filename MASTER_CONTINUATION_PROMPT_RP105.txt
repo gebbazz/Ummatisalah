@@ -19,7 +19,7 @@ Read and preserve docs/LOCKED_GLOBAL_AUTO_UPDATE.md in every future milestone. T
 - Preserve only app-shell cache retirement; never delete unrelated CacheStorage, user data or Quran audio.
 - Keep index.html embedded worker source, sw.js, version.json and manifest.json aligned.
 - Never add duplicate service-worker registration or competing update managers.
-- Every future release retains lock documentation and regression tests. Changes require tests for registration uniqueness, update triggers, controller handover, popup/version persistence, offline cache safety and embedded-worker parity.
+- Every future release retains lock documentation and regression tests, including Chromium popup test. Changes require tests for registration uniqueness, update triggers, controller handover, popup/version persistence, offline cache safety and embedded-worker parity.
 - Global availability only occurs after updated source is deployed to the canonical live hosting origin. Do not claim deployment until verified.
 
 RP-105 IMPLEMENTATION
