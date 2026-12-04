@@ -1,7 +1,7 @@
 # UmmahSalah — portable project continuation summary (RP-102)
 
 Checkpoint: 2026-12-04
-Latest branch: rp-102-quran-verse-bookmarks
+Latest branch: rp-102-quran-verse-bookmarks-ci
 Base: rp-101-floating-player-behavior-tests
 Runtime app version: 2026.12.04-RP102
 Repository: https://github.com/gebbazz/Ummatisalah
