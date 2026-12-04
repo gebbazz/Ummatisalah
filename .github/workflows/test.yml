@@ -17,14 +17,14 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Run service-worker regression tests
-        run: node --test tests/service-worker-cache-policy.test.js
+      - name: Run all Node.js regression tests
+        run: node --test tests/*.test.js
       - name: Package complete RP-98 source snapshot
-        run: git archive --format=zip --output=UmmahSalah_RP-98_Source.zip HEAD
+        run: git archive --format=zip --output=UmmahSalah_RP-100_Source.zip HEAD
       - name: Upload RP-98 source ZIP
         uses: actions/upload-artifact@v4
         with:
-          name: UmmahSalah-RP98-Source
-          path: UmmahSalah_RP-98_Source.zip
+          name: UmmahSalah-RP100-Source
+          path: UmmahSalah_RP-100_Source.zip
           if-no-files-found: error
           retention-days: 30
