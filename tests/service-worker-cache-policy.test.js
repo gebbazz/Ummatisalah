@@ -468,3 +468,12 @@ test('RP-106 standalone and downloadable service workers remain behaviorally ali
   assert.match(serviceWorkerSource, /await cache\.put\(event\.request, response\.clone\(\)\)/);
   assert.equal(embedded[1], serviceWorkerSource.trimEnd(), 'downloadable worker source exactly matches deployed sw.js');
 });
+
+
+test('RP-106 app metadata and user-owned state storage survive service-worker releases', () => {
+  assert.match(appSource, /<meta name="app-version" content="2026\.12\.04-RP106"/);
+  assert.match(appSource, /localStorage\.setItem\('salam_danmark_state_v1', json\)/);
+  assert.match(appSource, /window\.name = 'SALAM_DK:' \+ json/);
+  assert.doesNotMatch(serviceWorkerSource, /localStorage|sessionStorage|indexedDB/);
+  assert.match(serviceWorkerSource, /names\s*\.filter\(\(name\) => name !== CACHE && isAppShellCache\(name\)\)/);
+});
