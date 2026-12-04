@@ -819,7 +819,7 @@ test('RP-111 worldwide mosque candidates are ranked, geographically deduplicated
   ];
   const existing = [{ id: 'saved-mosque', name: 'Masjid Near', lat: 40.7135, lng: -74.0075 }];
   const result = context.testDedupeMosqueCandidates(candidates, existing, 40.7127, -74.0061);
-  assert.deepEqual(result.map(item => item.id), ['osm-node-1', 'osm-node-5', 'osm-node-3']);
+  assert.deepEqual([...result].map(item => item.id), ['osm-node-1', 'osm-node-5', 'osm-node-3']);
   assert.ok(result[0].distanceKm < result[1].distanceKm, 'named candidates are ranked by distance from the searched place');
   assert.ok(result.every(item => Number.isFinite(item.distanceKm)));
   assert.ok(result.every(item => !Object.hasOwn(item, 'normalizedName')), 'internal normalized-name keys are not leaked into stored results');
