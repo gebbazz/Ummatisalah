@@ -301,6 +301,7 @@ test('RP-102 cache and app version metadata are aligned while retaining safe cac
   assert.match(serviceWorkerSource,/const CACHE = 'ummahsalah-v102-20261204'/);
   assert.match(serviceWorkerSource,/\.filter\(\(name\) => name !== CACHE && isAppShellCache\(name\)\)/);
   assert.match(appSource,/const sw = `const CACHE='ummahsalah-v102-20261204'/);
+  assert.match(appSource,/restorePoint: 'RP-102'/);
 });
 
 test('Quran verse selection toggles the selected Ayah highlight independently',()=>{
