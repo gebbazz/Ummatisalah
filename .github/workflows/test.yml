@@ -19,13 +19,13 @@ jobs:
           node-version: 22
       - name: Run all Node.js regression tests
         run: node --test tests/*.test.js
-      - name: Package complete RP-109 source snapshot
-        run: git archive --format=zip --output=UmmahSalah_RP-109_Source.zip HEAD
-      - name: Upload RP-109 source ZIP
+      - name: Package complete RP-110 source snapshot
+        run: git archive --format=zip --output=UmmahSalah_RP-110_Source.zip HEAD
+      - name: Upload RP-110 source ZIP
         uses: actions/upload-artifact@v4
         with:
-          name: UmmahSalah-RP109-Source
-          path: UmmahSalah_RP-109_Source.zip
+          name: UmmahSalah-RP110-Source
+          path: UmmahSalah_RP-110_Source.zip
           if-no-files-found: error
           retention-days: 30
 
