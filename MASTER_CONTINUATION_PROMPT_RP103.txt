@@ -27,7 +27,7 @@ RP-100 centralized audio creation, emitted quran:audio-created, and bound the fl
 
 RP-102 QURAN HIGHLIGHTING AND BOOKMARKS
 - Per-Ayah Highlight control highlights the entire verse row; clicking again clears selection.
-- Word-level click behavior remains the existing audio/word seek function.
+- Word-level click behavior remains the existing word/audio seek function.
 - Main bookmark button is context-aware: selected verse in current Surah => save/remove that Ayah; otherwise save/remove chapter.
 - Legacy chapter records { num, label } remain unchanged and readable.
 - Verse records use { type: 'verse', num, ayah, label }.
@@ -37,16 +37,16 @@ RP-102 QURAN HIGHLIGHTING AND BOOKMARKS
 
 RP-103 BROWSER REGRESSION
 - Added tests/browser/quran-bookmarks.playwright.cjs.
-- Separate GitHub Actions job installs Playwright and Chromium.
-- Tests both mobile (390x844) and desktop (1365x900) viewports through a local static HTTP server.
-- Quran API responses are deterministic fixtures; no live Quran API or audio playback is verified.
-- Covers legacy chapter bookmark compatibility, new verse/chapter bookmarks, selection/highlight, navigation and highlight restoration, localStorage persistence after reload, remove-one, clear-all and uncaught page errors.
-- This is test infrastructure only; do not bump app runtime version unless application code changes.
-- CI must be checked after the PR is opened. Do not claim browser tests passed before the run succeeds.
+- Separate GitHub Actions job installs Playwright 1.56.1 and Chromium.
+- Tests mobile (390x844) and desktop (1365x900) using a local static server and mocked Quran API responses.
+- Covers legacy bookmark compatibility, highlighting, context-aware verse/chapter bookmarking, navigation and highlight restoration, localStorage persistence after reload, remove-one, clear-all and uncaught page errors.
+- First run 47389008140: Node regression and ZIP packaging succeeded; browser job failed at Chromium installation because ubuntu-latest mapped to Ubuntu 26.04, unsupported by Playwright 1.56.1.
+- Corrected browser job to ubuntu-24.04. Trigger and verify a new run; do not claim success until confirmed.
+- RP-103 changes test infrastructure only; application runtime version stays RP-102.
 
 NEXT TASKS
-1. Verify RP-103 GitHub Actions, especially the quran-browser-regression job; fix any failure.
-2. Retrieve the CI-generated RP-103 source ZIP and provide it to the user.
+1. Trigger/verify corrected RP-103 GitHub Actions, especially quran-browser-regression; fix any test/application failures.
+2. Retrieve the CI-generated RP-103 complete source ZIP.
 3. Do actual manual browser/mobile testing when available.
 4. Test Quran playback/floating player with both confirmed reciters and other sources.
 5. Test browser CacheStorage preservation, offline navigation and PWA updates.
