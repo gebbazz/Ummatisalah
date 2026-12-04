@@ -180,3 +180,69 @@ test('Quran audio factory announces the newly assigned audio element before play
   assert.equal(audio.src, 'https://everyayah.com/data/Ghamadi_40kbps/001001.mp3');
   assert.deepEqual(dispatched, ['quran:audio-created']);
 });
+
+
+test('floating Quran player becomes visible for an EveryAyah audio element and hides on stop', () => {
+  const start = appSource.indexOf('(function initQuranFloatingController() {');
+  const end = appSource.indexOf('\n  })();', start) + '\n  })();'.length;
+  assert.ok(start >= 0 && end > start, 'floating controller script is present');
+  const controllerSource = appSource.slice(start, end);
+  const listeners = {};
+  const nodes = {};
+  function node(id, initial = []) {
+    const classes = new Set(initial);
+    const events = {};
+    const result = {
+      id, events, textContent: '',
+      classList: {
+        add(...names) { names.forEach(n => classes.add(n)); },
+        remove(...names) { names.forEach(n => classes.delete(n)); },
+        contains(name) { return classes.has(name); }
+      },
+      addEventListener(type, fn) { events[type] = fn; },
+      click() { events.click?.(); },
+      scrollIntoView() {}
+    };
+    result.hasClass = name => classes.has(name);
+    return result;
+  }
+  for (const id of ['quranFloatingCtrl','qFloatLabel','qFloatPulse','qFloatPlayPauseBtn','qFloatPlayIcon','qFloatPauseIcon','qFloatPrevBtn','qFloatNextBtn','qFloatStopBtn','qFloatScrollTopBtn']) {
+    nodes[id] = node(id, id === 'quranFloatingCtrl' ? ['hidden','opacity-0','translate-y-4'] : []);
+  }
+  const document = {
+    readyState: 'complete',
+    getElementById(id) { return nodes[id] || null; },
+    querySelector() { return null; },
+    querySelectorAll() { return []; }
+  };
+  const window = {
+    __quranAudio: null,
+    __quranPlaylist: [],
+    addEventListener(type, fn) { listeners[type] = fn; },
+    dispatchEvent(event) { listeners[event.type]?.(event); }
+  };
+  const context = {
+    document, window,
+    requestAnimationFrame(fn) { fn(); return 1; },
+    setTimeout(fn) { fn(); return 1; }
+  };
+  vm.runInNewContext(controllerSource, context);
+  const audioEvents = {};
+  const audio = {
+    src: 'https://everyayah.com/data/Ghamadi_40kbps/001001.mp3',
+    paused: true, ended: false,
+    addEventListener(type, fn) { audioEvents[type] = fn; },
+    play() { this.paused = false; audioEvents.play?.(); },
+    pause() { this.paused = true; audioEvents.pause?.(); }
+  };
+  window.__quranAudio = audio;
+  window.dispatchEvent({ type: 'quran:audio-created' });
+  assert.equal(typeof audioEvents.play, 'function', 'controller subscribes to EveryAyah play event');
+  audio.play();
+  assert.equal(nodes.quranFloatingCtrl.hasClass('hidden'), false, 'floating player becomes visible on play');
+  assert.equal(nodes.quranFloatingCtrl.hasClass('opacity-100'), true);
+  audio.pause();
+  assert.equal(nodes.qFloatPlayIcon.hasClass('hidden'), false, 'play icon is shown while paused');
+  window.dispatchEvent({ type: 'quran:stop' });
+  assert.equal(nodes.quranFloatingCtrl.hasClass('hidden'), true, 'floating player hides after stop');
+});
