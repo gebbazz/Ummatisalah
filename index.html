@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="UmmahSalah" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="theme-color" content="#064e3b" />
-  <meta name="app-version" content="2026.12.03-RP97" />
+  <meta name="app-version" content="2026.12.04-RP98" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/jpeg" href="./icon-512.jpg" />
   <link rel="apple-touch-icon" sizes="180x180" href="./icon-512.jpg" />
@@ -1367,6 +1367,8 @@
                   <option value="ar.minshawi">Mohamed Al-Minshawi</option>
                   <option value="ar.abdurrahmaansudais">Abdurrahman As-Sudais</option>
                   <option value="ar.mahermuaiqly">Maher Al-Muaiqly</option>
+                  <option value="everyayah.saad-al-ghamdi">Saad al-Ghamdi</option>
+                  <option value="everyayah.yasir-al-dawsari">Yasir al-Dawsari</option>
                 </select>
                 <select id="quran-edition-select" class="px-2.5 py-1.5 rounded-xl border border-stone-300 dark:border-stone-700 bg-stone-50 dark:bg-stone-800 text-xs font-semibold">
                   <option value="">Auto (English / Swahili Al-Barwani)</option>
@@ -4134,6 +4136,30 @@ if (congregationVerified) for (const k of order) {
       sel.value = prev;
     }
 
+    // Dedicated EveryAyah sources for reciters not exposed as AlQuran Cloud editions.
+    // Keep this mapping in source control and covered by regression tests so routine
+    // app updates cannot silently drop these reciters again.
+    const RECITER_AUDIO_SOURCES = Object.freeze({
+      'everyayah.saad-al-ghamdi': Object.freeze({
+        name: 'Saad al-Ghamdi',
+        directory: 'Ghamadi_40kbps'
+      }),
+      'everyayah.yasir-al-dawsari': Object.freeze({
+        name: 'Yasir al-Dawsari',
+        directory: 'Yasser_Ad-Dussary_128kbps'
+      })
+    });
+
+    function getReciterAyahAudioUrl(reciterId, surahNumber, ayahNumber) {
+      const source = RECITER_AUDIO_SOURCES[reciterId];
+      const surah = Number(surahNumber);
+      const ayah = Number(ayahNumber);
+      if (!source || !Number.isInteger(surah) || surah < 1 || surah > 114 ||
+          !Number.isInteger(ayah) || ayah < 1 || ayah > 286) return '';
+      const file = String(surah).padStart(3, '0') + String(ayah).padStart(3, '0') + '.mp3';
+      return `https://everyayah.com/data/${source.directory}/${file}`;
+    }
+
     async function loadQuranSurah(surahNum) {
       populateAll114Surahs();
       window.dispatchEvent(new Event('quran:stop'));
@@ -4148,9 +4174,11 @@ if (congregationVerified) for (const k of order) {
         const edSel = document.getElementById('quran-edition-select');
         const transEd = (edSel && edSel.value) || QURAN_LANG_EDITIONS[lang] || 'en.sahih';
         const reciterEd = document.getElementById('quran-reciter-select')?.value || 'ar.alafasy';
+        const customReciterSource = RECITER_AUDIO_SOURCES[reciterEd];
+        const apiReciterEd = customReciterSource ? 'ar.alafasy' : reciterEd;
         const useTajweed = document.getElementById('tajweed-toggle')?.checked !== false;
         const arEd = useTajweed ? 'quran-tajweed' : 'quran-uthmani';
-        const cacheKey = `ummahsalah_surah_v2_${surahNum}_${arEd}_${transEd}_${reciterEd}`;
+        const cacheKey = `ummahsalah_surah_v3_${surahNum}_${arEd}_${transEd}_${reciterEd}`;
         let arAyahs = null, enAyahs = null, audAyahs = null;
         try {
           const cached = localStorage.getItem(cacheKey);
@@ -4163,7 +4191,7 @@ if (congregationVerified) for (const k of order) {
         if (!arAyahs) {
           if (transEd === 'da.abdollahian') {
             const [arRes, daRes] = await Promise.all([
-              fetch(`https://api.alquran.cloud/v1/surah/${surahNum}/editions/${arEd},${reciterEd}`),
+              fetch(`https://api.alquran.cloud/v1/surah/${surahNum}/editions/${arEd},${apiReciterEd}`),
               fetch(`https://cdn.jsdelivr.net/gh/fawazahmed0/quran-api@1/editions/dan-hadiabdollahian/${surahNum}.json`)
             ]);
             if (!arRes.ok) throw new Error('API error');
@@ -4177,7 +4205,7 @@ if (congregationVerified) for (const k of order) {
               enAyahs = arAyahs.map(() => ({ text: '' }));
             }
           } else {
-            const res = await fetch(`https://api.alquran.cloud/v1/surah/${surahNum}/editions/${arEd},${transEd},${reciterEd}`);
+            const res = await fetch(`https://api.alquran.cloud/v1/surah/${surahNum}/editions/${arEd},${transEd},${apiReciterEd}`);
             if (!res.ok) throw new Error('API error');
             const json = await res.json();
             arAyahs = json.data[0].ayahs;
@@ -4191,6 +4219,7 @@ if (congregationVerified) for (const k of order) {
         const qcomId = qcomReciterMap[reciterEd] || 7;
         const segMap = {};
         try {
+          if (!customReciterSource) {
           const segRes = await fetch(`https://api.quran.com/api/v4/audio/recitations/${qcomId}/by_chapter/${surahNum}?per_page=300`);
           if (segRes.ok) {
             const segJson = await segRes.json();
@@ -4201,6 +4230,7 @@ if (congregationVerified) for (const k of order) {
               }
             });
           }
+          }
         } catch (e) {}
 
         box.innerHTML = '';
@@ -4208,7 +4238,7 @@ if (congregationVerified) for (const k of order) {
         arAyahs.forEach((a, i) => {
           const verseNum = enAyahs[i]?.numberInSurah || a.numberInSurah || (i + 1);
           const enText = enAyahs[i]?.text || '';
-          const audioUrl = audAyahs[i]?.audio || '';
+          const audioUrl = getReciterAyahAudioUrl(reciterEd, surahNum, verseNum) || audAyahs[i]?.audio || '';
           const row = document.createElement('div');
           row.className = 'quran-ayah-row p-3 rounded-xl bg-stone-50 dark:bg-stone-800/60 border border-stone-200 dark:border-stone-700 space-y-1.5 transition-all';
           row.innerHTML = `
@@ -4734,7 +4764,7 @@ if (congregationVerified) for (const k of order) {
       }
     }
 
-    const APP_VERSION = '2026.12.03-RP97';
+    const APP_VERSION = '2026.12.04-RP98';
 
     function registerUniversalAutoUpdate() {
       try {
@@ -5323,7 +5353,7 @@ if (congregationVerified) for (const k of order) {
         triggerFileDownload('manifest.json', JSON.stringify(manifest, null, 2), 'application/manifest+json');
       });
       document.getElementById('dl-sw-btn').addEventListener('click', () => {
-        const sw = `const CACHE='ummahsalah-v97-20261203';\nconst CORE=['./','./index.html','./manifest.json','./version.json','./icon-512.jpg'];\nconst isAppShellCache=k=>/^ummahsalah-v\\d+-\\d{8}(?:-\\d{4})?$/.test(k);\nself.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(CACHE).then(c=>Promise.all(CORE.map(u=>c.add(new Request(u,{cache:'reload'})).catch(()=>{})))));});\nself.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE&&isAppShellCache(k)).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));});\nself.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;const u=new URL(e.request.url);if(u.origin!==self.location.origin)return;const core=e.request.mode==='navigate'||u.pathname==='/'||u.pathname.endsWith('/index.html')||u.pathname.endsWith('/manifest.json')||u.pathname.endsWith('/version.json')||u.pathname.endsWith('/icon-512.jpg');if(!core)return;e.respondWith(fetch(new Request(e.request.url,{cache:'no-store'})).then(r=>{if(r&&r.ok){const cl=r.clone();caches.open(CACHE).then(c=>c.put(e.request,cl));}return r;}).catch(()=>caches.match(e.request).then(m=>m||(e.request.mode==='navigate'?caches.match('./index.html'):new Response('',{status:503,statusText:'Offline'})))));});`;
+        const sw = `const CACHE='ummahsalah-v98-20261204';\nconst CORE=['./','./index.html','./manifest.json','./version.json','./icon-512.jpg'];\nconst isAppShellCache=k=>/^ummahsalah-v\\d+-\\d{8}(?:-\\d{4})?$/.test(k);\nself.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(CACHE).then(c=>Promise.all(CORE.map(u=>c.add(new Request(u,{cache:'reload'})).catch(()=>{})))));});\nself.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE&&isAppShellCache(k)).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));});\nself.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;const u=new URL(e.request.url);if(u.origin!==self.location.origin)return;const core=e.request.mode==='navigate'||u.pathname==='/'||u.pathname.endsWith('/index.html')||u.pathname.endsWith('/manifest.json')||u.pathname.endsWith('/version.json')||u.pathname.endsWith('/icon-512.jpg');if(!core)return;e.respondWith(fetch(new Request(e.request.url,{cache:'no-store'})).then(r=>{if(r&&r.ok){const cl=r.clone();caches.open(CACHE).then(c=>c.put(e.request,cl));}return r;}).catch(()=>caches.match(e.request).then(m=>m||(e.request.mode==='navigate'?caches.match('./index.html'):new Response('',{status:503,statusText:'Offline'})))));});`;
         triggerFileDownload('sw.js', sw, 'application/javascript');
       });
       const dlAllBtn = document.getElementById('dl-all-btn');
