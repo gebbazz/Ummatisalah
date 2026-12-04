@@ -10,6 +10,7 @@ const ROOT = path.resolve(__dirname, '../..');
 const PORT = 4173;
 
 function startServer() {
+  const overrides = new Map();
   const server = http.createServer((req, res) => {
     const pathname = decodeURIComponent(new URL(req.url, 'http://127.0.0.1').pathname);
     const target = path.resolve(ROOT, '.' + pathname);
@@ -18,14 +19,21 @@ function startServer() {
       return;
     }
     const file = target === ROOT ? path.join(ROOT, 'index.html') : target;
-    fs.readFile(file, (error, data) => {
-      if (error) { res.writeHead(404).end('Not found'); return; }
+    const override = overrides.has(pathname) ? overrides.get(pathname) :
+      (pathname === '/' ? overrides.get('/index.html') : undefined);
+    const send = (data) => {
       const ext = path.extname(file);
       const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.jpg': 'image/jpeg', '.png': 'image/png' };
       res.writeHead(200, { 'Content-Type': types[ext] || 'application/octet-stream' });
       res.end(data);
+    };
+    if (override !== undefined) { send(override); return; }
+    fs.readFile(file, (error, data) => {
+      if (error) { res.writeHead(404).end('Not found'); return; }
+      send(data);
     });
   });
+  server.setOverride = (pathname, content) => overrides.set(pathname, content);
   return new Promise((resolve, reject) => {
     server.once('error', reject);
     server.listen(PORT, '127.0.0.1', () => resolve(server));
@@ -257,6 +265,79 @@ async function main() {
     assert.equal((await readSavedBookmarks(offlinePage)).length, 1, 'Quran bookmark remains after reconnect');
     await offlineContext.close();
     console.log('PASS offline recovery: cached app shell, Quran bookmark persistence and online reconnection');
+
+    // Open two tabs on the same RP-106 install, then publish RP-107 while both
+    // are live. The updated worker must claim both clients and each tab must
+    // reload once; Web Locks serializes the one-time version announcement.
+    const multiTabContext = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+    await multiTabContext.addInitScript(() => {
+      if (!localStorage.getItem('ummahsalah_last_seen_app_version')) {
+        localStorage.setItem('ummahsalah_last_seen_app_version', '2026.12.04-RP106');
+      }
+      if (!localStorage.getItem('salam_danmark_state_v1')) {
+        localStorage.setItem('salam_danmark_state_v1', JSON.stringify({
+          activeTab: 'prayers', lang: 'en',
+          quranBookmarks: [{ num: '18', label: '18. Al-Kahf' }]
+        }));
+      }
+    });
+    const tabA = await multiTabContext.newPage();
+    const tabB = await multiTabContext.newPage();
+    tabA.on('pageerror', error => failures.push('multi-tab A: ' + error.message));
+    tabB.on('pageerror', error => failures.push('multi-tab B: ' + error.message));
+    await configureRoutes(tabA);
+    await configureRoutes(tabB);
+
+    const rp107Worker = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
+    const rp106Worker = rp107Worker.replaceAll('ummahsalah-v107-20261204', 'ummahsalah-v106-20261204');
+    const rp107Index = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+    const rp106Index = rp107Index
+      .replaceAll('2026.12.04-RP107', '2026.12.04-RP106')
+      .replaceAll('RP-107', 'RP-106')
+      .replaceAll('RP107', 'RP106')
+      .replaceAll('ummahsalah-v107-20261204', 'ummahsalah-v106-20261204');
+    const rp107Manifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'manifest.json'), 'utf8'));
+    const rp106Manifest = { ...rp107Manifest, version: '2026.12.04-RP106', start_url: './index.html?source=bookmark&v=2026.12.04-RP106' };
+    const rp107Version = JSON.parse(fs.readFileSync(path.join(ROOT, 'version.json'), 'utf8'));
+    const rp106Version = { ...rp107Version, version: '2026.12.04-RP106', restorePoint: 'RP-106', cache: 'ummahsalah-v106-20261204' };
+    server.setOverride('/sw.js', rp106Worker);
+    server.setOverride('/index.html', rp106Index);
+    server.setOverride('/manifest.json', JSON.stringify(rp106Manifest));
+    server.setOverride('/version.json', JSON.stringify(rp106Version));
+
+    await Promise.all([
+      tabA.goto('http://localhost:' + PORT + '/index.html', { waitUntil: 'domcontentloaded' }),
+      tabB.goto('http://localhost:' + PORT + '/index.html', { waitUntil: 'domcontentloaded' })
+    ]);
+    await Promise.all([tabA, tabB].map(page => page.waitForFunction(async () => {
+      if (!navigator.serviceWorker?.controller) return false;
+      const registration = await navigator.serviceWorker.ready;
+      return !!registration.active;
+    }, null, { timeout: 15000 })));
+    assert.equal(await tabA.locator('meta[name="app-version"]').getAttribute('content'), '2026.12.04-RP106');
+    assert.equal(await tabB.locator('meta[name="app-version"]').getAttribute('content'), '2026.12.04-RP106');
+
+    server.setOverride('/sw.js', rp107Worker);
+    server.setOverride('/index.html', rp107Index);
+    server.setOverride('/manifest.json', JSON.stringify(rp107Manifest));
+    server.setOverride('/version.json', JSON.stringify(rp107Version));
+    await tabA.evaluate(async () => {
+      const registration = await navigator.serviceWorker.ready;
+      await registration.update();
+    });
+    await Promise.all([tabA, tabB].map(page => page.waitForFunction(
+      () => document.querySelector('meta[name="app-version"]')?.content === '2026.12.04-RP107',
+      null, { timeout: 20000 }
+    )));
+    await tabA.waitForTimeout(500);
+    const announcementCount =
+      await tabA.locator('#ummahsalah-update-announcement').count() +
+      await tabB.locator('#ummahsalah-update-announcement').count();
+    assert.equal(announcementCount, 1, 'exactly one tab announces RP-107 across a shared browser profile');
+    assert.equal((await readSavedBookmarks(tabA)).length, 1, 'Quran bookmark survives multi-tab controller handover');
+    assert.equal((await readSavedBookmarks(tabB)).length, 1, 'Quran bookmark is shared and retained in the second tab');
+    await multiTabContext.close();
+    console.log('PASS multi-tab update: both tabs hand over to RP-107 and exactly one version announcement is shown');
 
     assert.deepEqual(failures, [], 'No uncaught browser page errors');
   } finally {
