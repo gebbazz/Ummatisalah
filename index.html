@@ -2009,7 +2009,7 @@
 
     function normalizeMosqueName(name) {
       return String(name || '').normalize('NFKC').toLowerCase()
-        .replace(/[^\\p{L}\\p{N}]+/gu, ' ').trim();
+        .replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
     }
 
     function dedupeMosqueCandidates(candidates, existingMosques, centerLat, centerLng) {
