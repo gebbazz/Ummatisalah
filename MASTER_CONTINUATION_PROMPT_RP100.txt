@@ -1,0 +1,50 @@
+UMMAHSALAH — MASTER CONTINUATION PROMPT (AFTER RP-100)
+
+Repository: https://github.com/gebbazz/Ummatisalah
+Latest branch: rp-100-quran-floating-player-regression-fix
+Version: 2026.12.04-RP100
+Base branch: rp-99-browser-validation-and-audio-source-audit
+PR #7 RP-98: https://github.com/gebbazz/Ummatisalah/pull/7 (draft, unmerged)
+PR #8 RP-99: https://github.com/gebbazz/Ummatisalah/pull/8 (draft, unmerged)
+RP-100 PR: verify its created PR URL/state after pushing.
+Production deployment: not performed or verified.
+
+SOURCE OF TRUTH
+The repository is a monolithic static application: index.html, sw.js, manifest.json, version.json, README.txt, _headers, icon, workflows, tests and docs. Do not introduce an absent modular architecture or redesign the app. Continue from the latest GitHub branch and inspect refs/PRs before every milestone.
+
+STANDING USER REQUIREMENTS
+- Work directly on GitHub, with branches, commits and draft PRs.
+- After every user development prompt/milestone, generate an incremented full-source RP ZIP here.
+- Also update the master continuation prompt, chronological prompts text/history and portable project summary.
+- Continue outstanding work without requiring “continue” after every small task.
+- Preserve UI, functionality, Quran text/audio, mosque schedules, offline behavior, user data, security and accessibility.
+- Never merge PRs or deploy without explicit user approval.
+
+LOCKED QURAN AUDIO ACCEPTANCE
+The user has tested Saad al-Ghamdi and Yasir al-Dawsari and explicitly confirmed that their audio files now work. Preserve their exact current mapping and behavior: Saad -> https://everyayah.com/data/Ghamadi_40kbps/SSSAAA.mp3; Yasir -> https://everyayah.com/data/Yasser_Ad-Dussary_128kbps/SSSAAA.mp3. Do not change these sources without explicit reason and controlled tests.
+
+RP-100 FLOATING PLAYER FIX
+Root cause: the old floating player hook patched HTMLMediaElement.prototype.play and filtered source URLs by hostname (islamic.network, alquran, quran). This excluded the newly restored EveryAyah host. The UI markup still existed, but the controller never attached event listeners.
+
+Fix in RP-100: central createQuranAudio(url) used by both full-Surah and single-Ayah paths; emits quran:audio-created; controller binds directly to active audio element play/pause/ended/error events with no hostname filter; stopFullSurah emits quran:stop. Regression tests assert both creation paths, provider-independent binding, stop lifecycle and preservation of the two reciters. App/manifest/version/SW/generated SW bumped to RP-100 / ummahsalah-v100-20261204. CI runs all tests/*.test.js and packages RP-100.
+
+RP-100 LOCAL VALIDATION
+- Node regression tests: 12 passed, 0 failed.
+- Four inline JavaScript blocks: node --check passed.
+- Standalone sw.js: node --check passed.
+- User-confirmed working audio for both reciters is accepted as their own browser test.
+- Actual visual browser verification of floating player remains outstanding; earlier Chromium startup timed out. Do not claim it visually verified.
+
+RELEASE SAFETY
+Distinguish source/static, unit-harness, browser, live-provider, staging, device and production validation. Never invent prayer/Iqamah times. Preserve Masjid al-Iman and authorized schedules. Never expose secrets. Never rewrite Quran text or clear browser storage. Service-worker cleanup may delete only identified old UmmahSalah app-shell caches, never Quran audio/user caches.
+
+NEXT TASKS
+1. Run/inspect GitHub CI on RP-100 and verify draft PR.
+2. In a browser, verify the floating controller appears for Saad and Yasir playback and all other reciters.
+3. Test single Ayah/full Surah, pause/resume, stop, next/previous, auto-advance, reciter switching and scroll behavior.
+4. Test real browser CacheStorage preservation, offline navigation and PWA update behavior.
+5. Continue prayer-view and mosque discovery/timezone testing in Copenhagen, London, Berlin, Nairobi, Italy and unmatched locations.
+6. Review PR dependency chain; do not merge or deploy without approval.
+
+EVERY MILESTONE DELIVERABLES
+GitHub branch/commit, draft PR, tests, incremented complete source ZIP, updated chronological prompts text/history, portable project summary and master continuation prompt. State exact verification limits.
