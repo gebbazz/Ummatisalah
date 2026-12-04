@@ -40,7 +40,7 @@ RP-107 IMPLEMENTATION
 - Node suite includes tests for multi-tab lock behavior, slow network/cache writes and cache quota/write fallback.
 - Chromium browser test opens two live tabs on RP-106, serves RP-107 worker and app shell, invokes registration.update(), verifies both tabs reload on the new controller, only one dialog appears, and Quran bookmark persists in both.
 - RP-106 offline recovery test remains.
-- CI pending. Do not claim milestone complete until both jobs pass and source ZIP is regenerated from the final passing commit.
+- First CI run: Node job passed (34 tests). Chromium found one stale expected-version assertion in the existing popup regression; corrected it to RP-107. Re-run both jobs and resolve any multi-tab browser test failures before calling the milestone complete or regenerating the final ZIP.
 
 RP-106 VERIFIED FOUNDATION
 - Required app shell cache install, safe failed install, optional icon, awaited cache writes, offline navigation fallback.
