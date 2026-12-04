@@ -106,16 +106,14 @@ test('Rafiki does not report unverified Jumuah or derived Iqamah times', () => {
 });
 
 test('downloadable service worker stays on the current safe cache policy', () => {
-  const generatedWorkerLine = appSource.split('\n').find((line) => line.includes("const sw = String.raw`const CACHE ="));
-  assert.ok(generatedWorkerLine, 'downloadable service-worker source is present');
-  assert.match(generatedWorkerLine, /ummahsalah-v106-20261204/);
-  assert.match(generatedWorkerLine, /isAppShellCache/);
-  assert.match(generatedWorkerLine, /status:503/);
-  assert.match(serviceWorkerSource, /ummahsalah-v106-20261204/);
-  assert.doesNotMatch(generatedWorkerLine, /ummahsalah-v97-20261203/);
+  const generatedWorker = appSource.match(/const sw = String\\.raw`([\\s\\S]*?)`;/);
+  assert.ok(generatedWorker, 'downloadable service-worker source is present');
+  assert.match(generatedWorker[1], /ummahsalah-v106-20261204/);
+  assert.match(generatedWorker[1], /isAppShellCache/);
+  assert.match(generatedWorker[1], /status: 503/);
+  assert.equal(generatedWorker[1], serviceWorkerSource.trimEnd());
+  assert.doesNotMatch(generatedWorker[1], /ummahsalah-v97-20261203/);
 });
-
-
 
 test('Saad al-Ghamdi and Yasir al-Dawsari retain dedicated ayah audio sources', () => {
   assert.match(appSource, /<option value="everyayah\.saad-al-ghamdi">Saad al-Ghamdi<\/option>/);
@@ -377,6 +375,11 @@ function createLifecycleHarness({ addAllFails = false, networkFetch = async () =
   let skippedWaiting = false;
   let claimed = false;
   const normalize = (request) => new URL(typeof request === 'string' ? request : request.url, 'https://app.example').href;
+  class TestRequest extends Request {
+    constructor(input, init) {
+      super(new URL(typeof input === 'string' ? input : input.url, 'https://app.example'), init);
+    }
+  }
   const cacheApi = {
     async open(name) {
       openedCaches.push(name);
@@ -400,7 +403,7 @@ function createLifecycleHarness({ addAllFails = false, networkFetch = async () =
     addEventListener(type, handler) { handlers[type] = handler; }
   };
   vm.runInNewContext(serviceWorkerSource, {
-    self, caches: cacheApi, fetch: networkFetch, URL, Request, Response, Promise
+    self, caches: cacheApi, fetch: networkFetch, URL, Request: TestRequest, Response, Promise
   });
   return { handlers, stored, openedCaches, deleted, get skippedWaiting() { return skippedWaiting; }, get claimed() { return claimed; } };
 }
