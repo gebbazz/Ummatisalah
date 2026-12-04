@@ -23,6 +23,9 @@ A bookmark is a URL, not a separate app copy. Updates apply when it opens the sa
 8. When offline, retain the existing app shell and user data. On reconnect and next launch/resume, check and apply the latest published update.
 9. Only delete prior UmmahSalah app-shell caches matching the established naming policy. Never delete unrelated origin caches, user data, Quran audio, or user-generated content.
 10. Keep version.json, manifest.json, index.html, embedded/downloadable service worker, and sw.js version/cache identifiers aligned.
+11. A new worker must successfully cache required core shell files before activation; failed required-shell installation must leave the previous active worker/cache available.
+12. Optional icons may fail without blocking the update. Network shell responses must finish their cache write before fetch handling resolves, while cache-write failures must not block a valid network response.
+13. Offline navigation must fall back to the last known-good cached index.html. Do not remove or rewrite localStorage-backed app settings/bookmarks or separate Quran audio/user caches during worker updates.
 
 ## Non-negotiable future-development lock
 - Do not remove, weaken, fork, or duplicate the canonical update manager.
