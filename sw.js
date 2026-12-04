@@ -1,7 +1,7 @@
 const CACHE = 'ummahsalah-v106-20261204';
 const REQUIRED_CORE = ['./', './index.html', './manifest.json', './version.json'];
 const OPTIONAL_CORE = ['./icon-512.jpg'];
-const isAppShellCache = (name) => /^ummahsalah-v\\d+-\\d{8}(?:-\\d{4})?$/.test(name);
+const isAppShellCache = (name) => /^ummahsalah-v\d+-\d{8}(?:-\d{4})?$/.test(name);
 
 self.addEventListener('install', (event) => {
   // Do not replace a working offline app unless the new shell is safely cached.
