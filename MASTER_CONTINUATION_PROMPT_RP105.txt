@@ -30,7 +30,7 @@ RP-105 IMPLEMENTATION
 - Version 2026.12.04-RP105, cache ummahsalah-v105-20261204.
 - Added test coverage and docs/LOCKED_GLOBAL_AUTO_UPDATE.md.
 - Offline and closed devices update when they reconnect and next launch/resume.
-- RP-105 Node/Chromium CI pending; retrieve full source ZIP once complete.
+- RP-105 run 47398885636 passed both Node and Chromium jobs. Node regression: 24/24 passed. Chromium verifies the one-time version popup and existing Quran bookmark/audio flows on mobile and desktop. Full RP-105 source ZIP generated as CI artifact.
 
 RP-104 VERIFIED FOUNDATION
 - Floating player selector fixed.
