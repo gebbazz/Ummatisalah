@@ -1,0 +1,94 @@
+UMMAHSALAH — MASTER CONTINUATION PROMPT (AFTER RP-109)
+
+Repository: https://github.com/gebbazz/Ummatisalah
+Latest branch: rp-109-prayer-alert-scheduling
+Base branch: rp-108-timezone-prayer-validation
+App version: 2026.12.04-RP109
+Service-worker cache: ummahsalah-v109-20261204
+Production deployment: not performed.
+
+DEPENDENCY CHAIN / REVIEW STATE
+- PR #15 RP-105: draft/open/unmerged, base rp-104-fix-floating-player-selector.
+- PR #16 RP-106: draft/open/unmerged, base rp-105-global-auto-update.
+- PR #17 RP-107: draft/open/unmerged, base rp-106-offline-update-reliability.
+- PR #18 RP-108: draft/open/unmerged, base rp-107-multi-tab-update-sync.
+- RP-109 should be draft PR #19 targeting rp-108-timezone-prayer-validation.
+- Do not merge or deploy without explicit user approval. Preserve the chain.
+
+PERMANENT GLOBAL AUTO-UPDATE LOCK
+Read docs/LOCKED_GLOBAL_AUTO_UPDATE.md before update-engine work.
+- Exactly one canonical service worker registration with updateViaCache:none.
+- Check on launch, visible, reconnect, persisted pageshow and every 15 minutes while visible.
+- skipWaiting/clients.claim; each controlled page reloads at most once on controllerchange.
+- One accessible one-time exact-version popup with Continue; persist last-seen version.
+- Covers installed PWAs, tabs and bookmarks at same canonical HTTPS origin.
+- Closed/offline/suspended devices update only on reconnect and next launch/resume.
+- Delete only UmmahSalah app-shell caches; never Quran audio/user data.
+- Required shell cache install must complete before new worker activation; failure preserves old worker.
+- Await shell cache writes; valid network response must survive cache-write failure.
+- Offline navigation fallback: exact cached request then cached index.html.
+- Keep version.json, manifest.json, index.html, app-version meta, embedded worker and sw.js aligned.
+- Preserve user settings/bookmarks in localStorage salam_danmark_state_v1 and window.name fallback; SW never touches localStorage/sessionStorage/IndexedDB.
+- RP-107 Web Locks announcement serialization, localStorage fallback, multi-tab handover test, slow network/cache-write tests must remain.
+- Every update-engine change requires registration uniqueness, foreground/reconnect, controller handover, popup, version, offline safety, worker parity and slow-network regression coverage.
+
+PRAYER-TIME / TIMEZONE REQUIREMENTS
+Read docs/PRAYER_TIMEZONE_REQUIREMENTS.md before timezone changes.
+- Bare GMT/UTC from Intl is offset zero, independent of device timezone.
+- Solar calculation cache key includes IANA timezone.
+- Preserve fractional offsets and northern/southern DST.
+- Keep mosque-local date/time separate from device-local date/time.
+- Do not silently use device offset for a valid mosque timezone.
+- Preserve prayer method, Asr method, high-latitude rule, mosque offsets, Adhan adjustments and verified congregation schedules.
+
+PRAYER ALERT SCHEDULING REQUIREMENTS
+Read docs/PRAYER_ALERT_SCHEDULING.md before notification changes.
+- Alert Timing 0/10/15 is active: enabled prayers get mosque-local Adhan reminders at the selected lead.
+- Iqamah mode suppresses Adhan lead reminders and uses existing exact Iqamah-time path.
+- Respect each prayer toggle; persist delivery keys to prevent duplicates.
+- One-minute catch-up window tolerates ordinary ticker drift/foreground resume.
+- Evaluate tomorrow schedule for Fajr lead times that fall before local midnight.
+- Browser notifications only with granted permission; in-app toast otherwise.
+- This remains foreground/in-app scheduling, not remote push for closed/suspended apps.
+- Do not use unverified congregation placeholders for Iqamah alerts.
+
+RP-109 IMPLEMENTATION
+- Version 2026.12.04-RP109; cache ummahsalah-v109-20261204.
+- Added checkPrayerAdhanAlerts() to one-second ticker; Alert Timing 0/10/15 now triggers mosque-local Adhan reminders.
+- Iqamah selection uses existing Iqamah alert path without duplicate Adhan lead.
+- Persisted mosque/prayer-date/prayer/lead keys suppress duplicate reminders.
+- Tomorrow's Fajr schedule is checked for a lead that crosses local midnight.
+- Added Node tests for lead timing, duplicate suppression, midnight rollover, Iqamah mode, disabled toggles and ticker integration.
+- CI pending; do not call complete until Node/Chromium pass and complete source ZIP is generated.
+
+RP-108 VERIFIED FOUNDATION
+- UTC bare GMT offset bug fixed; solar cache key includes IANA timezone.
+- Node 37/37 passed fractional offsets, northern/southern DST and cache isolation.
+- Chromium mobile/desktop, offline recovery and live two-tab RP-107 to RP-108 handover passed.
+- Run 47414797728 passed and full RP-108 source ZIP generated.
+
+RP-107 VERIFIED FOUNDATION
+- Web Locks multi-tab announcement serialization; localStorage fallback.
+- Slow network/cache writes awaited; valid network response returned if CacheStorage write fails.
+- Run 47412729550 passed Node 34/34 and Chromium mobile/desktop, offline recovery and two-tab handover.
+
+QURAN / APP REQUIREMENTS
+- Preserve monolithic static app/PWA and all existing features.
+- Quran bookmarks/highlighting, seven translations, reciter controls and floating player.
+- Saad al-Ghamdi EveryAyah Ghamadi_40kbps.
+- Yasir al-Dawsari EveryAyah Yasser_Ad-Dussary_128kbps.
+- Prayer view, mosque discovery, favorites, mosque timetable, qiblah, adhkar and user state remain intact.
+- Live mosque sync requires existing Masjidi API key and Supabase server configuration; do not invent or expose credentials.
+
+NEXT TASKS
+1. Validate RP-109 Node and Chromium tests; fix failures and regenerate complete source ZIP from final passing commit.
+2. Add visibility/foreground/resume scheduling tests and document platform notification limits.
+3. Improve worldwide mosque discovery quality, timezone resolution and duplicate/invalid result handling.
+4. Manual checks: Android Chrome, iOS Safari Home Screen, desktop Chrome/Edge/Firefox.
+
+STANDING USER REQUIREMENTS
+- Work directly on GitHub with branches, commits and draft PRs.
+- Generate incremented complete source ZIP after each milestone.
+- Update master continuation prompt, chronological prompt history and portable summary.
+- Preserve all three permanent requirement documents and all tests in every branch and ZIP.
+- Never merge PRs or deploy production without explicit approval.
