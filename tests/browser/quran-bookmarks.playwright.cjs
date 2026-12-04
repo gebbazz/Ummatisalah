@@ -233,7 +233,7 @@ async function main() {
     offlinePage.on('pageerror', error => failures.push('offline recovery: ' + error.message));
     await configureRoutes(offlinePage);
     await seedLegacyChapterBookmark(offlinePage);
-    await offlinePage.goto('http://127.0.0.1:' + PORT + '/index.html', { waitUntil: 'domcontentloaded' });
+    await offlinePage.goto('http://localhost:' + PORT + '/index.html', { waitUntil: 'domcontentloaded' });
     const offlineDialog = offlinePage.locator('#ummahsalah-update-announcement');
     if (await offlineDialog.count()) await offlineDialog.getByRole('button', { name: 'Continue to UmmahSalah' }).click();
     await offlinePage.waitForFunction(async () => {
