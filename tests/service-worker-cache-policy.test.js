@@ -597,6 +597,6 @@ test('RP-108 app metadata, generated worker and canonical cache identifier are a
   assert.equal(version.restorePoint, 'RP-108');
   assert.equal(version.cache, 'ummahsalah-v108-20261204');
   assert.equal(manifest.version, version.version);
-  assert.match(manifest.start_url, /v=2026\\.12\\.04-RP108/);
-  assert.match(appSource, /2026\\.12\\.04-RP108/);
+  assert.match(manifest.start_url, /v=2026\.12\.04-RP108/);
+  assert.match(appSource, /2026\.12\.04-RP108/);
 });
