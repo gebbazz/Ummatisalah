@@ -829,5 +829,5 @@ test('RP-111 worldwide search uses validated timezone identifiers and deduplicat
   assert.match(appSource, /if \\(!isValidIanaTimezone\\(zone\\)\\)/);
   assert.match(appSource, /if \\(!isValidMosqueCoordinates\\(lat, lon\\)\\)/);
   assert.match(appSource, /dedupeMosqueCandidates\\(rawCandidates, MOSQUES, lat, lon\\)\\.slice\\(0, 40\\)/);
-  assert.doesNotMatch(appSource, /!zone\\.includes\\('\\/'\\)/, 'UTC and Etc timezone identifiers are not rejected merely because they lack a slash');
+  assert.equal(appSource.includes("!zone.includes('/')"), false, 'UTC and Etc timezone identifiers are not rejected merely because they lack a slash');
 });
