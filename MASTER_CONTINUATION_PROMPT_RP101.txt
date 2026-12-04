@@ -31,13 +31,13 @@ RP-102 QURAN HIGHLIGHTING AND BOOKMARKS
 - Main bookmark button is context-aware: selected verse in current Surah => save/remove that Ayah; otherwise save/remove chapter.
 - Legacy chapter records { num, label } remain unchanged and readable.
 - Verse records use { type: 'verse', num, ayah, label }.
-- Mixed bookmarks render in the same chips/dropdown. Verse navigation loads the correct Surah, restores the highlight and scrolls the target verse into view.
+- Highlight/bookmark labels are translated for all seven supported languages. Mixed bookmarks render in the same chips/dropdown. Verse navigation loads the correct Surah, restores the highlight and scrolls the target verse into view.
 - Remove-one and clear-all apply to both types.
 - Runtime/PWA/SW cache version RP-102. Service-worker cleanup remains app-shell-only.
 - See docs/RP-102-QURAN-VERSE-BOOKMARKS.md and tests for details.
 
 RP-102 VALIDATION
-- Local Node.js regression suite: 20 passed, 0 failed.
+- Local Node.js regression suite: 21 passed, 0 failed.
 - Four inline scripts and standalone sw.js pass node --check.
 - manifest.json and version.json parse successfully.
 - Real-browser visual/manual verification remains outstanding due Chromium timeout in this environment.
