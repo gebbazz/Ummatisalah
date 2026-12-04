@@ -49,6 +49,10 @@ KEY FEATURES
 
 GLOBAL AUTO-UPDATE — LOCKED PROJECT REQUIREMENT
 
+RP-110 PRAYER ALERT RESUME RELIABILITY
+- The prayer ticker now runs an immediate recovery check when the app becomes visible, returns via pageshow, regains focus, or reconnects online.
+- Resume checks use a bounded five-minute grace period; normal foreground ticks retain the one-minute window. Persisted delivery keys prevent duplicate reminders.
+
 RP-109 PRAYER ALERT SCHEDULING
 - Verified by GitHub Actions run 47415855978: all 39 Node tests passed; Chromium mobile/desktop, offline recovery and RP-108-to-RP-109 two-tab update tests passed. Complete source ZIP generated.
 - The Alert Timing setting now drives mosque-local Adhan reminders at 0, 10 or 15 minutes before prayer; Iqamah mode uses the existing congregation-time alert path.
