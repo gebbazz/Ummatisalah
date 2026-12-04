@@ -1,0 +1,56 @@
+UMMAHSALAH — MASTER CONTINUATION PROMPT (AFTER RP-103)
+
+Repository: https://github.com/gebbazz/Ummatisalah
+Latest development branch: rp-103-quran-browser-regression
+Base: rp-102-quran-verse-bookmarks-ci
+Application runtime version remains 2026.12.04-RP102; RP-103 changes test infrastructure only.
+Production deployment: not performed.
+
+SOURCE OF TRUTH
+Monolithic static application: index.html, sw.js, manifest.json, version.json, README.txt, _headers, icon, workflows, tests and docs. Do not redesign or introduce absent modular architecture.
+
+STANDING USER REQUIREMENTS
+- Work directly on GitHub with branches, commits and draft PRs.
+- After every development prompt/milestone, generate an incremented complete source ZIP.
+- Update master continuation prompt, chronological prompts history and portable project summary.
+- Continue outstanding work without requiring repeated “continue”.
+- Preserve UI, Quran text/audio, mosque schedules, offline behavior, user data, security and accessibility.
+- Never merge PRs or deploy without explicit user approval.
+
+LOCKED QURAN SOURCES
+User tested and confirmed both reciters work. Preserve unchanged:
+- Saad al-Ghamdi: EveryAyah Ghamadi_40kbps
+- Yasir al-Dawsari: EveryAyah Yasser_Ad-Dussary_128kbps
+
+RP-100/RP-101 FLOATING PLAYER
+RP-100 centralized audio creation, emitted quran:audio-created, and bound the floating controller directly to active audio events independent of hostname. RP-101 added VM behavior-level regression tests. Preserve this integration.
+
+RP-102 QURAN HIGHLIGHTING AND BOOKMARKS
+- Per-Ayah Highlight control highlights the entire verse row; clicking again clears selection.
+- Word-level click behavior remains the existing audio/word seek function.
+- Main bookmark button is context-aware: selected verse in current Surah => save/remove that Ayah; otherwise save/remove chapter.
+- Legacy chapter records { num, label } remain unchanged and readable.
+- Verse records use { type: 'verse', num, ayah, label }.
+- Highlight/bookmark labels are translated for all seven supported languages. Mixed bookmarks render in the same chips/dropdown. Verse navigation loads the correct Surah, restores the highlight and scrolls the target verse into view.
+- Remove-one and clear-all apply to both types.
+- App/PWA/service-worker cache version is RP-102. Service-worker cleanup remains app-shell-only.
+
+RP-103 BROWSER REGRESSION
+- Added tests/browser/quran-bookmarks.playwright.cjs.
+- Separate GitHub Actions job installs Playwright and Chromium.
+- Tests both mobile (390x844) and desktop (1365x900) viewports through a local static HTTP server.
+- Quran API responses are deterministic fixtures; no live Quran API or audio playback is verified.
+- Covers legacy chapter bookmark compatibility, new verse/chapter bookmarks, selection/highlight, navigation and highlight restoration, localStorage persistence after reload, remove-one, clear-all and uncaught page errors.
+- This is test infrastructure only; do not bump app runtime version unless application code changes.
+- CI must be checked after the PR is opened. Do not claim browser tests passed before the run succeeds.
+
+NEXT TASKS
+1. Verify RP-103 GitHub Actions, especially the quran-browser-regression job; fix any failure.
+2. Retrieve the CI-generated RP-103 source ZIP and provide it to the user.
+3. Do actual manual browser/mobile testing when available.
+4. Test Quran playback/floating player with both confirmed reciters and other sources.
+5. Test browser CacheStorage preservation, offline navigation and PWA updates.
+6. Continue prayer-view, mosque discovery and timezone validation.
+
+EVERY MILESTONE
+Commit/branch, draft PR, tests, incremented complete ZIP, updated master prompt, chronological prompts history, portable summary and honest validation boundaries. Never merge or deploy without explicit approval.
