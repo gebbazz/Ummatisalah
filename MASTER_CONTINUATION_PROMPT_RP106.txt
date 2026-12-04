@@ -34,7 +34,7 @@ RP-106 IMPLEMENTATION
 - Embedded worker is String.raw template, preserving regex escapes, with byte-for-byte parity test against sw.js.
 - Added six Node lifecycle tests and a real Chromium offline/reconnect test that verifies Quran bookmark persistence.
 - Version 2026.12.04-RP106; cache ummahsalah-v106-20261204.
-- CI pending; validate before finalizing and download the RP-106 source ZIP.
+- GitHub Actions run 47408904509 passed both jobs. Node suite passed 31/31. Chromium passed mobile/desktop bookmark and floating-player tests plus offline cached app-shell recovery, Quran bookmark persistence and reconnect. Complete source ZIP artifact generated and downloaded.
 
 RP-105 VERIFIED
 - One canonical update manager, periodic/foreground/reconnect checks, controller handover reload, one-time version popup.
@@ -51,10 +51,9 @@ LOCKED QURAN SOURCES
 - Yasir al-Dawsari: EveryAyah Yasser_Ad-Dussary_128kbps
 
 NEXT TASKS
-1. Verify RP-106 Node and Chromium CI, resolve any failures, retrieve complete source ZIP.
-2. Add multi-tab update handover/slow network tests if needed.
-3. Manual verification Android Chrome, iOS Safari Home Screen, desktop Chrome/Edge/Firefox.
-4. Continue prayer view, mosque discovery and timezone validation.
+1. Add multi-tab update handover/slow network tests if useful.
+2. Manual verification Android Chrome, iOS Safari Home Screen, desktop Chrome/Edge/Firefox.
+3. Continue prayer view, mosque discovery and timezone validation.
 
 STANDING USER REQUIREMENTS
 - Work directly on GitHub with branches, commits and draft PRs.
