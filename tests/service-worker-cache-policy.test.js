@@ -300,7 +300,7 @@ test('RP-106 cache and app version metadata are aligned while retaining safe cac
   assert.equal(manifest.version,version.version);
   assert.match(serviceWorkerSource,/const CACHE = 'ummahsalah-v106-20261204'/);
   assert.match(serviceWorkerSource,/\.filter\(\(name\) => name !== CACHE && isAppShellCache\(name\)\)/);
-  assert.match(appSource,/const sw = `const CACHE = 'ummahsalah-v106-20261204'/);
+  assert.match(appSource,/const sw = String\.raw`const CACHE = 'ummahsalah-v106-20261204'/);
   assert.match(appSource,/restorePoint: 'RP-106'/);
 });
 
