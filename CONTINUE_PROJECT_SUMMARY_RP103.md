@@ -19,20 +19,15 @@ RP-103 adds automated Chromium browser regression coverage for RP-102 Quran vers
 - Mixed chapter/verse bookmarks share the bookmark list and jump dropdown. Opening a verse bookmark loads its Surah, restores its highlight and scrolls it into view.
 - Remove-one and clear-all work for both types.
 
-## RP-103 browser regression
+## RP-103 browser regression — PASS
 File: tests/browser/quran-bookmarks.playwright.cjs
 - Chromium at mobile (390x844) and desktop (1365x900) viewports.
 - Local static HTTP server and deterministic mocked Quran API responses.
 - Covers existing legacy chapter bookmarks, verse highlighting, context-aware verse/chapter save, navigation/highlight restoration, localStorage persistence after reload, remove-one and clear-all.
-- Fails on uncaught page errors.
-- Uses a clean-profile-only seed guard so reloading does not overwrite saved bookmark data.
-- Separate GitHub Actions job installs Playwright 1.56.1 and Chromium. It is pinned to Ubuntu 24.04 because ubuntu-latest mapped to Ubuntu 26.04, unsupported by Playwright 1.56.1.
-
-## RP-103 CI status
-- Initial run 47389008140: Node tests and source ZIP packaging succeeded; browser job failed during Chromium dependency installation because ubuntu-latest was Ubuntu 26.04.
-- Corrected run 47389362105: Chromium installation succeeded; browser test exposed a test-fixture issue where the seed script overwrote localStorage on reload. The seed is now guarded to run only for a clean browser profile.
-- A new run after the fixture fix must complete before the browser suite can be marked passing.
-- The successful RP-103 Node job uploaded a complete source artifact; latest commit has a new fixture correction, so retrieve the latest artifact after the next run.
+- Fails on uncaught browser page errors.
+- Browser test fixture seeds localStorage only when empty, and provides a deterministic minimal Tailwind bootstrap stub.
+- GitHub Actions run 47389877889 completed successfully: service-worker-tests and quran-browser-regression both passed. The logs explicitly report PASS for mobile and desktop scenarios.
+- Browser coverage uses API fixtures; it does not prove live Quran API connectivity or actual audio playback.
 
 ## Locked user-confirmed Quran audio
 Preserve exact source mappings:
@@ -42,14 +37,19 @@ Preserve exact source mappings:
 ## Floating player
 RP-100 centralized Quran audio creation and bound the floating controller directly to active audio events independent of hostname. RP-101 added behavior-level tests. Preserve this integration.
 
+## Validation boundary
+- RP-102 Node regression: 21/21 passed; RP-102 source ZIP artifact was uploaded.
+- RP-103 Node regression and ZIP packaging: passed.
+- RP-103 Chromium browser regression: passed on both mobile and desktop viewports with mocked Quran API responses.
+- Physical mobile devices, live Quran APIs/audio and production deployment have not been verified.
+
 ## Next tasks
-1. Verify the next RP-103 Actions run, especially quran-browser-regression, after the clean-profile seed fix.
-2. Retrieve the newest RP-103 source ZIP artifact.
-3. Fix any remaining browser test or app issue exposed by Chromium.
+1. Extend browser coverage to Quran audio/floating player interactions with deterministic media stubs, without altering real playback code.
+2. Test old chapter bookmark import from actual user storage backups where safely available; never overwrite user data.
+3. Test browser CacheStorage preservation, offline navigation and PWA updates.
 4. Perform actual manual browser/mobile testing when a suitable browser session/device is available.
-5. Test Quran playback/floating player with both confirmed reciters, other reciters, verse navigation and auto-advance.
-6. Test browser CacheStorage preservation, offline navigation and PWA updates.
-7. Keep PRs draft/unmerged and production untouched until explicit approval.
+5. Continue prayer-view, mosque discovery and timezone validation.
+6. Keep PRs draft/unmerged and production untouched until explicit approval.
 
 ## Standing requirements
 - Work directly on GitHub with branches, commits and draft PRs.
