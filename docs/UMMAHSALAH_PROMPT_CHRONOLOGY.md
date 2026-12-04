@@ -351,10 +351,12 @@ Implementation recorded:
 Validation: local Node regression suite reports 20 passing tests; four inline scripts and standalone service worker pass syntax checks; JSON metadata parses. Real-browser visual verification remains outstanding. No merge or deployment without explicit approval.
 
 
+
+
 ## 14. RP-103 — Chromium regression for Quran verse bookmarks — 4 December 2026
 
-The user continued the UmmahSalah project after RP-102. The latest verified RP-102 state was branch `rp-102-quran-verse-bookmarks-ci`, PR #12, GitHub Actions run 47386808004 (success), 21 Node tests passing and artifact `UmmahSalah-RP102-Source` uploaded.
+The user continued UmmahSalah after RP-102. Verified RP-102 state: branch `rp-102-quran-verse-bookmarks-ci`, PR #12, GitHub Actions run 47386808004 succeeded, 21 Node tests passed and artifact `UmmahSalah-RP102-Source` uploaded.
 
-RP-103 adds a separate Playwright/Chromium GitHub Actions job and `tests/browser/quran-bookmarks.playwright.cjs`. It runs at mobile 390x844 and desktop 1365x900 viewports against a local static server. Quran API responses are mocked. The browser test covers legacy chapter bookmark compatibility, per-verse highlighting, context-aware verse/chapter bookmarking, Surah navigation, highlight restoration, localStorage persistence after reload, individual removal, clear-all and uncaught page errors.
+RP-103 adds `tests/browser/quran-bookmarks.playwright.cjs` and a separate Playwright/Chromium Actions job. It tests mobile 390x844 and desktop 1365x900 viewports through a local static server. Quran API responses are mocked. Coverage includes legacy chapter bookmark compatibility, per-verse highlighting, context-aware verse/chapter bookmarking, Surah navigation, highlight restoration, localStorage persistence after reload, individual removal, clear-all and uncaught page errors.
 
-This milestone changes test infrastructure only; the application runtime remains `2026.12.04-RP102`. The workflow must be checked after PR creation. Do not report the browser job as passed until its run is confirmed. Live Quran APIs/audio, physical mobile devices and production deployment remain unverified. Do not merge or deploy without explicit user approval.
+The first RP-103 Actions run (47389008140) passed Node regression and source ZIP packaging but failed before browser test execution because ubuntu-latest mapped to Ubuntu 26.04, unsupported by Playwright 1.56.1. The workflow was corrected to ubuntu-24.04; a new run must be verified. This is test infrastructure only; app runtime remains RP-102. Live Quran APIs/audio, physical mobile devices and production deployment remain unverified. Never merge or deploy without explicit approval.
