@@ -329,3 +329,8 @@ Validation completed locally: 12 Node.js tests passed, 0 failed; four inline Jav
 Branch: rp-100-quran-floating-player-regression-fix (based on rp-99-browser-validation-and-audio-source-audit). Draft PR and CI status must be verified after push. Do not merge or deploy without approval.
 
 Next tasks: verify the floating controller visually on desktop/mobile while playing each reciter; test single Ayah/full Surah, pause/resume, next/previous, stop, auto-advance, switching reciters and scrolling; then continue PWA CacheStorage/offline and mosque/timezone release tests.
+
+
+## RP-101 — Floating Quran player behavior-level regression test — 4 December 2026
+
+RP-101 is a test-only milestone based on RP-100. It adds a VM harness that executes the actual floating-controller IIFE with fake DOM and audio objects. The test verifies provider-independent EveryAyah event binding, the floating bar becoming visible on play, play-icon state after pause, and the bar hiding after quran:stop. Runtime app code and both user-confirmed reciter mappings remain unchanged from RP-100. Local suite: 13 passed, 0 failed; four inline JS blocks and standalone sw.js pass node --check. Chromium headless timed out after 22 seconds without DOM output, so actual browser rendering remains unverified. The user requested restoration of the floating Quran player, prevention of recurrence and continued project work.
