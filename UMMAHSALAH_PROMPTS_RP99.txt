@@ -303,3 +303,6 @@ Next tasks:
 4. Verify Quran localStorage/cache retention, bookmarks and offline behavior across an RP update.
 5. Continue real-browser prayer view and CacheStorage/offline tests; then mosque discovery/timezone validation.
 6. Keep PRs draft/unmerged and production undeployed until the user explicitly approves.
+
+
+RP-99 CI validation update: GitHub Actions pull-request workflow run #26 completed successfully on the RP-99 head commit (https://github.com/gebbazz/Ummatisalah/actions/runs/47377204162). This confirms the configured Node.js regression workflow passed; it does not change the outstanding real-browser, network or audio playback limitations.
