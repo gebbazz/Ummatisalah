@@ -1,8 +1,8 @@
-UMMAHSALAH — MASTER CONTINUATION PROMPT (AFTER RP-97)
+UMMAHSALAH — MASTER CONTINUATION PROMPT (AFTER RP-98)
 
 Repository: https://github.com/gebbazz/Ummatisalah
-Latest branch: rp-97-unverified-iqamah-assistant-guard
-Version: 2026.12.03-RP97
+Latest branch: rp-98-quran-reciter-audio-regression-fix
+Version: 2026.12.04-RP98
 PR #1 RP-92: https://github.com/gebbazz/Ummatisalah/pull/1 (draft, unmerged)
 PR #2 RP-93: https://github.com/gebbazz/Ummatisalah/pull/2 (draft, unmerged)
 PR #3 RP-94: https://github.com/gebbazz/Ummatisalah/pull/3 (draft, unmerged)
@@ -55,3 +55,18 @@ EVERY MILESTONE
 Commit on GitHub, open/update PR, run tests, create downloadable RP ZIP, update chronological prompt history, project summary and this master prompt, and report exact validation limits.
 
 Read docs/UMMAHSALAH_PROMPT_CHRONOLOGY.md, docs/CONTINUE_PROJECT_SUMMARY_RP97.md and docs/MASTER_CONTINUATION_PROMPT_RP97.txt before editing. Review docs/RP-97-SCHEDULE-PROVENANCE-AUDIT.md before modifying built-in mosque schedule flags. Review docs/RP-97-SCHEDULE-PROVENANCE-AUDIT.md before modifying built-in mosque schedule flags.
+
+
+RP-98 — Quran reciter audio regression fix:
+- Restores Saad al-Ghamdi (`Ghamadi_40kbps`) and Yasir al-Dawsari (`Yasser_Ad-Dussary_128kbps`) in the Quran reciter selector.
+- Uses dedicated EveryAyah ayah-by-ayah URLs; AlQuran Cloud remains responsible for Arabic/translation payloads.
+- Uses a supported audio edition in AlQuran Cloud requests for custom reciters and overrides its audio URL with the dedicated reciter URL.
+- Skips Alafasy word timing segments for the custom reciters.
+- Bumps Quran surah cache key to v3 and app/PWA/SW version to RP-98.
+- Adds CI regression tests for selector presence, source mapping, URL construction, playback selection, API fallback and timing guard.
+- Root cause: RP-97 contained neither selector entries nor dedicated mappings, and tests did not cover reciter continuity.
+
+RP-98 validation: three inline JS blocks and standalone SW pass `node --check`; 10 Node.js tests passed, 0 failed; GitHub Actions run #22 completed successfully: https://github.com/gebbazz/Ummatisalah/actions/runs/47374672186. EveryAyah directory listings include both source folders and sample ayah files; direct MP3 streaming and browser playback remain unverified due unavailable outbound DNS/network in the build environment.
+
+Next branch: `rp-98-quran-reciter-audio-regression-fix`.
+Do not merge PRs or deploy. Continue with browser/device playback and outstanding PWA/offline/mosque tests.
