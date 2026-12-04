@@ -3,12 +3,12 @@
 Checkpoint: 2026-12-04
 Latest development branch: rp-103-quran-browser-regression
 Base: rp-102-quran-verse-bookmarks-ci
-RP-102 application version: 2026.12.04-RP102 (no application feature code changed in RP-103)
+RP-102 application version: 2026.12.04-RP102 (RP-103 is test infrastructure only)
 Repository: https://github.com/gebbazz/Ummatisalah
 Production deployment: not performed.
 
 ## Start here
-RP-103 adds automated Chromium browser regression coverage for the RP-102 Quran verse highlighting and chapter/verse bookmark behavior. It is a test/infrastructure milestone; the application runtime remains RP-102.
+RP-103 adds automated Chromium browser regression coverage for RP-102 Quran verse highlighting and chapter/verse bookmarks. The app source/runtime remains RP-102.
 
 ## RP-102 Quran bookmark behavior under test
 - Each Ayah has a dedicated Highlight button. It highlights the complete verse row; selecting it again clears the highlight.
@@ -20,20 +20,18 @@ RP-103 adds automated Chromium browser regression coverage for the RP-102 Quran 
 - Remove-one and clear-all work for both types.
 
 ## RP-103 browser regression
-Added tests/browser/quran-bookmarks.playwright.cjs and a separate GitHub Actions job.
-- Runs Chromium at mobile (390x844) and desktop (1365x900) viewports.
-- Uses a local static HTTP server.
-- Mocks Quran API responses; it does not rely on external Quran API uptime or fetch live audio.
-- Seeds an existing legacy chapter bookmark, verifies it remains unchanged, then creates a verse bookmark and a chapter bookmark.
-- Verifies context-aware button text, highlight class/aria-pressed, Surah/verse navigation, highlight restoration, browser reload persistence, individual removal and clear-all.
+File: tests/browser/quran-bookmarks.playwright.cjs
+- Chromium at mobile (390x844) and desktop (1365x900) viewports.
+- Local static HTTP server and deterministic mocked Quran API responses.
+- Covers existing legacy chapter bookmarks, verse highlighting, context-aware verse/chapter save, navigation/highlight restoration, localStorage persistence after reload, remove-one and clear-all.
 - Fails on uncaught page errors.
-- Workflow installs Playwright and Chromium, runs the browser regression, and separately runs existing Node tests and packages a complete RP-103 ZIP artifact.
+- Separate GitHub Actions job installs Playwright 1.56.1 and Chromium. It is pinned to Ubuntu 24.04 because the GitHub ubuntu-latest image resolved to Ubuntu 26.04, which Playwright 1.56.1 does not support.
+- Existing Node tests and complete RP-103 ZIP packaging remain enabled.
 
-## Validation status
-- RP-102 GitHub Actions run 47386808004 completed successfully; 21 Node tests passed and the RP-102 ZIP artifact uploaded.
-- RP-103 browser workflow is newly added and must be checked after its pull request triggers CI. Do not claim the browser test passed until the run and job are confirmed.
-- Real device testing and live audio/API behavior are still outstanding.
-- Production deployment has not been performed.
+## RP-103 CI status
+- Initial run 47389008140: Node regression and source ZIP packaging succeeded; browser job failed during Playwright's Chromium dependency installation because ubuntu-latest was Ubuntu 26.04.
+- Corrected browser job runner to ubuntu-24.04. The corrected workflow still needs a new Actions run and confirmation.
+- Do not claim the Chromium browser test passed until the corrected job completes successfully.
 
 ## Locked user-confirmed Quran audio
 Preserve exact source mappings:
@@ -44,8 +42,8 @@ Preserve exact source mappings:
 RP-100 centralized Quran audio creation and bound the floating controller directly to active audio events independent of hostname. RP-101 added behavior-level tests. Preserve this integration.
 
 ## Next tasks
-1. Verify RP-103 GitHub Actions, particularly quran-browser-regression, and retrieve the RP-103 ZIP artifact.
-2. Fix any browser-test or app issues exposed by Chromium; preserve existing behavior.
+1. Trigger/verify the corrected RP-103 Actions run and browser job; fix any app/test issue exposed by Chromium.
+2. Retrieve the RP-103 source ZIP artifact.
 3. Perform actual manual browser/mobile testing when a suitable browser session/device is available.
 4. Test Quran playback/floating player with both confirmed reciters, other reciters, verse navigation and auto-advance.
 5. Test browser CacheStorage preservation, offline navigation and PWA updates.
