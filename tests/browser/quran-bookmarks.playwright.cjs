@@ -177,17 +177,49 @@ async function main() {
         await page.locator('#quran-reciter-select').selectOption(reciter.id);
         await waitForAyahs(page, 3);
         await page.locator('#quran-verses-box .quran-ayah-row').first().locator('.play-ayah-btn').click();
+        await page.waitForFunction(() => !!window.__quranAudio && !!window.__quranAudio.src);
+        let audioSrc = await page.evaluate(() => window.__quranAudio?.src || '');
+        assert.match(audioSrc, new RegExp(reciter.directory + '/001001\\.mp3
+
+        await page.locator('#qFloatStopBtn').click();
+        await page.waitForFunction(() => document.getElementById('quranFloatingCtrl')?.classList.contains('hidden'), null, { timeout: 5000 });
+      }
+
+      await context.close();
+      console.log('PASS ' + viewport.label + ': bookmark persistence/navigation plus Saad/Yasir floating-player play, pause, next and stop');
+    }
+    assert.deepEqual(failures, [], 'No uncaught browser page errors');
+  } finally {
+    await browser.close();
+    await new Promise(resolve => server.close(resolve));
+  }
+}
+
+main().catch(error => {
+  console.error(error);
+  process.exitCode = 1;
+});
+));
+        // Dispatch the browser media event deterministically; media bytes are deliberately mocked.
+        await page.evaluate(() => {
+          const audio = window.__quranAudio;
+          audio.__testPaused = false;
+          audio.dispatchEvent(new Event('play'));
+        });
         await page.waitForFunction(() => {
           const bar = document.getElementById('quranFloatingCtrl');
           return bar && !bar.classList.contains('hidden');
         });
-        const audioSrc = await page.evaluate(() => window.__quranAudio?.src || '');
-        assert.match(audioSrc, new RegExp(reciter.directory + '/001001\\.mp3$'));
         assert.match(await page.locator('#qFloatLabel').innerText(), /1:1/);
 
         if (reciter.id === 'everyayah.saad-al-ghamdi') {
           await page.locator('#qFloatNextBtn').click();
           await page.waitForFunction(() => window.__quranAudio?.src.endsWith('001002.mp3'));
+          await page.evaluate(() => {
+            const audio = window.__quranAudio;
+            audio.__testPaused = false;
+            audio.dispatchEvent(new Event('play'));
+          });
           await page.locator('#qFloatPlayPauseBtn').click();
           await page.waitForFunction(() => window.__quranAudio?.paused === true);
           await page.locator('#qFloatPlayPauseBtn').click();
