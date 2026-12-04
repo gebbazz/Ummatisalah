@@ -52,7 +52,10 @@ Production deployment: not performed.
 - Live mosque sync requires existing Masjidi API key and Supabase server configuration; never invent or expose credentials.
 
 ## Validation status
-- RP-109 CI pending at checkpoint creation. Do not call complete until Node and Chromium jobs pass and a full source ZIP is generated from the final passing commit.
+- GitHub Actions run 47415855978 passed both Node and Chromium jobs on source commit f3d3c2b64a4b3b2a3cd5620a07063fd46ff2e407.
+- Node regression suite passed 39/39, including Adhan lead timing, duplicate suppression, midnight rollover, Iqamah mode and disabled prayer toggles.
+- Chromium passed mobile/desktop Quran/player, offline recovery/reconnect, and live two-tab RP-108 to RP-109 handover with exactly one announcement.
+- Complete RP-109 source ZIP artifact generated from the tested commit.
 - No production deployment, merge or physical-device verification performed.
 - Android Chrome, iOS Safari Home Screen and desktop Chrome/Edge/Firefox manual checks remain future work.
 
