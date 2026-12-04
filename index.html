@@ -1992,6 +1992,63 @@
       return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
     }
 
+    function isValidMosqueCoordinates(lat, lng) {
+      return Number.isFinite(lat) && lat >= -90 && lat <= 90 &&
+        Number.isFinite(lng) && lng >= -180 && lng <= 180;
+    }
+
+    function isValidIanaTimezone(zone) {
+      if (typeof zone !== 'string' || !zone.trim()) return false;
+      try {
+        new Intl.DateTimeFormat('en', { timeZone: zone }).format(new Date(0));
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function normalizeMosqueName(name) {
+      return String(name || '').normalize('NFKC').toLowerCase()
+        .replace(/[^\\p{L}\\p{N}]+/gu, ' ').trim();
+    }
+
+    function dedupeMosqueCandidates(candidates, existingMosques, centerLat, centerLng) {
+      const centerIsValid = isValidMosqueCoordinates(centerLat, centerLng);
+      const ranked = (Array.isArray(candidates) ? candidates : [])
+        .filter(candidate => candidate && typeof candidate.id === 'string' &&
+          isValidMosqueCoordinates(Number(candidate.lat), Number(candidate.lng)))
+        .map(candidate => ({
+          ...candidate,
+          lat: Number(candidate.lat),
+          lng: Number(candidate.lng),
+          distanceKm: centerIsValid ? haversineKm(centerLat, centerLng, Number(candidate.lat), Number(candidate.lng)) : null,
+          normalizedName: normalizeMosqueName(candidate.name)
+        }))
+        .sort((a, b) => {
+          const aNamed = a.normalizedName && a.normalizedName !== 'unnamed mosque';
+          const bNamed = b.normalizedName && b.normalizedName !== 'unnamed mosque';
+          if (aNamed !== bNamed) return aNamed ? -1 : 1;
+          return (a.distanceKm ?? Infinity) - (b.distanceKm ?? Infinity);
+        });
+      const accepted = [];
+      const existing = Array.isArray(existingMosques) ? existingMosques : [];
+      for (const candidate of ranked) {
+        const candidateUnnamed = !candidate.normalizedName || candidate.normalizedName === 'unnamed mosque';
+        const isDuplicateOf = other => {
+          if (!isValidMosqueCoordinates(Number(other?.lat), Number(other?.lng))) return false;
+          const distance = haversineKm(candidate.lat, candidate.lng, Number(other.lat), Number(other.lng));
+          const otherName = normalizeMosqueName(other.name);
+          if (!candidateUnnamed && candidate.normalizedName === otherName) return distance <= 0.15;
+          return candidateUnnamed && (!otherName || otherName === 'unnamed mosque') && distance <= 0.03;
+        };
+        if (existing.some(isDuplicateOf) || accepted.some(isDuplicateOf)) continue;
+        delete candidate.normalizedName;
+        accepted.push(candidate);
+      }
+      return accepted;
+    }
+
+
     function computeQiblah(lat, lng) {
       const kaabaLat = 21.4225 * Math.PI / 180;
       const kaabaLng = 39.8262 * Math.PI / 180;
@@ -5817,11 +5874,9 @@ self.addEventListener('fetch', (event) => {
         if (!response.ok) throw new Error('Timezone lookup is temporarily unavailable.');
         const data = await response.json();
         const zone = data.timeZone || data.timezone || data.timeZoneId;
-        if (!zone || typeof zone !== 'string' || !zone.includes('/')) {
-          throw new Error('A reliable timezone could not be determined for this location.');
+        if (!isValidIanaTimezone(zone)) {
+          throw new Error('The timezone service returned a missing or invalid IANA timezone.');
         }
-        try { new Intl.DateTimeFormat('en', { timeZone: zone }).format(new Date()); }
-        catch (e) { throw new Error('The timezone service returned an invalid timezone.'); }
         return zone;
       }
 
@@ -5846,7 +5901,7 @@ self.addEventListener('fetch', (event) => {
           if (!Array.isArray(geocoded) || !geocoded.length) throw new Error('We could not find that city or area. Try a nearby larger city.');
           const place = geocoded[0];
           const lat = Number(place.lat), lon = Number(place.lon);
-          if (!Number.isFinite(lat) || !Number.isFinite(lon)) throw new Error('The location returned no usable coordinates.');
+          if (!isValidMosqueCoordinates(lat, lon)) throw new Error('The location returned invalid geographic coordinates.');
 
           const address = place.address || {};
           const cityName = address.city || address.town || address.village || address.municipality || address.county || place.name || placeQuery;
@@ -5883,11 +5938,11 @@ self.addEventListener('fetch', (event) => {
           if (!overpassData) throw new Error('Mosque map data is temporarily unavailable across the map servers. Please try again later.');
           if (!Array.isArray(overpassData.elements)) throw new Error('The map-data service returned an unexpected response. Please try again.');
           const seen = new Set();
-          const candidates = (overpassData.elements || []).map(element => {
+          const rawCandidates = (overpassData.elements || []).map(element => {
             const tags = element.tags || {};
             const mLat = Number(element.lat ?? element.center?.lat);
             const mLng = Number(element.lon ?? element.center?.lon);
-            if (!Number.isFinite(mLat) || !Number.isFinite(mLng)) return null;
+            if (!isValidMosqueCoordinates(mLat, mLng)) return null;
             const key = element.type + '/' + element.id;
             if (seen.has(key)) return null;
             seen.add(key);
@@ -5896,7 +5951,11 @@ self.addEventListener('fetch', (event) => {
             const locality = tags['addr:city'] || cityName;
             const addressText = [street, tags['addr:postcode'], locality, countryName].filter(Boolean).join(', ') || place.display_name;
             return { id: 'osm-' + key.replace('/', '-'), name, city: locality, country: countryName, address: addressText, lat: mLat, lng: mLng, website: tags.website || tags['contact:website'] || '', source: 'OpenStreetMap' };
-          }).filter(Boolean).slice(0, 40);
+          }).filter(Boolean);
+          // Overpass order is not a relevance ranking. Keep named results first,
+          // remove duplicate OSM records for the same nearby mosque, and rank by
+          // distance from the searched place before applying the display limit.
+          const candidates = dedupeMosqueCandidates(rawCandidates, MOSQUES, lat, lon).slice(0, 40);
 
           if (!candidates.length) {
             setGlobalSearchStatus('No mapped mosques were found in this area. Try a wider city or nearby region.');
