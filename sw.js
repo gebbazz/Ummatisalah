@@ -1,14 +1,18 @@
-const CACHE = 'ummahsalah-v105-20261204';
-const CORE = ['./', './index.html', './manifest.json', './version.json', './icon-512.jpg'];
-const isAppShellCache = (name) => /^ummahsalah-v\d+-\d{8}(?:-\d{4})?$/.test(name);
+const CACHE = 'ummahsalah-v106-20261204';
+const REQUIRED_CORE = ['./', './index.html', './manifest.json', './version.json'];
+const OPTIONAL_CORE = ['./icon-512.jpg'];
+const isAppShellCache = (name) => /^ummahsalah-v\\d+-\\d{8}(?:-\\d{4})?$/.test(name);
 
 self.addEventListener('install', (event) => {
+  // Do not replace a working offline app unless the new shell is safely cached.
+  const installPromise = caches.open(CACHE).then(async (cache) => {
+    await cache.addAll(REQUIRED_CORE.map((url) => new Request(url, { cache: 'reload' })));
+    await Promise.all(OPTIONAL_CORE.map((url) =>
+      cache.add(new Request(url, { cache: 'reload' })).catch(() => {})
+    ));
+  });
   self.skipWaiting();
-  event.waitUntil(
-    caches.open(CACHE).then((cache) =>
-      Promise.all(CORE.map((url) => cache.add(new Request(url, { cache: 'reload' })).catch(() => {})))
-    )
-  );
+  event.waitUntil(installPromise);
 });
 
 self.addEventListener('activate', (event) => {
@@ -38,19 +42,26 @@ self.addEventListener('fetch', (event) => {
 
   if (!isAppShellRequest) return;
 
-  event.respondWith(
-    fetch(new Request(event.request.url, { cache: 'no-store' }))
-      .then((response) => {
-        if (response && response.ok) {
-          const copy = response.clone();
-          caches.open(CACHE).then((cache) => cache.put(event.request, copy));
+  event.respondWith((async () => {
+    try {
+      const response = await fetch(new Request(event.request.url, { cache: 'no-store' }));
+      if (response && response.ok) {
+        try {
+          const cache = await caches.open(CACHE);
+          await cache.put(event.request, response.clone());
+        } catch (cacheError) {
+          // A cache write failure must not turn a successful network response into an error.
         }
-        return response;
-      })
-      .catch(() => caches.match(event.request).then((cached) =>
-        cached || (event.request.mode === 'navigate'
-          ? caches.match('./index.html')
-          : new Response('', { status: 503, statusText: 'Offline' }))
-      ))
-  );
+      }
+      return response;
+    } catch (networkError) {
+      const exactMatch = await caches.match(event.request);
+      if (exactMatch) return exactMatch;
+      if (event.request.mode === 'navigate') {
+        const appShell = await caches.match('./index.html');
+        if (appShell) return appShell;
+      }
+      return new Response('', { status: 503, statusText: 'Offline' });
+    }
+  })());
 });
