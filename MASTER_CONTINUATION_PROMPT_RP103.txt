@@ -35,23 +35,22 @@ RP-102 QURAN HIGHLIGHTING AND BOOKMARKS
 - Remove-one and clear-all apply to both types.
 - App/PWA/service-worker cache version is RP-102. Service-worker cleanup remains app-shell-only.
 
-RP-103 BROWSER REGRESSION
+RP-103 BROWSER REGRESSION — VERIFIED
 - Added tests/browser/quran-bookmarks.playwright.cjs.
-- Separate GitHub Actions job installs Playwright 1.56.1 and Chromium on ubuntu-24.04. The runner is pinned because ubuntu-latest mapped to Ubuntu 26.04, unsupported by Playwright 1.56.1.
-- Tests mobile (390x844) and desktop (1365x900) using a local static server and mocked Quran API responses.
+- Separate GitHub Actions job installs Playwright 1.56.1 and Chromium on ubuntu-24.04.
+- Tests mobile (390x844) and desktop (1365x900) using a local static server, deterministic Tailwind bootstrap stub and mocked Quran API responses.
 - Covers legacy bookmark compatibility, highlighting, context-aware verse/chapter bookmarking, navigation and highlight restoration, localStorage persistence after reload, remove-one, clear-all and uncaught page errors.
-- First run failed at Chromium install; corrected run installed Chromium and exposed a test-fixture bug: the seed script overwrote localStorage after reload. The seed now runs only if the browser storage is empty.
-- Check the new Actions run after this fix; do not claim browser success until confirmed.
+- GitHub Actions run 47389877889 passed both service-worker-tests and quran-browser-regression; logs confirm mobile and desktop PASS.
+- API responses are fixtures; live Quran API and actual audio playback are not tested.
 - RP-103 changes test infrastructure only; application runtime version stays RP-102.
 
 NEXT TASKS
-1. Verify the next RP-103 GitHub Actions run, especially quran-browser-regression.
-2. Retrieve the newest CI-generated RP-103 complete source ZIP.
-3. Fix any remaining test/app issues found in Chromium.
+1. Extend browser coverage to Quran audio/floating player interactions with deterministic media stubs, preserving actual playback code.
+2. Test old chapter bookmark import from user storage backups if safely available; never overwrite user data.
+3. Test browser CacheStorage preservation, offline navigation and PWA updates.
 4. Do actual manual browser/mobile testing when available.
-5. Test Quran playback/floating player with both confirmed reciters and other sources.
-6. Test browser CacheStorage preservation, offline navigation and PWA updates.
-7. Continue prayer-view, mosque discovery and timezone validation.
+5. Continue prayer-view, mosque discovery and timezone validation.
+6. Retrieve the newest CI-generated RP-103 complete source ZIP.
 
 EVERY MILESTONE
 Commit/branch, draft PR, tests, incremented complete ZIP, updated master prompt, chronological prompts history, portable summary and honest validation boundaries. Never merge or deploy without explicit approval.
