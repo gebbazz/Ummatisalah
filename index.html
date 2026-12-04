@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="UmmahSalah" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="theme-color" content="#064e3b" />
-  <meta name="app-version" content="2026.12.04-RP100" />
+  <meta name="app-version" content="2026.12.04-RP102" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/jpeg" href="./icon-512.jpg" />
   <link rel="apple-touch-icon" sizes="180x180" href="./icon-512.jpg" />
@@ -1412,8 +1412,8 @@
             <div class="p-2.5 rounded-xl bg-stone-50 dark:bg-stone-800/60 border border-stone-200 dark:border-stone-700 space-y-2">
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <div class="flex items-center gap-2">
-                  <span class="text-[11px] font-bold uppercase tracking-wider text-amber-700 dark:text-amber-400">&#9733; Bookmarked Chapters (<span id="quran-bm-count">0</span>)</span>
-                  <select id="quran-bm-dropdown" aria-label="Jump to bookmarked Quran chapter" class="px-2.5 py-1 rounded-lg border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-900 text-xs font-semibold">
+                  <span class="text-[11px] font-bold uppercase tracking-wider text-amber-700 dark:text-amber-400">&#9733; Quran Bookmarks (<span id="quran-bm-count">0</span>)</span>
+                  <select id="quran-bm-dropdown" aria-label="Jump to bookmarked Quran chapter or verse" class="px-2.5 py-1 rounded-lg border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-900 text-xs font-semibold">
                     <option value="">Jump to bookmark...</option>
                   </select>
                 </div>
@@ -3884,6 +3884,7 @@ if (congregationVerified) for (const k of order) {
     ];
 
     let __quranPlaylist = [];
+    let __quranSelectedVerse = null;
     Object.defineProperty(window, '__quranPlaylist', { configurable: true, get: () => __quranPlaylist });
     let __quranPlayingAll = false;
 
@@ -4040,6 +4041,28 @@ if (congregationVerified) for (const k of order) {
       });
     }
 
+    function isQuranVerseBookmark(bookmark) {
+      return !!bookmark && bookmark.type === 'verse' && Number.isInteger(Number(bookmark.ayah));
+    }
+    function getQuranBookmarkKey(bookmark) {
+      if (isQuranVerseBookmark(bookmark)) return `verse:${Number(bookmark.num)}:${Number(bookmark.ayah)}`;
+      return `chapter:${Number(bookmark && bookmark.num)}`;
+    }
+    function setSelectedQuranVerse(surah, ayah) {
+      const next = (surah && ayah) ? { surah: Number(surah), ayah: Number(ayah) } : null;
+      if (next && (!Number.isInteger(next.surah) || next.surah < 1 || next.surah > 114 || !Number.isInteger(next.ayah) || next.ayah < 1)) return;
+      __quranSelectedVerse = next;
+      document.querySelectorAll('.quran-ayah-row[data-verse-key]').forEach(row => {
+        const selected = !!next && row.dataset.verseKey === `${next.surah}:${next.ayah}`;
+        row.classList.toggle('border-2', selected);
+        row.classList.toggle('border-amber-400', selected);
+        row.classList.toggle('bg-amber-50', selected);
+        row.classList.toggle('dark:bg-amber-950/30', selected);
+        const button = row.querySelector('[data-highlight-ayah]');
+        if (button) { button.textContent = selected ? 'Highlighted' : 'Highlight'; button.setAttribute('aria-pressed', selected ? 'true' : 'false'); }
+      });
+      renderQuranBookmarksBar();
+    }
     function renderQuranBookmarksBar() {
       const bar = document.getElementById('quran-bookmarks-bar');
       const sel = document.getElementById('quran-surah-select');
@@ -4049,37 +4072,34 @@ if (congregationVerified) for (const k of order) {
       const ddEl = document.getElementById('quran-bm-dropdown');
       const curNum = String((numInp && numInp.value) || (sel && sel.value) || '1');
       if (!state.quranBookmarks) state.quranBookmarks = [];
+      const selectedVerseIsCurrent = !!__quranSelectedVerse && String(__quranSelectedVerse.surah) === curNum;
+      const selectedKey = selectedVerseIsCurrent ? `verse:${curNum}:${__quranSelectedVerse.ayah}` : `chapter:${curNum}`;
+      const selectedSaved = state.quranBookmarks.some(b => getQuranBookmarkKey(b) === selectedKey);
       if (cntEl) cntEl.textContent = String(state.quranBookmarks.length);
-      if (ddEl) {
-        ddEl.innerHTML = '<option value="">Jump to bookmark...</option>' +
-          state.quranBookmarks.map(b => `<option value="${b.num}">${b.label}</option>`).join('');
-      }
+      if (ddEl) ddEl.innerHTML = '<option value="">Jump to bookmark...</option>' + state.quranBookmarks.map(b => {
+        const value = isQuranVerseBookmark(b) ? `verse:${Number(b.num)}:${Number(b.ayah)}` : `chapter:${Number(b.num)}`;
+        const label = isQuranVerseBookmark(b) ? `Verse · ${b.label || `${b.num}:${b.ayah}`}` : `Chapter · ${b.label || `Surah ${b.num}`}`;
+        return `<option value="${value}">${label}</option>`;
+      }).join('');
       if (bmBtn) {
-        const saved = state.quranBookmarks.some(b => String(b.num) === curNum);
-        bmBtn.innerHTML = saved ? '&#9733; Bookmarked' : '&#9734; Bookmark';
-        bmBtn.className = saved
-          ? 'px-3 py-1.5 rounded-xl bg-amber-400 text-stone-950 text-xs font-bold border border-amber-500 transition-colors'
-          : 'px-3 py-1.5 rounded-xl bg-stone-100 hover:bg-stone-200 dark:bg-stone-800 dark:hover:bg-stone-700 text-xs font-semibold border border-stone-300 dark:border-stone-700 transition-colors';
+        const targetLabel = selectedVerseIsCurrent ? `Verse ${curNum}:${__quranSelectedVerse.ayah}` : 'Chapter';
+        bmBtn.textContent = selectedSaved ? `★ ${targetLabel} Bookmarked` : `☆ Bookmark ${targetLabel}`;
+        bmBtn.className = selectedSaved ? 'px-3 py-1.5 rounded-xl bg-amber-400 text-stone-950 text-xs font-bold border border-amber-500 transition-colors' : 'px-3 py-1.5 rounded-xl bg-stone-100 hover:bg-stone-200 dark:bg-stone-800 dark:hover:bg-stone-700 text-xs font-semibold border border-stone-300 dark:border-stone-700 transition-colors';
       }
       if (!bar) return;
-      if (!state.quranBookmarks.length) {
-        bar.innerHTML = '<span class="text-[11px] text-stone-400">No chapters bookmarked yet. Select or type any Surah (1–114) and click "Bookmark".</span>';
-        return;
-      }
-      bar.innerHTML = state.quranBookmarks.map(b => `
-        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-100 dark:bg-amber-900/40 text-amber-900 dark:text-amber-200 text-[11px] font-semibold">
-          <button type="button" data-bm-open="${b.num}" class="hover:underline">${b.label}</button>
-          <button type="button" data-bm-del="${b.num}" class="opacity-65 hover:opacity-100 font-bold">&times;</button>
-        </span>
-      `).join('');
-      bar.querySelectorAll('[data-bm-open]').forEach(b => b.addEventListener('click', () => {
-        if (sel) sel.value = b.dataset.bmOpen;
-        loadQuranSurah(b.dataset.bmOpen);
+      if (!state.quranBookmarks.length) { bar.innerHTML = '<span class="text-[11px] text-stone-400">No Quran bookmarks yet. Highlight a verse to bookmark it, or bookmark the current chapter.</span>'; return; }
+      bar.innerHTML = state.quranBookmarks.map((b,index) => {
+        const verse=isQuranVerseBookmark(b), label=verse?(b.label||`${b.num}:${b.ayah}`):(b.label||`Surah ${b.num}`), kind=verse?'Verse':'Chapter';
+        return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-100 dark:bg-amber-900/40 text-amber-900 dark:text-amber-200 text-[11px] font-semibold"><button type="button" data-bm-open-index="${index}" class="hover:underline">${kind}: ${label}</button><button type="button" data-bm-del-index="${index}" aria-label="Remove ${kind.toLowerCase()} bookmark" class="opacity-65 hover:opacity-100 font-bold">&times;</button></span>`;
+      }).join('');
+      bar.querySelectorAll('[data-bm-open-index]').forEach(button => button.addEventListener('click', () => {
+        const bookmark=state.quranBookmarks[Number(button.dataset.bmOpenIndex)]; if(!bookmark)return;
+        if(sel)sel.value=String(bookmark.num); if(numInp)numInp.value=String(bookmark.num);
+        loadQuranSurah(Number(bookmark.num),isQuranVerseBookmark(bookmark)?Number(bookmark.ayah):null);
       }));
-      bar.querySelectorAll('[data-bm-del]').forEach(b => b.addEventListener('click', () => {
-        state.quranBookmarks = state.quranBookmarks.filter(x => String(x.num) !== String(b.dataset.bmDel));
-        saveState();
-        renderQuranBookmarksBar();
+      bar.querySelectorAll('[data-bm-del-index]').forEach(button => button.addEventListener('click', () => {
+        const index=Number(button.dataset.bmDelIndex); if(!Number.isInteger(index)||index<0||index>=state.quranBookmarks.length)return;
+        state.quranBookmarks.splice(index,1); saveState(); renderQuranBookmarksBar();
       }));
     }
 
@@ -4169,8 +4189,9 @@ if (congregationVerified) for (const k of order) {
       return `https://everyayah.com/data/${source.directory}/${file}`;
     }
 
-    async function loadQuranSurah(surahNum) {
+    async function loadQuranSurah(surahNum, targetAyah = null) {
       populateAll114Surahs();
+      __quranSelectedVerse = targetAyah ? { surah: Number(surahNum), ayah: Number(targetAyah) } : null;
       window.dispatchEvent(new Event('quran:stop'));
       stopFullSurah();
       renderQuranBookmarksBar();
@@ -4250,10 +4271,12 @@ if (congregationVerified) for (const k of order) {
           const audioUrl = getReciterAyahAudioUrl(reciterEd, surahNum, verseNum) || audAyahs[i]?.audio || '';
           const row = document.createElement('div');
           row.className = 'quran-ayah-row p-3 rounded-xl bg-stone-50 dark:bg-stone-800/60 border border-stone-200 dark:border-stone-700 space-y-1.5 transition-all';
+          row.dataset.verseKey = `${surahNum}:${verseNum}`;
           row.innerHTML = `
-            <div class="flex items-start justify-between gap-2">
+            <div class="flex items-start justify-between gap-2 flex-wrap">
               <span class="px-2 py-0.5 rounded-md bg-emerald-100 dark:bg-emerald-900/50 text-emerald-800 dark:text-emerald-300 text-[10px] font-bold">${surahNum}:${verseNum}</span>
-              ${audioUrl ? `<button type="button" data-ayah-audio="${audioUrl}" class="play-ayah-btn px-2 py-0.5 rounded-md bg-amber-500/20 hover:bg-amber-500/35 text-amber-800 dark:text-amber-300 text-[10px] font-semibold">&#9654; Play</button>` : ''}
+              <div class="flex items-center gap-1.5"><button type="button" data-highlight-ayah="${surahNum}:${verseNum}" aria-pressed="false" class="px-2 py-0.5 rounded-md bg-amber-100 hover:bg-amber-200 dark:bg-amber-900/40 dark:hover:bg-amber-900/70 text-amber-900 dark:text-amber-200 text-[10px] font-semibold">Highlight</button>
+              ${audioUrl ? `<button type="button" data-ayah-audio="${audioUrl}" class="play-ayah-btn px-2 py-0.5 rounded-md bg-amber-500/20 hover:bg-amber-500/35 text-amber-800 dark:text-amber-300 text-[10px] font-semibold">&#9654; Play</button>` : ''}</div>
             </div>
             <p class="quran-ar-text font-calligraphy text-xl leading-loose text-right text-stone-900 dark:text-white" dir="rtl">${wrapQuranWords(a.text)}</p>
             <p class="quran-en-text text-xs text-stone-600 dark:text-stone-300 leading-relaxed">${enText}</p>
@@ -4294,6 +4317,16 @@ if (congregationVerified) for (const k of order) {
             box.querySelectorAll('.play-ayah-btn').forEach(b => { b.innerHTML = '&#9654; Play'; });
             setQControls(false, false);
           });
+        }
+        box.querySelectorAll('[data-highlight-ayah]').forEach(button => button.addEventListener('click', () => {
+          const [surah,ayah]=button.dataset.highlightAyah.split(':').map(Number);
+          const alreadySelected=__quranSelectedVerse&&__quranSelectedVerse.surah===surah&&__quranSelectedVerse.ayah===ayah;
+          setSelectedQuranVerse(alreadySelected?null:surah,alreadySelected?null:ayah);
+        }));
+        if (__quranSelectedVerse && __quranSelectedVerse.surah === Number(surahNum)) {
+          setSelectedQuranVerse(__quranSelectedVerse.surah,__quranSelectedVerse.ayah);
+          const selectedRow=box.querySelector(`[data-verse-key="${surahNum}:${__quranSelectedVerse.ayah}"]`);
+          if(selectedRow)selectedRow.scrollIntoView({behavior:'smooth',block:'center'}); else __quranSelectedVerse=null;
         }
         box.querySelectorAll('.play-ayah-btn').forEach(btn => {
           btn.addEventListener('click', () => {
@@ -4773,7 +4806,7 @@ if (congregationVerified) for (const k of order) {
       }
     }
 
-    const APP_VERSION = '2026.12.04-RP98';
+    const APP_VERSION = '2026.12.04-RP102';
 
     function registerUniversalAutoUpdate() {
       try {
@@ -5362,7 +5395,7 @@ if (congregationVerified) for (const k of order) {
         triggerFileDownload('manifest.json', JSON.stringify(manifest, null, 2), 'application/manifest+json');
       });
       document.getElementById('dl-sw-btn').addEventListener('click', () => {
-        const sw = `const CACHE='ummahsalah-v100-20261204';\nconst CORE=['./','./index.html','./manifest.json','./version.json','./icon-512.jpg'];\nconst isAppShellCache=k=>/^ummahsalah-v\\d+-\\d{8}(?:-\\d{4})?$/.test(k);\nself.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(CACHE).then(c=>Promise.all(CORE.map(u=>c.add(new Request(u,{cache:'reload'})).catch(()=>{})))));});\nself.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE&&isAppShellCache(k)).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));});\nself.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;const u=new URL(e.request.url);if(u.origin!==self.location.origin)return;const core=e.request.mode==='navigate'||u.pathname==='/'||u.pathname.endsWith('/index.html')||u.pathname.endsWith('/manifest.json')||u.pathname.endsWith('/version.json')||u.pathname.endsWith('/icon-512.jpg');if(!core)return;e.respondWith(fetch(new Request(e.request.url,{cache:'no-store'})).then(r=>{if(r&&r.ok){const cl=r.clone();caches.open(CACHE).then(c=>c.put(e.request,cl));}return r;}).catch(()=>caches.match(e.request).then(m=>m||(e.request.mode==='navigate'?caches.match('./index.html'):new Response('',{status:503,statusText:'Offline'})))));});`;
+        const sw = `const CACHE='ummahsalah-v102-20261204';\nconst CORE=['./','./index.html','./manifest.json','./version.json','./icon-512.jpg'];\nconst isAppShellCache=k=>/^ummahsalah-v\\d+-\\d{8}(?:-\\d{4})?$/.test(k);\nself.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(CACHE).then(c=>Promise.all(CORE.map(u=>c.add(new Request(u,{cache:'reload'})).catch(()=>{})))));});\nself.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE&&isAppShellCache(k)).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));});\nself.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;const u=new URL(e.request.url);if(u.origin!==self.location.origin)return;const core=e.request.mode==='navigate'||u.pathname==='/'||u.pathname.endsWith('/index.html')||u.pathname.endsWith('/manifest.json')||u.pathname.endsWith('/version.json')||u.pathname.endsWith('/icon-512.jpg');if(!core)return;e.respondWith(fetch(new Request(e.request.url,{cache:'no-store'})).then(r=>{if(r&&r.ok){const cl=r.clone();caches.open(CACHE).then(c=>c.put(e.request,cl));}return r;}).catch(()=>caches.match(e.request).then(m=>m||(e.request.mode==='navigate'?caches.match('./index.html'):new Response('',{status:503,statusText:'Offline'})))));});`;
         triggerFileDownload('sw.js', sw, 'application/javascript');
       });
       const dlAllBtn = document.getElementById('dl-all-btn');
@@ -5371,7 +5404,7 @@ if (congregationVerified) for (const k of order) {
           document.getElementById('dl-html-btn').click();
           setTimeout(() => document.getElementById('dl-manifest-btn').click(), 250);
           setTimeout(() => document.getElementById('dl-sw-btn').click(), 500);
-          setTimeout(() => triggerFileDownload('version.json', JSON.stringify({ app: 'UmmahSalah', version: APP_VERSION, restorePoint: 'RP-100', timestamp: new Date().toISOString() }, null, 2), 'application/json'), 750);
+          setTimeout(() => triggerFileDownload('version.json', JSON.stringify({ app: 'UmmahSalah', version: APP_VERSION, restorePoint: 'RP-102', timestamp: new Date().toISOString() }, null, 2), 'application/json'), 750);
         });
       }
       const dlRpBtn = document.getElementById('dl-rp-btn');
@@ -6575,7 +6608,7 @@ ${summary}.`
       }
       const qSel = document.getElementById('quran-surah-select');
       if (qSel) {
-        qSel.addEventListener('change', () => loadQuranSurah(qSel.value || 1));
+        qSel.addEventListener('change', () => { const n=document.getElementById('quran-surah-num'); if(n)n.value=qSel.value; loadQuranSurah(qSel.value||1); });
       }
       const qPlayAllBtn = document.getElementById('quran-play-all-btn');
       if (qPlayAllBtn) {
@@ -6597,35 +6630,24 @@ ${summary}.`
       const qNumInp = document.getElementById('quran-surah-num');
       if (qNumInp) qNumInp.addEventListener('input', renderQuranBookmarksBar);
       if (qSel) qSel.addEventListener('change', renderQuranBookmarksBar);
-      if (qBmBtn && qSel) {
-        qBmBtn.addEventListener('click', () => {
-          if (!state.quranBookmarks) state.quranBookmarks = [];
-          const rawNum = parseInt((qNumInp && qNumInp.value) || qSel.value, 10);
-          const num = String(Math.min(114, Math.max(1, isNaN(rawNum) ? 1 : rawNum)));
-          const matchOpt = Array.from(qSel.options).find(o => o.value === num);
-          const label = matchOpt ? matchOpt.text : `Surah ${num}`;
-          const exists = state.quranBookmarks.some(b => String(b.num) === num);
-          if (exists) {
-            state.quranBookmarks = state.quranBookmarks.filter(b => String(b.num) !== num);
-            showToast('Bookmark Removed', label);
-          } else {
-            state.quranBookmarks.push({ num, label });
-            state.quranBookmarks.sort((a, b) => parseInt(a.num, 10) - parseInt(b.num, 10));
-            showToast('Chapter Bookmarked', `Saved ${label} (${state.quranBookmarks.length} total).`);
-          }
-          saveState();
-          renderQuranBookmarksBar();
-        });
-      }
+      if (qBmBtn && qSel) qBmBtn.addEventListener('click', () => {
+        if (!state.quranBookmarks) state.quranBookmarks = [];
+        const rawNum=parseInt((qNumInp&&qNumInp.value)||qSel.value,10), num=String(Math.min(114,Math.max(1,isNaN(rawNum)?1:rawNum)));
+        const matchOpt=Array.from(qSel.options).find(o=>o.value===num), chapterLabel=matchOpt?matchOpt.text:`Surah ${num}`;
+        const verseSelected=!!__quranSelectedVerse&&String(__quranSelectedVerse.surah)===num;
+        const target=verseSelected?{type:'verse',num,ayah:Number(__quranSelectedVerse.ayah),label:`${chapterLabel.replace(/^\d+\.\s*/,'')} · Ayah ${__quranSelectedVerse.ayah}`}:{num,label:chapterLabel};
+        const targetKey=getQuranBookmarkKey(target), exists=state.quranBookmarks.some(b=>getQuranBookmarkKey(b)===targetKey);
+        if(exists){state.quranBookmarks=state.quranBookmarks.filter(b=>getQuranBookmarkKey(b)!==targetKey);showToast('Bookmark Removed',target.label);}
+        else{state.quranBookmarks.push(target);state.quranBookmarks.sort((a,b)=>Number(a.num)-Number(b.num)||Number(a.ayah||0)-Number(b.ayah||0));showToast(verseSelected?'Verse Bookmarked':'Chapter Bookmarked',`Saved ${target.label} (${state.quranBookmarks.length} total).`);}
+        saveState();renderQuranBookmarksBar();
+      });
       const qBmDd = document.getElementById('quran-bm-dropdown');
       if (qBmDd) {
         qBmDd.addEventListener('change', (e) => {
-          const val = e.target.value;
-          if (!val) return;
-          if (qSel && Array.from(qSel.options).some(o => o.value === val)) qSel.value = val;
-          if (qNumInp) qNumInp.value = val;
-          renderQuranBookmarksBar();
-          loadQuranSurah(parseInt(val, 10));
+          const val=e.target.value;if(!val)return;const parts=val.split(':'),isVerse=parts[0]==='verse'&&parts.length===3;
+          const num=isVerse?parts[1]:(parts[0]==='chapter'?parts[1]:parts[0]),ayah=isVerse?Number(parts[2]):null;
+          if(qSel&&Array.from(qSel.options).some(o=>o.value===num))qSel.value=num;if(qNumInp)qNumInp.value=num;
+          renderQuranBookmarksBar();loadQuranSurah(Number(num),ayah);
         });
       }
       const qBmClear = document.getElementById('quran-bm-clear-btn');
@@ -6634,7 +6656,7 @@ ${summary}.`
           state.quranBookmarks = [];
           saveState();
           renderQuranBookmarksBar();
-          showToast('Bookmarks Cleared', 'All Quran chapter bookmarks cleared.');
+          showToast('Bookmarks Cleared', 'All Quran chapter and verse bookmarks cleared.');
         });
       }
       const qadaResetBtn = document.getElementById('qada-reset-btn');
