@@ -266,7 +266,7 @@ async function main() {
     await offlineContext.close();
     console.log('PASS offline recovery: cached app shell, Quran bookmark persistence and online reconnection');
 
-    // Open two tabs on the same RP-110 install, then publish RP-110 while both
+    // Open two tabs on the same RP-109 install, then publish RP-110 while both
     // are live. The updated worker must claim both clients and each tab must
     // reload once; Web Locks serializes the one-time version announcement.
     const multiTabContext = await browser.newContext({ viewport: { width: 1280, height: 800 } });
