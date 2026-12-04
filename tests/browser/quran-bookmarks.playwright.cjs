@@ -1,0 +1,161 @@
+'use strict';
+
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const http = require('node:http');
+const path = require('node:path');
+const { chromium } = require('playwright');
+
+const ROOT = path.resolve(__dirname, '../..');
+const PORT = 4173;
+
+function startServer() {
+  const server = http.createServer((req, res) => {
+    const pathname = decodeURIComponent(new URL(req.url, 'http://127.0.0.1').pathname);
+    const target = path.resolve(ROOT, '.' + pathname);
+    if (!target.startsWith(ROOT + path.sep) && target !== ROOT) {
+      res.writeHead(403).end('Forbidden');
+      return;
+    }
+    const file = target === ROOT ? path.join(ROOT, 'index.html') : target;
+    fs.readFile(file, (error, data) => {
+      if (error) { res.writeHead(404).end('Not found'); return; }
+      const ext = path.extname(file);
+      const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.jpg': 'image/jpeg', '.png': 'image/png' };
+      res.writeHead(200, { 'Content-Type': types[ext] || 'application/octet-stream' });
+      res.end(data);
+    });
+  });
+  return new Promise((resolve, reject) => {
+    server.once('error', reject);
+    server.listen(PORT, '127.0.0.1', () => resolve(server));
+  });
+}
+
+function mockSurahPayload(surah) {
+  const count = surah === 1 ? 3 : 2;
+  const arabic = ['بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ', 'الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ', 'الرَّحْمَٰنِ الرَّحِيمِ'];
+  const english = ['In the name of Allah, the Most Merciful.', 'All praise is for Allah, Lord of all worlds.', 'The Most Merciful.'];
+  return {
+    code: 200,
+    status: 'OK',
+    data: [
+      { ayahs: Array.from({ length: count }, (_, i) => ({ numberInSurah: i + 1, text: arabic[i] || arabic[1] })) },
+      { ayahs: Array.from({ length: count }, (_, i) => ({ numberInSurah: i + 1, text: english[i] || english[1] })) },
+      { ayahs: Array.from({ length: count }, (_, i) => ({ numberInSurah: i + 1, audio: 'https://audio.example/' + String(surah).padStart(3, '0') + String(i + 1).padStart(3, '0') + '.mp3' })) }
+    ]
+  };
+}
+
+async function configureRoutes(page) {
+  await page.route('**/*', async route => {
+    const url = new URL(route.request().url());
+    if (url.hostname === '127.0.0.1' || url.hostname === 'localhost') {
+      return route.continue();
+    }
+    if (url.hostname === 'api.alquran.cloud') {
+      const match = url.pathname.match(/\/surah\/(\d+)\/editions\//);
+      return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(mockSurahPayload(Number(match?.[1] || 1))) });
+    }
+    if (url.hostname === 'api.quran.com') {
+      return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ audio_files: [] }) });
+    }
+    return route.abort();
+  });
+}
+
+async function seedLegacyChapterBookmark(page) {
+  await page.addInitScript(() => {
+    localStorage.setItem('salam_danmark_state_v1', JSON.stringify({
+      activeTab: 'prayers',
+      lang: 'en',
+      quranBookmarks: [{ num: '18', label: '18. Al-Kahf' }]
+    }));
+  });
+}
+
+async function waitForAyahs(page, count = 1) {
+  await page.waitForFunction(n => document.querySelectorAll('#quran-verses-box .quran-ayah-row').length >= n, count, { timeout: 15000 });
+}
+
+async function readSavedBookmarks(page) {
+  return page.evaluate(() => JSON.parse(localStorage.getItem('salam_danmark_state_v1') || '{}').quranBookmarks || []);
+}
+
+async function main() {
+  const server = await startServer();
+  const browser = await chromium.launch({ headless: true, args: ['--no-sandbox'] });
+  const failures = [];
+  try {
+    for (const viewport of [{ width: 390, height: 844, label: 'mobile' }, { width: 1365, height: 900, label: 'desktop' }]) {
+      const context = await browser.newContext({ viewport: { width: viewport.width, height: viewport.height } });
+      const page = await context.newPage();
+      page.on('pageerror', error => failures.push(viewport.label + ': ' + error.message));
+      await configureRoutes(page);
+      await seedLegacyChapterBookmark(page);
+      await page.goto('http://127.0.0.1:' + PORT + '/index.html', { waitUntil: 'domcontentloaded' });
+      await page.locator('button[data-tab="habits"]').click();
+      await waitForAyahs(page, 3);
+
+      // Existing chapter bookmarks must still render without migration.
+      assert.match(await page.locator('#quran-bookmarks-bar').innerText(), /Chapter: 18\. Al-Kahf/);
+      assert.equal((await readSavedBookmarks(page)).length, 1);
+
+      // Highlighting is an independent control and changes the context-aware bookmark action.
+      const firstRow = page.locator('#quran-verses-box .quran-ayah-row').first();
+      await firstRow.locator('[data-highlight-ayah="1:1"]').click();
+      await page.waitForFunction(() => document.querySelector('[data-verse-key="1:1"]')?.classList.contains('border-amber-400'));
+      assert.equal(await firstRow.locator('[data-highlight-ayah]').getAttribute('aria-pressed'), 'true');
+      assert.match(await page.locator('#quran-bookmark-btn').innerText(), /Bookmark Verse/);
+      await page.locator('#quran-bookmark-btn').click();
+      let saved = await readSavedBookmarks(page);
+      assert.equal(saved.length, 2);
+      assert.ok(saved.some(b => b.type === 'verse' && Number(b.num) === 1 && Number(b.ayah) === 1));
+      assert.ok(saved.some(b => !b.type && Number(b.num) === 18), 'legacy chapter record remains unchanged');
+
+      // Deselecting the verse restores chapter bookmarking; switching Surah must not retain stale selection.
+      await firstRow.locator('[data-highlight-ayah="1:1"]').click();
+      await page.locator('#quran-surah-select').selectOption('2');
+      await waitForAyahs(page, 2);
+      assert.match(await page.locator('#quran-bookmark-btn').innerText(), /Bookmark Chapter/);
+      await page.locator('#quran-bookmark-btn').click();
+      saved = await readSavedBookmarks(page);
+      assert.ok(saved.some(b => !b.type && Number(b.num) === 2));
+
+      // A saved verse bookmark must navigate back to its Surah and restore the exact highlight.
+      await page.locator('#quran-bm-dropdown').selectOption('verse:1:1');
+      await page.waitForFunction(() => document.querySelector('#quran-surah-select')?.value === '1');
+      await page.waitForFunction(() => document.querySelector('[data-verse-key="1:1"]')?.classList.contains('border-amber-400'));
+      assert.equal(await page.locator('[data-verse-key="1:1"] [data-highlight-ayah]').getAttribute('aria-pressed'), 'true');
+
+      // Reload proves both old and new bookmark records persist in browser localStorage.
+      await page.reload({ waitUntil: 'domcontentloaded' });
+      await page.locator('button[data-tab="habits"]').click();
+      await waitForAyahs(page, 3);
+      saved = await readSavedBookmarks(page);
+      assert.equal(saved.length, 3);
+      assert.ok(saved.some(b => b.type === 'verse' && Number(b.num) === 1 && Number(b.ayah) === 1));
+      assert.ok(saved.some(b => !b.type && Number(b.num) === 18));
+      assert.ok(saved.some(b => !b.type && Number(b.num) === 2));
+
+      // Individual removal and clear-all must not leave stale mixed bookmark chips.
+      await page.locator('#quran-bookmarks-bar [data-bm-del-index="0"]').click();
+      assert.equal((await readSavedBookmarks(page)).length, 2);
+      await page.locator('#quran-bm-clear-btn').click();
+      assert.equal((await readSavedBookmarks(page)).length, 0);
+      assert.match(await page.locator('#quran-bookmarks-bar').innerText(), /No Quran bookmarks yet/);
+
+      await context.close();
+      console.log('PASS ' + viewport.label + ': legacy compatibility, highlight, verse/chapter bookmark, navigation, reload persistence, remove and clear-all');
+    }
+    assert.deepEqual(failures, [], 'No uncaught browser page errors');
+  } finally {
+    await browser.close();
+    await new Promise(resolve => server.close(resolve));
+  }
+}
+
+main().catch(error => {
+  console.error(error);
+  process.exitCode = 1;
+});
