@@ -48,7 +48,8 @@ test('activation deletes only previous UmmahSalah app-shell caches', async () =>
   assert.deepEqual(harness.deletedCaches, [
     'ummahsalah-v95-20261203',
     'ummahsalah-v15-20261126-0705',
-    'ummahsalah-v96-20261203'
+    'ummahsalah-v96-20261203',
+    'ummahsalah-v97-20261203'
   ]);
   assert.ok(names.includes('quran-audio-v2'));
   assert.ok(names.includes('user-data-cache'));
@@ -107,9 +108,28 @@ test('Rafiki does not report unverified Jumuah or derived Iqamah times', () => {
 test('downloadable service worker stays on the current safe cache policy', () => {
   const generatedWorkerLine = appSource.split('\n').find((line) => line.includes("const sw = `const CACHE="));
   assert.ok(generatedWorkerLine, 'downloadable service-worker source is present');
-  assert.match(generatedWorkerLine, /ummahsalah-v97-20261203/);
+  assert.match(generatedWorkerLine, /ummahsalah-v98-20261204/);
   assert.match(generatedWorkerLine, /isAppShellCache/);
   assert.match(generatedWorkerLine, /status:503/);
-  assert.match(serviceWorkerSource, /ummahsalah-v97-20261203/);
-  assert.doesNotMatch(generatedWorkerLine, /ummahsalah-v96-20261203/);
+  assert.match(serviceWorkerSource, /ummahsalah-v98-20261204/);
+  assert.doesNotMatch(generatedWorkerLine, /ummahsalah-v97-20261203/);
+});
+
+
+
+test('Saad al-Ghamdi and Yasir al-Dawsari retain dedicated ayah audio sources', () => {
+  assert.match(appSource, /<option value="everyayah\.saad-al-ghamdi">Saad al-Ghamdi<\/option>/);
+  assert.match(appSource, /<option value="everyayah\.yasir-al-dawsari">Yasir al-Dawsari<\/option>/);
+  assert.match(appSource, /'everyayah\.saad-al-ghamdi': Object\.freeze\(\{\s*name: 'Saad al-Ghamdi',\s*directory: 'Ghamadi_40kbps'/);
+  assert.match(appSource, /'everyayah\.yasir-al-dawsari': Object\.freeze\(\{\s*name: 'Yasir al-Dawsari',\s*directory: 'Yasser_Ad-Dussary_128kbps'/);
+  assert.match(appSource, /function getReciterAyahAudioUrl\(reciterId, surahNumber, ayahNumber\)/);
+  assert.match(appSource, /https:\/\/everyayah\.com\/data\/\$\{source\.directory\}\/\$\{file\}/);
+  assert.match(appSource, /getReciterAyahAudioUrl\(reciterEd, surahNum, verseNum\) \|\| audAyahs\[i\]\?\.audio/);
+});
+
+test('custom reciters bypass unsupported edition requests and mismatched Alafasy word timings', () => {
+  assert.match(appSource, /const customReciterSource = RECITER_AUDIO_SOURCES\[reciterEd\];/);
+  assert.match(appSource, /const apiReciterEd = customReciterSource \? 'ar\.alafasy' : reciterEd;/);
+  assert.match(appSource, /if \(!customReciterSource\) \{\s*const segRes = await fetch/);
+  assert.match(appSource, /ummahsalah_surah_v3_\$\{surahNum\}/);
 });
