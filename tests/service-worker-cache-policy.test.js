@@ -531,3 +531,68 @@ test('RP-108 cache quota/write failure still returns the successful network app 
   assert.equal(response.status, 200);
   assert.equal(await response.text(), 'network remains available');
 });
+
+
+test('RP-108 timezone offsets correctly handle UTC, fractional offsets and both DST hemispheres', () => {
+  const zoneStart = appSource.indexOf('    function getZoneUtcOffsetHours(');
+  const zoneEnd = appSource.indexOf('    function getDenmarkNowParts(', zoneStart);
+  assert.ok(zoneStart >= 0 && zoneEnd > zoneStart, 'timezone offset and DST helpers are present');
+  const helperSource = appSource.slice(zoneStart, zoneEnd) +
+    '\nglobalThis.testZoneOffset = getZoneUtcOffsetHours;\nglobalThis.testZoneDst = isDstActiveInZone;';
+  class DeviceDate extends Date {
+    getTimezoneOffset() { return 300; } // Simulate a browser running in UTC-05:00.
+  }
+  const context = { Date: DeviceDate, Intl, Math };
+  vm.runInNewContext(helperSource, context);
+  const offset = context.testZoneOffset;
+  assert.equal(offset('UTC', 2026, 1, 15), 0, 'bare GMT must mean UTC, not the device timezone');
+  assert.equal(offset('Etc/UTC', 2026, 7, 15), 0);
+  assert.equal(offset('Asia/Kathmandu', 2026, 1, 15), 5.75);
+  assert.equal(offset('Asia/Kolkata', 2026, 7, 15), 5.5);
+  assert.equal(offset('America/St_Johns', 2026, 1, 15), -3.5);
+  assert.equal(offset('America/St_Johns', 2026, 7, 15), -2.5);
+  assert.equal(offset('Europe/Copenhagen', 2026, 1, 15), 1);
+  assert.equal(offset('Europe/Copenhagen', 2026, 7, 15), 2);
+  assert.equal(offset('Australia/Sydney', 2026, 1, 15), 11);
+  assert.equal(offset('Australia/Sydney', 2026, 7, 15), 10);
+  assert.equal(context.testZoneDst('Europe/Copenhagen', 2026, 7, 15), true);
+  assert.equal(context.testZoneDst('Europe/Copenhagen', 2026, 1, 15), false);
+  assert.equal(context.testZoneDst('Australia/Sydney', 2026, 1, 15), true);
+  assert.equal(context.testZoneDst('Australia/Sydney', 2026, 7, 15), false);
+  assert.equal(context.testZoneDst('UTC', 2026, 7, 15), false);
+});
+
+test('RP-108 solar prayer cache is isolated by IANA timezone for the same coordinates and date', () => {
+  const zoneStart = appSource.indexOf('    function getZoneUtcOffsetHours(');
+  const zoneEnd = appSource.indexOf('    function getDenmarkNowParts(', zoneStart);
+  const calcStart = appSource.indexOf('    function computePrayerTimes(');
+  const calcEnd = appSource.indexOf('    function minsToHHMM(', calcStart);
+  assert.ok(zoneStart >= 0 && zoneEnd > zoneStart && calcStart >= 0 && calcEnd > calcStart, 'timezone and solar calculation helpers are present');
+  const helperSource = appSource.slice(zoneStart, zoneEnd) + appSource.slice(calcStart, calcEnd) +
+    '\nglobalThis.testComputePrayerTimes = computePrayerTimes;';
+  const context = { Date, Intl, Math, state: { highLatRule: 'OneSeventh' }, __solarCache: {} };
+  vm.runInNewContext(helperSource, context);
+  const calculate = context.testComputePrayerTimes;
+  const utc = calculate('2026-06-21', 51.5074, -0.1278, 'MWL', 'Hanafi', 'UTC');
+  const india = calculate('2026-06-21', 51.5074, -0.1278, 'MWL', 'Hanafi', 'Asia/Kolkata');
+  const difference = ((india.Fajr - utc.Fajr) % 1440 + 1440) % 1440;
+  assert.equal(difference, 330, 'UTC+05:30 must shift local prayer times by five hours and thirty minutes');
+  assert.equal(Object.keys(context.__solarCache).length, 2, 'the solar cache must keep distinct timezone entries');
+});
+
+test('RP-108 app metadata, generated worker and canonical cache identifier are aligned', () => {
+  const tick = String.fromCharCode(96);
+  const generatedWorker = appSource.match(new RegExp('const sw = String.raw' + tick + '([\\\\s\\\\S]*?)' + tick + ';'));
+  assert.ok(generatedWorker, 'embedded downloadable service worker is present');
+  const standaloneWorker = fs.readFileSync(path.join(__dirname, '..', 'sw.js'), 'utf8').trimEnd();
+  const manifest = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'manifest.json'), 'utf8'));
+  const version = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'version.json'), 'utf8'));
+  assert.equal(generatedWorker[1], standaloneWorker);
+  assert.match(standaloneWorker, /ummahsalah-v108-20261204/);
+  assert.equal(version.version, '2026.12.04-RP108');
+  assert.equal(version.restorePoint, 'RP-108');
+  assert.equal(version.cache, 'ummahsalah-v108-20261204');
+  assert.equal(manifest.version, version.version);
+  assert.match(manifest.start_url, /v=2026\\.12\\.04-RP108/);
+  assert.match(appSource, /2026\\.12\\.04-RP108/);
+});
