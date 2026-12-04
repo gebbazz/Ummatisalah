@@ -202,7 +202,7 @@ async function main() {
           });
           await page.locator('#qFloatPlayPauseBtn').evaluate(button => button.click());
           await page.waitForFunction(() => window.__quranAudio?.paused === true);
-          await page.locator('#qFloatPlayPauseBtn').click();
+          await page.locator('#qFloatPlayPauseBtn').evaluate(button => button.click());
           await page.waitForFunction(() => window.__quranAudio?.paused === false);
         }
 
