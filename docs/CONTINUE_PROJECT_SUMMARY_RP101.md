@@ -15,7 +15,7 @@ RP-102 extends the Quran interface with verse highlighting and both chapter and 
 - Clicking a Quran word still performs the existing word/audio seek action; verse highlighting is separate.
 - The main bookmark button is context-aware: a selected verse in the current Surah bookmarks that Ayah; otherwise it bookmarks the current Surah.
 - Existing chapter records { num, label } are preserved without migration. New verse records use { type: 'verse', num, ayah, label }.
-- Mixed chapter/verse bookmarks share the bookmark list and jump dropdown. Opening a verse bookmark loads its Surah, restores its highlight and scrolls it into view.
+- Highlight and bookmark labels are translated for English, Danish, Arabic, Turkish, Urdu, Swahili and Somali. Mixed chapter/verse bookmarks share the bookmark list and jump dropdown. Opening a verse bookmark loads its Surah, restores its highlight and scrolls it into view.
 - Remove-one and clear-all work for both types.
 
 ## Locked user-confirmed Quran audio
@@ -27,7 +27,7 @@ Preserve exact source mappings:
 RP-100 fixed provider-host filtering by centralizing Quran audio creation and binding the floating controller directly to the active audio element. RP-101 added behavior-level tests. Preserve this integration.
 
 ## RP-102 validation
-- Local Node regression tests: 20 passed, 0 failed.
+- Local Node regression tests: 21 passed, 0 failed.
 - Four inline JavaScript blocks pass node --check.
 - Standalone sw.js passes node --check.
 - manifest.json and version.json parse successfully.
