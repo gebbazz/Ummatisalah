@@ -50,6 +50,7 @@ KEY FEATURES
 GLOBAL AUTO-UPDATE — LOCKED PROJECT REQUIREMENT
 
 RP-108 TIMEZONE & PRAYER-TIME RELIABILITY
+- Verified by GitHub Actions run 47414597955: all 37 Node tests passed; Chromium mobile/desktop, offline recovery and RP-107-to-RP-108 two-tab update tests passed. Complete source ZIP generated.
 - Bare GMT/UTC offsets are treated as zero instead of inheriting the device's local timezone; fractional offsets and northern/southern DST are regression-tested.
 - Solar prayer calculation cache keys now include the IANA timezone, preventing reuse of a cached result under a different zone for the same date and coordinates.
 
