@@ -272,7 +272,7 @@ async function main() {
     const multiTabContext = await browser.newContext({ viewport: { width: 1280, height: 800 } });
     await multiTabContext.addInitScript(() => {
       if (!localStorage.getItem('ummahsalah_last_seen_app_version')) {
-        localStorage.setItem('ummahsalah_last_seen_app_version', '2026.12.04-RP110');
+        localStorage.setItem('ummahsalah_last_seen_app_version', '2026.12.04-RP109');
       }
       if (!localStorage.getItem('salam_danmark_state_v1')) {
         localStorage.setItem('salam_danmark_state_v1', JSON.stringify({
@@ -292,14 +292,14 @@ async function main() {
     const rp109Worker = rp110Worker.replaceAll('ummahsalah-v110-20261204', 'ummahsalah-v109-20261204');
     const rp110Index = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
     const rp109Index = rp110Index
-      .replaceAll('2026.12.04-RP110', '2026.12.04-RP110')
+      .replaceAll('2026.12.04-RP110', '2026.12.04-RP109')
       .replaceAll('RP-110', 'RP-109')
       .replaceAll('RP110', 'RP109')
       .replaceAll('ummahsalah-v110-20261204', 'ummahsalah-v109-20261204');
     const rp110Manifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'manifest.json'), 'utf8'));
-    const rp109Manifest = { ...rp110Manifest, version: '2026.12.04-RP110', start_url: './index.html?source=bookmark&v=2026.12.04-RP110' };
+    const rp109Manifest = { ...rp110Manifest, version: '2026.12.04-RP109', start_url: './index.html?source=bookmark&v=2026.12.04-RP109' };
     const rp110Version = JSON.parse(fs.readFileSync(path.join(ROOT, 'version.json'), 'utf8'));
-    const rp109Version = { ...rp110Version, version: '2026.12.04-RP110', restorePoint: 'RP-109', cache: 'ummahsalah-v109-20261204' };
+    const rp109Version = { ...rp110Version, version: '2026.12.04-RP109', restorePoint: 'RP-109', cache: 'ummahsalah-v109-20261204' };
     server.setOverride('/sw.js', rp109Worker);
     server.setOverride('/index.html', rp109Index);
     server.setOverride('/manifest.json', JSON.stringify(rp109Manifest));
@@ -314,8 +314,8 @@ async function main() {
       const registration = await navigator.serviceWorker.ready;
       return !!registration.active;
     }, null, { timeout: 15000 })));
-    assert.equal(await tabA.locator('meta[name="app-version"]').getAttribute('content'), '2026.12.04-RP110');
-    assert.equal(await tabB.locator('meta[name="app-version"]').getAttribute('content'), '2026.12.04-RP110');
+    assert.equal(await tabA.locator('meta[name="app-version"]').getAttribute('content'), '2026.12.04-RP109');
+    assert.equal(await tabB.locator('meta[name="app-version"]').getAttribute('content'), '2026.12.04-RP109');
 
     server.setOverride('/sw.js', rp110Worker);
     server.setOverride('/index.html', rp110Index);
