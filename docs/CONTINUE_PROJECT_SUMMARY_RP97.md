@@ -1,8 +1,8 @@
 # UmmahSalah — portable project continuation summary
 
-Checkpoint: 2026-12-03  
-Latest working branch: `rp-97-unverified-iqamah-assistant-guard`  
-App version: `2026.12.03-RP97`  
+Checkpoint: 2026-12-04  
+Latest working branch: `rp-98-quran-reciter-audio-regression-fix`  
+App version: `2026.12.04-RP98`  
 Repository: https://github.com/gebbazz/Ummatisalah  
 Default branch: `main`  
 Production deployment: not performed or verified in this work session.
@@ -166,3 +166,24 @@ Distinguish source/static-tested, mocked-provider-tested, live-provider-tested, 
 ## 10. Instruction to the next agent
 
 Continue from `rp-97-unverified-iqamah-assistant-guard`. The current GitHub repository is monolithic; the separate modular RP-91 package has not been located. Focus next on PR checks and browser validation of prayer rendering, CacheStorage preservation and offline behavior. Preserve all features and data. Do not merge, deploy, invent schedules, expose secrets or claim live verification without evidence.
+
+
+## 10. RP-98 — Quran reciter audio regression fix
+
+The supplied RP-97 source and current RP-97 GitHub branch both lacked Saad al-Ghamdi and Yasir al-Dawsari in the reciter selector. The dedicated audio mappings documented for RP-87 were also missing. The immediate cause was a later source update removing the selector entries and mapping layer, while the existing tests did not guard reciter continuity.
+
+RP-98 restores both reciters through explicit EveryAyah ayah-by-ayah sources:
+- Saad al-Ghamdi: `Ghamadi_40kbps`
+- Yasir al-Dawsari: `Yasser_Ad-Dussary_128kbps`
+
+Arabic and translation content continue to come from AlQuran Cloud. For these two reciters, a supported audio edition is used for the API request and the displayed verse audio is resolved to the dedicated EveryAyah MP3 URL. Alafasy word timings are not applied to the different reciters. Quran cache namespace is bumped to v3; app/PWA version is RP-98.
+
+Regression prevention: tests assert the selector entries, directory mappings, URL resolver, playback integration, supported API fallback and timing guard. A future update removing either mapping should fail CI.
+
+Validation: three inline JS blocks and standalone `sw.js` pass `node --check`; Node.js regression suite **9/9 passed**. EveryAyah directory listing confirms both source folders. Exact MP3 fetch and end-to-end browser playback could not be verified because outbound network/DNS access was unavailable.
+
+Next release-readiness tasks:
+1. Verify both reciters play real audio for a short Surah and a longer Surah in a browser.
+2. Verify verse-by-verse progression, single-ayah playback, stop/pause/resume and selected-reciter persistence.
+3. Continue browser/PWA/offline and mosque discovery checks.
+4. Do not merge PRs or deploy without explicit approval.
