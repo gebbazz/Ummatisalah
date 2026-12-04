@@ -678,7 +678,7 @@ test('RP-110 disabled prayer alert toggles suppress the corresponding Adhan remi
   vm.runInNewContext(helper, context);
   context.testCheckPrayerAdhanAlerts({ iso: '2026-12-04', hour: 7, minute: 0, second: 10 }, { id: 'test', name: 'Test Mosque' }, { adhan: { Fajr: 420, Dhuhr: 720, Asr: 900, Maghrib: 1020, Isha: 1140 } });
   assert.equal(toasts.length, 0);
-  assert.match(appSource, /checkPrayerAdhanAlerts\(dk, mosque, sched\)/, 'the live ticker invokes the scheduler');
+  assert.match(appSource, /checkPrayerAdhanAlerts\(dk, mosque, sched, \{ resume: __prayerResumeCatchup \}\)/, 'the live ticker invokes the scheduler with resume context');
 });
 
 
