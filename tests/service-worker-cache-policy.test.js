@@ -826,8 +826,8 @@ test('RP-111 worldwide mosque candidates are ranked, geographically deduplicated
 });
 
 test('RP-111 worldwide search uses validated timezone identifiers and deduplicated nearest-first candidates', () => {
-  assert.match(appSource, /if \\(!isValidIanaTimezone\\(zone\\)\\)/);
-  assert.match(appSource, /if \\(!isValidMosqueCoordinates\\(lat, lon\\)\\)/);
-  assert.match(appSource, /dedupeMosqueCandidates\\(rawCandidates, MOSQUES, lat, lon\\)\\.slice\\(0, 40\\)/);
+  assert.ok(appSource.includes('if (!isValidIanaTimezone(zone))'));
+  assert.ok(appSource.includes('if (!isValidMosqueCoordinates(lat, lon))'));
+  assert.ok(appSource.includes('dedupeMosqueCandidates(rawCandidates, MOSQUES, lat, lon).slice(0, 40)'));
   assert.equal(appSource.includes("!zone.includes('/')"), false, 'UTC and Etc timezone identifiers are not rejected merely because they lack a slash');
 });
