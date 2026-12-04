@@ -178,29 +178,9 @@ async function main() {
         await waitForAyahs(page, 3);
         await page.locator('#quran-verses-box .quran-ayah-row').first().locator('.play-ayah-btn').click();
         await page.waitForFunction(() => !!window.__quranAudio && !!window.__quranAudio.src);
-        let audioSrc = await page.evaluate(() => window.__quranAudio?.src || '');
-        assert.match(audioSrc, new RegExp(reciter.directory + '/001001\\.mp3
-
-        await page.locator('#qFloatStopBtn').click();
-        await page.waitForFunction(() => document.getElementById('quranFloatingCtrl')?.classList.contains('hidden'), null, { timeout: 5000 });
-      }
-
-      await context.close();
-      console.log('PASS ' + viewport.label + ': bookmark persistence/navigation plus Saad/Yasir floating-player play, pause, next and stop');
-    }
-    assert.deepEqual(failures, [], 'No uncaught browser page errors');
-  } finally {
-    await browser.close();
-    await new Promise(resolve => server.close(resolve));
-  }
-}
-
-main().catch(error => {
-  console.error(error);
-  process.exitCode = 1;
-});
-));
-        // Dispatch the browser media event deterministically; media bytes are deliberately mocked.
+        const audioSrc = await page.evaluate(() => window.__quranAudio?.src || '');
+        assert.match(audioSrc, new RegExp(reciter.directory + '/001001\\.mp3$'));
+        // Media bytes are mocked; dispatch the native play event to exercise the floating controller deterministically.
         await page.evaluate(() => {
           const audio = window.__quranAudio;
           audio.__testPaused = false;
