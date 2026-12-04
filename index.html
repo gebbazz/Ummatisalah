@@ -5447,7 +5447,7 @@ if (congregationVerified) for (const k of order) {
         triggerFileDownload('manifest.json', JSON.stringify(manifest, null, 2), 'application/manifest+json');
       });
       document.getElementById('dl-sw-btn').addEventListener('click', () => {
-        const sw = `const CACHE = 'ummahsalah-v106-20261204';
+        const sw = String.raw`const CACHE = 'ummahsalah-v106-20261204';
 const REQUIRED_CORE = ['./', './index.html', './manifest.json', './version.json'];
 const OPTIONAL_CORE = ['./icon-512.jpg'];
 const isAppShellCache = (name) => /^ummahsalah-v\\d+-\\d{8}(?:-\\d{4})?$/.test(name);
