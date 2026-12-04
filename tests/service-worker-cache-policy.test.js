@@ -708,7 +708,7 @@ test('RP-110 prayer alerts recover within a bounded five-minute window after for
   // The same bounded recovery is allowed only when the app explicitly resumes.
   check({ iso: '2026-12-04', hour: 7, minute: 4, second: 0 }, mosque, schedule, { resume: true });
   assert.equal(toasts.length, 1);
-  assert.match(toasts[0].message, /Adhan time now/);
+  assert.match(toasts[0].message, /Reminder recovered; Adhan was scheduled for 07:00/);
 
   // Repeated lifecycle events cannot replay an already delivered reminder.
   check({ iso: '2026-12-04', hour: 7, minute: 4, second: 30 }, mosque, schedule, { resume: true });
