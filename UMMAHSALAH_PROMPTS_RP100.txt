@@ -1,0 +1,8 @@
+UMMAHSALAH — CHRONOLOGICAL USER PROMPTS — RP-100
+
+This file accompanies docs/UMMAHSALAH_PROMPT_CHRONOLOGY.md, which preserves the detailed milestone history.
+
+LATEST USER PROMPT — 4 December 2026
+“i have tested the audio files on the 2 reciters, i confirm it is working now, lock it that way. However, with the fix you made, the floating quran audio player is now missing, fix it and prevent it from recurring, when done, continue”
+
+Standing requirement: after every UmmahSalah development prompt or milestone, create an incremented RP ZIP, updated master continuation prompt, chronological prompts text/history and portable project summary. Continue outstanding work without asking for repeated “continue” messages. Do not merge PRs or deploy without explicit approval.
