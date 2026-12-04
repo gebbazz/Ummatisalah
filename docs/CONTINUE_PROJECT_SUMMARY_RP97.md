@@ -180,7 +180,7 @@ Arabic and translation content continue to come from AlQuran Cloud. For these tw
 
 Regression prevention: tests assert the selector entries, directory mappings, URL resolver, playback integration, supported API fallback and timing guard. A future update removing either mapping should fail CI.
 
-Validation: three inline JS blocks and standalone `sw.js` pass `node --check`; Node.js regression suite **10/10 passed**. EveryAyah directory listings confirm both source folders and list sample ayah files (including 001001.mp3) for each. Direct MP3 streaming and end-to-end browser playback could not be verified because outbound network/DNS access was unavailable.
+Validation: three inline JS blocks and standalone `sw.js` pass `node --check`; Node.js regression suite **10/10 passed**; GitHub Actions run #22 completed successfully: https://github.com/gebbazz/Ummatisalah/actions/runs/47374672186. EveryAyah directory listings confirm both source folders and list sample ayah files (including 001001.mp3) for each. Direct MP3 streaming and end-to-end browser playback could not be verified because outbound network/DNS access was unavailable.
 
 Next release-readiness tasks:
 1. Verify both reciters play real audio for a short Surah and a longer Surah in a browser.
