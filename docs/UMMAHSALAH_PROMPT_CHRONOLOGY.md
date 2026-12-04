@@ -341,7 +341,7 @@ RP-101 is a test-only milestone based on RP-100. It adds a VM harness that execu
 User request: “Before you continue, make it possible to highlight a verse and bookmark it, the default now is to bookmark a chapter, make the option to bookmark either, a highlighted verse or chapter, when done continue, make sure it does not corrupt any existing features on the Quran interface.”
 
 Implementation recorded:
-- Added a dedicated per-Ayah Highlight control, independent of word-level playback seeking.
+- Added a dedicated per-Ayah Highlight control, independent of word-level playback seeking. Added translations for highlight/bookmark controls and feedback in all seven supported languages.
 - Made the main bookmark button context-aware: highlighted verse => bookmark that Ayah; no highlighted verse => bookmark the chapter.
 - Preserved legacy chapter bookmark records { num, label }; verse records are separately typed { type: 'verse', num, ayah, label }.
 - Added mixed bookmark list/dropdown support, removal, clear-all, and navigation that loads the correct Surah, restores the verse highlight and scrolls to the Ayah.
