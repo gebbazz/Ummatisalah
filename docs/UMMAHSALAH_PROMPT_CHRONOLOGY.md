@@ -355,8 +355,10 @@ Validation: local Node regression suite reports 20 passing tests; four inline sc
 
 
 
+
+
 ## 14. RP-103 — Chromium regression for Quran verse bookmarks — 4 December 2026
 
-Added Playwright/Chromium browser regression at `tests/browser/quran-bookmarks.playwright.cjs`, using mobile and desktop viewports, local static HTTP server and mocked Quran API responses. Coverage: legacy chapter bookmark compatibility, verse highlight, context-aware chapter/verse bookmarks, verse navigation and highlight restoration, reload persistence, individual removal, clear-all and uncaught page errors. Runtime app version remains RP-102.
+Added `tests/browser/quran-bookmarks.playwright.cjs` and a separate Playwright/Chromium Actions job. Tests mobile 390x844 and desktop 1365x900 through a local static server, mocked Quran API responses and deterministic Tailwind bootstrap. Coverage: legacy chapter bookmark compatibility, per-verse highlighting, context-aware verse/chapter bookmarks, Surah navigation, highlight restoration, localStorage persistence after reload, individual removal, clear-all and uncaught page errors.
 
-CI run 47389008140 failed because Ubuntu latest mapped to Ubuntu 26.04, unsupported by Playwright 1.56.1. Workflow pinned to Ubuntu 24.04. Run 47389362105 installed Chromium and ran the browser test but failed at the persistence assertion because the test fixture re-seeded localStorage on every page load. The seed now runs only when storage is empty. Await a new CI run before marking the browser suite passed. No app feature code changed, and no production deployment or merge was performed.
+Initial runs found two test-fixture/environment issues and were corrected: pin browser job to Ubuntu 24.04 because Ubuntu latest resolved to 26.04 unsupported by Playwright 1.56.1; seed localStorage only once and stub the Tailwind bootstrap rather than aborting it. GitHub Actions run 47389877889 completed successfully: both service-worker-tests and quran-browser-regression passed, with explicit mobile and desktop PASS log lines. API responses are mocked; live API/audio, physical devices and production deployment remain unverified. RP-103 is test infrastructure only and app runtime remains RP-102. Do not merge or deploy without explicit approval.
