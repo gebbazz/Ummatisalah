@@ -6741,12 +6741,6 @@ ${summary}.`
       window.addEventListener('online', updateOnlineBadge);
       window.addEventListener('offline', updateOnlineBadge);
 
-      try {
-        if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
-          navigator.serviceWorker.register('./sw.js').catch(() => {});
-        }
-      } catch (e) {}
-
       const qRecSel = document.getElementById('quran-reciter-select');
       if (qRecSel) {
         qRecSel.addEventListener('change', () => loadQuranSurah(document.getElementById('quran-surah-select').value || 1));
@@ -6798,13 +6792,6 @@ ${summary}.`
           showToast('Mosque Added', `Added and selected ${name}.`);
         });
       }
-
-      // Register PWA Service Worker when hosted over HTTPS/HTTP
-      try {
-        if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
-          navigator.serviceWorker.register('./sw.js').catch(() => {});
-        }
-      } catch (e) {}
 
       const kahfModal = document.getElementById('kahf-reminder-modal');
       window.__showKahfReminder = function() {
