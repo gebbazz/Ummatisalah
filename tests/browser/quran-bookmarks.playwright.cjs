@@ -72,6 +72,29 @@ async function configureRoutes(page) {
   });
 }
 
+async function installMediaStubs(page) {
+  await page.addInitScript(() => {
+    const media = HTMLMediaElement.prototype;
+    Object.defineProperty(media, 'paused', { configurable: true, get() { return this.__testPaused !== false; } });
+    Object.defineProperty(media, 'ended', { configurable: true, get() { return this.__testEnded === true; } });
+    Object.defineProperty(media, 'duration', { configurable: true, get() { return 180; } });
+    Object.defineProperty(media, 'currentTime', {
+      configurable: true,
+      get() { return this.__testCurrentTime || 0; },
+      set(value) { this.__testCurrentTime = Number(value) || 0; }
+    });
+    media.play = function () {
+      this.__testPaused = false;
+      this.dispatchEvent(new Event('play'));
+      return Promise.resolve();
+    };
+    media.pause = function () {
+      this.__testPaused = true;
+      this.dispatchEvent(new Event('pause'));
+    };
+  });
+}
+
 async function seedLegacyChapterBookmark(page) {
   await page.addInitScript(() => {
     // Seed only a clean browser profile; do not overwrite user data on reload.
@@ -104,6 +127,7 @@ async function main() {
       page.on('pageerror', error => failures.push(viewport.label + ': ' + error.message));
       await configureRoutes(page);
       await seedLegacyChapterBookmark(page);
+      await installMediaStubs(page);
       await page.goto('http://127.0.0.1:' + PORT + '/index.html', { waitUntil: 'domcontentloaded' });
       await page.locator('button[data-tab="habits"]').click();
       await waitForAyahs(page, 3);
@@ -156,8 +180,50 @@ async function main() {
       assert.equal((await readSavedBookmarks(page)).length, 0);
       assert.match(await page.locator('#quran-bookmarks-bar').innerText(), /No Quran bookmarks yet/);
 
+      // Exercise the floating player with the two user-confirmed EveryAyah sources.
+      for (const reciter of [
+        { id: 'everyayah.saad-al-ghamdi', directory: 'Ghamadi_40kbps' },
+        { id: 'everyayah.yasir-al-dawsari', directory: 'Yasser_Ad-Dussary_128kbps' }
+      ]) {
+        await page.locator('#quran-reciter-select').selectOption(reciter.id);
+        await waitForAyahs(page, 3);
+        await page.locator('#quran-verses-box .quran-ayah-row').first().locator('.play-ayah-btn').click();
+        await page.waitForFunction(() => {
+          const bar = document.getElementById('quranFloatingCtrl');
+          return bar && !bar.classList.contains('hidden');
+        });
+        let audioSrc = await page.evaluate(() => window.__quranAudio?.src || '');
+        assert.match(audioSrc, new RegExp(reciter.directory + '/001001\\.mp3
+    }
+    assert.deepEqual(failures, [], 'No uncaught browser page errors');
+  } finally {
+    await browser.close();
+    await new Promise(resolve => server.close(resolve));
+  }
+}
+
+main().catch(error => {
+  console.error(error);
+  process.exitCode = 1;
+});
+));
+        assert.match(await page.locator('#qFloatLabel').innerText(), /1:1/);
+
+        if (reciter.id === 'everyayah.saad-al-ghamdi') {
+          await page.locator('#qFloatNextBtn').click();
+          await page.waitForFunction(() => window.__quranAudio?.src.endsWith('001002.mp3'));
+          await page.locator('#qFloatPlayPauseBtn').click();
+          await page.waitForFunction(() => window.__quranAudio?.paused === true);
+          await page.locator('#qFloatPlayPauseBtn').click();
+          await page.waitForFunction(() => window.__quranAudio?.paused === false);
+        }
+
+        await page.locator('#qFloatStopBtn').click();
+        await page.waitForFunction(() => document.getElementById('quranFloatingCtrl')?.classList.contains('hidden'), null, { timeout: 5000 });
+      }
+
       await context.close();
-      console.log('PASS ' + viewport.label + ': legacy compatibility, highlight, verse/chapter bookmark, navigation, reload persistence, remove and clear-all');
+      console.log('PASS ' + viewport.label + ': bookmark persistence/navigation plus Saad/Yasir floating-player play, pause, next and stop');
     }
     assert.deepEqual(failures, [], 'No uncaught browser page errors');
   } finally {
