@@ -349,3 +349,16 @@ Implementation recorded:
 - Bumped app/PWA/service-worker cache metadata to RP-102 while retaining safe app-shell-only cache cleanup.
 
 Validation: local Node regression suite reports 20 passing tests; four inline scripts and standalone service worker pass syntax checks; JSON metadata parses. Real-browser visual verification remains outstanding. No merge or deployment without explicit approval.
+
+
+
+
+
+
+
+
+## 14. RP-103 — Chromium regression for Quran verse bookmarks — 4 December 2026
+
+Added `tests/browser/quran-bookmarks.playwright.cjs` and a separate Playwright/Chromium Actions job. Tests mobile 390x844 and desktop 1365x900 through a local static server, mocked Quran API responses and deterministic Tailwind bootstrap. Coverage: legacy chapter bookmark compatibility, per-verse highlighting, context-aware verse/chapter bookmarks, Surah navigation, highlight restoration, localStorage persistence after reload, individual removal, clear-all and uncaught page errors.
+
+Initial runs found two test-fixture/environment issues and were corrected: pin browser job to Ubuntu 24.04 because Ubuntu latest resolved to 26.04 unsupported by Playwright 1.56.1; seed localStorage only once and stub the Tailwind bootstrap rather than aborting it. GitHub Actions run 47389877889 completed successfully: both service-worker-tests and quran-browser-regression passed, with explicit mobile and desktop PASS log lines. API responses are mocked; live API/audio, physical devices and production deployment remain unverified. RP-103 is test infrastructure only and app runtime remains RP-102. Do not merge or deploy without explicit approval.
