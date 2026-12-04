@@ -1,0 +1,81 @@
+UMMAHSALAH — MASTER CONTINUATION PROMPT (AFTER RP-108)
+
+Repository: https://github.com/gebbazz/Ummatisalah
+Latest branch: rp-108-timezone-prayer-validation
+Base branch: rp-107-multi-tab-update-sync
+App version: 2026.12.04-RP108
+Service-worker cache: ummahsalah-v108-20261204
+Production deployment: not performed.
+
+DEPENDENCY CHAIN / REVIEW STATE
+- PR #15 RP-105: draft/open/unmerged, base rp-104-fix-floating-player-selector.
+- PR #16 RP-106: draft/open/unmerged, base rp-105-global-auto-update.
+- PR #17 RP-107: draft/open/unmerged, base rp-106-offline-update-reliability.
+- RP-108 should be a draft PR targeting rp-107-multi-tab-update-sync.
+- Do not merge or deploy without explicit user approval. Preserve the chain.
+
+PERMANENT GLOBAL AUTO-UPDATE LOCK
+Read docs/LOCKED_GLOBAL_AUTO_UPDATE.md before any future update-engine work. Preserve it in every branch, release and source ZIP.
+- Exactly one canonical service worker registration with updateViaCache:none.
+- Check on app launch, foreground visibility, online reconnect, persisted pageshow and every 15 minutes while visible.
+- Worker uses skipWaiting/clients.claim; each controlled page reloads once on controllerchange.
+- One accessible one-time popup shows exact version and Continue button; persist last-seen version.
+- Covers installed PWAs, browser tabs and bookmarks at same canonical HTTPS origin. Bookmarks are not independent app copies.
+- Closed/offline/suspended apps cannot be remotely forced to update; they update on reconnect and next launch/resume.
+- Only retire prior UmmahSalah app-shell caches by explicit naming policy; never delete user data or Quran audio.
+- Required app shell (root, index.html, manifest.json, version.json) must be cached before a new worker installs. Failed required-shell install must leave previous active worker/cache intact.
+- Optional icon caching is best-effort.
+- Await app-shell cache writes before resolving successful network responses; cache-write failure must not suppress valid network response.
+- Offline navigation fallback: exact cached request then cached index.html.
+- Keep version.json, manifest.json, app-version meta, APP_VERSION, embedded downloadable worker and sw.js aligned.
+- Preserve user settings/bookmarks in localStorage salam_danmark_state_v1 and window.name fallback. Service worker must not manipulate localStorage/sessionStorage/IndexedDB.
+- RP-107 serializes the one-time version announcement using Web Locks where supported; browsers without Web Locks use synchronous localStorage fallback.
+- Multi-tab controller handover test must prove both tabs reload and exactly one version announcement appears across a shared profile.
+- Slow network and CacheStorage delays must not resolve app-shell fetch early; a cache-write/quota failure must still return the successful network response.
+- Every future update-engine change requires regression coverage for registration uniqueness, foreground/reconnect checks, controller handover, popup uniqueness, version text, offline cache safety, generated-worker parity and slow network.
+
+PRAYER-TIME / TIMEZONE REQUIREMENTS
+Read docs/PRAYER_TIMEZONE_REQUIREMENTS.md before changing prayer/timezone code.
+- Treat bare GMT/UTC from Intl as offset zero, independent of device timezone.
+- Include IANA timezone in the solar calculation cache key.
+- Preserve fractional offsets and northern/southern DST.
+- Keep mosque-local prayer dates/times distinct from device-local dates/times.
+- Do not silently use the device offset for a valid mosque timezone.
+- Preserve calculation method, Asr juristic method, high-latitude rule, mosque offsets, Adhan adjustments and verified congregation schedules during timezone fixes.
+
+RP-108 IMPLEMENTATION
+- Version 2026.12.04-RP108; cache ummahsalah-v108-20261204.
+- Fixed zero-offset IANA zones formatted as bare GMT; return 0 rather than device-local offset.
+- Added IANA timezone to solar prayer calculation cache key.
+- Node tests cover UTC under simulated UTC-05:00 device zone, Kathmandu +05:45, Kolkata +05:30, Newfoundland -03:30/-02:30, Copenhagen CET/CEST, Sydney AEDT/AEST, and DST state in both hemispheres.
+- Cache isolation test confirms UTC and Asia/Kolkata at same date/coordinates differ by 330 minutes and produce distinct cache entries.
+- Metadata and embedded/standalone worker parity test updated for RP-108.
+- CI pending; do not call complete until Node and Chromium pass and source ZIP is regenerated from final passing commit.
+
+RP-107 VERIFIED FOUNDATION
+- Web Locks multi-tab announcement serialization; localStorage fallback.
+- Exactly one SW registration and per-tab controllerchange reload.
+- Slow network/cache writes awaited; valid network response returned if CacheStorage write fails.
+- GitHub Actions run 47412729550 passed Node 34/34 and Chromium mobile/desktop, offline recovery and two-tab handover.
+- Complete RP-107 source ZIP generated.
+
+QURAN / APP REQUIREMENTS
+- Preserve monolithic static app/PWA and all existing features.
+- Quran bookmarks/highlighting, seven translations, reciter controls and floating player.
+- Saad al-Ghamdi EveryAyah Ghamadi_40kbps.
+- Yasir al-Dawsari EveryAyah Yasser_Ad-Dussary_128kbps.
+- Prayer view, mosque discovery, favorites, mosque timetable, qiblah, adhkar and user state must remain intact.
+- Live mosque sync requires existing Masjidi API key and Supabase server configuration; do not invent or expose credentials.
+
+NEXT TASKS
+1. Validate RP-108 Node timezone/DST/cache tests and Chromium regressions; fix failures and regenerate complete source ZIP from final passing commit.
+2. Add date-boundary and notification scheduling checks around midnight, DST transition days, visibility/foreground and resume.
+3. Improve worldwide mosque discovery quality, timezone resolution and duplicate/invalid result handling.
+4. Manual checks: Android Chrome, iOS Safari Home Screen, desktop Chrome/Edge/Firefox.
+
+STANDING USER REQUIREMENTS
+- Work directly on GitHub with branches, commits and draft PRs.
+- Generate incremented complete source ZIP after each milestone.
+- Update master continuation prompt, chronological prompt history and portable summary.
+- Preserve both permanent requirement documents and all tests in every branch and ZIP.
+- Never merge PRs or deploy production without explicit user approval.
