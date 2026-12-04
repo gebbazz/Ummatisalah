@@ -354,8 +354,9 @@ test('RP-105 global updater is shared by browser tabs, bookmarks and installed P
   assert.match(appSource,/ummahsalah_last_seen_app_version/);
   assert.match(appSource,/UmmahSalah has been updated/);
   assert.match(appSource,/Updated version: /);
-  assert.match(appSource,/installAppUpdateManager\(\);/);
+  assert.match(appSource,/\n\s+installAppUpdateManager\(\);/);
   assert.equal((appSource.match(/serviceWorker\.register\('\.\/sw\.js'/g)||[]).length,1,'only one canonical service-worker registration');
+  assert.doesNotMatch(appSource,/\\\\n\s+installAppUpdateManager\(\);/,'updater invocation must not be commented out');
   assert.doesNotMatch(appSource,/registerUniversalAutoUpdate|initGlobalAutoUpdate|Auto-Update Engine/);
 });
 
