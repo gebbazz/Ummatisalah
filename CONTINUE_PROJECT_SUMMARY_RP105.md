@@ -17,7 +17,8 @@ Production deployment: not performed.
 - Updates cover installed PWAs, normal browser tabs and saved bookmarks opening the same canonical HTTPS origin. A bookmark is a URL, not a separate stored app.
 - Offline/closed devices cannot be updated remotely; they update on reconnection and next launch/resume.
 - Updated embedded worker source, sw.js, version.json, manifest.json and CI artifact naming to RP-105.
-- Added regression tests for single registration, update triggers, version announcement, controller handover and cache cleanup policy.
+- Added Node regression tests for single registration, update triggers, version announcement, controller handover and cache cleanup policy.
+- Extended Chromium test to verify the exact RP-105 popup appears after a previous-version marker, then does not repeat after reload.
 - Added docs/LOCKED_GLOBAL_AUTO_UPDATE.md and README documentation. This requirement must be preserved in all future branches and ZIPs.
 
 ## RP-104 verified foundation
