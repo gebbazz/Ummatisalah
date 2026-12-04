@@ -72,7 +72,7 @@ RP-111 IMPLEMENTATION
 - Deduplicate same named mosque within 150m, unnamed records within 30m, and existing built-in/saved mosques; rank named candidates then nearest to search center; cap 40 after dedupe.
 - Preserve explicit user Add action and unverified congregation schedule messaging.
 - Added Node regression tests for coordinates, IANA zones, Arabic/Latin normalization, duplicates and ranking.
-- CI pending; do not call complete until Node and Chromium pass and complete source ZIP is generated.
+- GitHub Actions run 47425534909 passed both jobs on commit 29ed788e1d6a43b5f59140604c390aa0e09ed936. Node 45/45 passed coordinate/timezone/Unicode/deduplication/ranking tests. Chromium passed mobile/desktop Quran/player, offline recovery and live two-tab RP-110 to RP-111 handover with exactly one popup. Complete source ZIP generated from tested commit.
 
 RP-110 VERIFIED FOUNDATION
 - Immediate prayer ticker recovery on visible visibilitychange, pageshow, focus and online reconnect.
