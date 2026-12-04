@@ -250,3 +250,25 @@ Static JavaScript syntax parsing passed for all three inline scripts. Six regres
 ## RP-97 validation update
 
 RP-97 adds seven Node.js regression tests, including source assertions for Iqamah countdown/alerts, Rafiki Jumu'ah handling, and the downloadable service-worker version/cache policy. GitHub Actions first exposed an outdated RP-96 cache fixture: the test correctly observed RP-96 as a prior cache after the cache version was bumped. The fixture was corrected to expect removal of RP-96 and preservation of RP-97. Final run passed: https://github.com/gebbazz/Ummatisalah/actions/runs/47167189993.
+
+
+## RP-98 — restore protected Quran reciter audio mappings (4 December 2026)
+
+Regression found in the RP-97 source: the Quran reciter selector contained neither Saad al-Ghamdi nor Yasir al-Dawsari, and the prior dedicated audio mapping was absent. The general AlQuran Cloud audio flow remained, but these two reciters could not be selected.
+
+RP-98:
+- Restores Saad al-Ghamdi using the EveryAyah directory `Ghamadi_40kbps`.
+- Restores Yasir al-Dawsari using the EveryAyah directory `Yasser_Ad-Dussary_128kbps`.
+- Builds verse MP3 paths from selected Surah and ayah numbers, each zero-padded to three digits.
+- Continues using AlQuran Cloud for Arabic and translation payloads; when either custom reciter is selected, a supported Alafasy edition is used only to satisfy the API audio-edition slot and its audio URL is overridden by the dedicated EveryAyah URL.
+- Skips Alafasy word-timing segments for these other reciters to avoid inaccurate word highlighting.
+- Bumps Quran surah cache namespace to v3 and app/PWA/service-worker metadata to `2026.12.04-RP98` / `ummahsalah-v98-20261204`.
+- Adds regression tests for both selector entries, directory mappings, URL resolver, playback integration, API fallback and timing guard.
+
+Root cause: the RP-97 branch had neither selector entries nor dedicated mappings, and the regression suite did not test that Quran reciter options survived updates.
+
+Validation:
+- Three inline JavaScript blocks and standalone `sw.js` pass `node --check`.
+- Node.js regression suite: **9 passed, 0 failed**.
+- EveryAyah public directory listing includes both reciter folders. Exact MP3 file fetch and browser playback were not verified because outbound DNS/network access was unavailable in this build environment.
+- Browser/device playback, offline audio behavior and production deployment remain release gates.
