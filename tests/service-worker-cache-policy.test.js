@@ -106,7 +106,7 @@ test('Rafiki does not report unverified Jumuah or derived Iqamah times', () => {
 });
 
 test('downloadable service worker stays on the current safe cache policy', () => {
-  const generatedWorkerLine = appSource.split('\n').find((line) => line.includes("const sw = `const CACHE="));
+  const generatedWorkerLine = appSource.split('\n').find((line) => line.includes("const sw = String.raw`const CACHE ="));
   assert.ok(generatedWorkerLine, 'downloadable service-worker source is present');
   assert.match(generatedWorkerLine, /ummahsalah-v106-20261204/);
   assert.match(generatedWorkerLine, /isAppShellCache/);
@@ -365,7 +365,7 @@ test('RP-106 service worker activates updates and keeps cache cleanup scoped to 
   assert.match(serviceWorkerSource,/self\.clients\.claim\(\)/);
   assert.match(serviceWorkerSource,/ummahsalah-v106-20261204/);
   assert.match(serviceWorkerSource,/\.filter\(\(name\) => name !== CACHE && isAppShellCache\(name\)\)/);
-  assert.match(appSource,/const sw = `const CACHE='ummahsalah-v106-20261204'/);
+  assert.match(appSource,/const sw = String\\.raw`const CACHE = 'ummahsalah-v106-20261204'/);
 });
 
 
