@@ -39,8 +39,9 @@ PR #15 (RP-105) remains open, draft and unmerged, based on rp-104-fix-floating-p
 - A closed/offline/suspended device cannot be remotely forced to update; it updates when it reconnects and launches/resumes.
 
 ## Validation status
-- RP-107 Node suite currently contains 34 tests; CI validation is pending.
-- Browser two-tab regression is added but not yet validated by CI.
+- RP-107 Node suite contains 34 tests; the first CI Node job passed.
+- The first Chromium run caught a stale expected-version assertion in the pre-existing popup test (the implementation itself was not implicated); the assertion was corrected to expect RP-107. A fresh Chromium run is still required.
+- The multi-tab handover test has not yet passed in CI; do not claim RP-107 complete until the full browser job passes.
 - Do not claim RP-107 complete until both Node and Chromium jobs pass.
 - No production deployment, merge or physical-device verification performed.
 - Android Chrome, iOS Safari Home Screen and desktop Chrome/Edge/Firefox manual checks remain future work.
