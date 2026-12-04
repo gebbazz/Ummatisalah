@@ -78,6 +78,9 @@ async function seedLegacyChapterBookmark(page) {
         quranBookmarks: [{ num: '18', label: '18. Al-Kahf' }]
       }));
     }
+    if (!localStorage.getItem('ummahsalah_last_seen_app_version')) {
+      localStorage.setItem('ummahsalah_last_seen_app_version', '2026.12.04-RP104');
+    }
   });
 }
 
@@ -125,6 +128,14 @@ async function main() {
       await seedLegacyChapterBookmark(page);
       await installMediaStubs(page);
       await page.goto('http://127.0.0.1:' + PORT + '/index.html', { waitUntil: 'domcontentloaded' });
+      const updateDialog = page.locator('#ummahsalah-update-announcement');
+      await updateDialog.waitFor({ state: 'visible', timeout: 10000 });
+      assert.match(await updateDialog.innerText(), /UmmahSalah has been updated/);
+      assert.match(await updateDialog.innerText(), /2026\.12\.04-RP105/);
+      await updateDialog.getByRole('button', { name: 'Continue to UmmahSalah' }).click();
+      await page.reload({ waitUntil: 'domcontentloaded' });
+      await page.waitForTimeout(300);
+      assert.equal(await page.locator('#ummahsalah-update-announcement').count(), 0, 'same version announcement is shown only once');
       await page.locator('button[data-tab="habits"]').click();
       await waitForAyahs(page, 3);
 
