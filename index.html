@@ -3770,6 +3770,7 @@ if (congregationVerified) for (const k of order) {
       setTxt('filter-favorites-btn', tr('favOnly'));
       setTxt('copy-mosque-website-btn', tr('copyUrl'));
       setTxt('quran-bookmarks-title', tr('quranBookmarks'));
+      renderQuranBookmarksBar();
 
       const testSpan = document.querySelector('#test-adhan-btn span');
       if (testSpan) testSpan.textContent = tr('testAlert');
@@ -4097,7 +4098,7 @@ if (congregationVerified) for (const k of order) {
       if (!bar) return;
       if (!state.quranBookmarks.length) { bar.innerHTML = `<span class="text-[11px] text-stone-400">${tr('noQuranBookmarks')}</span>`; return; }
       bar.innerHTML = state.quranBookmarks.map((b,index) => {
-        const verse=isQuranVerseBookmark(b), label=verse?(b.label||`${b.num}:${b.ayah}`):(b.label||`Surah ${b.num}`), kind=verse?'Verse':'Chapter';
+        const verse=isQuranVerseBookmark(b), label=verse?(b.label||`${b.num}:${b.ayah}`):(b.label||`Surah ${b.num}`), kind=verse?tr('verseLabel'):tr('chapterLabel');
         return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-100 dark:bg-amber-900/40 text-amber-900 dark:text-amber-200 text-[11px] font-semibold"><button type="button" data-bm-open-index="${index}" class="hover:underline">${kind}: ${label}</button><button type="button" data-bm-del-index="${index}" aria-label="Remove ${kind.toLowerCase()} bookmark" class="opacity-65 hover:opacity-100 font-bold">&times;</button></span>`;
       }).join('');
       bar.querySelectorAll('[data-bm-open-index]').forEach(button => button.addEventListener('click', () => {
@@ -4283,7 +4284,7 @@ if (congregationVerified) for (const k of order) {
           row.innerHTML = `
             <div class="flex items-start justify-between gap-2 flex-wrap">
               <span class="px-2 py-0.5 rounded-md bg-emerald-100 dark:bg-emerald-900/50 text-emerald-800 dark:text-emerald-300 text-[10px] font-bold">${surahNum}:${verseNum}</span>
-              <div class="flex items-center gap-1.5"><button type="button" data-highlight-ayah="${surahNum}:${verseNum}" aria-pressed="false" class="px-2 py-0.5 rounded-md bg-amber-100 hover:bg-amber-200 dark:bg-amber-900/40 dark:hover:bg-amber-900/70 text-amber-900 dark:text-amber-200 text-[10px] font-semibold">Highlight</button>
+              <div class="flex items-center gap-1.5"><button type="button" data-highlight-ayah="${surahNum}:${verseNum}" aria-pressed="false" class="px-2 py-0.5 rounded-md bg-amber-100 hover:bg-amber-200 dark:bg-amber-900/40 dark:hover:bg-amber-900/70 text-amber-900 dark:text-amber-200 text-[10px] font-semibold">${tr('highlightVerse')}</button>
               ${audioUrl ? `<button type="button" data-ayah-audio="${audioUrl}" class="play-ayah-btn px-2 py-0.5 rounded-md bg-amber-500/20 hover:bg-amber-500/35 text-amber-800 dark:text-amber-300 text-[10px] font-semibold">&#9654; Play</button>` : ''}</div>
             </div>
             <p class="quran-ar-text font-calligraphy text-xl leading-loose text-right text-stone-900 dark:text-white" dir="rtl">${wrapQuranWords(a.text)}</p>
