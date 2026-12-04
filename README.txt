@@ -49,6 +49,11 @@ KEY FEATURES
 
 GLOBAL AUTO-UPDATE — LOCKED PROJECT REQUIREMENT
 
+RP-109 PRAYER ALERT SCHEDULING
+- Verified by GitHub Actions run 47415855978: all 39 Node tests passed; Chromium mobile/desktop, offline recovery and RP-108-to-RP-109 two-tab update tests passed. Complete source ZIP generated.
+- The Alert Timing setting now drives mosque-local Adhan reminders at 0, 10 or 15 minutes before prayer; Iqamah mode uses the existing congregation-time alert path.
+- Reminders are checked on the one-second foreground ticker, deduplicated across reloads with saved alert keys, respect each prayer toggle, and handle a tomorrow Fajr reminder that falls before local midnight.
+
 RP-108 TIMEZONE & PRAYER-TIME RELIABILITY
 - Verified by GitHub Actions run 47414597955: all 37 Node tests passed; Chromium mobile/desktop, offline recovery and RP-107-to-RP-108 two-tab update tests passed. Complete source ZIP generated.
 - Bare GMT/UTC offsets are treated as zero instead of inheriting the device's local timezone; fractional offsets and northern/southern DST are regression-tested.

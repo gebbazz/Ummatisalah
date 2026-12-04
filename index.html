@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="UmmahSalah" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="theme-color" content="#064e3b" />
-  <meta name="app-version" content="2026.12.04-RP108" />
+  <meta name="app-version" content="2026.12.04-RP109" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/jpeg" href="./icon-512.jpg" />
   <link rel="apple-touch-icon" sizes="180x180" href="./icon-512.jpg" />
@@ -1872,6 +1872,7 @@
       customAdhanOffsets: {},
       soundEnabled: true,
       alertLead: '0',
+      lastPrayerAlertKeys: {},
       prayerAlerts: { Fajr: true, Dhuhr: true, Asr: true, Maghrib: true, Isha: true, Jumuah: true },
       eventAlerts: { ramadan1448: true, qadr1448: true, eidfitr1448: true, arafah1448: true, eidadha1448: true },
       customReminders: [],
@@ -3043,10 +3044,60 @@
     // =========================================================================
     // 7. LIVE TICKER (DENMARK CLOCK, NEXT PRAYER, RAMADAN COUNTDOWN)
     // =========================================================================
+    function checkPrayerAdhanAlerts(dk, mosque, sched) {
+      // "Iqamah" keeps the existing exact congregation-time alert path.
+      if (state.alertLead === 'iqamah') return;
+      const lead = Number(state.alertLead);
+      if (![0, 10, 15].includes(lead)) return;
+      const nowSecs = dk.hour * 3600 + dk.minute * 60 + dk.second;
+      const candidates = [{ prayerDate: dk.iso, schedule: sched }];
+      if (lead > 0) {
+        const tomorrow = addDaysIso(dk.iso, 1);
+        candidates.push({ prayerDate: tomorrow, schedule: getPrayerScheduleForDate(mosque, tomorrow) });
+      }
+      if (!state.lastPrayerAlertKeys || typeof state.lastPrayerAlertKeys !== 'object') state.lastPrayerAlertKeys = {};
+
+      for (const candidate of candidates) {
+        for (const prayer of ['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha']) {
+          if (!state.prayerAlerts[prayer]) continue;
+          const adhanMinutes = candidate.schedule.adhan[prayer];
+          if (!Number.isFinite(adhanMinutes)) continue;
+          const rawTarget = adhanMinutes - lead;
+          const targetDate = rawTarget < 0
+            ? addDaysIso(candidate.prayerDate, -1)
+            : (rawTarget >= 1440 ? addDaysIso(candidate.prayerDate, 1) : candidate.prayerDate);
+          if (targetDate !== dk.iso) continue;
+          const targetMinutes = ((rawTarget % 1440) + 1440) % 1440;
+          const targetSecs = targetMinutes * 60;
+          // A one-minute catch-up window tolerates normal timer throttling/resume,
+          // without delivering an alert long after its scheduled local time.
+          if (nowSecs < targetSecs || nowSecs >= targetSecs + 60) continue;
+
+          const key = `${mosque.id}|${candidate.prayerDate}|${prayer}|${lead}`;
+          if (state.lastPrayerAlertKeys[key]) continue;
+          state.lastPrayerAlertKeys[key] = true;
+          const keys = Object.keys(state.lastPrayerAlertKeys);
+          if (keys.length > 60) keys.slice(0, keys.length - 60).forEach(oldKey => delete state.lastPrayerAlertKeys[oldKey]);
+          saveState();
+
+          const timing = lead === 0 ? 'Adhan time now.' : `Adhan in ${lead} minutes.`;
+          const title = `Prayer Reminder — ${prayer}`;
+          const message = `${mosque.name}: ${timing}`;
+          showToast(title, message, 'alert');
+          try {
+            if ('Notification' in window && Notification.permission === 'granted') {
+              new Notification(title, { body: message });
+            }
+          } catch (e) {}
+        }
+      }
+    }
+
     function tick() {
       const dk = getDenmarkNowParts();
       const mosque = getSelectedMosque();
       const sched = getPrayerScheduleForDate(mosque, dk.iso);
+      checkPrayerAdhanAlerts(dk, mosque, sched);
       const hijriToday = gregorianToHijri(dk.iso);
 
       const activeTz = getActiveTimezone();
@@ -4818,7 +4869,7 @@ if (congregationVerified) for (const k of order) {
       }
     }
 
-    const APP_VERSION = '2026.12.04-RP108';
+    const APP_VERSION = '2026.12.04-RP109';
     const APP_VERSION_STORAGE_KEY = 'ummahsalah_last_seen_app_version';
 
     function showAppUpdateAnnouncement(version) {
@@ -5459,7 +5510,7 @@ if (congregationVerified) for (const k of order) {
         triggerFileDownload('manifest.json', JSON.stringify(manifest, null, 2), 'application/manifest+json');
       });
       document.getElementById('dl-sw-btn').addEventListener('click', () => {
-        const sw = String.raw`const CACHE = 'ummahsalah-v108-20261204';
+        const sw = String.raw`const CACHE = 'ummahsalah-v109-20261204';
 const REQUIRED_CORE = ['./', './index.html', './manifest.json', './version.json'];
 const OPTIONAL_CORE = ['./icon-512.jpg'];
 const isAppShellCache = (name) => /^ummahsalah-v\d+-\d{8}(?:-\d{4})?$/.test(name);
@@ -5534,7 +5585,7 @@ self.addEventListener('fetch', (event) => {
           document.getElementById('dl-html-btn').click();
           setTimeout(() => document.getElementById('dl-manifest-btn').click(), 250);
           setTimeout(() => document.getElementById('dl-sw-btn').click(), 500);
-          setTimeout(() => triggerFileDownload('version.json', JSON.stringify({ app: 'UmmahSalah', version: APP_VERSION, restorePoint: 'RP-108', timestamp: new Date().toISOString() }, null, 2), 'application/json'), 750);
+          setTimeout(() => triggerFileDownload('version.json', JSON.stringify({ app: 'UmmahSalah', version: APP_VERSION, restorePoint: 'RP-109', timestamp: new Date().toISOString() }, null, 2), 'application/json'), 750);
         });
       }
       const dlRpBtn = document.getElementById('dl-rp-btn');
