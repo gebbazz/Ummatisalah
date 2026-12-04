@@ -42,7 +42,7 @@ PR #15 (RP-105) remains open, draft and unmerged, based on rp-104-fix-floating-p
 - RP-107 GitHub Actions run 47412068659 passed both Node and Chromium jobs.
 - Node regression suite passed all 34 tests.
 - Chromium passed mobile and desktop Quran bookmark/floating-player regressions, offline shell recovery/reconnect, and the live two-tab RP-106 to RP-107 handover. Both tabs reloaded, exactly one update announcement appeared, and bookmarks remained available in both tabs.
-- A later docs-only commit is being validated separately; use the latest successful full CI run and artifact when packaging the final checkpoint.
+- Final documentation-inclusive GitHub Actions run 47412386681 also passed both jobs. The RP-107 source ZIP artifact was generated from that exact commit.
 - Do not claim RP-107 complete until both Node and Chromium jobs pass.
 - No production deployment, merge or physical-device verification performed.
 - Android Chrome, iOS Safari Home Screen and desktop Chrome/Edge/Firefox manual checks remain future work.
