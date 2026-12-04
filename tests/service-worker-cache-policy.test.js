@@ -272,7 +272,7 @@ test('Quran bookmark button selects verse or chapter based on current highlight'
   assert.match(appSource,/const verseSelected=!!__quranSelectedVerse&&String\(__quranSelectedVerse\.surah\)===num/);
   assert.match(appSource,/type:'verse',num,ayah:Number\(__quranSelectedVerse\.ayah\)/);
   assert.match(appSource,/:\{num,label:chapterLabel\}/);
-  assert.match(appSource,/showToast\(verseSelected\?'Verse Bookmarked':'Chapter Bookmarked'/);
+  assert.match(appSource,/showToast\(verseSelected\?tr\('verseSaved'\):tr\('chapterSaved'\)/);
   assert.match(appSource,/state\.quranBookmarks\.some\(b=>getQuranBookmarkKey\(b\)===targetKey\)/);
 });
 
@@ -315,11 +315,11 @@ test('Quran verse selection toggles the selected Ayah highlight independently',(
   vm.runInNewContext(source,context);
   context.selectVerse(18,10);
   assert.equal(classes.has('border-amber-400'),true);
-  assert.equal(button.textContent,'Highlighted');
+  assert.equal(button.textContent,'verseHighlighted');
   assert.equal(button.attrs['aria-pressed'],'true');
   context.selectVerse(null,null);
   assert.equal(classes.has('border-amber-400'),false);
-  assert.equal(button.textContent,'Highlight');
+  assert.equal(button.textContent,'highlightVerse');
   assert.equal(button.attrs['aria-pressed'],'false');
 });
 
