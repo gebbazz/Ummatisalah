@@ -10,6 +10,7 @@ File: tests/browser/quran-bookmarks.playwright.cjs
 - Launches Chromium at mobile (390x844) and desktop (1365x900) viewports.
 - Uses deterministic mock responses for AlQuran Cloud and Quran.com. No live API uptime or audio playback is tested.
 - Seeds a legacy chapter bookmark only when localStorage is empty, so page reloads preserve the data under test.
+- Provides a deterministic Tailwind bootstrap stub with only the minimal .hidden CSS needed for tab visibility; external CDN requests are not needed.
 - Loads a Surah, selects/highlights an Ayah, and checks the amber highlight class and aria-pressed state.
 - Verifies the main bookmark button changes to verse mode when an Ayah is selected.
 - Saves a verse bookmark, changes Surah, confirms chapter mode, and saves a chapter bookmark.
@@ -18,19 +19,19 @@ File: tests/browser/quran-bookmarks.playwright.cjs
 - Verifies individual removal and clear-all.
 - Fails on uncaught browser page errors.
 
-## CI changes
-A separate quran-browser-regression GitHub Actions job installs Playwright 1.56.1 and Chromium, then runs the test. It uses ubuntu-24.04. The initial ubuntu-latest run mapped to Ubuntu 26.04 and was unsupported by Playwright 1.56.1.
+## CI changes and results
+A separate quran-browser-regression GitHub Actions job installs Playwright 1.56.1 and Chromium on ubuntu-24.04. The runner is pinned because ubuntu-latest mapped to Ubuntu 26.04, unsupported by Playwright 1.56.1.
 
-## Findings and current status
-- Run 47389008140: Node regression and source ZIP packaging passed; Chromium install failed on Ubuntu 26.04.
-- Run 47389362105: Chromium install passed; browser test reached localStorage reload persistence and failed because the test seed script overwrote storage on every page load. This was a test-fixture issue, not evidence of app storage loss.
-- Fixed the seed to run only when localStorage is empty. A new Actions run is required to verify the corrected test.
-- Existing Node regression and complete source ZIP packaging remain enabled.
+Run 47389877889 completed successfully:
+- service-worker-tests: success
+- quran-browser-regression: success
+- Browser logs explicitly confirm mobile and desktop PASS.
+- The complete RP-103 source ZIP packaging/upload step succeeded.
 
 ## Compatibility
 - No application source, Quran text, translations, audio URLs, word timing, bookmark schema, floating player, service worker or runtime app version changed.
 - RP-102 remains the current application version.
 - API responses are fixtures; tests do not prove live API connectivity, actual audio playback, physical device behavior or production deployment.
 
-## Validation boundary
-Do not mark the browser suite as passed until the new run after the seed fix completes successfully.
+## Next coverage
+Extend Playwright tests to cover Quran audio and floating-player interactions with deterministic media stubs, while preserving real playback implementation. Continue CacheStorage/offline/PWA regression coverage.
