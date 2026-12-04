@@ -265,7 +265,7 @@ test('Quran verse rows expose a separate highlight control and preserve word aud
   assert.match(appSource,/box\.querySelectorAll\('\[data-highlight-ayah\]'\)/);
   assert.match(appSource,/setSelectedQuranVerse\(alreadySelected\?null:surah,alreadySelected\?null:ayah\)/);
   assert.match(appSource,/wEl\.addEventListener\('click',[\s\S]{0,180}playBtn\.click\(\)/);
-  assert.match(appSource,/row\.classList\.toggle\('border-amber-400',selected\)/);
+  assert.match(appSource,/row\.classList\.toggle\('border-amber-400',\s*selected\)/);
 });
 
 test('Quran bookmark button selects verse or chapter based on current highlight',()=>{
@@ -277,14 +277,14 @@ test('Quran bookmark button selects verse or chapter based on current highlight'
 });
 
 test('Quran verse bookmarks reopen the correct Surah, restore highlight and scroll to Ayah',()=>{
-  assert.match(appSource,/async function loadQuranSurah\(surahNum,targetAyah=null\)/);
+  assert.match(appSource,/async function loadQuranSurah\(surahNum,\s*targetAyah\s*=\s*null\)/);
   assert.match(appSource,/loadQuranSurah\(Number\(bookmark\.num\),isQuranVerseBookmark\(bookmark\)\?Number\(bookmark\.ayah\):null\)/);
   assert.match(appSource,/const selectedRow=box\.querySelector\(\`\[data-verse-key=/);
   assert.match(appSource,/selectedRow\.scrollIntoView\(\{behavior:'smooth',block:'center'\}\)/);
 });
 
 test('mixed Quran bookmark list retains legacy chapters and supports individual removal and clear-all',()=>{
-  assert.match(appSource,/isQuranVerseBookmark\(b\)\?\`verse:/);
+  assert.match(appSource,/isQuranVerseBookmark\(b\)\s*\?\s*\`verse:/);
   assert.match(appSource,/data-bm-open-index/);
   assert.match(appSource,/data-bm-del-index/);
   assert.match(appSource,/state\.quranBookmarks\.splice\(index,1\)/);
