@@ -62,7 +62,7 @@ RP-110 IMPLEMENTATION
 - Delayed recovered reminder copy reports the scheduled Adhan time.
 - Duplicate delivery keys remain persisted.
 - Added Node regression tests for normal-vs-resume cutoff, duplicate suppression, delayed copy accuracy, hidden-page suppression and lifecycle event wiring.
-- CI pending; do not call complete until Node/Chromium pass and complete source ZIP is generated.
+- GitHub Actions run 47423666632 passed both jobs on commit 9609c2585b55a2b1630a86ff6da7fe4d268d44b2. Node 42/42 passed, including bounded resume recovery and lifecycle wiring. Chromium passed mobile/desktop Quran/player, offline recovery and live two-tab RP-109 to RP-110 handover with exactly one popup. Complete source ZIP generated from tested commit.
 
 RP-109 VERIFIED FOUNDATION
 - Alert Timing 0/10/15 active for mosque-local Adhan reminders; Iqamah mode uses existing Iqamah path.
