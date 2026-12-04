@@ -39,23 +39,21 @@ RP-103 CHROMIUM COVERAGE
 - Ubuntu 24.04, Playwright 1.56.1, mobile 390x844 and desktop 1365x900.
 - Local server, deterministic Tailwind bootstrap and mocked Quran API responses.
 - Bookmark compatibility/navigation/persistence/remove/clear passed both viewports.
-- Extended test also exercised floating player with Saad and Yasir EveryAyah URLs: player activation, next Ayah, pause/resume and stop passed both viewports.
-- Run 47391893274 failed only at final uncaught-page-error assertion due invalid selector in app. RP-104 fixes selector; rerun CI.
+- Browser coverage also exercises floating player with Saad and Yasir EveryAyah URLs: player activation, next Ayah, pause/resume and stop.
 
-RP-104 FLOATING PLAYER FIX
+RP-104 FLOATING PLAYER FIX — VERIFIED
 - Changed invalid selector .quran-word.bg-amber-300/75 to .quran-word[class~="bg-amber-300/75"].
 - Added a Node regression assertion for the valid selector.
 - Bumped app/PWA/service-worker metadata to RP-104 and cache ummahsalah-v104-20261204.
 - Cache cleanup remains limited to prior UmmahSalah app-shell caches.
-- Verify Node and browser CI before claiming success.
-- Test uses fake media events; actual audio playback is not proven.
+- GitHub Actions run 47392616837 passed both service-worker-tests and quran-browser-regression; logs confirm mobile and desktop PASS, including both reciters' player controls.
+- Media events are stubs; actual live audio playback is not proven.
 
 NEXT TASKS
-1. Verify RP-104 Node and Chromium CI, especially uncaught page errors.
-2. Retrieve the complete RP-104 source ZIP.
-3. Extend browser coverage to CacheStorage/offline/PWA behavior.
-4. Perform manual browser/mobile verification when available.
-5. Continue prayer-view, mosque discovery and timezone validation.
+1. Extend browser coverage to CacheStorage/offline/PWA behavior.
+2. Perform manual browser/mobile verification when available.
+3. Continue prayer-view, mosque discovery and timezone validation.
+4. Retrieve latest RP-104 complete source ZIP artifact.
 
 EVERY MILESTONE
 Commit/branch, draft PR, tests, incremented complete ZIP, updated master prompt, chronological prompts history, portable summary and honest validation boundaries. Never merge or deploy without explicit approval.
