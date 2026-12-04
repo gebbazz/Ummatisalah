@@ -53,6 +53,14 @@ async function configureRoutes(page) {
     if (url.hostname === '127.0.0.1' || url.hostname === 'localhost') {
       return route.continue();
     }
+    if (url.hostname === 'cdn.tailwindcss.com') {
+      // Keep the browser fixture deterministic while satisfying the app's Tailwind config bootstrap.
+      return route.fulfill({
+        status: 200,
+        contentType: 'application/javascript',
+        body: "window.tailwind = window.tailwind || {}; const style = document.createElement('style'); style.textContent = '.hidden{display:none!important}'; document.head.appendChild(style);"
+      });
+    }
     if (url.hostname === 'api.alquran.cloud') {
       const match = url.pathname.match(/\/surah\/(\d+)\/editions\//);
       return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(mockSurahPayload(Number(match?.[1] || 1))) });
