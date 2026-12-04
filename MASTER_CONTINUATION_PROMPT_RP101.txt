@@ -1,11 +1,9 @@
-UMMAHSALAH — MASTER CONTINUATION PROMPT (AFTER RP-101)
+UMMAHSALAH — MASTER CONTINUATION PROMPT (AFTER RP-102)
 
 Repository: https://github.com/gebbazz/Ummatisalah
-Latest branch: rp-101-floating-player-behavior-tests
-Base: rp-100-quran-floating-player-regression-fix
-Runtime app version: 2026.12.04-RP100 (RP-101 is test-only)
-PR #9 RP-100: https://github.com/gebbazz/Ummatisalah/pull/9 (draft, unmerged)
-RP-101 PR: verify after creation.
+Latest branch: rp-102-quran-verse-bookmarks
+Base: rp-101-floating-player-behavior-tests
+Runtime app version: 2026.12.04-RP102
 Production deployment: not performed.
 
 SOURCE OF TRUTH
@@ -14,34 +12,43 @@ Monolithic static application: index.html, sw.js, manifest.json, version.json, R
 STANDING USER REQUIREMENTS
 - Work directly on GitHub with branches, commits and draft PRs.
 - After every development prompt/milestone, generate an incremented complete source ZIP.
-- Update master continuation prompt, chronological prompts text/history and portable project summary.
+- Update master continuation prompt, chronological prompts history and portable project summary.
 - Continue outstanding work without requiring repeated “continue”.
 - Preserve UI, Quran text/audio, mosque schedules, offline behavior, user data, security and accessibility.
 - Never merge PRs or deploy without explicit user approval.
 
 LOCKED QURAN SOURCES
 User tested and confirmed both reciters work. Preserve unchanged:
-- Saad al-Ghamdi: https://everyayah.com/data/Ghamadi_40kbps/SSSAAA.mp3
-- Yasir al-Dawsari: https://everyayah.com/data/Yasser_Ad-Dussary_128kbps/SSSAAA.mp3
+- Saad al-Ghamdi: EveryAyah Ghamadi_40kbps
+- Yasir al-Dawsari: EveryAyah Yasser_Ad-Dussary_128kbps
 
-RP-100 FLOATING PLAYER RUNTIME FIX
-Root cause: prior controller monkey-patched HTMLMediaElement.prototype.play and filtered media hostnames, excluding EveryAyah. RP-100 added createQuranAudio(url) for both full-Surah and single-Ayah playback, dispatches quran:audio-created, binds the controller directly to active audio play/pause/ended/error events independent of hostname, and dispatches quran:stop when stopFullSurah runs. Runtime/PWA/SW version is RP-100.
+RP-100/RP-101 FLOATING PLAYER
+RP-100 centralized audio creation, emitted quran:audio-created, and bound the floating controller directly to active audio events independent of hostname. RP-101 added VM behavior-level regression tests. Preserve this integration.
 
-RP-101 TEST-ONLY MILESTONE
-Adds a VM behavior test executing the actual floating-controller IIFE with fake DOM and audio elements. Confirms an EveryAyah source binds play events, the floating bar appears on play, the play icon is restored on pause, and quran:stop hides the bar. No runtime code or reciter mapping changed. CI runs all tests/*.test.js and packages RP-101.
+RP-102 QURAN HIGHLIGHTING AND BOOKMARKS
+- Per-Ayah Highlight control highlights the entire verse row; clicking again clears selection.
+- Word-level click behavior remains the existing audio/word seek function.
+- Main bookmark button is context-aware: selected verse in current Surah => save/remove that Ayah; otherwise save/remove chapter.
+- Legacy chapter records { num, label } remain unchanged and readable.
+- Verse records use { type: 'verse', num, ayah, label }.
+- Mixed bookmarks render in the same chips/dropdown. Verse navigation loads the correct Surah, restores the highlight and scrolls the target verse into view.
+- Remove-one and clear-all apply to both types.
+- Runtime/PWA/SW cache version RP-102. Service-worker cleanup remains app-shell-only.
+- See docs/RP-102-QURAN-VERSE-BOOKMARKS.md and tests for details.
 
-RP-101 VALIDATION
-- Local Node tests: 13 passed, 0 failed.
-- Four inline JavaScript blocks and standalone sw.js: node --check passed.
-- Chromium headless timed out after 22 seconds with no DOM output; real browser visual test remains outstanding.
-- Check GitHub Actions before reporting final CI status.
+RP-102 VALIDATION
+- Local Node.js regression suite: 20 passed, 0 failed.
+- Four inline scripts and standalone sw.js pass node --check.
+- manifest.json and version.json parse successfully.
+- Real-browser visual/manual verification remains outstanding due Chromium timeout in this environment.
+- Check GitHub Actions after push before reporting CI status.
 
 NEXT TASKS
-1. Verify RP-101 GitHub Actions and source ZIP artifact.
-2. Real browser test floating player for both reciters and other reciters, including single/full Surah, pause/resume, next/previous, stop, auto-advance, source switching and scroll.
-3. Test real browser CacheStorage preservation, offline navigation and PWA updates.
-4. Continue prayer-view, mosque discovery and timezone validation in Copenhagen, London, Berlin, Nairobi, Italy and unmatched locations.
-5. Review PR chain; do not merge/deploy without approval.
+1. Verify RP-102 GitHub Actions and source ZIP artifact.
+2. Manually test chapter/verse bookmarking, highlight selection, verse navigation and existing bookmark compatibility in a real browser/mobile.
+3. Test Quran playback and floating player with both confirmed reciters and other sources.
+4. Test browser CacheStorage preservation, offline navigation and PWA updates.
+5. Continue prayer-view, mosque discovery and timezone validation.
 
 EVERY MILESTONE
-Commit/branch, draft PR, tests, incremented ZIP, updated master prompt, chronological prompt history, portable summary and honest validation boundaries.
+Commit/branch, draft PR, tests, incremented ZIP, updated master prompt, chronological prompts history, portable summary and honest validation boundaries.
