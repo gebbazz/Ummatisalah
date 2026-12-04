@@ -4815,34 +4815,77 @@ if (congregationVerified) for (const k of order) {
       }
     }
 
-    const APP_VERSION = '2026.12.04-RP104';
+    const APP_VERSION = '2026.12.04-RP105';
+    const APP_VERSION_STORAGE_KEY = 'ummahsalah_last_seen_app_version';
 
-    function registerUniversalAutoUpdate() {
+    function showAppUpdateAnnouncement(version) {
+      if (document.getElementById('ummahsalah-update-announcement')) return;
+      const overlay = document.createElement('div');
+      overlay.id = 'ummahsalah-update-announcement';
+      overlay.setAttribute('role', 'presentation');
+      overlay.style.cssText = 'position:fixed;inset:0;z-index:2147483000;background:rgba(2,6,23,.72);display:flex;align-items:center;justify-content:center;padding:20px;';
+      const dialog = document.createElement('section');
+      dialog.setAttribute('role', 'dialog');
+      dialog.setAttribute('aria-modal', 'true');
+      dialog.setAttribute('aria-labelledby', 'ummahsalah-update-title');
+      dialog.style.cssText = 'width:min(100%,420px);background:#fff;color:#0f172a;border-radius:20px;padding:26px;box-shadow:0 24px 80px rgba(0,0,0,.3);font-family:system-ui,-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif;text-align:center;';
+      const title = document.createElement('h2');
+      title.id = 'ummahsalah-update-title';
+      title.textContent = 'UmmahSalah has been updated';
+      title.style.cssText = 'font-size:21px;font-weight:800;margin:0 0 10px;';
+      const message = document.createElement('p');
+      message.textContent = 'You are now using the latest version.';
+      message.style.cssText = 'font-size:15px;line-height:1.5;margin:0 0 12px;color:#334155;';
+      const versionLine = document.createElement('p');
+      versionLine.textContent = 'Updated version: ' + version;
+      versionLine.style.cssText = 'font-size:14px;font-weight:700;margin:0 0 22px;color:#047857;';
+      const close = document.createElement('button');
+      close.type = 'button';
+      close.textContent = 'Continue to UmmahSalah';
+      close.style.cssText = 'width:100%;border:0;border-radius:12px;padding:13px 18px;background:#047857;color:#fff;font-size:15px;font-weight:700;cursor:pointer;';
+      close.addEventListener('click', () => overlay.remove());
+      dialog.append(title, message, versionLine, close);
+      overlay.appendChild(dialog);
+      document.body.appendChild(overlay);
+      close.focus();
+    }
+
+    function installAppUpdateManager() {
+      // Remember the last version this browser profile actually ran. On the next
+      // launch after a service-worker handover, announce the newly loaded build.
       try {
-        if ('serviceWorker' in navigator && window.location.protocol === 'https:') {
-          navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then((reg) => {
-            const checkUpd = () => { try { reg.update(); } catch (e) {} };
-            document.addEventListener('visibilitychange', () => {
-              if (document.visibilityState === 'visible') checkUpd();
-            });
-            setInterval(checkUpd, 5 * 60 * 1000);
-            reg.addEventListener('updatefound', () => {
-              const nw = reg.installing;
-              if (!nw) return;
-              nw.addEventListener('statechange', () => {
-                if (nw.state === 'installed' && navigator.serviceWorker.controller) {
-                  showToast('New Version Published', 'Updating UmmahSalah to the latest version...', 'alert');
-                  setTimeout(() => window.location.reload(), 1200);
-                }
-              });
-            });
-          }).catch(() => {});
-          let refreshing = false;
-          navigator.serviceWorker.addEventListener('controllerchange', () => {
-            if (!refreshing) { refreshing = true; window.location.reload(); }
-          });
+        const previousVersion = localStorage.getItem(APP_VERSION_STORAGE_KEY);
+        localStorage.setItem(APP_VERSION_STORAGE_KEY, APP_VERSION);
+        if (previousVersion && previousVersion !== APP_VERSION) {
+          const announce = () => showAppUpdateAnnouncement(APP_VERSION);
+          if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', announce, { once: true });
+          else announce();
         }
       } catch (e) {}
+
+      if (!('serviceWorker' in navigator) || (location.protocol !== 'https:' && location.hostname !== 'localhost')) return;
+      let reloadingForController = false;
+      const reloadForNewController = () => {
+        if (reloadingForController) return;
+        reloadingForController = true;
+        window.location.reload();
+      };
+      navigator.serviceWorker.addEventListener('controllerchange', reloadForNewController);
+
+      navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then((registration) => {
+        const checkForUpdate = () => {
+          if (document.visibilityState === 'visible' && navigator.onLine !== false) {
+            registration.update().catch(() => {});
+          }
+        };
+        checkForUpdate();
+        document.addEventListener('visibilitychange', checkForUpdate);
+        window.addEventListener('online', checkForUpdate);
+        window.addEventListener('pageshow', (event) => { if (event.persisted) checkForUpdate(); });
+        // Browsers check service workers periodically themselves; this adds a
+        // foreground safety check for long-lived installed PWA/browser sessions.
+        window.setInterval(checkForUpdate, 15 * 60 * 1000);
+      }).catch(() => {});
     }
 
     function init() {
@@ -6791,81 +6834,7 @@ ${summary}.`
         testKahfBtn.addEventListener('click', () => window.__showKahfReminder());
       }
 
-      // Auto-Update Engine for Installed PWAs & Browsers (checks on load, app resume & every 30m)
-      try {
-        if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
-          let refreshing = false;
-          navigator.serviceWorker.addEventListener('controllerchange', () => {
-            if (refreshing) return;
-            refreshing = true;
-            showToast('App Updated', 'New UmmahSalah version detected. Refreshing...');
-            setTimeout(() => window.location.reload(), 600);
-          });
-          navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then((reg) => {
-            reg.update();
-            document.addEventListener('visibilitychange', () => {
-              if (document.visibilityState === 'visible') reg.update();
-            });
-            setInterval(() => reg.update(), 30 * 60 * 1000);
-          }).catch(() => {});
-        }
-      } catch (e) {}
-
-      registerUniversalAutoUpdate();
-
-      // =====================================================================
-      // GLOBAL AUTO-UPDATE FOR HOME SCREEN BOOKMARKS & ALL BROWSERS
-      // =====================================================================
-      (function initGlobalAutoUpdate() {
-        try {
-          if (location.protocol !== 'https:' && location.hostname !== 'localhost') return;
-          if ('serviceWorker' in navigator) {
-            navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then((reg) => {
-              reg.update().catch(() => {});
-              document.addEventListener('visibilitychange', () => {
-                if (document.visibilityState === 'visible') reg.update().catch(() => {});
-              });
-              reg.addEventListener('updatefound', () => {
-                const nw = reg.installing;
-                if (!nw) return;
-                nw.addEventListener('statechange', () => {
-                  if (nw.state === 'installed' && navigator.serviceWorker.controller) {
-                    showToast('Updating UmmahSalah', 'New version detected — refreshing...');
-                    setTimeout(() => window.location.reload(), 600);
-                  }
-                });
-              });
-            }).catch(() => {});
-            let refreshing = false;
-            navigator.serviceWorker.addEventListener('controllerchange', () => {
-              if (!refreshing) { refreshing = true; window.location.reload(); }
-            });
-          }
-          async function checkRemoteVersion() {
-            try {
-              const r = await fetch('./version.json?t=' + Date.now(), { cache: 'no-store' });
-              if (!r.ok) return;
-              const v = await r.json();
-              if (v && v.version && v.version !== APP_VERSION) {
-                // Preserve CacheStorage: it may contain Quran audio or other user data.
-                // The updated service worker retires only previous UmmahSalah app-shell caches.
-                showToast('New Update Available', `Updating to v${v.version}...`);
-                setTimeout(() => window.location.reload(), 600);
-              }
-            } catch (e) {}
-          }
-          checkRemoteVersion();
-          window.addEventListener('pageshow', (e) => { if (e.persisted) checkRemoteVersion(); });
-          if (window.location.search.includes('v=') && !window.location.search.includes(APP_VERSION)) {
-            const u = new URL(window.location.href);
-            u.searchParams.set('v', APP_VERSION);
-            window.history.replaceState({}, '', u.toString());
-          }
-          document.addEventListener('visibilitychange', () => {
-            if (document.visibilityState === 'visible') checkRemoteVersion();
-          });
-        } catch (e) {}
-      })();
+      // One shared updater serves installed PWAs, browser tabs and saved bookmarks.\n      installAppUpdateManager();
 
       const qSpeedSel = document.getElementById('quran-speed-select');
       if (qSpeedSel) {
