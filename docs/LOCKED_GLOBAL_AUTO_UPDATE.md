@@ -33,6 +33,7 @@ A bookmark is a URL, not a separate app copy. Updates apply when it opens the sa
 - Every release must bump the app version and app-shell cache key consistently.
 - Every future RP branch and source ZIP must retain this file and all RP-105 update tests.
 - Any update-engine change must include regression coverage for registration uniqueness, online/foreground checks, controller handover, one-time popup, version text, offline cache safety, and generated-worker parity.
+- Prayer-time timezone offsets must treat bare GMT/UTC as zero independent of the device timezone; the solar calculation cache key must include the IANA timezone. Preserve regression coverage for fractional offsets and northern/southern DST transitions.
 - Do not claim an offline or closed device is updated immediately. Such a device receives the update when it reconnects and next launches/resumes the app.
 - Do not claim an update is globally deployed until the updated source is published to the canonical live hosting origin.
 
