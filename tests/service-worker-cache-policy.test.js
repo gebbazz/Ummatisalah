@@ -365,7 +365,7 @@ test('RP-106 service worker activates updates and keeps cache cleanup scoped to 
   assert.match(serviceWorkerSource,/self\.clients\.claim\(\)/);
   assert.match(serviceWorkerSource,/ummahsalah-v106-20261204/);
   assert.match(serviceWorkerSource,/\.filter\(\(name\) => name !== CACHE && isAppShellCache\(name\)\)/);
-  assert.match(appSource,/const sw = String\\.raw`const CACHE = 'ummahsalah-v106-20261204'/);
+  assert.match(appSource,/const sw = String\.raw`const CACHE = 'ummahsalah-v106-20261204'/);
 });
 
 
@@ -458,7 +458,7 @@ test('RP-106 update lifecycle still leaves Quran audio and user-owned caches out
 });
 
 test('RP-106 standalone and downloadable service workers remain behaviorally aligned', () => {
-  const embedded = appSource.match(/const sw = `([\s\S]*?)`;/);
+  const embedded = appSource.match(/const sw = String\.raw`([\s\S]*?)`;/);
   assert.ok(embedded, 'downloadable service-worker source exists');
   assert.match(embedded[1], /REQUIRED_CORE/);
   assert.match(embedded[1], /await cache\.addAll\(REQUIRED_CORE/);
@@ -466,4 +466,5 @@ test('RP-106 standalone and downloadable service workers remain behaviorally ali
   assert.match(embedded[1], /ummahsalah-v106-20261204/);
   assert.match(serviceWorkerSource, /await cache\.addAll\(REQUIRED_CORE/);
   assert.match(serviceWorkerSource, /await cache\.put\(event\.request, response\.clone\(\)\)/);
+  assert.equal(embedded[1], serviceWorkerSource.trimEnd(), 'downloadable worker source exactly matches deployed sw.js');
 });
