@@ -680,3 +680,96 @@ test('RP-109 disabled prayer alert toggles suppress the corresponding Adhan remi
   assert.equal(toasts.length, 0);
   assert.match(appSource, /checkPrayerAdhanAlerts\(dk, mosque, sched\)/, 'the live ticker invokes the scheduler');
 });
+
+
+test('RP-110 prayer alerts recover within a bounded five-minute window after foreground resume', () => {
+  const start = appSource.indexOf('    function checkPrayerAdhanAlerts(');
+  const end = appSource.indexOf('    function tick()', start);
+  assert.ok(start >= 0 && end > start, 'prayer alert scheduler is present');
+  const helper = appSource.slice(start, end) + '\nglobalThis.testCheckPrayerAdhanAlerts = checkPrayerAdhanAlerts;';
+  const toasts = [];
+  const context = {
+    state: { alertLead: '0', prayerAlerts: { Fajr: true, Dhuhr: false, Asr: false, Maghrib: false, Isha: false }, lastPrayerAlertKeys: {} },
+    window: {},
+    addDaysIso(iso, delta) { return iso; },
+    getPrayerScheduleForDate() { return { adhan: { Fajr: 420 } }; },
+    saveState() {},
+    showToast(title, message) { toasts.push({ title, message }); }
+  };
+  vm.runInNewContext(helper, context);
+  const check = context.testCheckPrayerAdhanAlerts;
+  const mosque = { id: 'resume-mosque', name: 'Resume Mosque' };
+  const schedule = { adhan: { Fajr: 420 } };
+
+  // Four minutes after Adhan: ordinary ticker must not deliver a stale alert.
+  check({ iso: '2026-12-04', hour: 7, minute: 4, second: 0 }, mosque, schedule);
+  assert.equal(toasts.length, 0);
+
+  // The same bounded recovery is allowed only when the app explicitly resumes.
+  check({ iso: '2026-12-04', hour: 7, minute: 4, second: 0 }, mosque, schedule, { resume: true });
+  assert.equal(toasts.length, 1);
+  assert.match(toasts[0].message, /Adhan time now/);
+
+  // Repeated lifecycle events cannot replay an already delivered reminder.
+  check({ iso: '2026-12-04', hour: 7, minute: 4, second: 30 }, mosque, schedule, { resume: true });
+  assert.equal(toasts.length, 1);
+
+  // Beyond the five-minute recovery boundary is deliberately not delivered.
+  context.state.lastPrayerAlertKeys = {};
+  toasts.length = 0;
+  check({ iso: '2026-12-04', hour: 7, minute: 6, second: 0 }, mosque, schedule, { resume: true });
+  assert.equal(toasts.length, 0);
+});
+
+test('RP-110 visibility, pageshow, focus and online events trigger one bounded resume tick', () => {
+  const start = appSource.indexOf('    function installPrayerAlertResumeHandlers()');
+  const end = appSource.indexOf("\n    window.addEventListener('DOMContentLoaded', init);", start);
+  assert.ok(start >= 0 && end > start, 'resume lifecycle handler is present');
+  const helper = appSource.slice(start, end) + '\nglobalThis.testInstallPrayerAlertResumeHandlers = installPrayerAlertResumeHandlers;';
+  const documentHandlers = {};
+  const windowHandlers = {};
+  let visibilityState = 'hidden';
+  const ticks = [];
+  const context = {
+    document: {
+      get visibilityState() { return visibilityState; },
+      addEventListener(name, fn) { documentHandlers[name] = fn; }
+    },
+    window: { addEventListener(name, fn) { windowHandlers[name] = fn; } },
+    tick(options) { ticks.push(options); }
+  };
+  vm.runInNewContext(helper, context);
+  context.testInstallPrayerAlertResumeHandlers();
+  assert.deepEqual(Object.keys(documentHandlers), ['visibilitychange']);
+  assert.deepEqual(Object.keys(windowHandlers).sort(), ['focus', 'online', 'pageshow']);
+  documentHandlers.visibilitychange();
+  assert.equal(ticks.length, 0, 'hidden visibility does not run the recovery tick');
+  visibilityState = 'visible';
+  documentHandlers.visibilitychange();
+  windowHandlers.pageshow();
+  windowHandlers.focus();
+  windowHandlers.online();
+  assert.equal(ticks.length, 4);
+  assert.ok(ticks.every(options => options.resume === true));
+});
+
+test('RP-110 app metadata, cache key and embedded worker remain aligned', () => {
+  const tick = String.fromCharCode(96);
+  const marker = 'const sw = String.raw' + tick;
+  const embeddedStart = appSource.indexOf(marker);
+  const embeddedEnd = embeddedStart >= 0 ? appSource.indexOf(tick + ';', embeddedStart + marker.length) : -1;
+  const generatedWorker = embeddedStart >= 0 && embeddedEnd > embeddedStart
+    ? [null, appSource.slice(embeddedStart + marker.length, embeddedEnd)] : null;
+  assert.ok(generatedWorker, 'embedded downloadable service worker is present');
+  const standaloneWorker = fs.readFileSync(path.join(__dirname, '..', 'sw.js'), 'utf8').trimEnd();
+  const manifest = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'manifest.json'), 'utf8'));
+  const version = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'version.json'), 'utf8'));
+  assert.equal(generatedWorker[1], standaloneWorker);
+  assert.match(standaloneWorker, /ummahsalah-v110-20261204/);
+  assert.equal(version.version, '2026.12.04-RP110');
+  assert.equal(version.restorePoint, 'RP-110');
+  assert.equal(version.cache, 'ummahsalah-v110-20261204');
+  assert.equal(manifest.version, version.version);
+  assert.match(manifest.start_url, /v=2026\.12\.04-RP110/);
+  assert.match(appSource, /2026\.12\.04-RP110/);
+});
