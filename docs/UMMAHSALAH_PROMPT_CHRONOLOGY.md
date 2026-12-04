@@ -353,10 +353,10 @@ Validation: local Node regression suite reports 20 passing tests; four inline sc
 
 
 
+
+
 ## 14. RP-103 — Chromium regression for Quran verse bookmarks — 4 December 2026
 
-The user continued UmmahSalah after RP-102. Verified RP-102 state: branch `rp-102-quran-verse-bookmarks-ci`, PR #12, GitHub Actions run 47386808004 succeeded, 21 Node tests passed and artifact `UmmahSalah-RP102-Source` uploaded.
+Added Playwright/Chromium browser regression at `tests/browser/quran-bookmarks.playwright.cjs`, using mobile and desktop viewports, local static HTTP server and mocked Quran API responses. Coverage: legacy chapter bookmark compatibility, verse highlight, context-aware chapter/verse bookmarks, verse navigation and highlight restoration, reload persistence, individual removal, clear-all and uncaught page errors. Runtime app version remains RP-102.
 
-RP-103 adds `tests/browser/quran-bookmarks.playwright.cjs` and a separate Playwright/Chromium Actions job. It tests mobile 390x844 and desktop 1365x900 viewports through a local static server. Quran API responses are mocked. Coverage includes legacy chapter bookmark compatibility, per-verse highlighting, context-aware verse/chapter bookmarking, Surah navigation, highlight restoration, localStorage persistence after reload, individual removal, clear-all and uncaught page errors.
-
-The first RP-103 Actions run (47389008140) passed Node regression and source ZIP packaging but failed before browser test execution because ubuntu-latest mapped to Ubuntu 26.04, unsupported by Playwright 1.56.1. The workflow was corrected to ubuntu-24.04; a new run must be verified. This is test infrastructure only; app runtime remains RP-102. Live Quran APIs/audio, physical mobile devices and production deployment remain unverified. Never merge or deploy without explicit approval.
+CI run 47389008140 failed because Ubuntu latest mapped to Ubuntu 26.04, unsupported by Playwright 1.56.1. Workflow pinned to Ubuntu 24.04. Run 47389362105 installed Chromium and ran the browser test but failed at the persistence assertion because the test fixture re-seeded localStorage on every page load. The seed now runs only when storage is empty. Await a new CI run before marking the browser suite passed. No app feature code changed, and no production deployment or merge was performed.
