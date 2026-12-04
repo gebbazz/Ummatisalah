@@ -50,6 +50,7 @@ KEY FEATURES
 GLOBAL AUTO-UPDATE — LOCKED PROJECT REQUIREMENT
 
 RP-111 WORLDWIDE MOSQUE DISCOVERY QUALITY
+- Verified by GitHub Actions run 47425534909: all 45 Node tests passed; Chromium mobile/desktop, offline recovery and RP-110-to-RP-111 two-tab update tests passed. Complete source ZIP generated.
 - Global discovery validates latitude/longitude bounds and IANA timezones using Intl.DateTimeFormat, including valid UTC/Etc zones.
 - OSM results are Unicode-name normalized, conservatively deduplicated against each other and saved mosques, and ranked named-first then nearest to the searched place before the 40-result cap.
 - Discovered congregation schedules remain unverified; never invent Iqamah or Jumu’ah times.
