@@ -600,3 +600,83 @@ test('RP-109 app metadata, generated worker and canonical cache identifier are a
   assert.match(manifest.start_url, /v=2026\.12\.04-RP109/);
   assert.match(appSource, /2026\.12\.04-RP109/);
 });
+
+
+test('RP-109 prayer alert lead schedules one mosque-local Adhan reminder and suppresses duplicates', () => {
+  const start = appSource.indexOf('    function checkPrayerAdhanAlerts(');
+  const end = appSource.indexOf('    function tick()', start);
+  assert.ok(start >= 0 && end > start, 'prayer alert scheduler is present before the live ticker');
+  const helper = appSource.slice(start, end) + '\nglobalThis.testCheckPrayerAdhanAlerts = checkPrayerAdhanAlerts;';
+  const today = '2026-12-04';
+  const schedules = {
+    [today]: { adhan: { Fajr: 420, Dhuhr: 720, Asr: 900, Maghrib: 1020, Isha: 1140 } },
+    ['2026-12-05']: { adhan: { Fajr: 10, Dhuhr: 720, Asr: 900, Maghrib: 1020, Isha: 1140 } }
+  };
+  const toasts = [];
+  const notifications = [];
+  let saves = 0;
+  class FakeNotification {
+    static permission = 'granted';
+    constructor(title, options) { notifications.push({ title, body: options.body }); }
+  }
+  const context = {
+    state: {
+      alertLead: '15',
+      prayerAlerts: { Fajr: true, Dhuhr: true, Asr: true, Maghrib: true, Isha: true },
+      lastPrayerAlertKeys: {}
+    },
+    window: { Notification: FakeNotification },
+    Notification: FakeNotification,
+    addDaysIso(iso, delta) {
+      const date = new Date(iso + 'T12:00:00Z');
+      date.setUTCDate(date.getUTCDate() + delta);
+      return date.toISOString().slice(0, 10);
+    },
+    getPrayerScheduleForDate(mosque, iso) { return schedules[iso]; },
+    saveState() { saves++; },
+    showToast(title, message, type) { toasts.push({ title, message, type }); }
+  };
+  vm.runInNewContext(helper, context);
+  const check = context.testCheckPrayerAdhanAlerts;
+  const mosque = { id: 'test-mosque', name: 'Test Mosque' };
+  check({ iso: today, hour: 6, minute: 45, second: 30 }, mosque, schedules[today]);
+  check({ iso: today, hour: 6, minute: 45, second: 45 }, mosque, schedules[today]);
+  assert.equal(toasts.length, 1, 'one alert is shown inside the scheduled minute');
+  assert.equal(notifications.length, 1, 'one browser notification is created');
+  assert.match(toasts[0].message, /Adhan in 15 minutes/);
+  assert.equal(saves, 1, 'the delivered alert key is persisted once');
+
+  // A tomorrow Fajr shortly after midnight is alerted on the previous local date.
+  context.state.lastPrayerAlertKeys = {};
+  toasts.length = 0;
+  notifications.length = 0;
+  check({ iso: today, hour: 23, minute: 55, second: 20 }, mosque, schedules[today]);
+  assert.equal(toasts.length, 1, 'cross-midnight lead alert is delivered on the correct local date');
+  assert.match(toasts[0].message, /Adhan in 15 minutes/);
+
+  // The "At Mosque Iqamah time" option delegates to the existing Iqamah alert path.
+  context.state.alertLead = 'iqamah';
+  context.state.lastPrayerAlertKeys = {};
+  toasts.length = 0;
+  check({ iso: today, hour: 6, minute: 45, second: 30 }, mosque, schedules[today]);
+  assert.equal(toasts.length, 0, 'Iqamah mode does not also emit an Adhan lead alert');
+});
+
+test('RP-109 disabled prayer alert toggles suppress the corresponding Adhan reminder', () => {
+  const start = appSource.indexOf('    function checkPrayerAdhanAlerts(');
+  const end = appSource.indexOf('    function tick()', start);
+  const helper = appSource.slice(start, end) + '\nglobalThis.testCheckPrayerAdhanAlerts = checkPrayerAdhanAlerts;';
+  const toasts = [];
+  const context = {
+    state: { alertLead: '0', prayerAlerts: { Fajr: false, Dhuhr: false, Asr: false, Maghrib: false, Isha: false }, lastPrayerAlertKeys: {} },
+    window: {},
+    addDaysIso(iso, delta) { return iso; },
+    getPrayerScheduleForDate() { return { adhan: { Fajr: 420, Dhuhr: 720, Asr: 900, Maghrib: 1020, Isha: 1140 } }; },
+    saveState() {},
+    showToast(...args) { toasts.push(args); }
+  };
+  vm.runInNewContext(helper, context);
+  context.testCheckPrayerAdhanAlerts({ iso: '2026-12-04', hour: 7, minute: 0, second: 10 }, { id: 'test', name: 'Test Mosque' }, { adhan: { Fajr: 420, Dhuhr: 720, Asr: 900, Maghrib: 1020, Isha: 1140 } });
+  assert.equal(toasts.length, 0);
+  assert.match(appSource, /checkPrayerAdhanAlerts\(dk, mosque, sched\)/, 'the live ticker invokes the scheduler');
+});
