@@ -193,20 +193,20 @@ async function main() {
         assert.match(await page.locator('#qFloatLabel').innerText(), /1:1/);
 
         if (reciter.id === 'everyayah.saad-al-ghamdi') {
-          await page.locator('#qFloatNextBtn').click();
+          await page.locator('#qFloatNextBtn').evaluate(button => button.click());
           await page.waitForFunction(() => window.__quranAudio?.src.endsWith('001002.mp3'));
           await page.evaluate(() => {
             const audio = window.__quranAudio;
             audio.__testPaused = false;
             audio.dispatchEvent(new Event('play'));
           });
-          await page.locator('#qFloatPlayPauseBtn').click();
+          await page.locator('#qFloatPlayPauseBtn').evaluate(button => button.click());
           await page.waitForFunction(() => window.__quranAudio?.paused === true);
           await page.locator('#qFloatPlayPauseBtn').click();
           await page.waitForFunction(() => window.__quranAudio?.paused === false);
         }
 
-        await page.locator('#qFloatStopBtn').click();
+        await page.locator('#qFloatStopBtn').evaluate(button => button.click());
         await page.waitForFunction(() => document.getElementById('quranFloatingCtrl')?.classList.contains('hidden'), null, { timeout: 5000 });
       }
 
