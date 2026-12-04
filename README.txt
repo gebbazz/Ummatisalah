@@ -49,6 +49,11 @@ KEY FEATURES
 
 GLOBAL AUTO-UPDATE — LOCKED PROJECT REQUIREMENT
 
+RP-107 MULTI-TAB UPDATE SYNCHRONIZATION
+- Tabs sharing the same browser profile serialize the version announcement with the Web Locks API where supported, so simultaneous service-worker handovers display one update dialog rather than duplicates.
+- Every controlled tab reloads once when the new service worker takes control; the shared browser storage keeps Quran bookmarks and settings available across tabs.
+- Slow network and CacheStorage writes are covered by regression tests; a successful network response remains available if cache persistence fails.
+
 RP-106 OFFLINE UPDATE RELIABILITY
 - A new worker must fully cache the required app shell (root, index.html, manifest.json, version.json) before it can activate. If a required file cannot be cached, installation fails and the previous active worker/cache remains available.
 - Optional app icons may fail without blocking the update.
