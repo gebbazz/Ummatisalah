@@ -232,10 +232,14 @@ async function main() {
     const offlinePage = await offlineContext.newPage();
     offlinePage.on('pageerror', error => failures.push('offline recovery: ' + error.message));
     await configureRoutes(offlinePage);
-    await seedLegacyChapterBookmark(offlinePage);
+    await offlinePage.addInitScript(() => {
+      localStorage.setItem('salam_danmark_state_v1', JSON.stringify({
+        activeTab: 'prayers',
+        lang: 'en',
+        quranBookmarks: [{ num: '18', label: '18. Al-Kahf' }]
+      }));
+    });
     await offlinePage.goto('http://localhost:' + PORT + '/index.html', { waitUntil: 'domcontentloaded' });
-    const offlineDialog = offlinePage.locator('#ummahsalah-update-announcement');
-    if (await offlineDialog.count()) await offlineDialog.getByRole('button', { name: 'Continue to UmmahSalah' }).click();
     await offlinePage.waitForFunction(async () => {
       if (!('serviceWorker' in navigator)) return false;
       const registration = await navigator.serviceWorker.ready;
