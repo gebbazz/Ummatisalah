@@ -37,8 +37,8 @@ A bookmark is a URL, not a separate app copy. Updates apply when it opens the sa
 - Do not claim an update is globally deployed until the updated source is published to the canonical live hosting origin.
 
 ## Current implementation
-- Version: 2026.12.04-RP106
-- Cache: ummahsalah-v106-20261204
+- Version: 2026.12.04-RP107
+- Cache: ummahsalah-v107-20261204
 - Update manager: installAppUpdateManager() in index.html
 - Popup: showAppUpdateAnnouncement()
 - Tests: tests/service-worker-cache-policy.test.js and tests/browser/quran-bookmarks.playwright.cjs
