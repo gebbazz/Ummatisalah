@@ -47,6 +47,15 @@ KEY FEATURES
      Adhkar counter, Private Prayer & Qada tracker, and Random Islamic
      Quiz with topic explanations.
 
+GLOBAL AUTO-UPDATE — LOCKED PROJECT REQUIREMENT
+----------------------------------------------
+- One canonical service-worker update manager serves installed PWAs, normal browser tabs, and saved bookmarks at the same HTTPS origin.
+- The app checks for updates on launch, when returning to the foreground, after network reconnection, and every 15 minutes while visible.
+- New service workers activate automatically; active clients reload once under the new controller.
+- After the new version loads, a one-time accessible popup announces the exact version and offers a Continue button.
+- Offline devices update when they reconnect and next launch or resume the app; no web app can remotely update a permanently offline or closed device.
+- Preserve this update engine, version announcement, service-worker cache policy and regression tests in every future release. Do not add duplicate service-worker registration/update managers.
+
 HOW TO PUBLISH ONLINE
 ---------------------
 1. Unzip ummahsalah_webhost_pwa.zip into a folder.

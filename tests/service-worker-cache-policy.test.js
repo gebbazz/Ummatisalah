@@ -108,10 +108,10 @@ test('Rafiki does not report unverified Jumuah or derived Iqamah times', () => {
 test('downloadable service worker stays on the current safe cache policy', () => {
   const generatedWorkerLine = appSource.split('\n').find((line) => line.includes("const sw = `const CACHE="));
   assert.ok(generatedWorkerLine, 'downloadable service-worker source is present');
-  assert.match(generatedWorkerLine, /ummahsalah-v104-20261204/);
+  assert.match(generatedWorkerLine, /ummahsalah-v105-20261204/);
   assert.match(generatedWorkerLine, /isAppShellCache/);
   assert.match(generatedWorkerLine, /status:503/);
-  assert.match(serviceWorkerSource, /ummahsalah-v104-20261204/);
+  assert.match(serviceWorkerSource, /ummahsalah-v105-20261204/);
   assert.doesNotMatch(generatedWorkerLine, /ummahsalah-v97-20261203/);
 });
 
@@ -291,17 +291,17 @@ test('mixed Quran bookmark list retains legacy chapters and supports individual 
   assert.match(appSource,/state\.quranBookmarks\s*=\s*\[\]/);
 });
 
-test('RP-104 cache and app version metadata are aligned while retaining safe cache cleanup',()=>{
+test('RP-105 cache and app version metadata are aligned while retaining safe cache cleanup',()=>{
   const version=JSON.parse(fs.readFileSync(path.join(__dirname,'..','version.json'),'utf8'));
   const manifest=JSON.parse(fs.readFileSync(path.join(__dirname,'..','manifest.json'),'utf8'));
-  assert.equal(version.version,'2026.12.04-RP104');
-  assert.equal(version.restorePoint,'RP-104');
-  assert.equal(version.cache,'ummahsalah-v104-20261204');
+  assert.equal(version.version,'2026.12.04-RP105');
+  assert.equal(version.restorePoint,'RP-105');
+  assert.equal(version.cache,'ummahsalah-v105-20261204');
   assert.equal(manifest.version,version.version);
-  assert.match(serviceWorkerSource,/const CACHE = 'ummahsalah-v104-20261204'/);
+  assert.match(serviceWorkerSource,/const CACHE = 'ummahsalah-v105-20261204'/);
   assert.match(serviceWorkerSource,/\.filter\(\(name\) => name !== CACHE && isAppShellCache\(name\)\)/);
-  assert.match(appSource,/const sw = `const CACHE='ummahsalah-v104-20261204'/);
-  assert.match(appSource,/restorePoint: 'RP-104'/);
+  assert.match(appSource,/const sw = `const CACHE='ummahsalah-v105-20261204'/);
+  assert.match(appSource,/restorePoint: 'RP-105'/);
 });
 
 test('Quran verse selection toggles the selected Ayah highlight independently',()=>{
@@ -339,4 +339,31 @@ test('Quran highlight and bookmark controls have translations in all seven suppo
 
 test('floating Quran player uses a valid CSS selector for the active word highlight class',()=>{
   assert.ok(appSource.includes("document.querySelector('.quran-word[class~=\"bg-amber-300/75\"]')"));
+});
+
+
+test('RP-105 global updater is shared by browser tabs, bookmarks and installed PWAs',()=>{
+  assert.match(appSource,/const APP_VERSION = '2026\.12\.04-RP105'/);
+  assert.match(appSource,/function installAppUpdateManager\(\)/);
+  assert.match(appSource,/navigator\.serviceWorker\.register\('\.\/sw\.js', \{ updateViaCache: 'none' \}\)/);
+  assert.match(appSource,/registration\.update\(\)/);
+  assert.match(appSource,/addEventListener\('visibilitychange', checkForUpdate\)/);
+  assert.match(appSource,/addEventListener\('online', checkForUpdate\)/);
+  assert.match(appSource,/setInterval\(checkForUpdate, 15 \* 60 \* 1000\)/);
+  assert.match(appSource,/navigator\.serviceWorker\.addEventListener\('controllerchange', reloadForNewController\)/);
+  assert.match(appSource,/ummahsalah_last_seen_app_version/);
+  assert.match(appSource,/UmmahSalah has been updated/);
+  assert.match(appSource,/Updated version: /);
+  assert.match(appSource,/\n\s+installAppUpdateManager\(\);/);
+  assert.equal((appSource.match(/serviceWorker\.register\('\.\/sw\.js'/g)||[]).length,1,'only one canonical service-worker registration');
+  assert.doesNotMatch(appSource,/\\\\n\s+installAppUpdateManager\(\);/,'updater invocation must not be commented out');
+  assert.doesNotMatch(appSource,/registerUniversalAutoUpdate|initGlobalAutoUpdate|Auto-Update Engine/);
+});
+
+test('RP-105 service worker activates updates and keeps cache cleanup scoped to app-shell caches',()=>{
+  assert.match(serviceWorkerSource,/self\.skipWaiting\(\)/);
+  assert.match(serviceWorkerSource,/self\.clients\.claim\(\)/);
+  assert.match(serviceWorkerSource,/ummahsalah-v105-20261204/);
+  assert.match(serviceWorkerSource,/\.filter\(\(name\) => name !== CACHE && isAppShellCache\(name\)\)/);
+  assert.match(appSource,/const sw = `const CACHE='ummahsalah-v105-20261204'/);
 });
