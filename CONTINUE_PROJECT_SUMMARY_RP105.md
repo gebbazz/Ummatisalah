@@ -33,7 +33,9 @@ Production deployment: not performed.
 - Preserve the existing monolithic static application architecture and all working functionality.
 
 ## Validation status
-- RP-105 CI pending at checkpoint creation.
+- RP-105 GitHub Actions run 47398885636 passed both service-worker-tests and quran-browser-regression.
+- Chromium test verifies the one-time version popup displays RP-105 after an RP-104 marker and does not repeat after reload; bookmark and floating-player scenarios also pass on mobile and desktop.
+- Node regression suite: 24/24 passed.
 - No live hosting deployment performed. Auto-update behavior in production is not yet verified on actual globally installed devices.
 - RP-104 CI passed both Node and Chromium jobs.
 
