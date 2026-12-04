@@ -48,6 +48,12 @@ KEY FEATURES
      Quiz with topic explanations.
 
 GLOBAL AUTO-UPDATE — LOCKED PROJECT REQUIREMENT
+
+RP-106 OFFLINE UPDATE RELIABILITY
+- A new worker must fully cache the required app shell (root, index.html, manifest.json, version.json) before it can activate. If a required file cannot be cached, installation fails and the previous active worker/cache remains available.
+- Optional app icons may fail without blocking the update.
+- Successful network app-shell responses are written to CacheStorage before the fetch handler resolves. If caching fails, the network response is still returned.
+- Offline navigation falls back to the exact cached request or the last known-good index.html. Existing localStorage-backed app settings/bookmarks and separate Quran audio/user caches are preserved.
 ----------------------------------------------
 - One canonical service-worker update manager serves installed PWAs, normal browser tabs, and saved bookmarks at the same HTTPS origin.
 - The app checks for updates on launch, when returning to the foreground, after network reconnection, and every 15 minutes while visible.
