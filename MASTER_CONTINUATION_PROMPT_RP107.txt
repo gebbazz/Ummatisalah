@@ -1,0 +1,71 @@
+UMMAHSALAH — MASTER CONTINUATION PROMPT (AFTER RP-107)
+
+Repository: https://github.com/gebbazz/Ummatisalah
+Latest branch: rp-107-multi-tab-update-sync
+Base branch: rp-106-offline-update-reliability
+App version: 2026.12.04-RP107
+Service-worker cache: ummahsalah-v107-20261204
+Production deployment: not performed.
+
+DEPENDENCY CHAIN / REVIEW STATE
+- PR #15: RP-105, draft/open/unmerged, base rp-104-fix-floating-player-selector.
+- PR #16: RP-106, draft/open/unmerged, base rp-105-global-auto-update.
+- RP-107 branch is based on rp-106-offline-update-reliability; its draft PR should target rp-106-offline-update-reliability.
+- Do not merge or deploy without explicit user approval. Preserve branch dependency chain.
+
+PERMANENT GLOBAL AUTO-UPDATE LOCK
+Read docs/LOCKED_GLOBAL_AUTO_UPDATE.md before any future update-engine work. Preserve it in every branch, release and source ZIP.
+- Exactly one canonical service worker registration with updateViaCache:none.
+- Check on app launch, foreground visibility, online reconnect, persisted pageshow and every 15 minutes while visible.
+- Worker uses skipWaiting/clients.claim; each controlled page reloads once on controllerchange.
+- One accessible one-time popup shows exact version and Continue button; persist last-seen version.
+- Covers installed PWAs, browser tabs and bookmarks at same canonical HTTPS origin. Bookmarks are not independent app copies.
+- Closed/offline/suspended apps cannot be remotely forced to update; they update on reconnect and next launch/resume.
+- Only retire prior UmmahSalah app-shell caches by explicit naming policy; never delete user data or Quran audio.
+- Required app shell (root, index.html, manifest.json, version.json) must be cached before a new worker installs. Failed required-shell install must leave previous active worker/cache intact.
+- Optional icon caching is best-effort.
+- Await app-shell cache writes before resolving successful network responses; cache-write failure must not suppress valid network response.
+- Offline navigation fallback: exact cached request then cached index.html.
+- Keep version.json, manifest.json, app-version meta, APP_VERSION, embedded downloadable worker and sw.js aligned.
+- Preserve user settings/bookmarks in localStorage salam_danmark_state_v1 and window.name fallback. Service worker must not manipulate localStorage/sessionStorage/IndexedDB.
+- RP-107 serializes the one-time version announcement using Web Locks where supported; browsers without Web Locks use synchronous localStorage fallback.
+- Multi-tab controller handover test must prove both tabs reload and exactly one version announcement appears across a shared profile.
+- Slow network and CacheStorage delays must not resolve app-shell fetch early; a cache-write/quota failure must still return the successful network response.
+- Every future update-engine change requires regression coverage for registration uniqueness, foreground/reconnect checks, controller handover, popup uniqueness, version text, offline cache safety, generated-worker parity and slow network.
+
+RP-107 IMPLEMENTATION
+- Version 2026.12.04-RP107; cache ummahsalah-v107-20261204.
+- Web Locks serialization wraps last-seen-version read/write and announcement.
+- Exactly one canonical SW registration remains.
+- Node suite includes tests for multi-tab lock behavior, slow network/cache writes and cache quota/write fallback.
+- Chromium browser test opens two live tabs on RP-106, serves RP-107 worker and app shell, invokes registration.update(), verifies both tabs reload on the new controller, only one dialog appears, and Quran bookmark persists in both.
+- RP-106 offline recovery test remains.
+- CI pending. Do not claim milestone complete until both jobs pass and source ZIP is regenerated from the final passing commit.
+
+RP-106 VERIFIED FOUNDATION
+- Required app shell cache install, safe failed install, optional icon, awaited cache writes, offline navigation fallback.
+- Only UmmahSalah app-shell caches are cleaned; Quran audio/user caches preserved.
+- Embedded downloadable worker is String.raw and byte-for-byte parity-tested against sw.js.
+- RP-106 CI run 47408904509 passed both jobs; 31/31 Node tests and Chromium mobile/desktop plus offline recovery passed.
+- RP-106 source ZIP generated.
+
+QURAN / APP REQUIREMENTS
+- Preserve monolithic static app/PWA and all existing features.
+- Quran bookmarks/highlighting, seven translations, reciter controls and floating player.
+- Saad al-Ghamdi EveryAyah Ghamadi_40kbps.
+- Yasir al-Dawsari EveryAyah Yasser_Ad-Dussary_128kbps.
+- Prayer view, mosque discovery, favorites, mosque timetable, qiblah, adhkar and user state must remain intact.
+- Live mosque sync requires the existing Masjidi API key and Supabase server configuration; do not invent or expose credentials.
+
+NEXT TASKS
+1. Validate RP-107 Node and Chromium CI; fix failures and regenerate complete RP-107 source ZIP from final passing commit.
+2. Extend multi-tab visibility/reconnect and unstable-network tests if useful.
+3. Manual checks: Android Chrome, iOS Safari Home Screen, desktop Chrome/Edge/Firefox.
+4. Continue prayer view, global mosque discovery and timezone validation.
+
+STANDING USER REQUIREMENTS
+- Work directly on GitHub with branches, commits and draft PRs.
+- Generate incremented complete source ZIP after each milestone.
+- Update master continuation prompt, chronological prompt history and portable summary.
+- Preserve docs/LOCKED_GLOBAL_AUTO_UPDATE.md and tests in every branch and ZIP.
+- Never merge or deploy production without explicit user approval.
