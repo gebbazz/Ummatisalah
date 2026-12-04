@@ -133,3 +133,18 @@ test('custom reciters bypass unsupported edition requests and mismatched Alafasy
   assert.match(appSource, /if \(!customReciterSource\) \{\s*const segRes = await fetch/);
   assert.match(appSource, /ummahsalah_surah_v3_\$\{surahNum\}/);
 });
+
+
+
+test('dedicated reciter URL resolver builds valid Surah/Ayah MP3 paths', () => {
+  const start = appSource.indexOf('const RECITER_AUDIO_SOURCES = Object.freeze({');
+  const end = appSource.indexOf('    async function loadQuranSurah(surahNum)', start);
+  assert.ok(start >= 0 && end > start, 'reciter source resolver is present before the Quran loader');
+  const resolverSource = appSource.slice(start, end) + '\nglobalThis.resolveReciterAudio = getReciterAyahAudioUrl;';
+  const context = {};
+  vm.runInNewContext(resolverSource, context);
+  assert.equal(context.resolveReciterAudio('everyayah.saad-al-ghamdi', 1, 1), 'https://everyayah.com/data/Ghamadi_40kbps/001001.mp3');
+  assert.equal(context.resolveReciterAudio('everyayah.yasir-al-dawsari', 2, 255), 'https://everyayah.com/data/Yasser_Ad-Dussary_128kbps/002255.mp3');
+  assert.equal(context.resolveReciterAudio('everyayah.saad-al-ghamdi', 115, 1), '');
+  assert.equal(context.resolveReciterAudio('unknown-reciter', 1, 1), '');
+});
