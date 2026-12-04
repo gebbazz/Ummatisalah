@@ -96,3 +96,6 @@ NEXT TASKS
 
 PER-PROMPT OUTPUT REQUIREMENT
 After every UmmahSalah development prompt/milestone, create the next sequential RP ZIP, update the master continuation prompt, chronological prompt text/history and portable project summary, and report tests/limitations. Do not wait for repeated “continue” prompts for small outstanding tasks.
+
+
+RP-99 CI: GitHub Actions pull-request workflow run #26 passed: https://github.com/gebbazz/Ummatisalah/actions/runs/47377204162. This is Node.js CI only; browser rendering, live MP3 requests and audio playback remain unverified.
