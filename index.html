@@ -3084,7 +3084,11 @@
           if (keys.length > 60) keys.slice(0, keys.length - 60).forEach(oldKey => delete state.lastPrayerAlertKeys[oldKey]);
           saveState();
 
-          const timing = lead === 0 ? 'Adhan time now.' : `Adhan in ${lead} minutes.`;
+          const lateSeconds = nowSecs - targetSecs;
+          const scheduledAdhan = `${String(Math.floor(adhanMinutes / 60) % 24).padStart(2, '0')}:${String(adhanMinutes % 60).padStart(2, '0')}`;
+          const timing = lateSeconds >= 60
+            ? `Reminder recovered; Adhan was scheduled for ${scheduledAdhan}.`
+            : (lead === 0 ? 'Adhan time now.' : `Adhan in ${lead} minutes.`);
           const title = `Prayer Reminder — ${prayer}`;
           const message = `${mosque.name}: ${timing}`;
           showToast(title, message, 'alert');
