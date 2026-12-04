@@ -19,9 +19,9 @@ jobs:
           node-version: 22
       - name: Run all Node.js regression tests
         run: node --test tests/*.test.js
-      - name: Package complete RP-98 source snapshot
+      - name: Package complete RP-100 source snapshot
         run: git archive --format=zip --output=UmmahSalah_RP-100_Source.zip HEAD
-      - name: Upload RP-98 source ZIP
+      - name: Upload RP-100 source ZIP
         uses: actions/upload-artifact@v4
         with:
           name: UmmahSalah-RP100-Source
