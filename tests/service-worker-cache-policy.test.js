@@ -775,3 +775,59 @@ test('RP-110 app metadata, cache key and embedded worker remain aligned', () => 
   assert.match(manifest.start_url, /v=2026\.12\.04-RP110/);
   assert.match(appSource, /2026\.12\.04-RP110/);
 });
+
+
+test('RP-111 mosque discovery validates coordinates and accepts every Intl-valid IANA timezone', () => {
+  const start = appSource.indexOf('    function isValidMosqueCoordinates(');
+  const end = appSource.indexOf('    function computeQiblah(', start);
+  assert.ok(start >= 0 && end > start, 'mosque coordinate and timezone validators are present');
+  const helper = appSource.slice(start, end) +
+    '\nglobalThis.testValidCoordinates = isValidMosqueCoordinates;' +
+    '\nglobalThis.testValidTimezone = isValidIanaTimezone;' +
+    '\nglobalThis.testNormalizeMosqueName = normalizeMosqueName;';
+  const context = { Intl, Date, Math };
+  vm.runInNewContext(helper, context);
+  assert.equal(context.testValidCoordinates(90, 180), true);
+  assert.equal(context.testValidCoordinates(-90, -180), true);
+  assert.equal(context.testValidCoordinates(90.01, 0), false);
+  assert.equal(context.testValidCoordinates(0, -180.01), false);
+  assert.equal(context.testValidCoordinates(NaN, 0), false);
+  assert.equal(context.testValidTimezone('UTC'), true, 'UTC is a valid timezone even without a slash');
+  assert.equal(context.testValidTimezone('Etc/UTC'), true);
+  assert.equal(context.testValidTimezone('America/New_York'), true);
+  assert.equal(context.testValidTimezone('Not/A_Real_Zone'), false);
+  assert.equal(context.testValidTimezone(''), false);
+  assert.equal(context.testNormalizeMosqueName('  MASJID—Al Noor  '), 'masjid al noor');
+  assert.equal(context.testNormalizeMosqueName('مسجد النور'), 'مسجد النور');
+});
+
+test('RP-111 worldwide mosque candidates are ranked, geographically deduplicated and checked against saved mosques', () => {
+  const start = appSource.indexOf('    function isValidMosqueCoordinates(');
+  const end = appSource.indexOf('    function computeQiblah(', start);
+  const helper = appSource.slice(start, end) +
+    '\nglobalThis.testDedupeMosqueCandidates = dedupeMosqueCandidates;';
+  const context = { Intl, Date, Math };
+  vm.runInNewContext(helper, context);
+  const candidates = [
+    { id: 'osm-node-1', name: 'Masjid Al-Noor', lat: 40.7128, lng: -74.0060 },
+    { id: 'osm-way-2', name: 'MASJID AL NOOR', lat: 40.71281, lng: -74.00601 },
+    { id: 'osm-node-3', name: 'Unnamed mosque', lat: 40.7130, lng: -74.0070 },
+    { id: 'osm-way-4', name: '', lat: 40.7130001, lng: -74.0070001 },
+    { id: 'osm-node-5', name: 'Masjid Al-Noor', lat: 40.9000, lng: -74.1000 },
+    { id: 'osm-node-6', name: 'Masjid Near', lat: 40.7135, lng: -74.0075 },
+    { id: 'osm-node-invalid', name: 'Bad Coordinates', lat: 91, lng: 0 }
+  ];
+  const existing = [{ id: 'saved-mosque', name: 'Masjid Near', lat: 40.7135, lng: -74.0075 }];
+  const result = context.testDedupeMosqueCandidates(candidates, existing, 40.7127, -74.0061);
+  assert.deepEqual(result.map(item => item.id), ['osm-node-1', 'osm-node-5', 'osm-node-3']);
+  assert.ok(result[0].distanceKm < result[1].distanceKm, 'named candidates are ranked by distance from the searched place');
+  assert.ok(result.every(item => Number.isFinite(item.distanceKm)));
+  assert.ok(result.every(item => !Object.hasOwn(item, 'normalizedName')), 'internal normalized-name keys are not leaked into stored results');
+});
+
+test('RP-111 worldwide search uses validated timezone identifiers and deduplicated nearest-first candidates', () => {
+  assert.match(appSource, /if \\(!isValidIanaTimezone\\(zone\\)\\)/);
+  assert.match(appSource, /if \\(!isValidMosqueCoordinates\\(lat, lon\\)\\)/);
+  assert.match(appSource, /dedupeMosqueCandidates\\(rawCandidates, MOSQUES, lat, lon\\)\\.slice\\(0, 40\\)/);
+  assert.doesNotMatch(appSource, /!zone\\.includes\\('\\/'\\)/, 'UTC and Etc timezone identifiers are not rejected merely because they lack a slash');
+});
