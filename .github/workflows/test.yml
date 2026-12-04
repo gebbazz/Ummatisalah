@@ -28,3 +28,19 @@ jobs:
           path: UmmahSalah_RP-102_Source.zip
           if-no-files-found: error
           retention-days: 30
+
+  quran-browser-regression:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install Playwright
+        run: npm install --no-save --no-package-lock playwright@1.56.1
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Run Quran bookmark browser regression (mobile and desktop)
+        run: node tests/browser/quran-bookmarks.playwright.cjs
