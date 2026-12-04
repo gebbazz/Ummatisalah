@@ -66,7 +66,7 @@ RP-98 — Quran reciter audio regression fix:
 - Adds CI regression tests for selector presence, source mapping, URL construction, playback selection, API fallback and timing guard.
 - Root cause: RP-97 contained neither selector entries nor dedicated mappings, and tests did not cover reciter continuity.
 
-RP-98 validation: three inline JS blocks and standalone SW pass `node --check`; 9 Node.js tests passed, 0 failed. EveryAyah directory listing includes both source folders. Exact MP3 fetch and browser playback remain unverified due unavailable outbound DNS/network in the build environment.
+RP-98 validation: three inline JS blocks and standalone SW pass `node --check`; 10 Node.js tests passed, 0 failed. EveryAyah directory listing includes both source folders. Exact MP3 fetch and browser playback remain unverified due unavailable outbound DNS/network in the build environment.
 
 Next branch: `rp-98-quran-reciter-audio-regression-fix`.
 Do not merge PRs or deploy. Continue with browser/device playback and outstanding PWA/offline/mosque tests.
