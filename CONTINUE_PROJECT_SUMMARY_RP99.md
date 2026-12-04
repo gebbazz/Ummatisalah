@@ -207,3 +207,6 @@ Next: perform real browser/network playback tests for both reciters across short
 
 ## Permanent per-prompt deliverables
 After every development prompt or milestone, produce a sequential RP ZIP, updated master continuation prompt, chronological user-prompt text file, portable project summary, and honest validation report.
+
+
+RP-99 CI validation update: GitHub Actions pull-request workflow run #26 completed successfully on the RP-99 head commit (https://github.com/gebbazz/Ummatisalah/actions/runs/47377204162). This confirms the configured Node.js regression workflow passed; it does not change the outstanding real-browser, network or audio playback limitations.
