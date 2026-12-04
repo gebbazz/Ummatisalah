@@ -41,16 +41,16 @@ RP-105 draft PR #15 remains separate and unmerged.
 - Preserve the monolithic static application architecture and all working features.
 
 ## Validation status
-- RP-106 CI pending at checkpoint creation.
+- RP-106 GitHub Actions run 47408904509 passed both Node and Chromium jobs.
+- Node regression suite passed 31/31.
+- Chromium passed mobile and desktop Quran bookmark/floating-player regressions, plus real service-worker offline shell recovery, Quran bookmark persistence and reconnect.
 - No production deployment, merge or physical device verification performed.
 - Real-world tests on Android Chrome, iOS Safari Home Screen and desktop browsers remain future manual validation.
 
 ## Next tasks
-1. Verify RP-106 Node and Chromium CI; obtain the full RP-106 source ZIP.
-2. Resolve any offline Playwright failures before calling the milestone complete.
-3. Add multi-tab update handover and slow-network/install-failure tests where useful.
-4. Manually verify Android Chrome, iOS Safari Home Screen, desktop Chrome/Edge/Firefox.
-5. Continue prayer view, mosque discovery and timezone validation.
+1. Add multi-tab update handover and slow-network/install-failure tests where useful.
+2. Manually verify Android Chrome, iOS Safari Home Screen, desktop Chrome/Edge/Firefox.
+3. Continue prayer view, mosque discovery and timezone validation.
 
 ## Standing requirements
 - Work directly on GitHub with branches, commits and draft PRs.
