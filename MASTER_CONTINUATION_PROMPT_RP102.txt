@@ -1,7 +1,7 @@
 UMMAHSALAH — MASTER CONTINUATION PROMPT (AFTER RP-102)
 
 Repository: https://github.com/gebbazz/Ummatisalah
-Latest branch: rp-102-quran-verse-bookmarks
+Latest branch: rp-102-quran-verse-bookmarks-ci
 Base: rp-101-floating-player-behavior-tests
 Runtime app version: 2026.12.04-RP102
 Production deployment: not performed.
