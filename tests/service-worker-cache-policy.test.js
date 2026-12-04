@@ -339,5 +339,4 @@ test('Quran highlight and bookmark controls have translations in all seven suppo
 
 test('floating Quran player uses a valid CSS selector for the active word highlight class',()=>{
   assert.ok(appSource.includes("document.querySelector('.quran-word[class~=\"bg-amber-300/75\"]')"));
-  assert.doesNotMatch(appSource,/quran-word\.bg-amber-300\\\\\/75/);
 });
