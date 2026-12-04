@@ -4,8 +4,6 @@
 RP-103 Chromium browser testing exercised bookmark navigation and floating-player audio interactions for both confirmed EveryAyah reciters. Play/pause/next/stop behavior passed at mobile and desktop viewports. The final uncaught-page-error assertion detected a DOMException from an invalid CSS selector:
 .quran-word.bg-amber-300/75
 
-The slash in the Tailwind class made that selector invalid when the controller fell back to locating the active word highlight.
-
 ## Fix
 Changed the selector to:
 .quran-word[class~="bg-amber-300/75"]
@@ -20,5 +18,13 @@ Added a Node regression assertion for the corrected selector.
 - Manifest and downloadable version metadata updated.
 - Cache cleanup still targets only previous UmmahSalah app-shell caches.
 
-## Validation boundary
-RP-103 run 47391893274: bookmark and floating-player interactions passed on mobile and desktop; the final error assertion failed because of the invalid selector described above. RP-104 Node and Chromium CI must be verified before marking the fix complete. The test uses mocked Quran API responses and fake media events; live audio, physical devices and production deployment remain unverified.
+## CI verification
+GitHub Actions run 47392616837 completed successfully:
+- service-worker-tests: success
+- quran-browser-regression: success
+- Browser logs explicitly confirm PASS on mobile and desktop, including bookmark persistence/navigation and Saad/Yasir floating-player play, pause, next and stop.
+
+## Compatibility and validation boundary
+- No Quran text, translation, bookmark schema, audio source mapping or playback logic was intentionally changed.
+- The browser test uses mocked Quran API responses and fake media events. It does not prove live audio playback, physical device behavior or production deployment.
+- No merge or production deployment has occurred.
