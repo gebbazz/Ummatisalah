@@ -139,7 +139,7 @@ async function main() {
       const updateDialog = page.locator('#ummahsalah-update-announcement');
       await updateDialog.waitFor({ state: 'visible', timeout: 10000 });
       assert.match(await updateDialog.innerText(), /UmmahSalah has been updated/);
-      assert.match(await updateDialog.innerText(), /2026\.12\.04-RP109/);
+      assert.match(await updateDialog.innerText(), /2026\.12\.04-RP110/);
       await updateDialog.getByRole('button', { name: 'Continue to UmmahSalah' }).click();
       await page.reload({ waitUntil: 'domcontentloaded' });
       await page.waitForTimeout(300);
@@ -266,13 +266,13 @@ async function main() {
     await offlineContext.close();
     console.log('PASS offline recovery: cached app shell, Quran bookmark persistence and online reconnection');
 
-    // Open two tabs on the same RP-108 install, then publish RP-109 while both
+    // Open two tabs on the same RP-110 install, then publish RP-110 while both
     // are live. The updated worker must claim both clients and each tab must
     // reload once; Web Locks serializes the one-time version announcement.
     const multiTabContext = await browser.newContext({ viewport: { width: 1280, height: 800 } });
     await multiTabContext.addInitScript(() => {
       if (!localStorage.getItem('ummahsalah_last_seen_app_version')) {
-        localStorage.setItem('ummahsalah_last_seen_app_version', '2026.12.04-RP108');
+        localStorage.setItem('ummahsalah_last_seen_app_version', '2026.12.04-RP110');
       }
       if (!localStorage.getItem('salam_danmark_state_v1')) {
         localStorage.setItem('salam_danmark_state_v1', JSON.stringify({
@@ -288,22 +288,22 @@ async function main() {
     await configureRoutes(tabA);
     await configureRoutes(tabB);
 
-    const rp109Worker = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
-    const rp108Worker = rp109Worker.replaceAll('ummahsalah-v109-20261204', 'ummahsalah-v108-20261204');
-    const rp109Index = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
-    const rp108Index = rp109Index
-      .replaceAll('2026.12.04-RP109', '2026.12.04-RP108')
-      .replaceAll('RP-109', 'RP-108')
-      .replaceAll('RP109', 'RP108')
-      .replaceAll('ummahsalah-v109-20261204', 'ummahsalah-v108-20261204');
-    const rp109Manifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'manifest.json'), 'utf8'));
-    const rp108Manifest = { ...rp109Manifest, version: '2026.12.04-RP108', start_url: './index.html?source=bookmark&v=2026.12.04-RP108' };
-    const rp109Version = JSON.parse(fs.readFileSync(path.join(ROOT, 'version.json'), 'utf8'));
-    const rp108Version = { ...rp109Version, version: '2026.12.04-RP108', restorePoint: 'RP-108', cache: 'ummahsalah-v108-20261204' };
-    server.setOverride('/sw.js', rp108Worker);
-    server.setOverride('/index.html', rp108Index);
-    server.setOverride('/manifest.json', JSON.stringify(rp108Manifest));
-    server.setOverride('/version.json', JSON.stringify(rp108Version));
+    const rp110Worker = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
+    const rp109Worker = rp110Worker.replaceAll('ummahsalah-v110-20261204', 'ummahsalah-v109-20261204');
+    const rp110Index = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+    const rp109Index = rp110Index
+      .replaceAll('2026.12.04-RP110', '2026.12.04-RP110')
+      .replaceAll('RP-110', 'RP-109')
+      .replaceAll('RP110', 'RP109')
+      .replaceAll('ummahsalah-v110-20261204', 'ummahsalah-v109-20261204');
+    const rp110Manifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'manifest.json'), 'utf8'));
+    const rp109Manifest = { ...rp110Manifest, version: '2026.12.04-RP110', start_url: './index.html?source=bookmark&v=2026.12.04-RP110' };
+    const rp110Version = JSON.parse(fs.readFileSync(path.join(ROOT, 'version.json'), 'utf8'));
+    const rp109Version = { ...rp110Version, version: '2026.12.04-RP110', restorePoint: 'RP-109', cache: 'ummahsalah-v109-20261204' };
+    server.setOverride('/sw.js', rp109Worker);
+    server.setOverride('/index.html', rp109Index);
+    server.setOverride('/manifest.json', JSON.stringify(rp109Manifest));
+    server.setOverride('/version.json', JSON.stringify(rp109Version));
 
     await Promise.all([
       tabA.goto('http://localhost:' + PORT + '/index.html', { waitUntil: 'domcontentloaded' }),
@@ -314,30 +314,30 @@ async function main() {
       const registration = await navigator.serviceWorker.ready;
       return !!registration.active;
     }, null, { timeout: 15000 })));
-    assert.equal(await tabA.locator('meta[name="app-version"]').getAttribute('content'), '2026.12.04-RP108');
-    assert.equal(await tabB.locator('meta[name="app-version"]').getAttribute('content'), '2026.12.04-RP108');
+    assert.equal(await tabA.locator('meta[name="app-version"]').getAttribute('content'), '2026.12.04-RP110');
+    assert.equal(await tabB.locator('meta[name="app-version"]').getAttribute('content'), '2026.12.04-RP110');
 
-    server.setOverride('/sw.js', rp109Worker);
-    server.setOverride('/index.html', rp109Index);
-    server.setOverride('/manifest.json', JSON.stringify(rp109Manifest));
-    server.setOverride('/version.json', JSON.stringify(rp109Version));
+    server.setOverride('/sw.js', rp110Worker);
+    server.setOverride('/index.html', rp110Index);
+    server.setOverride('/manifest.json', JSON.stringify(rp110Manifest));
+    server.setOverride('/version.json', JSON.stringify(rp110Version));
     await tabA.evaluate(async () => {
       const registration = await navigator.serviceWorker.ready;
       await registration.update();
     });
     await Promise.all([tabA, tabB].map(page => page.waitForFunction(
-      () => document.querySelector('meta[name="app-version"]')?.content === '2026.12.04-RP109',
+      () => document.querySelector('meta[name="app-version"]')?.content === '2026.12.04-RP110',
       null, { timeout: 20000 }
     )));
     await tabA.waitForTimeout(500);
     const announcementCount =
       await tabA.locator('#ummahsalah-update-announcement').count() +
       await tabB.locator('#ummahsalah-update-announcement').count();
-    assert.equal(announcementCount, 1, 'exactly one tab announces RP-109 across a shared browser profile');
+    assert.equal(announcementCount, 1, 'exactly one tab announces RP-110 across a shared browser profile');
     assert.equal((await readSavedBookmarks(tabA)).length, 1, 'Quran bookmark survives multi-tab controller handover');
     assert.equal((await readSavedBookmarks(tabB)).length, 1, 'Quran bookmark is shared and retained in the second tab');
     await multiTabContext.close();
-    console.log('PASS multi-tab update: both tabs hand over to RP-109 and exactly one version announcement is shown');
+    console.log('PASS multi-tab update: both tabs hand over to RP-110 and exactly one version announcement is shown');
 
     assert.deepEqual(failures, [], 'No uncaught browser page errors');
   } finally {
