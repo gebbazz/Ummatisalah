@@ -311,7 +311,7 @@ test('Quran verse selection toggles the selected Ayah highlight independently',(
   const source='let __quranSelectedVerse=null;\n'+appSource.slice(start,end)+'\nglobalThis.selectVerse=setSelectedQuranVerse;';
   const classes=new Set(),button={textContent:'',attrs:{},setAttribute(k,v){this.attrs[k]=v;}};
   const row={dataset:{verseKey:'18:10'},classList:{toggle(n,on){if(on)classes.add(n);else classes.delete(n);}},querySelector(){return button;}};
-  const context={document:{querySelectorAll(){return [row];}},renderQuranBookmarksBar(){}};
+  const context={document:{querySelectorAll(){return [row];}},renderQuranBookmarksBar(){},tr(key){return key;}};
   vm.runInNewContext(source,context);
   context.selectVerse(18,10);
   assert.equal(classes.has('border-amber-400'),true);
@@ -334,5 +334,5 @@ test('Quran highlight and bookmark controls have translations in all seven suppo
     }
   }
   assert.match(appSource,/setTxt\('quran-bookmarks-title', tr\('quranBookmarks'\)\)/);
-  assert.match(appSource,/renderQuranBookmarksBar\(\);[\s\S]{0,120}renderPrayersView\(\);/);
+  assert.match(appSource,/setTxt\('quran-bookmarks-title', tr\('quranBookmarks'\)\);\s*renderQuranBookmarksBar\(\);/);
 });
