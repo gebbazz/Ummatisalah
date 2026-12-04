@@ -108,10 +108,10 @@ test('Rafiki does not report unverified Jumuah or derived Iqamah times', () => {
 test('downloadable service worker stays on the current safe cache policy', () => {
   const generatedWorkerLine = appSource.split('\n').find((line) => line.includes("const sw = `const CACHE="));
   assert.ok(generatedWorkerLine, 'downloadable service-worker source is present');
-  assert.match(generatedWorkerLine, /ummahsalah-v100-20261204/);
+  assert.match(generatedWorkerLine, /ummahsalah-v102-20261204/);
   assert.match(generatedWorkerLine, /isAppShellCache/);
   assert.match(generatedWorkerLine, /status:503/);
-  assert.match(serviceWorkerSource, /ummahsalah-v100-20261204/);
+  assert.match(serviceWorkerSource, /ummahsalah-v102-20261204/);
   assert.doesNotMatch(generatedWorkerLine, /ummahsalah-v97-20261203/);
 });
 
@@ -138,7 +138,7 @@ test('custom reciters bypass unsupported edition requests and mismatched Alafasy
 
 test('dedicated reciter URL resolver builds valid Surah/Ayah MP3 paths', () => {
   const start = appSource.indexOf('const RECITER_AUDIO_SOURCES = Object.freeze({');
-  const end = appSource.indexOf('    async function loadQuranSurah(surahNum)', start);
+  const end = appSource.indexOf('    async function loadQuranSurah(surahNum, targetAyah = null)', start);
   assert.ok(start >= 0 && end > start, 'reciter source resolver is present before the Quran loader');
   const resolverSource = appSource.slice(start, end) + '\nglobalThis.resolveReciterAudio = getReciterAyahAudioUrl;';
   const context = {};
@@ -245,4 +245,94 @@ test('floating Quran player becomes visible for an EveryAyah audio element and h
   assert.equal(nodes.qFloatPlayIcon.hasClass('hidden'), false, 'play icon is shown while paused');
   window.dispatchEvent({ type: 'quran:stop' });
   assert.equal(nodes.quranFloatingCtrl.hasClass('hidden'), true, 'floating player hides after stop');
+});
+
+test('Quran bookmark keys preserve legacy chapter records and distinguish verse bookmarks', () => {
+  const start=appSource.indexOf('    function isQuranVerseBookmark(bookmark) {');
+  const end=appSource.indexOf('    function setSelectedQuranVerse',start);
+  assert.ok(start>=0&&end>start);
+  const source=appSource.slice(start,end)+'\nglobalThis.bookmarkHelpers={isQuranVerseBookmark,getQuranBookmarkKey};';
+  const context={};vm.runInNewContext(source,context);
+  const h=context.bookmarkHelpers;
+  assert.equal(h.getQuranBookmarkKey({num:'18',label:'18. Al-Kahf'}),'chapter:18');
+  assert.equal(h.isQuranVerseBookmark({num:'18',label:'18. Al-Kahf'}),false);
+  assert.equal(h.getQuranBookmarkKey({type:'verse',num:'18',ayah:10}),'verse:18:10');
+  assert.notEqual(h.getQuranBookmarkKey({num:'18'}),h.getQuranBookmarkKey({type:'verse',num:'18',ayah:10}));
+});
+
+test('Quran verse rows expose a separate highlight control and preserve word audio seeking',()=>{
+  assert.match(appSource,/data-highlight-ayah="\$\{surahNum\}:\$\{verseNum\}"/);
+  assert.match(appSource,/box\.querySelectorAll\('\[data-highlight-ayah\]'\)/);
+  assert.match(appSource,/setSelectedQuranVerse\(alreadySelected\?null:surah,alreadySelected\?null:ayah\)/);
+  assert.match(appSource,/wEl\.addEventListener\('click',[\s\S]{0,180}playBtn\.click\(\)/);
+  assert.match(appSource,/row\.classList\.toggle\('border-amber-400',\s*selected\)/);
+});
+
+test('Quran bookmark button selects verse or chapter based on current highlight',()=>{
+  assert.match(appSource,/const verseSelected=!!__quranSelectedVerse&&String\(__quranSelectedVerse\.surah\)===num/);
+  assert.match(appSource,/type:'verse',num,ayah:Number\(__quranSelectedVerse\.ayah\)/);
+  assert.match(appSource,/:\{num,label:chapterLabel\}/);
+  assert.match(appSource,/showToast\(verseSelected\?tr\('verseSaved'\):tr\('chapterSaved'\)/);
+  assert.match(appSource,/state\.quranBookmarks\.some\(b=>getQuranBookmarkKey\(b\)===targetKey\)/);
+});
+
+test('Quran verse bookmarks reopen the correct Surah, restore highlight and scroll to Ayah',()=>{
+  assert.match(appSource,/async function loadQuranSurah\(surahNum,\s*targetAyah\s*=\s*null\)/);
+  assert.match(appSource,/loadQuranSurah\(Number\(bookmark\.num\),isQuranVerseBookmark\(bookmark\)\?Number\(bookmark\.ayah\):null\)/);
+  assert.match(appSource,/const selectedRow=box\.querySelector\(\`\[data-verse-key=/);
+  assert.match(appSource,/selectedRow\.scrollIntoView\(\{behavior:'smooth',block:'center'\}\)/);
+});
+
+test('mixed Quran bookmark list retains legacy chapters and supports individual removal and clear-all',()=>{
+  assert.match(appSource,/isQuranVerseBookmark\(b\)\s*\?\s*\`verse:/);
+  assert.match(appSource,/data-bm-open-index/);
+  assert.match(appSource,/data-bm-del-index/);
+  assert.match(appSource,/state\.quranBookmarks\.splice\(index,1\)/);
+  assert.match(appSource,/state\.quranBookmarks\s*=\s*\[\]/);
+});
+
+test('RP-102 cache and app version metadata are aligned while retaining safe cache cleanup',()=>{
+  const version=JSON.parse(fs.readFileSync(path.join(__dirname,'..','version.json'),'utf8'));
+  const manifest=JSON.parse(fs.readFileSync(path.join(__dirname,'..','manifest.json'),'utf8'));
+  assert.equal(version.version,'2026.12.04-RP102');
+  assert.equal(version.restorePoint,'RP-102');
+  assert.equal(version.cache,'ummahsalah-v102-20261204');
+  assert.equal(manifest.version,version.version);
+  assert.match(serviceWorkerSource,/const CACHE = 'ummahsalah-v102-20261204'/);
+  assert.match(serviceWorkerSource,/\.filter\(\(name\) => name !== CACHE && isAppShellCache\(name\)\)/);
+  assert.match(appSource,/const sw = `const CACHE='ummahsalah-v102-20261204'/);
+  assert.match(appSource,/restorePoint: 'RP-102'/);
+});
+
+test('Quran verse selection toggles the selected Ayah highlight independently',()=>{
+  const start=appSource.indexOf('    function setSelectedQuranVerse(surah, ayah) {');
+  const end=appSource.indexOf('    function renderQuranBookmarksBar()',start);
+  assert.ok(start>=0&&end>start);
+  const source='let __quranSelectedVerse=null;\n'+appSource.slice(start,end)+'\nglobalThis.selectVerse=setSelectedQuranVerse;';
+  const classes=new Set(),button={textContent:'',attrs:{},setAttribute(k,v){this.attrs[k]=v;}};
+  const row={dataset:{verseKey:'18:10'},classList:{toggle(n,on){if(on)classes.add(n);else classes.delete(n);}},querySelector(){return button;}};
+  const context={document:{querySelectorAll(){return [row];}},renderQuranBookmarksBar(){},tr(key){return key;}};
+  vm.runInNewContext(source,context);
+  context.selectVerse(18,10);
+  assert.equal(classes.has('border-amber-400'),true);
+  assert.equal(button.textContent,'verseHighlighted');
+  assert.equal(button.attrs['aria-pressed'],'true');
+  context.selectVerse(null,null);
+  assert.equal(classes.has('border-amber-400'),false);
+  assert.equal(button.textContent,'highlightVerse');
+  assert.equal(button.attrs['aria-pressed'],'false');
+});
+
+test('Quran highlight and bookmark controls have translations in all seven supported languages',()=>{
+  for(const lang of ['en','da','ar','tr','ur','sw','so']){
+    const start=appSource.indexOf('      '+lang+': {');
+    assert.ok(start>=0,'locale '+lang+' exists');
+    const next=appSource.indexOf('\n      },',start);
+    const block=appSource.slice(start,next>start?next:appSource.indexOf('\n      }\n    };',start));
+    for(const key of ['highlightVerse','verseHighlighted','bookmarkChapter','bookmarkVerse','chapterLabel','verseLabel','quranBookmarks','jumpBookmark','noQuranBookmarks','chapterSaved','verseSaved']){
+      assert.match(block,new RegExp('\\b'+key+':'),lang+' missing '+key);
+    }
+  }
+  assert.match(appSource,/setTxt\('quran-bookmarks-title', tr\('quranBookmarks'\)\)/);
+  assert.match(appSource,/setTxt\('quran-bookmarks-title', tr\('quranBookmarks'\)\);\s*renderQuranBookmarksBar\(\);/);
 });

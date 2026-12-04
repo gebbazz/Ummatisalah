@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="UmmahSalah" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="theme-color" content="#064e3b" />
-  <meta name="app-version" content="2026.12.04-RP100" />
+  <meta name="app-version" content="2026.12.04-RP102" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/jpeg" href="./icon-512.jpg" />
   <link rel="apple-touch-icon" sizes="180x180" href="./icon-512.jpg" />
@@ -1412,8 +1412,8 @@
             <div class="p-2.5 rounded-xl bg-stone-50 dark:bg-stone-800/60 border border-stone-200 dark:border-stone-700 space-y-2">
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <div class="flex items-center gap-2">
-                  <span class="text-[11px] font-bold uppercase tracking-wider text-amber-700 dark:text-amber-400">&#9733; Bookmarked Chapters (<span id="quran-bm-count">0</span>)</span>
-                  <select id="quran-bm-dropdown" aria-label="Jump to bookmarked Quran chapter" class="px-2.5 py-1 rounded-lg border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-900 text-xs font-semibold">
+                  <span class="text-[11px] font-bold uppercase tracking-wider text-amber-700 dark:text-amber-400">&#9733; <span id="quran-bookmarks-title">Quran Bookmarks</span> (<span id="quran-bm-count">0</span>)</span>
+                  <select id="quran-bm-dropdown" aria-label="Jump to bookmarked Quran chapter or verse" class="px-2.5 py-1 rounded-lg border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-900 text-xs font-semibold">
                     <option value="">Jump to bookmark...</option>
                   </select>
                 </div>
@@ -3564,7 +3564,8 @@ if (congregationVerified) for (const k of order) {
         alertsTitle: 'Prayer & Adhan Alerts', alertsSub: 'Choose which daily prayers trigger notifications.',
         alertTiming: 'Alert Timing', adhanSound: 'Adhan Chime Sound', addCustomRem: 'Add Custom Mosque / Event Reminder',
         eventsTitle: 'Islamic Events & Notifications (1448–1449 AH)', enableAll: 'Enable All',
-        openWeb: 'Open Website', findWeb: 'Find Website', copyUrl: 'Copy URL', viewTimes: 'View Times', selected: 'Selected', navHabits: 'Quran & Habits', makkahAdhanBtn: 'Masjid Haram Adhan', highLatLabel: 'High-Latitude (≥48°)', hijriOffsetLabel: 'Hijri Sighting Offset', habitTrackerTitle: 'Daily Prayer Habit Tracker', qadaTrackerTitle: 'Qada (Missed Prayer) Tracker', quranReaderTitle: 'Quran Reader & Audio Recitation', loadSurah: 'Load', adhkarTitle: 'Daily Adhkar & Tasbih Counter', resetBtn: 'Reset', browserAlerts: 'Browser Alerts', addBtn: 'Add', adhanSound: 'Silent Buzzer & Vibrate (Prayer Hall)', customRemPh: 'e.g., Taraweeh / Quran Circle'
+        openWeb: 'Open Website', findWeb: 'Find Website', copyUrl: 'Copy URL', viewTimes: 'View Times', selected: 'Selected', navHabits: 'Quran & Habits', makkahAdhanBtn: 'Masjid Haram Adhan', highLatLabel: 'High-Latitude (≥48°)', hijriOffsetLabel: 'Hijri Sighting Offset', habitTrackerTitle: 'Daily Prayer Habit Tracker', qadaTrackerTitle: 'Qada (Missed Prayer) Tracker', quranReaderTitle: 'Quran Reader & Audio Recitation', loadSurah: 'Load', adhkarTitle: 'Daily Adhkar & Tasbih Counter', resetBtn: 'Reset', browserAlerts: 'Browser Alerts', addBtn: 'Add', adhanSound: 'Silent Buzzer & Vibrate (Prayer Hall)', customRemPh: 'e.g., Taraweeh / Quran Circle',
+        highlightVerse: "Highlight", verseHighlighted: "Highlighted", bookmarkChapter: "Bookmark Chapter", bookmarkVerse: "Bookmark Verse", chapterLabel: "Chapter", verseLabel: "Verse", quranBookmarks: "Quran Bookmarks", jumpBookmark: "Jump to bookmark...", noQuranBookmarks: "No Quran bookmarks yet. Highlight a verse to bookmark it, or bookmark the current chapter.", chapterSaved: "Chapter Bookmarked", verseSaved: "Verse Bookmarked"
       },
       da: {
         allCities: 'Alle byer i Danmark', firstDayFast: 'Første fastedag', last10Nights: 'Sidste 10 nætter', qadrWindow: 'Laylat al-Qadr periode', hijriProgress: 'Hijri år 1448 fremgang', calPrev: '← Forrige', calNext: 'Næste →', resetDefault: 'Nulstil', saveSchedule: 'Gem tider', noCong: 'Ingen fællesbøn', scheduleUnverified: 'Menighedens tider er ikke bekræftet', saveFav: '☆ Gem fav', savedFav: '★ Gemt', favBtn: '★ Favoritter', soundOn: 'Lyd til', soundMuted: 'Lydløs', enabledLbl: 'Aktiv', offLbl: 'Fra', notifyOn: 'Alarm til', removeLbl: 'Fjern', markPrayed: 'Marker bedt', prayedLbl: '✓ Bedt', totalLbl: 'I alt', mapBtn: 'Kort', calibrateBtn: 'Kalibrer',
@@ -3590,7 +3591,8 @@ if (congregationVerified) for (const k of order) {
         alertsTitle: 'Bøn & Adhan Påmindelser', alertsSub: 'Vælg hvilke daglige bønner der giver påmindelser.',
         alertTiming: 'Tidspunkt for Alarm', adhanSound: 'Adhan-lyd', addCustomRem: 'Tilføj Brugerdefineret Påmindelse',
         eventsTitle: 'Islamiske Begivenheder (1448–1449 AH)', enableAll: 'Aktivér Alle',
-        openWeb: 'Åbn Hjemmeside', findWeb: 'Find Hjemmeside', copyUrl: 'Kopiér Link', viewTimes: 'Se Tider', selected: 'Valgt', navHabits: 'Koran & Vaner', makkahAdhanBtn: 'Masjid Haram Adhan', highLatLabel: 'Høj Breddegrad (≥48°)', hijriOffsetLabel: 'Hijri Månejustering', habitTrackerTitle: 'Daglig Bønnevane-tracker', qadaTrackerTitle: 'Qada (Forsømte Bønner)', quranReaderTitle: 'Koranlæser & Lydrecitation', loadSurah: 'Indlæs', adhkarTitle: 'Daglig Adhkar & Tasbih-tæller', resetBtn: 'Nulstil', browserAlerts: 'Browseralarmer', addBtn: 'Tilføj', adhanSound: 'Lydløs Buzzer & Vibration (Bedesal)', customRemPh: 'f.eks. Taraweeh / Korancirkel'
+        openWeb: 'Åbn Hjemmeside', findWeb: 'Find Hjemmeside', copyUrl: 'Kopiér Link', viewTimes: 'Se Tider', selected: 'Valgt', navHabits: 'Koran & Vaner', makkahAdhanBtn: 'Masjid Haram Adhan', highLatLabel: 'Høj Breddegrad (≥48°)', hijriOffsetLabel: 'Hijri Månejustering', habitTrackerTitle: 'Daglig Bønnevane-tracker', qadaTrackerTitle: 'Qada (Forsømte Bønner)', quranReaderTitle: 'Koranlæser & Lydrecitation', loadSurah: 'Indlæs', adhkarTitle: 'Daglig Adhkar & Tasbih-tæller', resetBtn: 'Nulstil', browserAlerts: 'Browseralarmer', addBtn: 'Tilføj', adhanSound: 'Lydløs Buzzer & Vibration (Bedesal)', customRemPh: 'f.eks. Taraweeh / Korancirkel',
+        highlightVerse: "Fremhæv", verseHighlighted: "Fremhævet", bookmarkChapter: "Gem kapitel", bookmarkVerse: "Gem vers", chapterLabel: "Kapitel", verseLabel: "Vers", quranBookmarks: "Koranbogmærker", jumpBookmark: "Gå til bogmærke...", noQuranBookmarks: "Ingen bogmærker endnu. Fremhæv et vers for at gemme det, eller gem det aktuelle kapitel.", chapterSaved: "Kapitel gemt", verseSaved: "Vers gemt"
       },
       ar: {
         allCities: 'جميع المدن في الدنمارك', firstDayFast: 'أول أيام الصيام', last10Nights: 'العشر الأواخر', qadrWindow: 'ليالي ليلة القدر', hijriProgress: 'تقدم السنة الهجرية ١٤٤٨', calPrev: '← السابق', calNext: 'التالي →', resetDefault: 'إعادة ضبط', saveSchedule: 'حفظ الجدول', noCong: 'بدون جماعة', scheduleUnverified: 'لم يتم التحقق من مواعيد الجماعة', saveFav: '☆ حفظ', savedFav: '★ محفوظ', favBtn: '★ المفضلة', soundOn: 'الصوت مفعل', soundMuted: 'صامت', enabledLbl: 'مفعل', offLbl: 'إيقاف', notifyOn: 'تنبيه مفعل', removeLbl: 'حذف', markPrayed: 'تمت الصلاة', prayedLbl: '✓ صليت', totalLbl: 'المجموع', mapBtn: 'خريطة', calibrateBtn: 'معايرة',
@@ -3616,7 +3618,8 @@ if (congregationVerified) for (const k of order) {
         alertsTitle: 'تنبيهات الصلاة والأذان', alertsSub: 'اختر الصلوات التي تود تلقي تنبيهات لها.',
         alertTiming: 'توقيت التنبيه', adhanSound: 'صوت الأذان', addCustomRem: 'إضافة تذكير مخصص',
         eventsTitle: 'المناسبات الإسلامية (1448–1449 هـ)', enableAll: 'تفعيل الكل',
-        openWeb: 'فتح الموقع', findWeb: 'بحث عن الموقع', copyUrl: 'نسخ الرابط', viewTimes: 'عرض الأوقات', selected: 'مختار', navHabits: 'القرآن والأذكار', makkahAdhanBtn: 'أذان المسجد الحرام', highLatLabel: 'خط العرض العالي (≥48°)', hijriOffsetLabel: 'تعديل رؤية الهلال', habitTrackerTitle: 'متابع الصلوات اليومية', qadaTrackerTitle: 'متابع صلوات القضاء', quranReaderTitle: 'قارئ القرآن والتلاوة الصوتية', loadSurah: 'تحميل', adhkarTitle: 'الأذكار اليومية والمسبحة', resetBtn: 'إعادة ضبط', browserAlerts: 'تنبيهات المتصفح', addBtn: 'إضافة', adhanSound: 'جرس صامت واهتزاز (للمساجد)', customRemPh: 'مثلاً: صلاة التراويح / حلقة قرآن'
+        openWeb: 'فتح الموقع', findWeb: 'بحث عن الموقع', copyUrl: 'نسخ الرابط', viewTimes: 'عرض الأوقات', selected: 'مختار', navHabits: 'القرآن والأذكار', makkahAdhanBtn: 'أذان المسجد الحرام', highLatLabel: 'خط العرض العالي (≥48°)', hijriOffsetLabel: 'تعديل رؤية الهلال', habitTrackerTitle: 'متابع الصلوات اليومية', qadaTrackerTitle: 'متابع صلوات القضاء', quranReaderTitle: 'قارئ القرآن والتلاوة الصوتية', loadSurah: 'تحميل', adhkarTitle: 'الأذكار اليومية والمسبحة', resetBtn: 'إعادة ضبط', browserAlerts: 'تنبيهات المتصفح', addBtn: 'إضافة', adhanSound: 'جرس صامت واهتزاز (للمساجد)', customRemPh: 'مثلاً: صلاة التراويح / حلقة قرآن',
+        highlightVerse: "تمييز الآية", verseHighlighted: "تم تمييزها", bookmarkChapter: "حفظ السورة", bookmarkVerse: "حفظ الآية", chapterLabel: "سورة", verseLabel: "آية", quranBookmarks: "إشارات القرآن المرجعية", jumpBookmark: "الانتقال إلى إشارة مرجعية...", noQuranBookmarks: "لا توجد إشارات مرجعية بعد. ميّز آية لحفظها أو احفظ السورة الحالية.", chapterSaved: "تم حفظ السورة", verseSaved: "تم حفظ الآية"
       },
       tr: {
         allCities: 'Danimarka Tüm Şehirler', firstDayFast: 'İlk Oruç Günü', last10Nights: 'Son 10 Gece', qadrWindow: 'Kadir Gecesi Aralığı', hijriProgress: 'Hicri 1448 Yılı İlerlemesi', calPrev: '← Önceki', calNext: 'Sonraki →', resetDefault: 'Sıfırla', saveSchedule: 'Kaydet', noCong: 'Cemaat Yok', scheduleUnverified: 'Cemaat saatleri doğrulanmadı', saveFav: '☆ Favori', savedFav: '★ Kayıtlı', favBtn: '★ Favoriler', soundOn: 'Ses Açık', soundMuted: 'Sessiz', enabledLbl: 'Açık', offLbl: 'Kapalı', notifyOn: 'Bildirim Açık', removeLbl: 'Kaldır', markPrayed: 'Kılındı İşaretle', prayedLbl: '✓ Kılındı', totalLbl: 'Toplam', mapBtn: 'Harita', calibrateBtn: 'Kalibre Et',
@@ -3642,7 +3645,8 @@ if (congregationVerified) for (const k of order) {
         alertsTitle: 'Namaz & Ezan Bildirimleri', alertsSub: 'Bildirim almak istediğiniz vakitleri seçin.',
         alertTiming: 'Bildirim Zamanı', adhanSound: 'Ezan Sesi', addCustomRem: 'Özel Hatırlatıcı Ekle',
         eventsTitle: 'Dini Günler ve Geceler (1448–1449)', enableAll: 'Tümünü Aç',
-        openWeb: 'Web Sitesi', findWeb: 'Site Bul', copyUrl: 'Linki Kopyala', viewTimes: 'Vakitler', selected: 'Seçili', navHabits: 'Kur’an & İbadet', makkahAdhanBtn: 'Mescid-i Haram Ezanı', highLatLabel: 'Yüksek Enlem (≥48°)', hijriOffsetLabel: 'Hicri Hilal Ayarı', habitTrackerTitle: 'Günlük Namaz Takibi', qadaTrackerTitle: 'Kaza Namazı Takibi', quranReaderTitle: 'Kur’an Okuyucu ve Sesli Tilavet', loadSurah: 'Yükle', adhkarTitle: 'Günlük Zikir ve Tesbih', resetBtn: 'Sıfırla', browserAlerts: 'Tarayıcı Uyarıları', addBtn: 'Ekle', adhanSound: 'Sessiz Titreşim & Uyarı (Cami Modu)', customRemPh: 'örn. Teravih / Kur’an Dersi'
+        openWeb: 'Web Sitesi', findWeb: 'Site Bul', copyUrl: 'Linki Kopyala', viewTimes: 'Vakitler', selected: 'Seçili', navHabits: 'Kur’an & İbadet', makkahAdhanBtn: 'Mescid-i Haram Ezanı', highLatLabel: 'Yüksek Enlem (≥48°)', hijriOffsetLabel: 'Hicri Hilal Ayarı', habitTrackerTitle: 'Günlük Namaz Takibi', qadaTrackerTitle: 'Kaza Namazı Takibi', quranReaderTitle: 'Kur’an Okuyucu ve Sesli Tilavet', loadSurah: 'Yükle', adhkarTitle: 'Günlük Zikir ve Tesbih', resetBtn: 'Sıfırla', browserAlerts: 'Tarayıcı Uyarıları', addBtn: 'Ekle', adhanSound: 'Sessiz Titreşim & Uyarı (Cami Modu)', customRemPh: 'örn. Teravih / Kur’an Dersi',
+        highlightVerse: "Ayeti vurgula", verseHighlighted: "Vurgulandı", bookmarkChapter: "Sureyi kaydet", bookmarkVerse: "Ayeti kaydet", chapterLabel: "Sure", verseLabel: "Ayet", quranBookmarks: "Kur'an yer imleri", jumpBookmark: "Yer imine git...", noQuranBookmarks: "Henüz yer imi yok. Bir ayeti vurgulayarak kaydedin veya mevcut sureyi kaydedin.", chapterSaved: "Sure kaydedildi", verseSaved: "Ayet kaydedildi"
       },
       ur: {
         allCities: 'ڈنمارک کے تمام شہر', firstDayFast: 'پہلا روزہ', last10Nights: 'آخری عشرہ', qadrWindow: 'شبِ قدر کا عشرہ', hijriProgress: 'ہجری سال 1448 کی پیشرفت', calPrev: '← پچھلا', calNext: 'اگلا →', resetDefault: 'ڈیفالٹ بحال', saveSchedule: 'محفوظ کریں', noCong: 'جماعت نہیں', scheduleUnverified: 'جماعت کے اوقات کی تصدیق نہیں ہوئی', saveFav: '☆ محفوظ کریں', savedFav: '★ محفوظ', favBtn: '★ پسندیدہ', soundOn: 'آواز آن', soundMuted: 'خاموش', enabledLbl: 'فعال', offLbl: 'بند', notifyOn: 'اطلاع آن', removeLbl: 'ہٹائیں', markPrayed: 'پڑھی گئی', prayedLbl: '✓ ادا کی', totalLbl: 'کل', mapBtn: 'نقشہ', calibrateBtn: 'کیلیبریٹ',
@@ -3668,7 +3672,8 @@ if (congregationVerified) for (const k of order) {
         alertsTitle: 'نماز اور اذان الرٹس', alertsSub: 'جن نمازوں کی اطلاع درکار ہو انہیں منتخب کریں۔',
         alertTiming: 'اطلاع کا وقت', adhanSound: 'اذان کی آواز', addCustomRem: 'ذاتی یاددہانی شامل کریں',
         eventsTitle: 'اسلامی تہوار اور ایام (1448–1449)', enableAll: 'سب فعال کریں',
-        openWeb: 'ویب سائٹ کھولیں', findWeb: 'ویب سائٹ تلاش کریں', copyUrl: 'لنک کاپی کریں', viewTimes: 'اوقات دیکھیں', selected: 'منتخب', navHabits: 'قرآن و اذکار', makkahAdhanBtn: 'مسجد الحرام اذان', highLatLabel: 'بلند عرض بلد (≥48°)', hijriOffsetLabel: 'ہجری تاریخ کی تبدیلی', habitTrackerTitle: 'روزانہ نماز ٹریکر', qadaTrackerTitle: 'قضاء نماز ٹریکر', quranReaderTitle: 'قرآن ریڈر اور تلاوت', loadSurah: 'لوڈ کریں', adhkarTitle: 'روزانہ اذکار و تسبیح', resetBtn: 'ری سیٹ', browserAlerts: 'براؤزر الرٹس', addBtn: 'شامل کریں', adhanSound: 'خاموش بزر اور وائبریشن (مسجد موڈ)', customRemPh: 'مثلاً تراویح / درسِ قرآن'
+        openWeb: 'ویب سائٹ کھولیں', findWeb: 'ویب سائٹ تلاش کریں', copyUrl: 'لنک کاپی کریں', viewTimes: 'اوقات دیکھیں', selected: 'منتخب', navHabits: 'قرآن و اذکار', makkahAdhanBtn: 'مسجد الحرام اذان', highLatLabel: 'بلند عرض بلد (≥48°)', hijriOffsetLabel: 'ہجری تاریخ کی تبدیلی', habitTrackerTitle: 'روزانہ نماز ٹریکر', qadaTrackerTitle: 'قضاء نماز ٹریکر', quranReaderTitle: 'قرآن ریڈر اور تلاوت', loadSurah: 'لوڈ کریں', adhkarTitle: 'روزانہ اذکار و تسبیح', resetBtn: 'ری سیٹ', browserAlerts: 'براؤزر الرٹس', addBtn: 'شامل کریں', adhanSound: 'خاموش بزر اور وائبریشن (مسجد موڈ)', customRemPh: 'مثلاً تراویح / درسِ قرآن',
+        highlightVerse: "آیت نمایاں کریں", verseHighlighted: "نمایاں کر دی گئی", bookmarkChapter: "سورت محفوظ کریں", bookmarkVerse: "آیت محفوظ کریں", chapterLabel: "سورت", verseLabel: "آیت", quranBookmarks: "قرآنی بک مارکس", jumpBookmark: "بک مارک پر جائیں...", noQuranBookmarks: "ابھی کوئی بک مارک نہیں۔ آیت کو نمایاں کرکے محفوظ کریں یا موجودہ سورت محفوظ کریں۔", chapterSaved: "سورت محفوظ ہوگئی", verseSaved: "آیت محفوظ ہوگئی"
       },
       sw: {
         allCities: 'Miji Yote Denmark', firstDayFast: 'Siku ya Kwanza ya Saumu', last10Nights: 'Usiku 10 wa Mwisho', qadrWindow: 'Kipindi cha Laylat al-Qadr', hijriProgress: 'Maendeleo ya Mwaka 1448 AH', calPrev: '← Nyuma', calNext: 'Mbele →', resetDefault: 'Rejesha', saveSchedule: 'Hifadhi Ratiba', noCong: 'Hakuna Jamaa', scheduleUnverified: 'Ratiba ya swala ya jamaa haijathibitishwa', saveFav: '☆ Hifadhi', savedFav: '★ Imehifadhiwa', favBtn: '★ Vipendwa', soundOn: 'Sauti Imewashwa', soundMuted: 'Kimya', enabledLbl: 'Imewashwa', offLbl: 'Zima', notifyOn: 'Arifa Imewashwa', removeLbl: 'Ondoa', markPrayed: 'Weka Imeswaliwa', prayedLbl: '✓ Imeswaliwa', totalLbl: 'Jumla', mapBtn: 'Ramani', calibrateBtn: 'Rekebisha',
@@ -3694,7 +3699,8 @@ if (congregationVerified) for (const k of order) {
         alertsTitle: 'Arifa za Swala na Adhana', alertsSub: 'Chagua swala unazotaka kupokea arifa.',
         alertTiming: 'Muda wa Arifa', adhanSound: 'Sauti ya Adhana', addCustomRem: 'Ongeza Kikumbusho Chako',
         eventsTitle: 'Matukio ya Kiislamu (1448–1449 AH)', enableAll: 'Washa Zote',
-        openWeb: 'Fungua Tovuti', findWeb: 'Tafuta Tovuti', copyUrl: 'Nakili Kiungo', viewTimes: 'Ona Nyakati', selected: 'Umechaguliwa', navHabits: 'Qur’an & Ibada', makkahAdhanBtn: 'Adhana ya Masjid Haram', highLatLabel: 'Latitudo ya Juu (≥48°)', hijriOffsetLabel: 'Marekebisho ya Mwezi', habitTrackerTitle: 'Ufuatiliaji wa Swala za Kila Siku', qadaTrackerTitle: 'Ufuatiliaji wa Qada', quranReaderTitle: 'Msomaji wa Qur’an na Sauti', loadSurah: 'Pakia', adhkarTitle: 'Adhkar za Kila Siku & Tasbih', resetBtn: 'Weka Upya', browserAlerts: 'Arifa za Kivinjari', addBtn: 'Ongeza', adhanSound: 'Mtetemo Kimya (Ukumbi wa Swala)', customRemPh: 'mf. Taraweeh / Darasa la Qur’an'
+        openWeb: 'Fungua Tovuti', findWeb: 'Tafuta Tovuti', copyUrl: 'Nakili Kiungo', viewTimes: 'Ona Nyakati', selected: 'Umechaguliwa', navHabits: 'Qur’an & Ibada', makkahAdhanBtn: 'Adhana ya Masjid Haram', highLatLabel: 'Latitudo ya Juu (≥48°)', hijriOffsetLabel: 'Marekebisho ya Mwezi', habitTrackerTitle: 'Ufuatiliaji wa Swala za Kila Siku', qadaTrackerTitle: 'Ufuatiliaji wa Qada', quranReaderTitle: 'Msomaji wa Qur’an na Sauti', loadSurah: 'Pakia', adhkarTitle: 'Adhkar za Kila Siku & Tasbih', resetBtn: 'Weka Upya', browserAlerts: 'Arifa za Kivinjari', addBtn: 'Ongeza', adhanSound: 'Mtetemo Kimya (Ukumbi wa Swala)', customRemPh: 'mf. Taraweeh / Darasa la Qur’an',
+        highlightVerse: "Angazia Aya", verseHighlighted: "Imeangaziwa", bookmarkChapter: "Hifadhi Sura", bookmarkVerse: "Hifadhi Aya", chapterLabel: "Sura", verseLabel: "Aya", quranBookmarks: "Alamisho za Qurani", jumpBookmark: "Nenda kwenye alamisho...", noQuranBookmarks: "Hakuna alamisho bado. Angazia aya ili kuihifadhi au hifadhi sura ya sasa.", chapterSaved: "Sura imehifadhiwa", verseSaved: "Aya imehifadhiwa"
       },
       so: {
         allCities: 'Dhammaan Magaalooyinka Denmark', firstDayFast: 'Maalinta Kowaad ee Soonka', last10Nights: '10-ka Habeen ee Ugu Dambeeya', qadrWindow: 'Xilliga Laylatul Qadr', hijriProgress: 'Horumarka Sannadka 1448 AH', calPrev: '← Hore', calNext: 'Xiga →', resetDefault: 'Soo Celi', saveSchedule: 'Kaydi Jadwalka', noCong: 'Jamaaco Ma Jiro', scheduleUnverified: 'Jadwalka jamaacada lama xaqiijin', saveFav: '☆ Kaydi', savedFav: '★ La Kaydiyay', favBtn: '★ La Jecel Yahay', soundOn: 'Codku Wuu Shidan Yahay', soundMuted: 'Aamusan', enabledLbl: 'Shidan', offLbl: 'Daran', notifyOn: 'Ogeysiis Shidan', removeLbl: 'Ka Saar', markPrayed: 'Calaamadee Tukaday', prayedLbl: '✓ La Tukaday', totalLbl: 'Wadarta', mapBtn: 'Khariidad', calibrateBtn: 'Hagaaji',
@@ -3720,7 +3726,8 @@ if (congregationVerified) for (const k of order) {
         alertsTitle: 'Ogeysiisyada Salaadda & Aadaanka', alertsSub: 'Dooro salaadaha aad rabto in laguu soo sheego.',
         alertTiming: 'Waqtiga Ogeysiiska', adhanSound: 'Codka Aadaanka', addCustomRem: 'Ku Dar Xasuusin Gaar ah',
         eventsTitle: 'Munaasabadaha Islaamka (1448–1449 AH)', enableAll: 'Daar Dhammaan',
-        openWeb: 'Fur Websaytka', findWeb: 'Raadi Websayt', copyUrl: 'Koobiyee Linkiga', viewTimes: 'Arag Waqtiyada', selected: 'La Doortay', navHabits: 'Quraan & Duco', makkahAdhanBtn: 'Aadaanka Masjid Haram', highLatLabel: 'Loolka Sare (≥48°)', hijriOffsetLabel: 'Saxitaanka Bisha Hijriga', habitTrackerTitle: 'La Socodka Salaadda Maalinlaha', qadaTrackerTitle: 'La Socodka Qada', quranReaderTitle: 'Akhriska Quraanka & Codka', loadSurah: 'Soo Raro', adhkarTitle: 'Adkaarta Maalinlaha & Tasbiix', resetBtn: 'Dib u Bilow', browserAlerts: 'Ogeysiisyada Browser-ka', addBtn: 'Ku Dar', adhanSound: 'Gariir Aamusan (Masaajidka)', customRemPh: 'tusaale Taraawiix / Darsi Quraan'
+        openWeb: 'Fur Websaytka', findWeb: 'Raadi Websayt', copyUrl: 'Koobiyee Linkiga', viewTimes: 'Arag Waqtiyada', selected: 'La Doortay', navHabits: 'Quraan & Duco', makkahAdhanBtn: 'Aadaanka Masjid Haram', highLatLabel: 'Loolka Sare (≥48°)', hijriOffsetLabel: 'Saxitaanka Bisha Hijriga', habitTrackerTitle: 'La Socodka Salaadda Maalinlaha', qadaTrackerTitle: 'La Socodka Qada', quranReaderTitle: 'Akhriska Quraanka & Codka', loadSurah: 'Soo Raro', adhkarTitle: 'Adkaarta Maalinlaha & Tasbiix', resetBtn: 'Dib u Bilow', browserAlerts: 'Ogeysiisyada Browser-ka', addBtn: 'Ku Dar', adhanSound: 'Gariir Aamusan (Masaajidka)', customRemPh: 'tusaale Taraawiix / Darsi Quraan',
+        highlightVerse: "Muuji Aayadda", verseHighlighted: "La muujiyey", bookmarkChapter: "Kaydi Suuradda", bookmarkVerse: "Kaydi Aayadda", chapterLabel: "Suurad", verseLabel: "Aayad", quranBookmarks: "Calaamadaha Qur'aanka", jumpBookmark: "U gudub calaamadda...", noQuranBookmarks: "Weli ma jiraan calaamado. Muuji aayad si aad u kaydiso ama kaydi suuradda hadda.", chapterSaved: "Suuradda waa la kaydiyey", verseSaved: "Aayadda waa la kaydiyey"
       }
     };
 
@@ -3762,6 +3769,8 @@ if (congregationVerified) for (const k of order) {
       setTxt('mosque-clear-btn', tr('clearBtn'));
       setTxt('filter-favorites-btn', tr('favOnly'));
       setTxt('copy-mosque-website-btn', tr('copyUrl'));
+      setTxt('quran-bookmarks-title', tr('quranBookmarks'));
+      renderQuranBookmarksBar();
 
       const testSpan = document.querySelector('#test-adhan-btn span');
       if (testSpan) testSpan.textContent = tr('testAlert');
@@ -3884,6 +3893,7 @@ if (congregationVerified) for (const k of order) {
     ];
 
     let __quranPlaylist = [];
+    let __quranSelectedVerse = null;
     Object.defineProperty(window, '__quranPlaylist', { configurable: true, get: () => __quranPlaylist });
     let __quranPlayingAll = false;
 
@@ -4040,6 +4050,28 @@ if (congregationVerified) for (const k of order) {
       });
     }
 
+    function isQuranVerseBookmark(bookmark) {
+      return !!bookmark && bookmark.type === 'verse' && Number.isInteger(Number(bookmark.ayah));
+    }
+    function getQuranBookmarkKey(bookmark) {
+      if (isQuranVerseBookmark(bookmark)) return `verse:${Number(bookmark.num)}:${Number(bookmark.ayah)}`;
+      return `chapter:${Number(bookmark && bookmark.num)}`;
+    }
+    function setSelectedQuranVerse(surah, ayah) {
+      const next = (surah && ayah) ? { surah: Number(surah), ayah: Number(ayah) } : null;
+      if (next && (!Number.isInteger(next.surah) || next.surah < 1 || next.surah > 114 || !Number.isInteger(next.ayah) || next.ayah < 1)) return;
+      __quranSelectedVerse = next;
+      document.querySelectorAll('.quran-ayah-row[data-verse-key]').forEach(row => {
+        const selected = !!next && row.dataset.verseKey === `${next.surah}:${next.ayah}`;
+        row.classList.toggle('border-2', selected);
+        row.classList.toggle('border-amber-400', selected);
+        row.classList.toggle('bg-amber-50', selected);
+        row.classList.toggle('dark:bg-amber-950/30', selected);
+        const button = row.querySelector('[data-highlight-ayah]');
+        if (button) { button.textContent = selected ? tr('verseHighlighted') : tr('highlightVerse'); button.setAttribute('aria-pressed', selected ? 'true' : 'false'); }
+      });
+      renderQuranBookmarksBar();
+    }
     function renderQuranBookmarksBar() {
       const bar = document.getElementById('quran-bookmarks-bar');
       const sel = document.getElementById('quran-surah-select');
@@ -4049,37 +4081,34 @@ if (congregationVerified) for (const k of order) {
       const ddEl = document.getElementById('quran-bm-dropdown');
       const curNum = String((numInp && numInp.value) || (sel && sel.value) || '1');
       if (!state.quranBookmarks) state.quranBookmarks = [];
+      const selectedVerseIsCurrent = !!__quranSelectedVerse && String(__quranSelectedVerse.surah) === curNum;
+      const selectedKey = selectedVerseIsCurrent ? `verse:${curNum}:${__quranSelectedVerse.ayah}` : `chapter:${curNum}`;
+      const selectedSaved = state.quranBookmarks.some(b => getQuranBookmarkKey(b) === selectedKey);
       if (cntEl) cntEl.textContent = String(state.quranBookmarks.length);
-      if (ddEl) {
-        ddEl.innerHTML = '<option value="">Jump to bookmark...</option>' +
-          state.quranBookmarks.map(b => `<option value="${b.num}">${b.label}</option>`).join('');
-      }
+      if (ddEl) ddEl.innerHTML = `<option value="">${tr('jumpBookmark')}</option>` + state.quranBookmarks.map(b => {
+        const value = isQuranVerseBookmark(b) ? `verse:${Number(b.num)}:${Number(b.ayah)}` : `chapter:${Number(b.num)}`;
+        const label = isQuranVerseBookmark(b) ? `${tr('verseLabel')} · ${b.label || `${b.num}:${b.ayah}`}` : `${tr('chapterLabel')} · ${b.label || `Surah ${b.num}`}`;
+        return `<option value="${value}">${label}</option>`;
+      }).join('');
       if (bmBtn) {
-        const saved = state.quranBookmarks.some(b => String(b.num) === curNum);
-        bmBtn.innerHTML = saved ? '&#9733; Bookmarked' : '&#9734; Bookmark';
-        bmBtn.className = saved
-          ? 'px-3 py-1.5 rounded-xl bg-amber-400 text-stone-950 text-xs font-bold border border-amber-500 transition-colors'
-          : 'px-3 py-1.5 rounded-xl bg-stone-100 hover:bg-stone-200 dark:bg-stone-800 dark:hover:bg-stone-700 text-xs font-semibold border border-stone-300 dark:border-stone-700 transition-colors';
+        const targetLabel = selectedVerseIsCurrent ? `${tr('verseLabel')} ${curNum}:${__quranSelectedVerse.ayah}` : tr('chapterLabel');
+        bmBtn.textContent = selectedSaved ? `★ ${selectedVerseIsCurrent ? tr('verseSaved') : tr('chapterSaved')}` : `☆ ${selectedVerseIsCurrent ? tr('bookmarkVerse') : tr('bookmarkChapter')}`;
+        bmBtn.className = selectedSaved ? 'px-3 py-1.5 rounded-xl bg-amber-400 text-stone-950 text-xs font-bold border border-amber-500 transition-colors' : 'px-3 py-1.5 rounded-xl bg-stone-100 hover:bg-stone-200 dark:bg-stone-800 dark:hover:bg-stone-700 text-xs font-semibold border border-stone-300 dark:border-stone-700 transition-colors';
       }
       if (!bar) return;
-      if (!state.quranBookmarks.length) {
-        bar.innerHTML = '<span class="text-[11px] text-stone-400">No chapters bookmarked yet. Select or type any Surah (1–114) and click "Bookmark".</span>';
-        return;
-      }
-      bar.innerHTML = state.quranBookmarks.map(b => `
-        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-100 dark:bg-amber-900/40 text-amber-900 dark:text-amber-200 text-[11px] font-semibold">
-          <button type="button" data-bm-open="${b.num}" class="hover:underline">${b.label}</button>
-          <button type="button" data-bm-del="${b.num}" class="opacity-65 hover:opacity-100 font-bold">&times;</button>
-        </span>
-      `).join('');
-      bar.querySelectorAll('[data-bm-open]').forEach(b => b.addEventListener('click', () => {
-        if (sel) sel.value = b.dataset.bmOpen;
-        loadQuranSurah(b.dataset.bmOpen);
+      if (!state.quranBookmarks.length) { bar.innerHTML = `<span class="text-[11px] text-stone-400">${tr('noQuranBookmarks')}</span>`; return; }
+      bar.innerHTML = state.quranBookmarks.map((b,index) => {
+        const verse=isQuranVerseBookmark(b), label=verse?(b.label||`${b.num}:${b.ayah}`):(b.label||`Surah ${b.num}`), kind=verse?tr('verseLabel'):tr('chapterLabel');
+        return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-100 dark:bg-amber-900/40 text-amber-900 dark:text-amber-200 text-[11px] font-semibold"><button type="button" data-bm-open-index="${index}" class="hover:underline">${kind}: ${label}</button><button type="button" data-bm-del-index="${index}" aria-label="Remove ${kind.toLowerCase()} bookmark" class="opacity-65 hover:opacity-100 font-bold">&times;</button></span>`;
+      }).join('');
+      bar.querySelectorAll('[data-bm-open-index]').forEach(button => button.addEventListener('click', () => {
+        const bookmark=state.quranBookmarks[Number(button.dataset.bmOpenIndex)]; if(!bookmark)return;
+        if(sel)sel.value=String(bookmark.num); if(numInp)numInp.value=String(bookmark.num);
+        loadQuranSurah(Number(bookmark.num),isQuranVerseBookmark(bookmark)?Number(bookmark.ayah):null);
       }));
-      bar.querySelectorAll('[data-bm-del]').forEach(b => b.addEventListener('click', () => {
-        state.quranBookmarks = state.quranBookmarks.filter(x => String(x.num) !== String(b.dataset.bmDel));
-        saveState();
-        renderQuranBookmarksBar();
+      bar.querySelectorAll('[data-bm-del-index]').forEach(button => button.addEventListener('click', () => {
+        const index=Number(button.dataset.bmDelIndex); if(!Number.isInteger(index)||index<0||index>=state.quranBookmarks.length)return;
+        state.quranBookmarks.splice(index,1); saveState(); renderQuranBookmarksBar();
       }));
     }
 
@@ -4169,8 +4198,9 @@ if (congregationVerified) for (const k of order) {
       return `https://everyayah.com/data/${source.directory}/${file}`;
     }
 
-    async function loadQuranSurah(surahNum) {
+    async function loadQuranSurah(surahNum, targetAyah = null) {
       populateAll114Surahs();
+      __quranSelectedVerse = targetAyah ? { surah: Number(surahNum), ayah: Number(targetAyah) } : null;
       window.dispatchEvent(new Event('quran:stop'));
       stopFullSurah();
       renderQuranBookmarksBar();
@@ -4250,10 +4280,12 @@ if (congregationVerified) for (const k of order) {
           const audioUrl = getReciterAyahAudioUrl(reciterEd, surahNum, verseNum) || audAyahs[i]?.audio || '';
           const row = document.createElement('div');
           row.className = 'quran-ayah-row p-3 rounded-xl bg-stone-50 dark:bg-stone-800/60 border border-stone-200 dark:border-stone-700 space-y-1.5 transition-all';
+          row.dataset.verseKey = `${surahNum}:${verseNum}`;
           row.innerHTML = `
-            <div class="flex items-start justify-between gap-2">
+            <div class="flex items-start justify-between gap-2 flex-wrap">
               <span class="px-2 py-0.5 rounded-md bg-emerald-100 dark:bg-emerald-900/50 text-emerald-800 dark:text-emerald-300 text-[10px] font-bold">${surahNum}:${verseNum}</span>
-              ${audioUrl ? `<button type="button" data-ayah-audio="${audioUrl}" class="play-ayah-btn px-2 py-0.5 rounded-md bg-amber-500/20 hover:bg-amber-500/35 text-amber-800 dark:text-amber-300 text-[10px] font-semibold">&#9654; Play</button>` : ''}
+              <div class="flex items-center gap-1.5"><button type="button" data-highlight-ayah="${surahNum}:${verseNum}" aria-pressed="false" class="px-2 py-0.5 rounded-md bg-amber-100 hover:bg-amber-200 dark:bg-amber-900/40 dark:hover:bg-amber-900/70 text-amber-900 dark:text-amber-200 text-[10px] font-semibold">${tr('highlightVerse')}</button>
+              ${audioUrl ? `<button type="button" data-ayah-audio="${audioUrl}" class="play-ayah-btn px-2 py-0.5 rounded-md bg-amber-500/20 hover:bg-amber-500/35 text-amber-800 dark:text-amber-300 text-[10px] font-semibold">&#9654; Play</button>` : ''}</div>
             </div>
             <p class="quran-ar-text font-calligraphy text-xl leading-loose text-right text-stone-900 dark:text-white" dir="rtl">${wrapQuranWords(a.text)}</p>
             <p class="quran-en-text text-xs text-stone-600 dark:text-stone-300 leading-relaxed">${enText}</p>
@@ -4294,6 +4326,16 @@ if (congregationVerified) for (const k of order) {
             box.querySelectorAll('.play-ayah-btn').forEach(b => { b.innerHTML = '&#9654; Play'; });
             setQControls(false, false);
           });
+        }
+        box.querySelectorAll('[data-highlight-ayah]').forEach(button => button.addEventListener('click', () => {
+          const [surah,ayah]=button.dataset.highlightAyah.split(':').map(Number);
+          const alreadySelected=__quranSelectedVerse&&__quranSelectedVerse.surah===surah&&__quranSelectedVerse.ayah===ayah;
+          setSelectedQuranVerse(alreadySelected?null:surah,alreadySelected?null:ayah);
+        }));
+        if (__quranSelectedVerse && __quranSelectedVerse.surah === Number(surahNum)) {
+          setSelectedQuranVerse(__quranSelectedVerse.surah,__quranSelectedVerse.ayah);
+          const selectedRow=box.querySelector(`[data-verse-key="${surahNum}:${__quranSelectedVerse.ayah}"]`);
+          if(selectedRow)selectedRow.scrollIntoView({behavior:'smooth',block:'center'}); else __quranSelectedVerse=null;
         }
         box.querySelectorAll('.play-ayah-btn').forEach(btn => {
           btn.addEventListener('click', () => {
@@ -4773,7 +4815,7 @@ if (congregationVerified) for (const k of order) {
       }
     }
 
-    const APP_VERSION = '2026.12.04-RP98';
+    const APP_VERSION = '2026.12.04-RP102';
 
     function registerUniversalAutoUpdate() {
       try {
@@ -5362,7 +5404,7 @@ if (congregationVerified) for (const k of order) {
         triggerFileDownload('manifest.json', JSON.stringify(manifest, null, 2), 'application/manifest+json');
       });
       document.getElementById('dl-sw-btn').addEventListener('click', () => {
-        const sw = `const CACHE='ummahsalah-v100-20261204';\nconst CORE=['./','./index.html','./manifest.json','./version.json','./icon-512.jpg'];\nconst isAppShellCache=k=>/^ummahsalah-v\\d+-\\d{8}(?:-\\d{4})?$/.test(k);\nself.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(CACHE).then(c=>Promise.all(CORE.map(u=>c.add(new Request(u,{cache:'reload'})).catch(()=>{})))));});\nself.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE&&isAppShellCache(k)).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));});\nself.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;const u=new URL(e.request.url);if(u.origin!==self.location.origin)return;const core=e.request.mode==='navigate'||u.pathname==='/'||u.pathname.endsWith('/index.html')||u.pathname.endsWith('/manifest.json')||u.pathname.endsWith('/version.json')||u.pathname.endsWith('/icon-512.jpg');if(!core)return;e.respondWith(fetch(new Request(e.request.url,{cache:'no-store'})).then(r=>{if(r&&r.ok){const cl=r.clone();caches.open(CACHE).then(c=>c.put(e.request,cl));}return r;}).catch(()=>caches.match(e.request).then(m=>m||(e.request.mode==='navigate'?caches.match('./index.html'):new Response('',{status:503,statusText:'Offline'})))));});`;
+        const sw = `const CACHE='ummahsalah-v102-20261204';\nconst CORE=['./','./index.html','./manifest.json','./version.json','./icon-512.jpg'];\nconst isAppShellCache=k=>/^ummahsalah-v\\d+-\\d{8}(?:-\\d{4})?$/.test(k);\nself.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(CACHE).then(c=>Promise.all(CORE.map(u=>c.add(new Request(u,{cache:'reload'})).catch(()=>{})))));});\nself.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE&&isAppShellCache(k)).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));});\nself.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;const u=new URL(e.request.url);if(u.origin!==self.location.origin)return;const core=e.request.mode==='navigate'||u.pathname==='/'||u.pathname.endsWith('/index.html')||u.pathname.endsWith('/manifest.json')||u.pathname.endsWith('/version.json')||u.pathname.endsWith('/icon-512.jpg');if(!core)return;e.respondWith(fetch(new Request(e.request.url,{cache:'no-store'})).then(r=>{if(r&&r.ok){const cl=r.clone();caches.open(CACHE).then(c=>c.put(e.request,cl));}return r;}).catch(()=>caches.match(e.request).then(m=>m||(e.request.mode==='navigate'?caches.match('./index.html'):new Response('',{status:503,statusText:'Offline'})))));});`;
         triggerFileDownload('sw.js', sw, 'application/javascript');
       });
       const dlAllBtn = document.getElementById('dl-all-btn');
@@ -5371,7 +5413,7 @@ if (congregationVerified) for (const k of order) {
           document.getElementById('dl-html-btn').click();
           setTimeout(() => document.getElementById('dl-manifest-btn').click(), 250);
           setTimeout(() => document.getElementById('dl-sw-btn').click(), 500);
-          setTimeout(() => triggerFileDownload('version.json', JSON.stringify({ app: 'UmmahSalah', version: APP_VERSION, restorePoint: 'RP-100', timestamp: new Date().toISOString() }, null, 2), 'application/json'), 750);
+          setTimeout(() => triggerFileDownload('version.json', JSON.stringify({ app: 'UmmahSalah', version: APP_VERSION, restorePoint: 'RP-102', timestamp: new Date().toISOString() }, null, 2), 'application/json'), 750);
         });
       }
       const dlRpBtn = document.getElementById('dl-rp-btn');
@@ -6575,7 +6617,7 @@ ${summary}.`
       }
       const qSel = document.getElementById('quran-surah-select');
       if (qSel) {
-        qSel.addEventListener('change', () => loadQuranSurah(qSel.value || 1));
+        qSel.addEventListener('change', () => { const n=document.getElementById('quran-surah-num'); if(n)n.value=qSel.value; loadQuranSurah(qSel.value||1); });
       }
       const qPlayAllBtn = document.getElementById('quran-play-all-btn');
       if (qPlayAllBtn) {
@@ -6597,35 +6639,24 @@ ${summary}.`
       const qNumInp = document.getElementById('quran-surah-num');
       if (qNumInp) qNumInp.addEventListener('input', renderQuranBookmarksBar);
       if (qSel) qSel.addEventListener('change', renderQuranBookmarksBar);
-      if (qBmBtn && qSel) {
-        qBmBtn.addEventListener('click', () => {
-          if (!state.quranBookmarks) state.quranBookmarks = [];
-          const rawNum = parseInt((qNumInp && qNumInp.value) || qSel.value, 10);
-          const num = String(Math.min(114, Math.max(1, isNaN(rawNum) ? 1 : rawNum)));
-          const matchOpt = Array.from(qSel.options).find(o => o.value === num);
-          const label = matchOpt ? matchOpt.text : `Surah ${num}`;
-          const exists = state.quranBookmarks.some(b => String(b.num) === num);
-          if (exists) {
-            state.quranBookmarks = state.quranBookmarks.filter(b => String(b.num) !== num);
-            showToast('Bookmark Removed', label);
-          } else {
-            state.quranBookmarks.push({ num, label });
-            state.quranBookmarks.sort((a, b) => parseInt(a.num, 10) - parseInt(b.num, 10));
-            showToast('Chapter Bookmarked', `Saved ${label} (${state.quranBookmarks.length} total).`);
-          }
-          saveState();
-          renderQuranBookmarksBar();
-        });
-      }
+      if (qBmBtn && qSel) qBmBtn.addEventListener('click', () => {
+        if (!state.quranBookmarks) state.quranBookmarks = [];
+        const rawNum=parseInt((qNumInp&&qNumInp.value)||qSel.value,10), num=String(Math.min(114,Math.max(1,isNaN(rawNum)?1:rawNum)));
+        const matchOpt=Array.from(qSel.options).find(o=>o.value===num), chapterLabel=matchOpt?matchOpt.text:`Surah ${num}`;
+        const verseSelected=!!__quranSelectedVerse&&String(__quranSelectedVerse.surah)===num;
+        const target=verseSelected?{type:'verse',num,ayah:Number(__quranSelectedVerse.ayah),label:`${chapterLabel.replace(/^\d+\.\s*/,'')} · Ayah ${__quranSelectedVerse.ayah}`}:{num,label:chapterLabel};
+        const targetKey=getQuranBookmarkKey(target), exists=state.quranBookmarks.some(b=>getQuranBookmarkKey(b)===targetKey);
+        if(exists){state.quranBookmarks=state.quranBookmarks.filter(b=>getQuranBookmarkKey(b)!==targetKey);showToast('Bookmark Removed',target.label);}
+        else{state.quranBookmarks.push(target);state.quranBookmarks.sort((a,b)=>Number(a.num)-Number(b.num)||Number(a.ayah||0)-Number(b.ayah||0));showToast(verseSelected?tr('verseSaved'):tr('chapterSaved'),`Saved ${target.label} (${state.quranBookmarks.length} total).`);}
+        saveState();renderQuranBookmarksBar();
+      });
       const qBmDd = document.getElementById('quran-bm-dropdown');
       if (qBmDd) {
         qBmDd.addEventListener('change', (e) => {
-          const val = e.target.value;
-          if (!val) return;
-          if (qSel && Array.from(qSel.options).some(o => o.value === val)) qSel.value = val;
-          if (qNumInp) qNumInp.value = val;
-          renderQuranBookmarksBar();
-          loadQuranSurah(parseInt(val, 10));
+          const val=e.target.value;if(!val)return;const parts=val.split(':'),isVerse=parts[0]==='verse'&&parts.length===3;
+          const num=isVerse?parts[1]:(parts[0]==='chapter'?parts[1]:parts[0]),ayah=isVerse?Number(parts[2]):null;
+          if(qSel&&Array.from(qSel.options).some(o=>o.value===num))qSel.value=num;if(qNumInp)qNumInp.value=num;
+          renderQuranBookmarksBar();loadQuranSurah(Number(num),ayah);
         });
       }
       const qBmClear = document.getElementById('quran-bm-clear-btn');
@@ -6634,7 +6665,7 @@ ${summary}.`
           state.quranBookmarks = [];
           saveState();
           renderQuranBookmarksBar();
-          showToast('Bookmarks Cleared', 'All Quran chapter bookmarks cleared.');
+          showToast('Bookmarks Cleared', 'All Quran chapter and verse bookmarks cleared.');
         });
       }
       const qadaResetBtn = document.getElementById('qada-reset-btn');

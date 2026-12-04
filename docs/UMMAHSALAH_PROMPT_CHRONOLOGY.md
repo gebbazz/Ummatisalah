@@ -334,3 +334,18 @@ Next tasks: verify the floating controller visually on desktop/mobile while play
 ## RP-101 — Floating Quran player behavior-level regression test — 4 December 2026
 
 RP-101 is a test-only milestone based on RP-100. It adds a VM harness that executes the actual floating-controller IIFE with fake DOM and audio objects. The test verifies provider-independent EveryAyah event binding, the floating bar becoming visible on play, play-icon state after pause, and the bar hiding after quran:stop. Runtime app code and both user-confirmed reciter mappings remain unchanged from RP-100. Local suite: 13 passed, 0 failed; four inline JS blocks and standalone sw.js pass node --check. Chromium headless timed out after 22 seconds without DOM output, so actual browser rendering remains unverified. The user requested restoration of the floating Quran player, prevention of recurrence and continued project work.
+
+
+## RP-102 — Quran verse highlighting and chapter/verse bookmarks (4 December 2026)
+
+User request: “Before you continue, make it possible to highlight a verse and bookmark it, the default now is to bookmark a chapter, make the option to bookmark either, a highlighted verse or chapter, when done continue, make sure it does not corrupt any existing features on the Quran interface.”
+
+Implementation recorded:
+- Added a dedicated per-Ayah Highlight control, independent of word-level playback seeking. Added translations for highlight/bookmark controls and feedback in all seven supported languages.
+- Made the main bookmark button context-aware: highlighted verse => bookmark that Ayah; no highlighted verse => bookmark the chapter.
+- Preserved legacy chapter bookmark records { num, label }; verse records are separately typed { type: 'verse', num, ayah, label }.
+- Added mixed bookmark list/dropdown support, removal, clear-all, and navigation that loads the correct Surah, restores the verse highlight and scrolls to the Ayah.
+- Kept the RP-100 floating Quran player, reciter source mappings, audio, word timing and playback behavior unchanged.
+- Bumped app/PWA/service-worker cache metadata to RP-102 while retaining safe app-shell-only cache cleanup.
+
+Validation: local Node regression suite reports 20 passing tests; four inline scripts and standalone service worker pass syntax checks; JSON metadata parses. Real-browser visual verification remains outstanding. No merge or deployment without explicit approval.
