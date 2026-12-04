@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="UmmahSalah" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="theme-color" content="#064e3b" />
-  <meta name="app-version" content="2026.12.04-RP106" />
+  <meta name="app-version" content="2026.12.04-RP107" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/jpeg" href="./icon-512.jpg" />
   <link rel="apple-touch-icon" sizes="180x180" href="./icon-512.jpg" />
@@ -4815,7 +4815,7 @@ if (congregationVerified) for (const k of order) {
       }
     }
 
-    const APP_VERSION = '2026.12.04-RP106';
+    const APP_VERSION = '2026.12.04-RP107';
     const APP_VERSION_STORAGE_KEY = 'ummahsalah_last_seen_app_version';
 
     function showAppUpdateAnnouncement(version) {
@@ -4851,17 +4851,26 @@ if (congregationVerified) for (const k of order) {
     }
 
     function installAppUpdateManager() {
-      // Remember the last version this browser profile actually ran. On the next
-      // launch after a service-worker handover, announce the newly loaded build.
-      try {
-        const previousVersion = localStorage.getItem(APP_VERSION_STORAGE_KEY);
-        localStorage.setItem(APP_VERSION_STORAGE_KEY, APP_VERSION);
-        if (previousVersion && previousVersion !== APP_VERSION) {
-          const announce = () => showAppUpdateAnnouncement(APP_VERSION);
-          if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', announce, { once: true });
-          else announce();
-        }
-      } catch (e) {}
+      // Serialize version announcements across every tab in this browser profile.
+      // Web Locks is available in secure PWA contexts and prevents two tabs that
+      // reload together from both displaying the same update announcement.
+      const rememberAndAnnounceVersion = () => {
+        try {
+          const previousVersion = localStorage.getItem(APP_VERSION_STORAGE_KEY);
+          localStorage.setItem(APP_VERSION_STORAGE_KEY, APP_VERSION);
+          if (previousVersion && previousVersion !== APP_VERSION) {
+            const announce = () => showAppUpdateAnnouncement(APP_VERSION);
+            if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', announce, { once: true });
+            else announce();
+          }
+        } catch (e) {}
+      };
+      if (navigator.locks && typeof navigator.locks.request === 'function') {
+        navigator.locks.request('ummahsalah-version-announcement', rememberAndAnnounceVersion)
+          .catch(rememberAndAnnounceVersion);
+      } else {
+        rememberAndAnnounceVersion();
+      }
 
       if (!('serviceWorker' in navigator) || (location.protocol !== 'https:' && location.hostname !== 'localhost')) return;
       let reloadingForController = false;
@@ -5447,7 +5456,7 @@ if (congregationVerified) for (const k of order) {
         triggerFileDownload('manifest.json', JSON.stringify(manifest, null, 2), 'application/manifest+json');
       });
       document.getElementById('dl-sw-btn').addEventListener('click', () => {
-        const sw = String.raw`const CACHE = 'ummahsalah-v106-20261204';
+        const sw = String.raw`const CACHE = 'ummahsalah-v107-20261204';
 const REQUIRED_CORE = ['./', './index.html', './manifest.json', './version.json'];
 const OPTIONAL_CORE = ['./icon-512.jpg'];
 const isAppShellCache = (name) => /^ummahsalah-v\d+-\d{8}(?:-\d{4})?$/.test(name);
@@ -5522,7 +5531,7 @@ self.addEventListener('fetch', (event) => {
           document.getElementById('dl-html-btn').click();
           setTimeout(() => document.getElementById('dl-manifest-btn').click(), 250);
           setTimeout(() => document.getElementById('dl-sw-btn').click(), 500);
-          setTimeout(() => triggerFileDownload('version.json', JSON.stringify({ app: 'UmmahSalah', version: APP_VERSION, restorePoint: 'RP-106', timestamp: new Date().toISOString() }, null, 2), 'application/json'), 750);
+          setTimeout(() => triggerFileDownload('version.json', JSON.stringify({ app: 'UmmahSalah', version: APP_VERSION, restorePoint: 'RP-107', timestamp: new Date().toISOString() }, null, 2), 'application/json'), 750);
         });
       }
       const dlRpBtn = document.getElementById('dl-rp-btn');
