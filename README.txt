@@ -50,6 +50,7 @@ KEY FEATURES
 GLOBAL AUTO-UPDATE — LOCKED PROJECT REQUIREMENT
 
 RP-107 MULTI-TAB UPDATE SYNCHRONIZATION
+- Verified by GitHub Actions run 47412578149: 34/34 Node tests and Chromium mobile, desktop, offline-recovery and two-tab handover tests passed.
 - Tabs sharing the same browser profile serialize the version announcement with the Web Locks API where supported, so simultaneous service-worker handovers display one update dialog rather than duplicates.
 - Every controlled tab reloads once when the new service worker takes control; the shared browser storage keeps Quran bookmarks and settings available across tabs.
 - Slow network and CacheStorage writes are covered by regression tests; a successful network response remains available if cache persistence fails.
