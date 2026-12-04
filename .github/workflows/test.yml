@@ -19,12 +19,12 @@ jobs:
           node-version: 22
       - name: Run service-worker regression tests
         run: node --test tests/service-worker-cache-policy.test.js
-      - name: Package complete RP-97 source snapshot
-        run: git archive --format=zip --output=UmmahSalah_RP-97_Source.zip HEAD
-      - name: Upload RP-97 source ZIP
+      - name: Package complete RP-98 source snapshot
+        run: git archive --format=zip --output=UmmahSalah_RP-98_Source.zip HEAD
+      - name: Upload RP-98 source ZIP
         uses: actions/upload-artifact@v4
         with:
-          name: UmmahSalah-RP97-Source
-          path: UmmahSalah_RP-97_Source.zip
+          name: UmmahSalah-RP98-Source
+          path: UmmahSalah_RP-98_Source.zip
           if-no-files-found: error
           retention-days: 30
