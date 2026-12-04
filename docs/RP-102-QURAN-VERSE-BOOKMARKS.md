@@ -8,6 +8,7 @@ Add a way to highlight a Quran verse and bookmark either the highlighted verse o
 - Kept word-level clicks unchanged: clicking a Quran word still starts/seeks its verse audio. Highlighting is a separate explicit control and does not alter audio playback.
 - Reused the existing top bookmark button as a context-aware action: with a highlighted verse in the currently selected Surah it saves/removes that exact Ayah; with no current verse selection it saves/removes the chapter.
 - Preserved the legacy chapter bookmark object shape { num, label }. New verse records use { type: 'verse', num, ayah, label }, so existing localStorage records remain readable without migration or deletion.
+- Added translated highlight, bookmark, bookmark-list and feedback labels for all seven supported languages (English, Danish, Arabic, Turkish, Urdu, Swahili and Somali).
 - Mixed chapter and verse bookmarks appear in the same bookmark list and jump selector. Verse bookmarks reopen the relevant Surah, restore the selected verse highlight, and scroll it into view.
 - Existing remove-one and clear-all actions work for both bookmark types.
 - Kept playback row indicators separate from selected-verse border styling to avoid playback clearing the highlight.
@@ -20,7 +21,7 @@ Add a way to highlight a Quran verse and bookmark either the highlighted verse o
 - Service-worker cleanup remains scoped to prior UmmahSalah app-shell caches; Quran audio and unrelated caches are not targeted.
 
 ## Automated validation
-- 20 Node.js regression tests are intended to cover legacy chapter compatibility, distinct chapter/verse identities, verse selection/highlight toggling, context-aware chapter/verse bookmarks, verse navigation/scroll restoration, mixed bookmark removal/clear, floating player behavior, reciter source mappings and service-worker cache preservation.
+- 21 Node.js regression tests are intended to cover legacy chapter compatibility, distinct chapter/verse identities, verse selection/highlight toggling, context-aware chapter/verse bookmarks, verse navigation/scroll restoration, mixed bookmark removal/clear, floating player behavior, reciter source mappings and service-worker cache preservation.
 - Four inline JavaScript blocks and standalone sw.js are checked with node --check.
 - manifest.json and version.json are parsed as JSON.
 
