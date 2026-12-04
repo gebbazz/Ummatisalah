@@ -288,7 +288,7 @@ test('mixed Quran bookmark list retains legacy chapters and supports individual 
   assert.match(appSource,/data-bm-open-index/);
   assert.match(appSource,/data-bm-del-index/);
   assert.match(appSource,/state\.quranBookmarks\.splice\(index,1\)/);
-  assert.match(appSource,/state\.quranBookmarks=\[\]/);
+  assert.match(appSource,/state\.quranBookmarks\s*=\s*\[\]/);
 });
 
 test('RP-102 cache and app version metadata are aligned while retaining safe cache cleanup',()=>{
