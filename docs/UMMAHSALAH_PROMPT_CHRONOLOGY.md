@@ -269,6 +269,6 @@ Root cause: the RP-97 branch had neither selector entries nor dedicated mappings
 
 Validation:
 - Three inline JavaScript blocks and standalone `sw.js` pass `node --check`.
-- Node.js regression suite: **10 passed, 0 failed**.
+- Node.js regression suite: **10 passed, 0 failed**. GitHub Actions run #22 completed successfully: https://github.com/gebbazz/Ummatisalah/actions/runs/47374672186.
 - EveryAyah public directory listing includes both reciter folders. Exact MP3 file fetch and browser playback were not verified because outbound DNS/network access was unavailable in this build environment.
 - Browser/device playback, offline audio behavior and production deployment remain release gates.
