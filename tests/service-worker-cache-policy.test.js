@@ -778,7 +778,7 @@ test('RP-111 app metadata, cache key and embedded worker remain aligned', () => 
 
 
 test('RP-111 mosque discovery validates coordinates and accepts every Intl-valid IANA timezone', () => {
-  const start = appSource.indexOf('    function isValidMosqueCoordinates(');
+  const start = appSource.indexOf('    function haversineKm(');
   const end = appSource.indexOf('    function computeQiblah(', start);
   assert.ok(start >= 0 && end > start, 'mosque coordinate and timezone validators are present');
   const helper = appSource.slice(start, end) +
@@ -802,7 +802,7 @@ test('RP-111 mosque discovery validates coordinates and accepts every Intl-valid
 });
 
 test('RP-111 worldwide mosque candidates are ranked, geographically deduplicated and checked against saved mosques', () => {
-  const start = appSource.indexOf('    function isValidMosqueCoordinates(');
+  const start = appSource.indexOf('    function haversineKm(');
   const end = appSource.indexOf('    function computeQiblah(', start);
   const helper = appSource.slice(start, end) +
     '\nglobalThis.testDedupeMosqueCandidates = dedupeMosqueCandidates;';
