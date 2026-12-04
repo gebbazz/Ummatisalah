@@ -108,7 +108,7 @@ test('Rafiki does not report unverified Jumuah or derived Iqamah times', () => {
 test('downloadable service worker stays on the current safe cache policy', () => {
   const generatedWorker = appSource.match(/const sw = String\.raw`([\s\S]*?)`;/);
   assert.ok(generatedWorker, 'downloadable service-worker source is present');
-  assert.match(generatedWorker[1], /ummahsalah-v109-20261204/);
+  assert.match(generatedWorker[1], /ummahsalah-v110-20261204/);
   assert.match(generatedWorker[1], /isAppShellCache/);
   assert.match(generatedWorker[1], /status: 503/);
   assert.equal(generatedWorker[1], serviceWorkerSource.trimEnd());
@@ -289,17 +289,17 @@ test('mixed Quran bookmark list retains legacy chapters and supports individual 
   assert.match(appSource,/state\.quranBookmarks\s*=\s*\[\]/);
 });
 
-test('RP-109 cache and app version metadata are aligned while retaining safe cache cleanup',()=>{
+test('RP-110 cache and app version metadata are aligned while retaining safe cache cleanup',()=>{
   const version=JSON.parse(fs.readFileSync(path.join(__dirname,'..','version.json'),'utf8'));
   const manifest=JSON.parse(fs.readFileSync(path.join(__dirname,'..','manifest.json'),'utf8'));
-  assert.equal(version.version,'2026.12.04-RP109');
-  assert.equal(version.restorePoint,'RP-109');
-  assert.equal(version.cache,'ummahsalah-v109-20261204');
+  assert.equal(version.version,'2026.12.04-RP110');
+  assert.equal(version.restorePoint,'RP-110');
+  assert.equal(version.cache,'ummahsalah-v110-20261204');
   assert.equal(manifest.version,version.version);
-  assert.match(serviceWorkerSource,/const CACHE = 'ummahsalah-v109-20261204'/);
+  assert.match(serviceWorkerSource,/const CACHE = 'ummahsalah-v110-20261204'/);
   assert.match(serviceWorkerSource,/\.filter\(\(name\) => name !== CACHE && isAppShellCache\(name\)\)/);
-  assert.match(appSource,/const sw = String\.raw`const CACHE = 'ummahsalah-v109-20261204'/);
-  assert.match(appSource,/restorePoint: 'RP-109'/);
+  assert.match(appSource,/const sw = String\.raw`const CACHE = 'ummahsalah-v110-20261204'/);
+  assert.match(appSource,/restorePoint: 'RP-110'/);
 });
 
 test('Quran verse selection toggles the selected Ayah highlight independently',()=>{
@@ -340,8 +340,8 @@ test('floating Quran player uses a valid CSS selector for the active word highli
 });
 
 
-test('RP-109 global updater is shared by browser tabs, bookmarks and installed PWAs',()=>{
-  assert.match(appSource,/const APP_VERSION = '2026\.12\.04-RP109'/);
+test('RP-110 global updater is shared by browser tabs, bookmarks and installed PWAs',()=>{
+  assert.match(appSource,/const APP_VERSION = '2026\.12\.04-RP110'/);
   assert.match(appSource,/function installAppUpdateManager\(\)/);
   assert.match(appSource,/navigator\.serviceWorker\.register\('\.\/sw\.js', \{ updateViaCache: 'none' \}\)/);
   assert.match(appSource,/registration\.update\(\)/);
@@ -358,12 +358,12 @@ test('RP-109 global updater is shared by browser tabs, bookmarks and installed P
   assert.doesNotMatch(appSource,/registerUniversalAutoUpdate|initGlobalAutoUpdate|Auto-Update Engine/);
 });
 
-test('RP-109 service worker activates updates and keeps cache cleanup scoped to app-shell caches',()=>{
+test('RP-110 service worker activates updates and keeps cache cleanup scoped to app-shell caches',()=>{
   assert.match(serviceWorkerSource,/self\.skipWaiting\(\)/);
   assert.match(serviceWorkerSource,/self\.clients\.claim\(\)/);
-  assert.match(serviceWorkerSource,/ummahsalah-v109-20261204/);
+  assert.match(serviceWorkerSource,/ummahsalah-v110-20261204/);
   assert.match(serviceWorkerSource,/\.filter\(\(name\) => name !== CACHE && isAppShellCache\(name\)\)/);
-  assert.match(appSource,/const sw = String\.raw`const CACHE = 'ummahsalah-v109-20261204'/);
+  assert.match(appSource,/const sw = String\.raw`const CACHE = 'ummahsalah-v110-20261204'/);
 });
 
 
@@ -408,19 +408,19 @@ function createLifecycleHarness({ addAllFails = false, networkFetch = async () =
   return { handlers, stored, openedCaches, deleted, get skippedWaiting() { return skippedWaiting; }, get claimed() { return claimed; } };
 }
 
-test('RP-109 install waits for the required app shell before allowing the new worker to replace the old one', async () => {
+test('RP-110 install waits for the required app shell before allowing the new worker to replace the old one', async () => {
   const harness = createLifecycleHarness();
   let installPromise;
   harness.handlers.install({ waitUntil(promise) { installPromise = promise; } });
   assert.equal(harness.skippedWaiting, true);
   await installPromise;
-  assert.deepEqual(harness.openedCaches, ['ummahsalah-v109-20261204']);
+  assert.deepEqual(harness.openedCaches, ['ummahsalah-v110-20261204']);
   for (const path of ['./', './index.html', './manifest.json', './version.json']) {
     assert.ok(harness.stored.has(new URL(path, 'https://app.example').href), 'required shell asset cached: ' + path);
   }
 });
 
-test('RP-109 failed required-shell install rejects so the prior active worker and its cache remain available', async () => {
+test('RP-110 failed required-shell install rejects so the prior active worker and its cache remain available', async () => {
   const harness = createLifecycleHarness({ addAllFails: true });
   let installPromise;
   harness.handlers.install({ waitUntil(promise) { installPromise = promise; } });
@@ -429,17 +429,17 @@ test('RP-109 failed required-shell install rejects so the prior active worker an
   assert.ok(harness.handlers.activate, 'activation handler remains available only to a successfully installed worker');
 });
 
-test('RP-109 online app-shell responses are fully written to cache before fetch handling resolves', async () => {
-  const harness = createLifecycleHarness({ networkFetch: async () => new Response('fresh RP-109 shell') });
+test('RP-110 online app-shell responses are fully written to cache before fetch handling resolves', async () => {
+  const harness = createLifecycleHarness({ networkFetch: async () => new Response('fresh RP-110 shell') });
   const request = { url: 'https://app.example/index.html', method: 'GET', mode: 'navigate' };
   let responsePromise;
   harness.handlers.fetch({ request, respondWith(promise) { responsePromise = promise; } });
   const response = await responsePromise;
-  assert.equal(await response.text(), 'fresh RP-109 shell');
+  assert.equal(await response.text(), 'fresh RP-110 shell');
   assert.ok(harness.stored.has(request.url), 'successful network shell response persisted before respondWith resolves');
 });
 
-test('RP-109 offline navigation recovers from the cached app shell after a network failure', async () => {
+test('RP-110 offline navigation recovers from the cached app shell after a network failure', async () => {
   const harness = createLifecycleHarness({ networkFetch: async () => { throw new Error('offline'); } });
   harness.stored.set('https://app.example/index.html', new Response('last known good app shell'));
   const request = { url: 'https://app.example/index.html', method: 'GET', mode: 'navigate' };
@@ -450,7 +450,7 @@ test('RP-109 offline navigation recovers from the cached app shell after a netwo
   assert.equal(await response.text(), 'last known good app shell');
 });
 
-test('RP-109 update lifecycle still leaves Quran audio and user-owned caches outside app-shell cleanup', async () => {
+test('RP-110 update lifecycle still leaves Quran audio and user-owned caches outside app-shell cleanup', async () => {
   const harness = createLifecycleHarness();
   let activation;
   harness.handlers.activate({ waitUntil(promise) { activation = promise; } });
@@ -460,21 +460,21 @@ test('RP-109 update lifecycle still leaves Quran audio and user-owned caches out
   assert.ok(!harness.deleted.includes('user-data-cache'));
 });
 
-test('RP-109 standalone and downloadable service workers remain behaviorally aligned', () => {
+test('RP-110 standalone and downloadable service workers remain behaviorally aligned', () => {
   const embedded = appSource.match(/const sw = String\.raw`([\s\S]*?)`;/);
   assert.ok(embedded, 'downloadable service-worker source exists');
   assert.match(embedded[1], /REQUIRED_CORE/);
   assert.match(embedded[1], /await cache\.addAll\(REQUIRED_CORE/);
   assert.match(embedded[1], /await cache\.put\(event\.request, response\.clone\(\)\)/);
-  assert.match(embedded[1], /ummahsalah-v109-20261204/);
+  assert.match(embedded[1], /ummahsalah-v110-20261204/);
   assert.match(serviceWorkerSource, /await cache\.addAll\(REQUIRED_CORE/);
   assert.match(serviceWorkerSource, /await cache\.put\(event\.request, response\.clone\(\)\)/);
   assert.equal(embedded[1], serviceWorkerSource.trimEnd(), 'downloadable worker source exactly matches deployed sw.js');
 });
 
 
-test('RP-109 app metadata and user-owned state storage survive service-worker releases', () => {
-  assert.match(appSource, /<meta name="app-version" content="2026\.12\.04-RP109"/);
+test('RP-110 app metadata and user-owned state storage survive service-worker releases', () => {
+  assert.match(appSource, /<meta name="app-version" content="2026\.12\.04-RP110"/);
   assert.match(appSource, /localStorage\.setItem\('salam_danmark_state_v1', json\)/);
   assert.match(appSource, /window\.name = 'SALAM_DK:' \+ json/);
   assert.doesNotMatch(serviceWorkerSource, /localStorage|sessionStorage|indexedDB/);
@@ -482,7 +482,7 @@ test('RP-109 app metadata and user-owned state storage survive service-worker re
 });
 
 
-test('RP-109 update announcements are serialized across tabs with the Web Locks API', () => {
+test('RP-110 update announcements are serialized across tabs with the Web Locks API', () => {
   assert.match(appSource, /navigator\.locks && typeof navigator\.locks\.request === 'function'/);
   assert.match(appSource, /navigator\.locks\.request\('ummahsalah-version-announcement', rememberAndAnnounceVersion\)/);
   assert.match(appSource, /\.catch\(rememberAndAnnounceVersion\)/);
@@ -490,7 +490,7 @@ test('RP-109 update announcements are serialized across tabs with the Web Locks 
   assert.equal((appSource.match(/navigator\.serviceWorker\.register\('\.\/sw\.js'/g) || []).length, 1);
 });
 
-test('RP-109 slow network and slow cache writes cannot resolve app-shell fetch prematurely', async () => {
+test('RP-110 slow network and slow cache writes cannot resolve app-shell fetch prematurely', async () => {
   let releaseNetwork;
   let releaseCache;
   let cachePutStarted;
@@ -498,7 +498,7 @@ test('RP-109 slow network and slow cache writes cannot resolve app-shell fetch p
   const cacheGate = new Promise(resolve => { releaseCache = resolve; });
   const putStarted = new Promise(resolve => { cachePutStarted = resolve; });
   const harness = createLifecycleHarness({
-    networkFetch: async () => { await networkGate; return new Response('slow fresh RP-109 shell'); },
+    networkFetch: async () => { await networkGate; return new Response('slow fresh RP-110 shell'); },
     cachePutGate: cacheGate,
     onCachePutStart: cachePutStarted
   });
@@ -515,11 +515,11 @@ test('RP-109 slow network and slow cache writes cannot resolve app-shell fetch p
   assert.equal(settled, false, 'request remains pending while successful response is being cached');
   releaseCache();
   const response = await responsePromise;
-  assert.equal(await response.text(), 'slow fresh RP-109 shell');
+  assert.equal(await response.text(), 'slow fresh RP-110 shell');
   assert.equal(settled, true);
 });
 
-test('RP-109 cache quota/write failure still returns the successful network app shell', async () => {
+test('RP-110 cache quota/write failure still returns the successful network app shell', async () => {
   const harness = createLifecycleHarness({
     networkFetch: async () => new Response('network remains available'),
     cachePutFails: true
@@ -533,7 +533,7 @@ test('RP-109 cache quota/write failure still returns the successful network app 
 });
 
 
-test('RP-109 timezone offsets correctly handle UTC, fractional offsets and both DST hemispheres', () => {
+test('RP-110 timezone offsets correctly handle UTC, fractional offsets and both DST hemispheres', () => {
   const zoneStart = appSource.indexOf('    function getZoneUtcOffsetHours(');
   const zoneEnd = appSource.indexOf('    function getDenmarkNowParts(', zoneStart);
   assert.ok(zoneStart >= 0 && zoneEnd > zoneStart, 'timezone offset and DST helpers are present');
@@ -562,7 +562,7 @@ test('RP-109 timezone offsets correctly handle UTC, fractional offsets and both 
   assert.equal(context.testZoneDst('UTC', 2026, 7, 15), false);
 });
 
-test('RP-109 solar prayer cache is isolated by IANA timezone for the same coordinates and date', () => {
+test('RP-110 solar prayer cache is isolated by IANA timezone for the same coordinates and date', () => {
   const zoneStart = appSource.indexOf('    function getZoneUtcOffsetHours(');
   const zoneEnd = appSource.indexOf('    function getDenmarkNowParts(', zoneStart);
   const calcStart = appSource.indexOf('    function computePrayerTimes(');
@@ -580,7 +580,7 @@ test('RP-109 solar prayer cache is isolated by IANA timezone for the same coordi
   assert.equal(Object.keys(context.__solarCache).length, 2, 'the solar cache must keep distinct timezone entries');
 });
 
-test('RP-109 app metadata, generated worker and canonical cache identifier are aligned', () => {
+test('RP-110 app metadata, generated worker and canonical cache identifier are aligned', () => {
   const tick = String.fromCharCode(96);
   const marker = 'const sw = String.raw' + tick;
   const embeddedStart = appSource.indexOf(marker);
@@ -592,17 +592,17 @@ test('RP-109 app metadata, generated worker and canonical cache identifier are a
   const manifest = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'manifest.json'), 'utf8'));
   const version = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'version.json'), 'utf8'));
   assert.equal(generatedWorker[1], standaloneWorker);
-  assert.match(standaloneWorker, /ummahsalah-v109-20261204/);
-  assert.equal(version.version, '2026.12.04-RP109');
-  assert.equal(version.restorePoint, 'RP-109');
-  assert.equal(version.cache, 'ummahsalah-v109-20261204');
+  assert.match(standaloneWorker, /ummahsalah-v110-20261204/);
+  assert.equal(version.version, '2026.12.04-RP110');
+  assert.equal(version.restorePoint, 'RP-110');
+  assert.equal(version.cache, 'ummahsalah-v110-20261204');
   assert.equal(manifest.version, version.version);
-  assert.match(manifest.start_url, /v=2026\.12\.04-RP109/);
-  assert.match(appSource, /2026\.12\.04-RP109/);
+  assert.match(manifest.start_url, /v=2026\.12\.04-RP110/);
+  assert.match(appSource, /2026\.12\.04-RP110/);
 });
 
 
-test('RP-109 prayer alert lead schedules one mosque-local Adhan reminder and suppresses duplicates', () => {
+test('RP-110 prayer alert lead schedules one mosque-local Adhan reminder and suppresses duplicates', () => {
   const start = appSource.indexOf('    function checkPrayerAdhanAlerts(');
   const end = appSource.indexOf('    function tick()', start);
   assert.ok(start >= 0 && end > start, 'prayer alert scheduler is present before the live ticker');
@@ -662,7 +662,7 @@ test('RP-109 prayer alert lead schedules one mosque-local Adhan reminder and sup
   assert.equal(toasts.length, 0, 'Iqamah mode does not also emit an Adhan lead alert');
 });
 
-test('RP-109 disabled prayer alert toggles suppress the corresponding Adhan reminder', () => {
+test('RP-110 disabled prayer alert toggles suppress the corresponding Adhan reminder', () => {
   const start = appSource.indexOf('    function checkPrayerAdhanAlerts(');
   const end = appSource.indexOf('    function tick()', start);
   const helper = appSource.slice(start, end) + '\nglobalThis.testCheckPrayerAdhanAlerts = checkPrayerAdhanAlerts;';
