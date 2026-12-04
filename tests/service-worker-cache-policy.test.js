@@ -322,3 +322,17 @@ test('Quran verse selection toggles the selected Ayah highlight independently',(
   assert.equal(button.textContent,'Highlight');
   assert.equal(button.attrs['aria-pressed'],'false');
 });
+
+test('Quran highlight and bookmark controls have translations in all seven supported languages',()=>{
+  for(const lang of ['en','da','ar','tr','ur','sw','so']){
+    const start=appSource.indexOf('      '+lang+': {');
+    assert.ok(start>=0,'locale '+lang+' exists');
+    const next=appSource.indexOf('\n      },',start);
+    const block=appSource.slice(start,next>start?next:appSource.indexOf('\n      }\n    };',start));
+    for(const key of ['highlightVerse','verseHighlighted','bookmarkChapter','bookmarkVerse','chapterLabel','verseLabel','quranBookmarks','jumpBookmark','noQuranBookmarks','chapterSaved','verseSaved']){
+      assert.match(block,new RegExp('\\b'+key+':'),lang+' missing '+key);
+    }
+  }
+  assert.match(appSource,/setTxt\('quran-bookmarks-title', tr\('quranBookmarks'\)\)/);
+  assert.match(appSource,/renderQuranBookmarksBar\(\);[\s\S]{0,120}renderPrayersView\(\);/);
+});
