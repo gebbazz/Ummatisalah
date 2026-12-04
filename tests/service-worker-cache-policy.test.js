@@ -108,10 +108,10 @@ test('Rafiki does not report unverified Jumuah or derived Iqamah times', () => {
 test('downloadable service worker stays on the current safe cache policy', () => {
   const generatedWorkerLine = appSource.split('\n').find((line) => line.includes("const sw = `const CACHE="));
   assert.ok(generatedWorkerLine, 'downloadable service-worker source is present');
-  assert.match(generatedWorkerLine, /ummahsalah-v102-20261204/);
+  assert.match(generatedWorkerLine, /ummahsalah-v104-20261204/);
   assert.match(generatedWorkerLine, /isAppShellCache/);
   assert.match(generatedWorkerLine, /status:503/);
-  assert.match(serviceWorkerSource, /ummahsalah-v102-20261204/);
+  assert.match(serviceWorkerSource, /ummahsalah-v104-20261204/);
   assert.doesNotMatch(generatedWorkerLine, /ummahsalah-v97-20261203/);
 });
 
@@ -291,17 +291,17 @@ test('mixed Quran bookmark list retains legacy chapters and supports individual 
   assert.match(appSource,/state\.quranBookmarks\s*=\s*\[\]/);
 });
 
-test('RP-102 cache and app version metadata are aligned while retaining safe cache cleanup',()=>{
+test('RP-104 cache and app version metadata are aligned while retaining safe cache cleanup',()=>{
   const version=JSON.parse(fs.readFileSync(path.join(__dirname,'..','version.json'),'utf8'));
   const manifest=JSON.parse(fs.readFileSync(path.join(__dirname,'..','manifest.json'),'utf8'));
-  assert.equal(version.version,'2026.12.04-RP102');
-  assert.equal(version.restorePoint,'RP-102');
-  assert.equal(version.cache,'ummahsalah-v102-20261204');
+  assert.equal(version.version,'2026.12.04-RP104');
+  assert.equal(version.restorePoint,'RP-104');
+  assert.equal(version.cache,'ummahsalah-v104-20261204');
   assert.equal(manifest.version,version.version);
-  assert.match(serviceWorkerSource,/const CACHE = 'ummahsalah-v102-20261204'/);
+  assert.match(serviceWorkerSource,/const CACHE = 'ummahsalah-v104-20261204'/);
   assert.match(serviceWorkerSource,/\.filter\(\(name\) => name !== CACHE && isAppShellCache\(name\)\)/);
-  assert.match(appSource,/const sw = `const CACHE='ummahsalah-v102-20261204'/);
-  assert.match(appSource,/restorePoint: 'RP-102'/);
+  assert.match(appSource,/const sw = `const CACHE='ummahsalah-v104-20261204'/);
+  assert.match(appSource,/restorePoint: 'RP-104'/);
 });
 
 test('Quran verse selection toggles the selected Ayah highlight independently',()=>{
@@ -335,4 +335,8 @@ test('Quran highlight and bookmark controls have translations in all seven suppo
   }
   assert.match(appSource,/setTxt\('quran-bookmarks-title', tr\('quranBookmarks'\)\)/);
   assert.match(appSource,/setTxt\('quran-bookmarks-title', tr\('quranBookmarks'\)\);\s*renderQuranBookmarksBar\(\);/);
+});
+
+test('floating Quran player uses a valid CSS selector for the active word highlight class',()=>{
+  assert.ok(appSource.includes("document.querySelector('.quran-word[class~=\"bg-amber-300/75\"]')"));
 });

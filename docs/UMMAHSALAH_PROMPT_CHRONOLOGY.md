@@ -362,3 +362,12 @@ Validation: local Node regression suite reports 20 passing tests; four inline sc
 Added `tests/browser/quran-bookmarks.playwright.cjs` and a separate Playwright/Chromium Actions job. Tests mobile 390x844 and desktop 1365x900 through a local static server, mocked Quran API responses and deterministic Tailwind bootstrap. Coverage: legacy chapter bookmark compatibility, per-verse highlighting, context-aware verse/chapter bookmarks, Surah navigation, highlight restoration, localStorage persistence after reload, individual removal, clear-all and uncaught page errors.
 
 Initial runs found two test-fixture/environment issues and were corrected: pin browser job to Ubuntu 24.04 because Ubuntu latest resolved to 26.04 unsupported by Playwright 1.56.1; seed localStorage only once and stub the Tailwind bootstrap rather than aborting it. GitHub Actions run 47389877889 completed successfully: both service-worker-tests and quran-browser-regression passed, with explicit mobile and desktop PASS log lines. API responses are mocked; live API/audio, physical devices and production deployment remain unverified. RP-103 is test infrastructure only and app runtime remains RP-102. Do not merge or deploy without explicit approval.
+
+
+
+
+## 15. RP-104 — Fix floating Quran player word-highlight selector — 4 December 2026
+
+RP-103 Chromium test extended to both confirmed EveryAyah reciters and verified floating-player activation, next Ayah, pause/resume and stop on mobile and desktop. All player interactions passed; the final page-error assertion exposed a DOMException from the selector .quran-word.bg-amber-300/75.
+
+RP-104 changed the selector to .quran-word[class~="bg-amber-300/75"], added a Node regression assertion, and bumped app/PWA/service-worker metadata to 2026.12.04-RP104 / ummahsalah-v104-20261204. Cache cleanup remains app-shell-only. GitHub Actions run 47392616837 passed both service-worker-tests and quran-browser-regression, with explicit mobile and desktop PASS logs including both reciters' floating-player controls. Actual live audio playback, physical devices and production deployment remain unverified. No merge or deployment without explicit approval.
