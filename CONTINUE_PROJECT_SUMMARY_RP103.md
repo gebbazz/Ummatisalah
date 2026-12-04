@@ -25,13 +25,14 @@ File: tests/browser/quran-bookmarks.playwright.cjs
 - Local static HTTP server and deterministic mocked Quran API responses.
 - Covers existing legacy chapter bookmarks, verse highlighting, context-aware verse/chapter save, navigation/highlight restoration, localStorage persistence after reload, remove-one and clear-all.
 - Fails on uncaught page errors.
-- Separate GitHub Actions job installs Playwright 1.56.1 and Chromium. It is pinned to Ubuntu 24.04 because the GitHub ubuntu-latest image resolved to Ubuntu 26.04, which Playwright 1.56.1 does not support.
-- Existing Node tests and complete RP-103 ZIP packaging remain enabled.
+- Uses a clean-profile-only seed guard so reloading does not overwrite saved bookmark data.
+- Separate GitHub Actions job installs Playwright 1.56.1 and Chromium. It is pinned to Ubuntu 24.04 because ubuntu-latest mapped to Ubuntu 26.04, unsupported by Playwright 1.56.1.
 
 ## RP-103 CI status
-- Initial run 47389008140: Node regression and source ZIP packaging succeeded; browser job failed during Playwright's Chromium dependency installation because ubuntu-latest was Ubuntu 26.04.
-- Corrected browser job runner to ubuntu-24.04. The corrected workflow still needs a new Actions run and confirmation.
-- Do not claim the Chromium browser test passed until the corrected job completes successfully.
+- Initial run 47389008140: Node tests and source ZIP packaging succeeded; browser job failed during Chromium dependency installation because ubuntu-latest was Ubuntu 26.04.
+- Corrected run 47389362105: Chromium installation succeeded; browser test exposed a test-fixture issue where the seed script overwrote localStorage on reload. The seed is now guarded to run only for a clean browser profile.
+- A new run after the fixture fix must complete before the browser suite can be marked passing.
+- The successful RP-103 Node job uploaded a complete source artifact; latest commit has a new fixture correction, so retrieve the latest artifact after the next run.
 
 ## Locked user-confirmed Quran audio
 Preserve exact source mappings:
@@ -42,12 +43,12 @@ Preserve exact source mappings:
 RP-100 centralized Quran audio creation and bound the floating controller directly to active audio events independent of hostname. RP-101 added behavior-level tests. Preserve this integration.
 
 ## Next tasks
-1. Trigger/verify the corrected RP-103 Actions run and browser job; fix any app/test issue exposed by Chromium.
-2. Retrieve the RP-103 source ZIP artifact.
-3. Perform actual manual browser/mobile testing when a suitable browser session/device is available.
-4. Test Quran playback/floating player with both confirmed reciters, other reciters, verse navigation and auto-advance.
-5. Test browser CacheStorage preservation, offline navigation and PWA updates.
-6. Continue prayer-view, mosque discovery and timezone validation.
+1. Verify the next RP-103 Actions run, especially quran-browser-regression, after the clean-profile seed fix.
+2. Retrieve the newest RP-103 source ZIP artifact.
+3. Fix any remaining browser test or app issue exposed by Chromium.
+4. Perform actual manual browser/mobile testing when a suitable browser session/device is available.
+5. Test Quran playback/floating player with both confirmed reciters, other reciters, verse navigation and auto-advance.
+6. Test browser CacheStorage preservation, offline navigation and PWA updates.
 7. Keep PRs draft/unmerged and production untouched until explicit approval.
 
 ## Standing requirements
