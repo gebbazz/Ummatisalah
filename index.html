@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="UmmahSalah" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="theme-color" content="#064e3b" />
-  <meta name="app-version" content="2026.12.04-RP109" />
+  <meta name="app-version" content="2026.12.04-RP110" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/jpeg" href="./icon-512.jpg" />
   <link rel="apple-touch-icon" sizes="180x180" href="./icon-512.jpg" />
@@ -3044,7 +3044,7 @@
     // =========================================================================
     // 7. LIVE TICKER (DENMARK CLOCK, NEXT PRAYER, RAMADAN COUNTDOWN)
     // =========================================================================
-    function checkPrayerAdhanAlerts(dk, mosque, sched) {
+    function checkPrayerAdhanAlerts(dk, mosque, sched, options = {}) {
       // "Iqamah" keeps the existing exact congregation-time alert path.
       if (state.alertLead === 'iqamah') return;
       const lead = Number(state.alertLead);
@@ -3069,9 +3069,11 @@
           if (targetDate !== dk.iso) continue;
           const targetMinutes = ((rawTarget % 1440) + 1440) % 1440;
           const targetSecs = targetMinutes * 60;
-          // A one-minute catch-up window tolerates normal timer throttling/resume,
-          // without delivering an alert long after its scheduled local time.
-          if (nowSecs < targetSecs || nowSecs >= targetSecs + 60) continue;
+          // Normal ticks have a one-minute window. On foreground/pageshow/online
+          // recovery, allow a bounded five-minute catch-up for suspended timers.
+          // This is not background push delivery and never replays older reminders.
+          const graceSeconds = options.resume === true ? 5 * 60 : 60;
+          if (nowSecs < targetSecs || nowSecs >= targetSecs + graceSeconds) continue;
 
           const key = `${mosque.id}|${candidate.prayerDate}|${prayer}|${lead}`;
           if (state.lastPrayerAlertKeys[key]) continue;
@@ -3093,11 +3095,11 @@
       }
     }
 
-    function tick() {
+    function tick(options = {}) {
       const dk = getDenmarkNowParts();
       const mosque = getSelectedMosque();
       const sched = getPrayerScheduleForDate(mosque, dk.iso);
-      checkPrayerAdhanAlerts(dk, mosque, sched);
+      checkPrayerAdhanAlerts(dk, mosque, sched, options);
       const hijriToday = gregorianToHijri(dk.iso);
 
       const activeTz = getActiveTimezone();
@@ -4869,7 +4871,7 @@ if (congregationVerified) for (const k of order) {
       }
     }
 
-    const APP_VERSION = '2026.12.04-RP109';
+    const APP_VERSION = '2026.12.04-RP110';
     const APP_VERSION_STORAGE_KEY = 'ummahsalah_last_seen_app_version';
 
     function showAppUpdateAnnouncement(version) {
@@ -5510,7 +5512,7 @@ if (congregationVerified) for (const k of order) {
         triggerFileDownload('manifest.json', JSON.stringify(manifest, null, 2), 'application/manifest+json');
       });
       document.getElementById('dl-sw-btn').addEventListener('click', () => {
-        const sw = String.raw`const CACHE = 'ummahsalah-v109-20261204';
+        const sw = String.raw`const CACHE = 'ummahsalah-v110-20261204';
 const REQUIRED_CORE = ['./', './index.html', './manifest.json', './version.json'];
 const OPTIONAL_CORE = ['./icon-512.jpg'];
 const isAppShellCache = (name) => /^ummahsalah-v\d+-\d{8}(?:-\d{4})?$/.test(name);
@@ -5585,7 +5587,7 @@ self.addEventListener('fetch', (event) => {
           document.getElementById('dl-html-btn').click();
           setTimeout(() => document.getElementById('dl-manifest-btn').click(), 250);
           setTimeout(() => document.getElementById('dl-sw-btn').click(), 500);
-          setTimeout(() => triggerFileDownload('version.json', JSON.stringify({ app: 'UmmahSalah', version: APP_VERSION, restorePoint: 'RP-109', timestamp: new Date().toISOString() }, null, 2), 'application/json'), 750);
+          setTimeout(() => triggerFileDownload('version.json', JSON.stringify({ app: 'UmmahSalah', version: APP_VERSION, restorePoint: 'RP-110', timestamp: new Date().toISOString() }, null, 2), 'application/json'), 750);
         });
       }
       const dlRpBtn = document.getElementById('dl-rp-btn');
@@ -6971,6 +6973,20 @@ ${summary}.`
       switchTab(state.activeTab || 'prayers');
       tick();
       requestAnimationFrame(() => tick()); setInterval(tick, 1000);
+      installPrayerAlertResumeHandlers();
+    }
+
+    function installPrayerAlertResumeHandlers() {
+      const resumePrayerTicker = () => {
+        if (document.visibilityState === 'hidden') return;
+        tick({ resume: true });
+      };
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') resumePrayerTicker();
+      });
+      window.addEventListener('pageshow', resumePrayerTicker);
+      window.addEventListener('focus', resumePrayerTicker);
+      window.addEventListener('online', resumePrayerTicker);
     }
 
     window.addEventListener('DOMContentLoaded', init);
