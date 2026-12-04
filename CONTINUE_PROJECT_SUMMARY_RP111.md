@@ -19,7 +19,11 @@ Production deployment: not performed.
 - Added Node regression tests for coordinate bounds, valid/invalid IANA timezones, Unicode name normalization, duplicate candidate/saved-mosque detection, ranking and source wiring.
 - Added docs/MOSQUE_DISCOVERY_REQUIREMENTS.md and updated README.
 - App version/cache advanced to 2026.12.04-RP111 / ummahsalah-v111-20261204; manifest, version.json, standalone/embedded worker, browser test and CI artifact naming aligned.
-- CI pending; do not call RP-111 complete until Node and Chromium jobs pass and full source ZIP is generated from the final passing commit.
+- GitHub Actions run 47425534909 passed both jobs on source commit 29ed788e1d6a43b5f59140604c390aa0e09ed936.
+- Node regression suite passed 45/45, including coordinate bounds, UTC/Etc timezone acceptance, invalid-zone rejection, Arabic/Latin normalization, duplicate filtering and ranking.
+- Chromium passed mobile/desktop Quran/player regressions, offline recovery/reconnect and live two-tab RP-110 to RP-111 handover with exactly one announcement.
+- Complete RP-111 source ZIP generated from the tested commit.
+- No production deployment, merge or physical-device verification performed.
 
 ## RP-110 verified foundation
 - Immediate prayer ticker recovery on visible visibilitychange, pageshow, focus and online reconnect.
