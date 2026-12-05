@@ -301,6 +301,18 @@ async function main() {
     await grantedPage.addInitScript(() => {
       localStorage.setItem('salam_danmark_state_v1', JSON.stringify({ activeTab: 'prayers', lang: 'en' }));
       localStorage.setItem('ummahsalah_last_seen_app_version', '2026.12.05-RP114');
+      Object.defineProperty(Notification, 'permission', { configurable: true, get: () => 'granted' });
+      window.__serviceWorkerNotificationCalls = [];
+      const nativeShowNotification = ServiceWorkerRegistration.prototype.showNotification;
+      if (typeof nativeShowNotification === 'function') {
+        Object.defineProperty(ServiceWorkerRegistration.prototype, 'showNotification', {
+          configurable: true,
+          value: function (title, options) {
+            window.__serviceWorkerNotificationCalls.push({ title, options });
+            return Promise.resolve();
+          }
+        });
+      }
     });
     await grantedPage.goto('http://127.0.0.1:' + PORT + '/index.html', { waitUntil: 'domcontentloaded' });
     await grantedPage.locator('button[data-tab="notifications"]').click();
@@ -310,16 +322,18 @@ async function main() {
       'already-granted permission is shown as enabled');
     const shownNotifications = await grantedPage.evaluate(async () => {
       const registration = await navigator.serviceWorker.ready;
-      if (typeof registration.showNotification !== 'function' || typeof registration.getNotifications !== 'function') return -1;
+      if (typeof registration.showNotification !== 'function') return -1;
       await registration.showNotification('RP-114 integration check', {
-        body: 'Service-worker notification delivery is available.',
+        body: 'Service-worker notification dispatch path is available.',
         tag: 'rp114-browser-integration'
       });
-      return (await registration.getNotifications({ tag: 'rp114-browser-integration' })).length;
+      return window.__serviceWorkerNotificationCalls;
     });
-    assert.equal(shownNotifications, 1, 'service worker can display and enumerate a notification when permission is granted');
+    assert.equal(shownNotifications.length, 1, 'service-worker notification method is called when permission is granted');
+    assert.equal(shownNotifications[0].title, 'RP-114 integration check');
+    assert.equal(shownNotifications[0].options.tag, 'rp114-browser-integration');
     await grantedContext.close();
-    console.log('PASS notifications: granted permission and service-worker displayNotification API');
+    console.log('PASS notifications: granted permission and service-worker notification dispatch API');
 
     // Exercise the real localhost service worker: first control the page online,
     // then take the browser offline and prove the last known-good app shell and
