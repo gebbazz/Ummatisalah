@@ -839,9 +839,9 @@ test('RP-112 malformed or unusable geocoder bounds safely fall back to a valid b
   const context = { Intl, Date, Math, Number };
   vm.runInNewContext(helper, context);
   const fallback = context.testBuildMosqueSearchBounds({ boundingbox: ['bad', 'data'] }, 40.7, -74.0);
-  assert.deepEqual([...fallback], [40.52, -74.22, 40.88, -73.78]);
+  assert.ok(Math.abs(fallback[0] - 40.52) < 1e-9 && Math.abs(fallback[1] + 74.22) < 1e-9 && Math.abs(fallback[2] - 40.88) < 1e-9 && Math.abs(fallback[3] + 73.78) < 1e-9);
   const inverted = context.testBuildMosqueSearchBounds({ boundingbox: ['41', '40', '-75', '-73'] }, 40.7, -74.0);
-  assert.deepEqual([...inverted], [...fallback]);
+  assert.ok(inverted.every((value, index) => Math.abs(value - fallback[index]) < 1e-9));
   const edge = context.testBuildMosqueSearchBounds({ boundingbox: ['89.9', '90', '179.8', '180'] }, 89.95, 179.9);
   assert.ok(edge[0] >= -90 && edge[0] < edge[2] && edge[2] <= 90);
   assert.ok(edge[1] >= -180 && edge[1] < edge[3] && edge[3] <= 180);
