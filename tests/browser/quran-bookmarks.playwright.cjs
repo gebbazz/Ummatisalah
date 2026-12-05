@@ -243,12 +243,17 @@ async function main() {
       localStorage.setItem('salam_danmark_state_v1', JSON.stringify({ activeTab: 'prayers', lang: 'en' }));
       localStorage.setItem('ummahsalah_last_seen_app_version', '2026.12.05-RP114');
       window.__notificationPermissionRequestCalls = 0;
-      const nativeRequestPermission = Notification.requestPermission.bind(Notification);
+      window.__mockNotificationPermission = 'default';
+      Object.defineProperty(Notification, 'permission', {
+        configurable: true,
+        get: () => window.__mockNotificationPermission
+      });
       Object.defineProperty(Notification, 'requestPermission', {
         configurable: true,
-        value: (...args) => {
+        value: async () => {
           window.__notificationPermissionRequestCalls++;
-          return nativeRequestPermission(...args);
+          window.__mockNotificationPermission = 'granted';
+          return 'granted';
         }
       });
     });
@@ -262,6 +267,7 @@ async function main() {
     await permissionPage.waitForFunction(() => window.__notificationPermissionRequestCalls === 1);
     assert.equal(await permissionPage.evaluate(() => window.__notificationPermissionRequestCalls), 1,
       'permission request occurs only after the explicit button click');
+    await permissionPage.waitForFunction(() => document.getElementById('browser-notif-status')?.textContent.includes('Browser notifications are enabled'));
     await permissionContext.close();
     console.log('PASS notifications: permission request is user-initiated, never automatic');
 
