@@ -957,12 +957,14 @@ test('RP-116 keeps the in-app prayer reminder toast when browser notifications a
       navigator: {}
     };
     vm.runInNewContext(scheduler, context);
-    context.runPrayerAlertScheduler(
+    const args = [
       { iso: '2026-12-05', hour: 5, minute: 0, second: 20 },
       { id: 'mosque-test', name: 'Test Mosque' },
       { adhan: { Fajr: 300 } },
       {}
-    );
+    ];
+    context.runPrayerAlertScheduler(...args);
+    context.runPrayerAlertScheduler(...args);
     return toasts;
   };
 
