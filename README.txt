@@ -47,6 +47,13 @@ KEY FEATURES
      Adhkar counter, Private Prayer & Qada tracker, and Random Islamic
      Quiz with topic explanations.
 
+RP-116 PRAYER ALERT IN-APP FALLBACK REGRESSION
+- Added Node regression coverage proving the scheduled Fajr reminder still invokes the in-app alert toast when browser notifications are denied or unsupported.
+- Keeps the browser notification API optional; no remote push or guaranteed closed-app delivery is claimed.
+- Preserve all existing permission, Quran, audio, offline and auto-update regression coverage.
+- App version/cache: 2026.12.05-RP116 / ummahsalah-v116-20261205.
+- Node and Chromium CI must pass before this restore point is considered verified.
+
 RP-115 NOTIFICATION DENIAL & UNSUPPORTED FALLBACK
 - Added Chromium regression coverage for denied permission: explain browser settings and do not repeat the permission prompt.
 - Added unsupported Notification API coverage: disable the browser-only control while retaining the in-app reminder explanation and alerts.
