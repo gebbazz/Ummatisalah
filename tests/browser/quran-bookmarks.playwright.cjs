@@ -139,7 +139,7 @@ async function main() {
       const updateDialog = page.locator('#ummahsalah-update-announcement');
       await updateDialog.waitFor({ state: 'visible', timeout: 10000 });
       assert.match(await updateDialog.innerText(), /UmmahSalah has been updated/);
-      assert.match(await updateDialog.innerText(), /2026\.12\.05-RP114/);
+      assert.match(await updateDialog.innerText(), /2026\.12\.05-RP115/);
       await updateDialog.getByRole('button', { name: 'Continue to UmmahSalah' }).click();
       await page.reload({ waitUntil: 'domcontentloaded' });
       await page.waitForTimeout(300);
@@ -241,7 +241,7 @@ async function main() {
     await configureRoutes(permissionPage);
     await permissionPage.addInitScript(() => {
       localStorage.setItem('salam_danmark_state_v1', JSON.stringify({ activeTab: 'prayers', lang: 'en' }));
-      localStorage.setItem('ummahsalah_last_seen_app_version', '2026.12.05-RP114');
+      localStorage.setItem('ummahsalah_last_seen_app_version', '2026.12.05-RP115');
       window.__notificationPermissionRequestCalls = 0;
       window.__mockNotificationPermission = 'default';
       Object.defineProperty(Notification, 'permission', {
@@ -281,7 +281,7 @@ async function main() {
     await configureRoutes(iosPage);
     await iosPage.addInitScript(() => {
       localStorage.setItem('salam_danmark_state_v1', JSON.stringify({ activeTab: 'prayers', lang: 'en' }));
-      localStorage.setItem('ummahsalah_last_seen_app_version', '2026.12.05-RP114');
+      localStorage.setItem('ummahsalah_last_seen_app_version', '2026.12.05-RP115');
     });
     await iosPage.goto('http://127.0.0.1:' + PORT + '/index.html', { waitUntil: 'domcontentloaded' });
     await iosPage.locator('button[data-tab="notifications"]').click();
@@ -300,7 +300,7 @@ async function main() {
     await configureRoutes(grantedPage);
     await grantedPage.addInitScript(() => {
       localStorage.setItem('salam_danmark_state_v1', JSON.stringify({ activeTab: 'prayers', lang: 'en' }));
-      localStorage.setItem('ummahsalah_last_seen_app_version', '2026.12.05-RP114');
+      localStorage.setItem('ummahsalah_last_seen_app_version', '2026.12.05-RP115');
       Object.defineProperty(Notification, 'permission', { configurable: true, get: () => 'granted' });
       window.__serviceWorkerNotificationCalls = [];
       const nativeShowNotification = ServiceWorkerRegistration.prototype.showNotification;
@@ -328,17 +328,62 @@ async function main() {
     const shownNotifications = await grantedPage.evaluate(async () => {
       const registration = await navigator.serviceWorker.ready;
       if (typeof registration.showNotification !== 'function') return -1;
-      await registration.showNotification('RP-114 integration check', {
+      await registration.showNotification('RP-115 integration check', {
         body: 'Service-worker notification dispatch path is available.',
         tag: 'rp114-browser-integration'
       });
       return window.__serviceWorkerNotificationCalls;
     });
     assert.equal(shownNotifications.length, 1, 'service-worker notification method is called when permission is granted');
-    assert.equal(shownNotifications[0].title, 'RP-114 integration check');
+    assert.equal(shownNotifications[0].title, 'RP-115 integration check');
     assert.equal(shownNotifications[0].options.tag, 'rp114-browser-integration');
     await grantedContext.close();
     console.log('PASS notifications: granted permission and service-worker notification dispatch API');
+
+    // A denied permission must not trigger another browser prompt.
+    const deniedContext = await browser.newContext({ viewport: { width: 390, height: 844 } });
+    const deniedPage = await deniedContext.newPage();
+    deniedPage.on('pageerror', error => failures.push('denied notifications: ' + error.message));
+    await configureRoutes(deniedPage);
+    await deniedPage.addInitScript(() => {
+      localStorage.setItem('salam_danmark_state_v1', JSON.stringify({ activeTab: 'prayers', lang: 'en' }));
+      localStorage.setItem('ummahsalah_last_seen_app_version', '2026.12.05-RP115');
+      window.__deniedPermissionRequestCalls = 0;
+      Object.defineProperty(Notification, 'permission', { configurable: true, get: () => 'denied' });
+      Object.defineProperty(Notification, 'requestPermission', {
+        configurable: true,
+        value: async () => { window.__deniedPermissionRequestCalls++; return 'denied'; }
+      });
+    });
+    await deniedPage.goto('http://127.0.0.1:' + PORT + '/index.html', { waitUntil: 'domcontentloaded' });
+    await deniedPage.locator('button[data-tab="notifications"]').click();
+    await deniedPage.waitForFunction(() => document.getElementById('browser-notif-status')?.textContent.includes('Notifications are blocked'));
+    assert.match(await deniedPage.locator('#enable-browser-notif-btn').innerText(), /Blocked/);
+    await deniedPage.locator('#enable-browser-notif-btn').click();
+    assert.equal(await deniedPage.evaluate(() => window.__deniedPermissionRequestCalls), 0,
+      'denied permission is not requested again after the user clicks');
+    assert.match(await deniedPage.locator('#browser-notif-status').innerText(), /Notifications are blocked/);
+    await deniedContext.close();
+    console.log('PASS notifications: denied permission is explained without repeating the browser prompt');
+
+    // If the Notification API is absent, disable only the browser control and retain in-app alerts.
+    const unsupportedContext = await browser.newContext({ viewport: { width: 390, height: 844 } });
+    const unsupportedPage = await unsupportedContext.newPage();
+    unsupportedPage.on('pageerror', error => failures.push('unsupported notifications: ' + error.message));
+    await configureRoutes(unsupportedPage);
+    await unsupportedPage.addInitScript(() => {
+      localStorage.setItem('salam_danmark_state_v1', JSON.stringify({ activeTab: 'prayers', lang: 'en' }));
+      localStorage.setItem('ummahsalah_last_seen_app_version', '2026.12.05-RP115');
+      delete window.Notification;
+    });
+    await unsupportedPage.goto('http://127.0.0.1:' + PORT + '/index.html', { waitUntil: 'domcontentloaded' });
+    await unsupportedPage.locator('button[data-tab="notifications"]').click();
+    await unsupportedPage.waitForFunction(() => document.getElementById('browser-notif-status')?.textContent.includes('does not support notifications'));
+    assert.equal(await unsupportedPage.locator('#enable-browser-notif-btn').isDisabled(), true,
+      'unsupported browser API disables only the browser notification control');
+    assert.match(await unsupportedPage.locator('[data-i18n="browserNotifAppOpenOnly"]').innerText(), /local browser reminders/);
+    await unsupportedContext.close();
+    console.log('PASS notifications: unsupported API keeps the in-app reminder fallback visible');
 
     // Exercise the real localhost service worker: first control the page online,
     // then take the browser offline and prove the last known-good app shell and
@@ -373,7 +418,7 @@ async function main() {
     await offlineContext.close();
     console.log('PASS offline recovery: cached app shell, Quran bookmark persistence and online reconnection');
 
-    // Open two tabs on the same RP-110 install, then publish RP-114 while both
+    // Open two tabs on the same RP-110 install, then publish RP-115 while both
     // are live. The updated worker must claim both clients and each tab must
     // reload once; Web Locks serializes the one-time version announcement.
     const multiTabContext = await browser.newContext({ viewport: { width: 1280, height: 800 } });
@@ -396,13 +441,13 @@ async function main() {
     await configureRoutes(tabB);
 
     const currentWorker = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
-    const rp110Worker = currentWorker.replaceAll('ummahsalah-v114-20261205', 'ummahsalah-v110-20261204');
+    const rp110Worker = currentWorker.replaceAll('ummahsalah-v115-20261205', 'ummahsalah-v110-20261204');
     const currentIndex = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
     const rp110Index = currentIndex
-      .replaceAll('2026.12.05-RP114', '2026.12.04-RP110')
+      .replaceAll('2026.12.05-RP115', '2026.12.04-RP110')
       .replaceAll('RP-111', 'RP-110')
       .replaceAll('RP111', 'RP110')
-      .replaceAll('ummahsalah-v114-20261205', 'ummahsalah-v110-20261204');
+      .replaceAll('ummahsalah-v115-20261205', 'ummahsalah-v110-20261204');
     const currentManifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'manifest.json'), 'utf8'));
     const rp110Manifest = { ...currentManifest, version: '2026.12.04-RP110', start_url: './index.html?source=bookmark&v=2026.12.04-RP110' };
     const currentVersion = JSON.parse(fs.readFileSync(path.join(ROOT, 'version.json'), 'utf8'));
@@ -433,18 +478,18 @@ async function main() {
       await registration.update();
     });
     await Promise.all([tabA, tabB].map(page => page.waitForFunction(
-      () => document.querySelector('meta[name="app-version"]')?.content === '2026.12.05-RP114',
+      () => document.querySelector('meta[name="app-version"]')?.content === '2026.12.05-RP115',
       null, { timeout: 20000 }
     )));
     await tabA.waitForTimeout(500);
     const announcementCount =
       await tabA.locator('#ummahsalah-update-announcement').count() +
       await tabB.locator('#ummahsalah-update-announcement').count();
-    assert.equal(announcementCount, 1, 'exactly one tab announces RP-114 across a shared browser profile');
+    assert.equal(announcementCount, 1, 'exactly one tab announces RP-115 across a shared browser profile');
     assert.equal((await readSavedBookmarks(tabA)).length, 1, 'Quran bookmark survives multi-tab controller handover');
     assert.equal((await readSavedBookmarks(tabB)).length, 1, 'Quran bookmark is shared and retained in the second tab');
     await multiTabContext.close();
-    console.log('PASS multi-tab update: both tabs hand over to RP-114 and exactly one version announcement is shown');
+    console.log('PASS multi-tab update: both tabs hand over to RP-115 and exactly one version announcement is shown');
 
     assert.deepEqual(failures, [], 'No uncaught browser page errors');
   } finally {
