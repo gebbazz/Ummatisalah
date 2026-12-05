@@ -594,7 +594,7 @@ test('RP-111 app metadata, generated worker and canonical cache identifier are a
   assert.equal(generatedWorker[1], standaloneWorker);
   assert.match(standaloneWorker, /ummahsalah-v116-20261205/);
   assert.equal(version.version, '2026.12.05-RP116');
-  assert.equal(version.restorePoint, 'RP-115');
+  assert.equal(version.restorePoint, 'RP-116');
   assert.equal(version.cache, 'ummahsalah-v116-20261205');
   assert.equal(manifest.version, version.version);
   assert.match(manifest.start_url, /v=2026\.12\.05-RP116/);
@@ -769,7 +769,7 @@ test('RP-111 app metadata, cache key and embedded worker remain aligned', () => 
   assert.equal(generatedWorker[1], standaloneWorker);
   assert.match(standaloneWorker, /ummahsalah-v116-20261205/);
   assert.equal(version.version, '2026.12.05-RP116');
-  assert.equal(version.restorePoint, 'RP-115');
+  assert.equal(version.restorePoint, 'RP-116');
   assert.equal(version.cache, 'ummahsalah-v116-20261205');
   assert.equal(manifest.version, version.version);
   assert.match(manifest.start_url, /v=2026\.12\.05-RP116/);
