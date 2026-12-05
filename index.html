@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="UmmahSalah" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="theme-color" content="#064e3b" />
-  <meta name="app-version" content="2026.12.04-RP111" />
+  <meta name="app-version" content="2026.12.05-RP112" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/jpeg" href="./icon-512.jpg" />
   <link rel="apple-touch-icon" sizes="180x180" href="./icon-512.jpg" />
@@ -1995,6 +1995,31 @@
     function isValidMosqueCoordinates(lat, lng) {
       return Number.isFinite(lat) && lat >= -90 && lat <= 90 &&
         Number.isFinite(lng) && lng >= -180 && lng <= 180;
+    }
+
+    function buildMosqueSearchBounds(place, lat, lng) {
+      const fallback = [
+        Math.max(-90, lat - 0.18),
+        Math.max(-180, lng - 0.22),
+        Math.min(90, lat + 0.18),
+        Math.min(180, lng + 0.22)
+      ];
+      if (!isValidMosqueCoordinates(lat, lng)) return null;
+      const raw = Array.isArray(place?.boundingbox) && place.boundingbox.length === 4
+        ? place.boundingbox.map(Number) : [];
+      if (raw.length !== 4 || !raw.every(Number.isFinite)) return fallback;
+      const [southRaw, northRaw, westRaw, eastRaw] = raw;
+      if (southRaw < -90 || northRaw > 90 || westRaw < -180 || eastRaw > 180 ||
+          southRaw >= northRaw || westRaw >= eastRaw) return fallback;
+      const bounds = [
+        Math.max(-90, Math.max(southRaw, lat - 0.18)),
+        Math.max(-180, Math.max(westRaw, lng - 0.22)),
+        Math.min(90, Math.min(northRaw, lat + 0.18)),
+        Math.min(180, Math.min(eastRaw, lng + 0.22))
+      ];
+      if (bounds.some(value => !Number.isFinite(value)) ||
+          bounds[0] >= bounds[2] || bounds[1] >= bounds[3]) return fallback;
+      return bounds;
     }
 
     function isValidIanaTimezone(zone) {
@@ -4934,7 +4959,7 @@ if (congregationVerified) for (const k of order) {
       }
     }
 
-    const APP_VERSION = '2026.12.04-RP111';
+    const APP_VERSION = '2026.12.05-RP112';
     const APP_VERSION_STORAGE_KEY = 'ummahsalah_last_seen_app_version';
 
     function showAppUpdateAnnouncement(version) {
@@ -5575,7 +5600,7 @@ if (congregationVerified) for (const k of order) {
         triggerFileDownload('manifest.json', JSON.stringify(manifest, null, 2), 'application/manifest+json');
       });
       document.getElementById('dl-sw-btn').addEventListener('click', () => {
-        const sw = String.raw`const CACHE = 'ummahsalah-v111-20261204';
+        const sw = String.raw`const CACHE = 'ummahsalah-v112-20261205';
 const REQUIRED_CORE = ['./', './index.html', './manifest.json', './version.json'];
 const OPTIONAL_CORE = ['./icon-512.jpg'];
 const isAppShellCache = (name) => /^ummahsalah-v\d+-\d{8}(?:-\d{4})?$/.test(name);
@@ -5650,7 +5675,7 @@ self.addEventListener('fetch', (event) => {
           document.getElementById('dl-html-btn').click();
           setTimeout(() => document.getElementById('dl-manifest-btn').click(), 250);
           setTimeout(() => document.getElementById('dl-sw-btn').click(), 500);
-          setTimeout(() => triggerFileDownload('version.json', JSON.stringify({ app: 'UmmahSalah', version: APP_VERSION, restorePoint: 'RP-111', timestamp: new Date().toISOString() }, null, 2), 'application/json'), 750);
+          setTimeout(() => triggerFileDownload('version.json', JSON.stringify({ app: 'UmmahSalah', version: APP_VERSION, restorePoint: 'RP-112', timestamp: new Date().toISOString() }, null, 2), 'application/json'), 750);
         });
       }
       const dlRpBtn = document.getElementById('dl-rp-btn');
@@ -5863,21 +5888,32 @@ self.addEventListener('fetch', (event) => {
       }
 
       async function lookupMosqueTimezone(lat, lng) {
-        if (!Number.isFinite(lat) || lat < -90 || lat > 90 || !Number.isFinite(lng) || lng < -180 || lng > 180) {
+        if (!isValidMosqueCoordinates(lat, lng)) {
           throw new Error('The mosque coordinates are outside valid geographic bounds.');
         }
         const url = 'https://timeapi.io/api/timezone/coordinate?latitude=' + encodeURIComponent(lat) + '&longitude=' + encodeURIComponent(lng);
-        const response = await fetch(url, {
-          headers: { Accept: 'application/json' },
-          signal: AbortSignal.timeout(15000)
-        });
-        if (!response.ok) throw new Error('Timezone lookup is temporarily unavailable.');
-        const data = await response.json();
-        const zone = data.timeZone || data.timezone || data.timeZoneId;
-        if (!isValidIanaTimezone(zone)) {
-          throw new Error('The timezone service returned a missing or invalid IANA timezone.');
+        let lastError = null;
+        for (let attempt = 0; attempt < 2; attempt++) {
+          try {
+            const response = await fetch(url, {
+              headers: { Accept: 'application/json' },
+              signal: AbortSignal.timeout(10000)
+            });
+            if (!response.ok) throw new Error('Timezone lookup is temporarily unavailable.');
+            const data = await response.json();
+            const zone = data && (data.timeZone || data.timezone || data.timeZoneId);
+            if (!isValidIanaTimezone(zone)) {
+              throw new Error('The timezone service returned a missing or invalid IANA timezone.');
+            }
+            return zone;
+          } catch (error) {
+            lastError = error;
+            if (attempt === 0) await new Promise(resolve => setTimeout(resolve, 300));
+          }
         }
-        return zone;
+        throw new Error(lastError && /invalid IANA timezone/.test(lastError.message)
+          ? lastError.message
+          : 'Timezone lookup is temporarily unavailable after retrying. Please try again.');
       }
 
       async function searchWorldwideMosques() {
@@ -5895,23 +5931,23 @@ self.addEventListener('fetch', (event) => {
 
         try {
           const geoUrl = 'https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=1&q=' + encodeURIComponent(placeQuery);
-          const geoResponse = await fetch(geoUrl, { headers: { Accept: 'application/json' } });
+          const geoResponse = await fetch(geoUrl, {
+            headers: { Accept: 'application/json' },
+            signal: AbortSignal.timeout(12000)
+          });
           if (!geoResponse.ok) throw new Error('Location search is temporarily unavailable. Please try again later.');
           const geocoded = await geoResponse.json();
           if (!Array.isArray(geocoded) || !geocoded.length) throw new Error('We could not find that city or area. Try a nearby larger city.');
-          const place = geocoded[0];
+          const place = geocoded.find(item => item && isValidMosqueCoordinates(Number(item.lat), Number(item.lon))) || geocoded[0];
           const lat = Number(place.lat), lon = Number(place.lon);
           if (!isValidMosqueCoordinates(lat, lon)) throw new Error('The location returned invalid geographic coordinates.');
 
           const address = place.address || {};
           const cityName = address.city || address.town || address.village || address.municipality || address.county || place.name || placeQuery;
           const countryName = address.country || '';
-          const box = Array.isArray(place.boundingbox) ? place.boundingbox.map(Number) : [];
-          const south = Math.max(-90, Math.max(box.length === 4 ? box[0] : lat - 0.12, lat - 0.18));
-          const north = Math.min(90, Math.min(box.length === 4 ? box[1] : lat + 0.12, lat + 0.18));
-          const west = Math.max(-180, Math.max(box.length === 4 ? box[2] : lon - 0.18, lon - 0.22));
-          const east = Math.min(180, Math.min(box.length === 4 ? box[3] : lon + 0.18, lon + 0.22));
-          const bbox = [south, west, north, east].join(',');
+          const searchBounds = buildMosqueSearchBounds(place, lat, lon);
+          if (!searchBounds) throw new Error('The location returned invalid geographic coordinates.');
+          const bbox = searchBounds.join(',');
           const overpassQuery = '[out:json][timeout:25];(nwr["amenity"="place_of_worship"]["religion"~"muslim|islam",i](' + bbox + ');nwr["building"="mosque"](' + bbox + '););out center tags;';
           const overpassEndpoints = [
             'https://overpass-api.de/api/interpreter',
