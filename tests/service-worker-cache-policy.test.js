@@ -914,3 +914,14 @@ test('RP-114 notification permission UX does not imply remote push and preserves
   assert.match(appSource, /display-mode: standalone/);
   assert.doesNotMatch(appSource, /pushManager\.subscribe|new PushSubscription/);
 });
+
+
+test('RP-114 keeps browser notification permission requests behind an explicit user action', () => {
+  assert.match(appSource, /Notification\.requestPermission\(\)/);
+  assert.match(appSource, /enable-browser-notif-btn/);
+  assert.match(appSource, /permissionState === 'ios-install'/);
+  assert.match(appSource, /permissionState === 'denied'/);
+  assert.match(appSource, /registration\.showNotification\(title/);
+  assert.match(appSource, /browserNotifAppOpenOnly/);
+});
+
