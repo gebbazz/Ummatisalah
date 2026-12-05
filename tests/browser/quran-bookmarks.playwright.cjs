@@ -155,10 +155,10 @@ async function main() {
       const englishText = firstRow.locator('.quran-en-text');
       const arabicBeforePlayback = await arabicText.innerText();
       const englishBeforePlayback = await englishText.innerText();
-      assert.match(arabicBeforePlayback, /[\\u0600-\\u06FF]/, 'Arabic script is rendered in its own paragraph');
+      assert.match(arabicBeforePlayback, /[\u0600-\u06FF]/, 'Arabic script is rendered in its own paragraph');
       assert.match(englishBeforePlayback, /In the name of Allah/, 'translation is rendered in its own paragraph');
       assert.doesNotMatch(arabicBeforePlayback, /In the name of Allah/, 'English translation is not concatenated into Arabic text');
-      assert.doesNotMatch(englishBeforePlayback, /[\\u0600-\\u06FF]/, 'Arabic script is not concatenated into translation text');
+      assert.doesNotMatch(englishBeforePlayback, /[\u0600-\u06FF]/, 'Arabic script is not concatenated into translation text');
       assert.ok(await arabicText.locator('.quran-word').count() > 0, 'word-sync spans belong to Arabic script');
       assert.equal(await englishText.locator('.quran-word').count(), 0, 'word-sync spans are never inserted into translation');
 
