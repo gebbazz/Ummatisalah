@@ -294,7 +294,7 @@ async function main() {
 
     // With a granted browser permission, exercise the real service-worker notification API.
     const grantedContext = await browser.newContext({ viewport: { width: 390, height: 844 } });
-    await grantedContext.grantPermissions(['notifications'], { origin: 'http://127.0.0.1:' + PORT });
+    await grantedContext.grantPermissions(['notifications'], { origin: 'http://localhost:' + PORT });
     const grantedPage = await grantedContext.newPage();
     grantedPage.on('pageerror', error => failures.push('granted notifications: ' + error.message));
     await configureRoutes(grantedPage);
@@ -314,12 +314,17 @@ async function main() {
         });
       }
     });
-    await grantedPage.goto('http://127.0.0.1:' + PORT + '/index.html', { waitUntil: 'domcontentloaded' });
+    await grantedPage.goto('http://localhost:' + PORT + '/index.html', { waitUntil: 'domcontentloaded' });
     await grantedPage.locator('button[data-tab="notifications"]').click();
     await grantedPage.waitForFunction(() => !!document.getElementById('browser-notif-status')?.textContent.trim());
     assert.match(await grantedPage.locator('#browser-notif-status').innerText(), /Browser notifications are enabled/);
     assert.equal(await grantedPage.locator('#enable-browser-notif-btn').isDisabled(), true,
       'already-granted permission is shown as enabled');
+    await grantedPage.waitForFunction(async () => {
+      if (!('serviceWorker' in navigator)) return false;
+      const registration = await navigator.serviceWorker.ready;
+      return !!registration.active;
+    }, null, { timeout: 15000 });
     const shownNotifications = await grantedPage.evaluate(async () => {
       const registration = await navigator.serviceWorker.ready;
       if (typeof registration.showNotification !== 'function') return -1;
