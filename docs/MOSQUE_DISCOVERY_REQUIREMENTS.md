@@ -16,13 +16,17 @@ Status: Active project requirement, introduced in RP-111.
 
 ## Reliability
 - Preserve multiple Overpass endpoint fallback behavior and bounded request timeouts.
+- Bound Nominatim geocoding with a 12-second timeout; skip malformed coordinate records and choose the first coordinate-valid geocoder result.
+- Validate Nominatim bounding boxes before building Overpass queries. If bounds are absent, malformed, inverted or unusable, use a bounded coordinate-centred fallback clamped to legal latitude/longitude ranges.
+- Coordinate-to-timezone lookup may retry one transient failure only, with a 10-second timeout per attempt and a short delay. Continue requiring Intl.DateTimeFormat validation; never substitute the device timezone for an unresolved mosque timezone.
 - Do not silently select a result; the user must inspect and explicitly add each candidate.
 - Preserve timezone lookup validation and local calculation engine behavior.
 - Keep mosque-local prayer dates/times separate from the device timezone.
 - Never modify existing user favorites, custom mosque records, prayer settings or verified congregation schedules while cleaning search results.
 
 ## Regression coverage
-- Coordinate bounds, invalid coordinates, valid UTC/Etc timezone identifiers and invalid timezone names.
+- Coordinate bounds, invalid coordinates, malformed/inverted geocoder bounding boxes and clamped fallback bounds.
+- Valid UTC/Etc timezone identifiers, invalid timezone names, transient timezone lookup retry success and invalid-zone rejection.
 - Unicode mosque-name normalization for Latin and Arabic text.
 - Duplicate same-name nearby OSM objects, unnamed duplicate coordinate records, saved-mosque duplicates and geographically distinct mosques sharing a name.
 - Named-first and distance ranking.
