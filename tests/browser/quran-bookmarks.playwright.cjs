@@ -151,6 +151,31 @@ async function main() {
       assert.equal((await readSavedBookmarks(page)).length, 1);
 
       const firstRow = page.locator('#quran-verses-box .quran-ayah-row').first();
+      const arabicText = firstRow.locator('.quran-ar-text');
+      const englishText = firstRow.locator('.quran-en-text');
+      const arabicBeforePlayback = await arabicText.innerText();
+      const englishBeforePlayback = await englishText.innerText();
+      assert.match(arabicBeforePlayback, /[\\u0600-\\u06FF]/, 'Arabic script is rendered in its own paragraph');
+      assert.match(englishBeforePlayback, /In the name of Allah/, 'translation is rendered in its own paragraph');
+      assert.doesNotMatch(arabicBeforePlayback, /In the name of Allah/, 'English translation is not concatenated into Arabic text');
+      assert.doesNotMatch(englishBeforePlayback, /[\\u0600-\\u06FF]/, 'Arabic script is not concatenated into translation text');
+      assert.ok(await arabicText.locator('.quran-word').count() > 0, 'word-sync spans belong to Arabic script');
+      assert.equal(await englishText.locator('.quran-word').count(), 0, 'word-sync spans are never inserted into translation');
+
+      // Start audio and advance the mocked playback clock: highlighting must stay inside Arabic.
+      await firstRow.locator('.play-ayah-btn').click();
+      await page.waitForFunction(() => window.__quranAudio && window.__quranAudio.paused === false);
+      await page.evaluate(() => { window.__quranAudio.currentTime = 90; });
+      await page.waitForFunction(() => Array.from(document.querySelectorAll('.quran-ar-text .quran-word'))
+        .some(word => word.classList.contains('bg-amber-300/75')));
+      assert.equal(await englishText.locator('.quran-word').count(), 0);
+      assert.equal(await englishText.evaluate(el => Array.from(el.querySelectorAll('*'))
+        .some(node => node.classList.contains('bg-amber-300/75'))), false,
+        'Arabic word highlight is not applied to the English translation');
+      assert.equal(await arabicText.innerText(), arabicBeforePlayback, 'Arabic text content remains unchanged during playback');
+      assert.equal(await englishText.innerText(), englishBeforePlayback, 'translation text content remains unchanged during playback');
+      await page.locator('#quran-stop-btn').click();
+
       await firstRow.locator('[data-highlight-ayah="1:1"]').click();
       await page.waitForFunction(() => document.querySelector('[data-verse-key="1:1"]')?.classList.contains('border-amber-400'));
       assert.equal(await firstRow.locator('[data-highlight-ayah]').getAttribute('aria-pressed'), 'true');
