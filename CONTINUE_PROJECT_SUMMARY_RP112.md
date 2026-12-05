@@ -1,4 +1,4 @@
-# UmmahSalah — portable project continuation summary (RP-111)
+# UmmahSalah — portable project continuation summary (RP-112)
 
 Checkpoint: 2026-12-05
 Latest branch: rp-112-global-discovery-resilience
@@ -14,8 +14,11 @@ Production deployment: not performed.
 - Coordinate-to-timezone lookup retries one transient failure after a short delay, with a 10-second timeout per attempt. Returned IANA identifiers must still pass Intl.DateTimeFormat validation; the device timezone is never substituted.
 - Added Node regressions for malformed/inverted bounds, fallback clamping near geographic edges, invalid coordinates, transient timezone retry success and invalid-zone rejection.
 - App version/cache advanced to 2026.12.05-RP112 / ummahsalah-v112-20261205; manifest, version.json, index.html, standalone/embedded worker, tests and CI artifact naming aligned.
-- The first CI attempts exposed stale RP-111 version constants in retained Node and browser regression assertions. Updated the tests to assert RP-112 release metadata; no application behavior was changed to satisfy the stale assertions.
-- Latest source head: 7212d36317741b96fc3022a7784a72070569bc43. Final CI validation is running; update this summary with the passing run and artifact once complete.
+- Initial CI attempts exposed stale RP-111 release constants in retained Node and browser tests. Those assertions were updated to RP-112. A subsequent browser run exposed a stale worker-cache name in the multi-tab test fixture; the fixture now simulates RP-110 to RP-112 correctly.
+- GitHub Actions run 47528389013 passed both jobs on final source commit 24707bb9325eaa64803f1583e8f0cb5a78716de0.
+- Node regression suite: 47/47 passed, including malformed/inverted geocoder bounds, fallback clamping, timezone retry and invalid-zone rejection.
+- Chromium passed mobile and desktop Quran bookmark/floating-player regressions, offline app-shell recovery/reconnect and RP-110 to RP-112 live two-tab service-worker handover with exactly one version announcement.
+- Complete RP-112 source ZIP generated from the passing commit.
 - No merge, production deployment or physical-device verification performed.
 
 ## RP-111 — Worldwide mosque discovery quality
@@ -82,8 +85,8 @@ Production deployment: not performed.
 - Android Chrome, iOS Safari Home Screen and desktop Chrome/Edge/Firefox manual checks remain future work.
 
 ## Next tasks
-1. Complete final RP-112 Node and Chromium CI; regenerate/verify complete source ZIP from the final passing commit.
-2. Review notification permission UX and platform-specific installed-PWA limitations without claiming remote push support.
+1. RP-112 is CI-verified; retrieve and verify the final source ZIP artifact for the passing commit.
+2. RP-113: review notification permission UX and platform-specific installed-PWA limitations without claiming remote push support.
 3. Manually verify Android Chrome, iOS Safari Home Screen and desktop Chrome/Edge/Firefox.
 4. Continue auditing global mosque search relevance and timezone resilience without weakening validation.
 5. Preserve PR chain: RP-105 #15 -> RP-106 #16 -> RP-107 #17 -> RP-108 #18 -> RP-109 #19 -> RP-110 #20 -> RP-111 #21 -> RP-112 #22. Do not merge any PR without explicit approval.
