@@ -12,4 +12,11 @@ CI follow-up — 5 December 2026:
 - First Node CI attempts found retained release assertions still hard-coded to RP-111; corrected version and restore-point assertions to RP-112.
 - Node suite then passed 47/47 and generated the RP-112 source artifact.
 - Chromium then found one stale expected update-dialog version in tests/browser/quran-bookmarks.playwright.cjs; updated it to 2026.12.05-RP112.
-- Final CI must confirm both Node and Chromium jobs pass on the final head before milestone completion.
+- Final CI passed both Node and Chromium jobs on commit 24707bb9325eaa64803f1583e8f0cb5a78716de0.
+
+Final CI follow-up — 5 December 2026:
+- Run 47528389013 passed both jobs on commit 24707bb9325eaa64803f1583e8f0cb5a78716de0.
+- Node regression suite: 47/47 passed.
+- Chromium passed mobile and desktop Quran bookmark/floating-player regressions, offline recovery/reconnect, and the live two-tab RP-110 to RP-112 worker handover with exactly one announcement.
+- The preceding Chromium attempt showed the test fixture still replaced the RP-111 cache name when creating the simulated RP-110 worker. Updated it to replace the current RP-112 cache name, so the two-tab test now exercises a real worker script change.
+- Complete RP-112 source ZIP generated from the passing commit. No merge, production deployment or physical-device verification performed.
