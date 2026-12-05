@@ -83,3 +83,11 @@ Final documentation-complete CI — 5 December 2026:
 ## 27. RP-116 — Prayer alert in-app fallback regression — 5 December 2026
 
 Continued from verified RP-115 on branch rp-116-prayer-alert-fallback-regression. Added a deterministic Node VM regression that extracts and executes the actual checkPrayerAdhanAlerts scheduler. The test schedules a due Fajr reminder and verifies the in-app alert toast is still invoked when browser notification permission is denied and when the Notification API is unsupported. It checks the reminder title, mosque name, alert severity and one-shot behavior. No prayer calculation, remote push or background-delivery behavior is changed. Advanced app version/cache to 2026.12.05-RP116 / ummahsalah-v116-20261205. CI pending. No merge, deployment or physical-device verification performed.
+
+
+Final documentation-complete CI — 5 December 2026:
+- Final GitHub Actions run 47566203645 passed both jobs on latest source commit ea780f880bc855f17db9728917e6635ad29154bd.
+- Node suite passed 52/52, including the new direct scheduler fallback test.
+- Chromium passed all nine logged regression groups, including Quran/audio, notification permission branches, offline recovery and two-tab update.
+- Final source artifact 15952635058 downloaded and ZIP integrity checked. Inner source ZIP SHA-256: f10f2307032558a005d6b740353d89a6d96b800dc2a2ecbbacd2bf68e9a03e30.
+- No PR merge, production deployment or physical-device notification verification performed.

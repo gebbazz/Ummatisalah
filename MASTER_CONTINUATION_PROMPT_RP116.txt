@@ -189,5 +189,9 @@ RP-116 — PRAYER ALERT IN-APP FALLBACK REGRESSION
 - Assert the reminder title, mosque name, alert severity and one-shot behavior.
 - Do not introduce remote push or background-delivery claims; do not change prayer calculations.
 - Version/cache: 2026.12.05-RP116 / ummahsalah-v116-20261205.
-- GitHub Actions Node and Chromium tests pending. Do not call RP-116 complete until both jobs pass and the full source ZIP is generated.
+- Final GitHub Actions run 47566203645 passed both jobs on source commit ea780f880bc855f17db9728917e6635ad29154bd.
+- Node regression suite: 52/52 passed, including the new direct checkPrayerAdhanAlerts fallback test.
+- Chromium passed all nine groups: mobile/desktop Quran bookmarks and Saad/Yasir player controls, notification permission request, iPhone Home Screen guidance, granted service-worker dispatch, denied no-repeat, unsupported fallback, offline recovery/reconnect and two-tab RP-116 update handover.
+- Final RP-116 source artifact 15952635058 generated, downloaded and ZIP integrity checked. Inner ZIP SHA-256: f10f2307032558a005d6b740353d89a6d96b800dc2a2ecbbacd2bf68e9a03e30.
+- No physical device notification verification, PR merge or production deployment.
 - PR #26 should target rp-115-notification-fallback-coverage. No merge or production deployment without explicit approval.
