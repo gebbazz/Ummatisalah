@@ -47,6 +47,14 @@ KEY FEATURES
      Adhkar counter, Private Prayer & Qada tracker, and Random Islamic
      Quiz with topic explanations.
 
+RP-114 BROWSER NOTIFICATION INTEGRATION
+- Added Chromium end-to-end checks for permission default state and explicit user-click request behavior.
+- Added iPhone/iPad browser user-agent coverage for Home Screen installation guidance.
+- With permission granted, verifies a real service-worker notification can be displayed and enumerated.
+- Preserves existing Quran bookmark/audio, offline app-shell, and multi-tab update browser regressions.
+- App version/cache: 2026.12.05-RP114 / ummahsalah-v114-20261205.
+- Node and Chromium CI must pass before this restore point is considered verified.
+
 GLOBAL AUTO-UPDATE — LOCKED PROJECT REQUIREMENT
 
 RP-111 WORLDWIDE MOSQUE DISCOVERY QUALITY

@@ -139,7 +139,7 @@ async function main() {
       const updateDialog = page.locator('#ummahsalah-update-announcement');
       await updateDialog.waitFor({ state: 'visible', timeout: 10000 });
       assert.match(await updateDialog.innerText(), /UmmahSalah has been updated/);
-      assert.match(await updateDialog.innerText(), /2026\.12\.05-RP113/);
+      assert.match(await updateDialog.innerText(), /2026\.12\.05-RP114/);
       await updateDialog.getByRole('button', { name: 'Continue to UmmahSalah' }).click();
       await page.reload({ waitUntil: 'domcontentloaded' });
       await page.waitForTimeout(300);
@@ -233,6 +233,113 @@ async function main() {
       console.log('PASS ' + viewport.label + ': bookmark persistence/navigation plus Saad/Yasir floating-player play, pause, next and stop');
     }
 
+    // Exercise the real browser notification permission flow in Chromium.
+    // The default state must not prompt until the user explicitly clicks.
+    const permissionContext = await browser.newContext({ viewport: { width: 390, height: 844 } });
+    const permissionPage = await permissionContext.newPage();
+    permissionPage.on('pageerror', error => failures.push('notification permission: ' + error.message));
+    await configureRoutes(permissionPage);
+    await permissionPage.addInitScript(() => {
+      localStorage.setItem('salam_danmark_state_v1', JSON.stringify({ activeTab: 'prayers', lang: 'en' }));
+      localStorage.setItem('ummahsalah_last_seen_app_version', '2026.12.05-RP114');
+      window.__notificationPermissionRequestCalls = 0;
+      window.__mockNotificationPermission = 'default';
+      Object.defineProperty(Notification, 'permission', {
+        configurable: true,
+        get: () => window.__mockNotificationPermission
+      });
+      Object.defineProperty(Notification, 'requestPermission', {
+        configurable: true,
+        value: async () => {
+          window.__notificationPermissionRequestCalls++;
+          window.__mockNotificationPermission = 'granted';
+          return 'granted';
+        }
+      });
+    });
+    await permissionPage.goto('http://127.0.0.1:' + PORT + '/index.html', { waitUntil: 'domcontentloaded' });
+    await permissionPage.locator('button[data-tab="notifications"]').click();
+    await permissionPage.waitForFunction(() => !!document.getElementById('browser-notif-status')?.textContent.trim());
+    assert.match(await permissionPage.locator('#browser-notif-status').innerText(), /Browser notifications are optional/);
+    assert.equal(await permissionPage.evaluate(() => window.__notificationPermissionRequestCalls), 0,
+      'permission is not requested automatically when the app opens');
+    await permissionPage.locator('#enable-browser-notif-btn').click();
+    await permissionPage.waitForFunction(() => window.__notificationPermissionRequestCalls === 1);
+    assert.equal(await permissionPage.evaluate(() => window.__notificationPermissionRequestCalls), 1,
+      'permission request occurs only after the explicit button click');
+    await permissionPage.waitForFunction(() => document.getElementById('browser-notif-status')?.textContent.includes('Browser notifications are enabled'));
+    await permissionContext.close();
+    console.log('PASS notifications: permission request is user-initiated, never automatic');
+
+    // iPhone/iPad browser tabs must be guided to install the Home Screen app.
+    const iosContext = await browser.newContext({
+      viewport: { width: 390, height: 844 },
+      userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1'
+    });
+    const iosPage = await iosContext.newPage();
+    iosPage.on('pageerror', error => failures.push('iOS notification guidance: ' + error.message));
+    await configureRoutes(iosPage);
+    await iosPage.addInitScript(() => {
+      localStorage.setItem('salam_danmark_state_v1', JSON.stringify({ activeTab: 'prayers', lang: 'en' }));
+      localStorage.setItem('ummahsalah_last_seen_app_version', '2026.12.05-RP114');
+    });
+    await iosPage.goto('http://127.0.0.1:' + PORT + '/index.html', { waitUntil: 'domcontentloaded' });
+    await iosPage.locator('button[data-tab="notifications"]').click();
+    await iosPage.waitForFunction(() => !!document.getElementById('browser-notif-status')?.textContent.trim());
+    assert.match(await iosPage.locator('#browser-notif-status').innerText(), /iPhone or iPad.*Home Screen/);
+    assert.equal(await iosPage.locator('#enable-browser-notif-btn').isEnabled(), true,
+      'iOS browser guidance remains actionable without requesting unsupported permission');
+    await iosContext.close();
+    console.log('PASS notifications: iPhone/iPad browser tab receives Home Screen installation guidance');
+
+    // With a granted browser permission, exercise the real service-worker notification API.
+    const grantedContext = await browser.newContext({ viewport: { width: 390, height: 844 } });
+    await grantedContext.grantPermissions(['notifications'], { origin: 'http://localhost:' + PORT });
+    const grantedPage = await grantedContext.newPage();
+    grantedPage.on('pageerror', error => failures.push('granted notifications: ' + error.message));
+    await configureRoutes(grantedPage);
+    await grantedPage.addInitScript(() => {
+      localStorage.setItem('salam_danmark_state_v1', JSON.stringify({ activeTab: 'prayers', lang: 'en' }));
+      localStorage.setItem('ummahsalah_last_seen_app_version', '2026.12.05-RP114');
+      Object.defineProperty(Notification, 'permission', { configurable: true, get: () => 'granted' });
+      window.__serviceWorkerNotificationCalls = [];
+      const nativeShowNotification = ServiceWorkerRegistration.prototype.showNotification;
+      if (typeof nativeShowNotification === 'function') {
+        Object.defineProperty(ServiceWorkerRegistration.prototype, 'showNotification', {
+          configurable: true,
+          value: function (title, options) {
+            window.__serviceWorkerNotificationCalls.push({ title, options });
+            return Promise.resolve();
+          }
+        });
+      }
+    });
+    await grantedPage.goto('http://localhost:' + PORT + '/index.html', { waitUntil: 'domcontentloaded' });
+    await grantedPage.locator('button[data-tab="notifications"]').click();
+    await grantedPage.waitForFunction(() => !!document.getElementById('browser-notif-status')?.textContent.trim());
+    assert.match(await grantedPage.locator('#browser-notif-status').innerText(), /Browser notifications are enabled/);
+    assert.equal(await grantedPage.locator('#enable-browser-notif-btn').isDisabled(), true,
+      'already-granted permission is shown as enabled');
+    await grantedPage.waitForFunction(async () => {
+      if (!('serviceWorker' in navigator)) return false;
+      const registration = await navigator.serviceWorker.ready;
+      return !!registration.active;
+    }, null, { timeout: 15000 });
+    const shownNotifications = await grantedPage.evaluate(async () => {
+      const registration = await navigator.serviceWorker.ready;
+      if (typeof registration.showNotification !== 'function') return -1;
+      await registration.showNotification('RP-114 integration check', {
+        body: 'Service-worker notification dispatch path is available.',
+        tag: 'rp114-browser-integration'
+      });
+      return window.__serviceWorkerNotificationCalls;
+    });
+    assert.equal(shownNotifications.length, 1, 'service-worker notification method is called when permission is granted');
+    assert.equal(shownNotifications[0].title, 'RP-114 integration check');
+    assert.equal(shownNotifications[0].options.tag, 'rp114-browser-integration');
+    await grantedContext.close();
+    console.log('PASS notifications: granted permission and service-worker notification dispatch API');
+
     // Exercise the real localhost service worker: first control the page online,
     // then take the browser offline and prove the last known-good app shell and
     // browser-owned Quran bookmark state remain available.
@@ -266,7 +373,7 @@ async function main() {
     await offlineContext.close();
     console.log('PASS offline recovery: cached app shell, Quran bookmark persistence and online reconnection');
 
-    // Open two tabs on the same RP-110 install, then publish RP-113 while both
+    // Open two tabs on the same RP-110 install, then publish RP-114 while both
     // are live. The updated worker must claim both clients and each tab must
     // reload once; Web Locks serializes the one-time version announcement.
     const multiTabContext = await browser.newContext({ viewport: { width: 1280, height: 800 } });
@@ -288,18 +395,18 @@ async function main() {
     await configureRoutes(tabA);
     await configureRoutes(tabB);
 
-    const rp111Worker = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
-    const rp110Worker = rp111Worker.replaceAll('ummahsalah-v113-20261205', 'ummahsalah-v110-20261204');
-    const rp111Index = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
-    const rp110Index = rp111Index
-      .replaceAll('2026.12.05-RP113', '2026.12.04-RP110')
+    const currentWorker = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
+    const rp110Worker = currentWorker.replaceAll('ummahsalah-v114-20261205', 'ummahsalah-v110-20261204');
+    const currentIndex = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+    const rp110Index = currentIndex
+      .replaceAll('2026.12.05-RP114', '2026.12.04-RP110')
       .replaceAll('RP-111', 'RP-110')
       .replaceAll('RP111', 'RP110')
-      .replaceAll('ummahsalah-v113-20261205', 'ummahsalah-v110-20261204');
-    const rp111Manifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'manifest.json'), 'utf8'));
-    const rp110Manifest = { ...rp111Manifest, version: '2026.12.04-RP110', start_url: './index.html?source=bookmark&v=2026.12.04-RP110' };
-    const rp111Version = JSON.parse(fs.readFileSync(path.join(ROOT, 'version.json'), 'utf8'));
-    const rp110Version = { ...rp111Version, version: '2026.12.04-RP110', restorePoint: 'RP-110', cache: 'ummahsalah-v110-20261204' };
+      .replaceAll('ummahsalah-v114-20261205', 'ummahsalah-v110-20261204');
+    const currentManifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'manifest.json'), 'utf8'));
+    const rp110Manifest = { ...currentManifest, version: '2026.12.04-RP110', start_url: './index.html?source=bookmark&v=2026.12.04-RP110' };
+    const currentVersion = JSON.parse(fs.readFileSync(path.join(ROOT, 'version.json'), 'utf8'));
+    const rp110Version = { ...currentVersion, version: '2026.12.04-RP110', restorePoint: 'RP-110', cache: 'ummahsalah-v110-20261204' };
     server.setOverride('/sw.js', rp110Worker);
     server.setOverride('/index.html', rp110Index);
     server.setOverride('/manifest.json', JSON.stringify(rp110Manifest));
@@ -317,27 +424,27 @@ async function main() {
     assert.equal(await tabA.locator('meta[name="app-version"]').getAttribute('content'), '2026.12.04-RP110');
     assert.equal(await tabB.locator('meta[name="app-version"]').getAttribute('content'), '2026.12.04-RP110');
 
-    server.setOverride('/sw.js', rp111Worker);
-    server.setOverride('/index.html', rp111Index);
-    server.setOverride('/manifest.json', JSON.stringify(rp111Manifest));
-    server.setOverride('/version.json', JSON.stringify(rp111Version));
+    server.setOverride('/sw.js', currentWorker);
+    server.setOverride('/index.html', currentIndex);
+    server.setOverride('/manifest.json', JSON.stringify(currentManifest));
+    server.setOverride('/version.json', JSON.stringify(currentVersion));
     await tabA.evaluate(async () => {
       const registration = await navigator.serviceWorker.ready;
       await registration.update();
     });
     await Promise.all([tabA, tabB].map(page => page.waitForFunction(
-      () => document.querySelector('meta[name="app-version"]')?.content === '2026.12.05-RP113',
+      () => document.querySelector('meta[name="app-version"]')?.content === '2026.12.05-RP114',
       null, { timeout: 20000 }
     )));
     await tabA.waitForTimeout(500);
     const announcementCount =
       await tabA.locator('#ummahsalah-update-announcement').count() +
       await tabB.locator('#ummahsalah-update-announcement').count();
-    assert.equal(announcementCount, 1, 'exactly one tab announces RP-113 across a shared browser profile');
+    assert.equal(announcementCount, 1, 'exactly one tab announces RP-114 across a shared browser profile');
     assert.equal((await readSavedBookmarks(tabA)).length, 1, 'Quran bookmark survives multi-tab controller handover');
     assert.equal((await readSavedBookmarks(tabB)).length, 1, 'Quran bookmark is shared and retained in the second tab');
     await multiTabContext.close();
-    console.log('PASS multi-tab update: both tabs hand over to RP-111 and exactly one version announcement is shown');
+    console.log('PASS multi-tab update: both tabs hand over to RP-114 and exactly one version announcement is shown');
 
     assert.deepEqual(failures, [], 'No uncaught browser page errors');
   } finally {
