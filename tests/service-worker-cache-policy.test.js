@@ -907,6 +907,7 @@ test('RP-113 notification permission UX does not imply remote push and preserves
   assert.match(appSource, /id="browser-notif-status"[^>]*role="status"[^>]*aria-live="polite"/);
   assert.match(appSource, /function updateBrowserNotificationStatus\(\)/);
   assert.match(appSource, /Notification\.requestPermission\(\)/);
+  assert.match(appSource, /registration\.showNotification\(title/);
   assert.match(appSource, /browserNotifAppOpenOnly/);
   assert.match(appSource, /showToast\('In-App Alerts Active'/);
   assert.match(appSource, /navigator\.standalone === true/);
