@@ -14,8 +14,9 @@ Production deployment: not performed.
 - Permission is requested only after the user clicks the button; no automatic prompt on page load.
 - Denied permission guidance points users to browser site settings; unsupported/insecure states retain in-app toast/chime alerts.
 - The interface explicitly says browser notifications are local reminders while UmmahSalah is open, not remote push alerts.
-- Added Node regression coverage for unsupported, insecure, iOS browser/standalone and denied states, localization wiring and no remote Push API subscription.
-- App version/cache advanced to 2026.12.05-RP113 / ummahsalah-v113-20261205. CI validation pending.
+- Added ServiceWorkerRegistration.showNotification delivery for installed-PWA compatibility, with Notification constructor fallback.
+- Node regression suite passed 49/49; Chromium passed mobile/desktop Quran bookmarks/player, offline recovery/reconnect and live two-tab update handover.
+- GitHub Actions run 47529044553 passed both jobs on commit 4a73d4148668ec96c33e7f76a4489952d93268c2; complete RP-113 source ZIP generated.
 - No merge, production deployment or physical-device verification performed.
 
 ## RP-112 — Global mosque discovery resilience
