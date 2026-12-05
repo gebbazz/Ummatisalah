@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="UmmahSalah" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="theme-color" content="#064e3b" />
-  <meta name="app-version" content="2026.12.05-RP112" />
+  <meta name="app-version" content="2026.12.05-RP113" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/jpeg" href="./icon-512.jpg" />
   <link rel="apple-touch-icon" sizes="180x180" href="./icon-512.jpg" />
@@ -1260,7 +1260,11 @@
               <h2 class="text-lg font-bold">Prayer & Adhan Alerts</h2>
               <p data-i18n="alertsSub" class="text-xs text-stone-500 dark:text-stone-400">Choose which daily prayers trigger notifications.</p>
             </div>
-            <button id="enable-browser-notif-btn" title="Request browser notification permission for Adhan & Iqamah alerts" data-i18n="browserAlerts" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-700 hover:bg-emerald-800 text-white transition-colors">Browser Alerts</button>
+            <button id="enable-browser-notif-btn" type="button" title="Request browser notification permission for local prayer reminders" data-i18n="browserNotifEnable" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-700 hover:bg-emerald-800 text-white transition-colors">Enable Browser Alerts</button>
+          </div>
+          <div class="space-y-1">
+            <p id="browser-notif-status" class="text-[11px] text-stone-600 dark:text-stone-300" role="status" aria-live="polite"></p>
+            <p class="text-[10px] text-stone-500 dark:text-stone-400" data-i18n="browserNotifAppOpenOnly">These are local browser reminders while UmmahSalah is open—not remote push alerts.</p>
           </div>
 
           <div class="flex items-center justify-between p-3 rounded-xl bg-stone-50 dark:bg-stone-800/60 border border-stone-200 dark:border-stone-700">
@@ -3012,7 +3016,42 @@
       });
     }
 
+    function getBrowserNotificationState() {
+      if (!window.isSecureContext) return 'insecure';
+      if (!('Notification' in window)) return 'unsupported';
+      const userAgent = navigator.userAgent || '';
+      const isAppleMobile = /iPhone|iPad|iPod/i.test(userAgent) ||
+        (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      const isStandalone = navigator.standalone === true ||
+        (typeof window.matchMedia === 'function' && window.matchMedia('(display-mode: standalone)').matches);
+      if (isAppleMobile && !isStandalone) return 'ios-install';
+      return Notification.permission;
+    }
+
+    function updateBrowserNotificationStatus() {
+      const status = document.getElementById('browser-notif-status');
+      const button = document.getElementById('enable-browser-notif-btn');
+      if (!status || !button) return;
+      const permissionState = getBrowserNotificationState();
+      const messages = {
+        granted: 'browserNotifGranted',
+        denied: 'browserNotifDenied',
+        unsupported: 'browserNotifUnsupported',
+        insecure: 'browserNotifInsecure',
+        'ios-install': 'browserNotifIosInstall',
+        default: 'browserNotifDefault'
+      };
+      status.textContent = tr(messages[permissionState] || 'browserNotifDefault');
+      button.textContent = permissionState === 'granted' ? tr('enabledLbl') :
+        permissionState === 'denied' ? tr('browserNotifBlockedBtn') :
+        permissionState === 'unsupported' || permissionState === 'insecure' ? tr('browserNotifUnavailableBtn') :
+        tr('browserNotifEnable');
+      button.disabled = permissionState === 'granted' || permissionState === 'unsupported' || permissionState === 'insecure';
+      button.setAttribute('aria-disabled', button.disabled ? 'true' : 'false');
+    }
+
     function renderNotificationsView() {
+      updateBrowserNotificationStatus();
       const prayerContainer = document.getElementById('prayer-alert-toggles');
       const prayers = ['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha', 'Jumuah'];
       prayerContainer.innerHTML = prayers.map(p => {
@@ -3176,7 +3215,23 @@
           showToast(title, message, 'alert');
           try {
             if ('Notification' in window && Notification.permission === 'granted') {
-              new Notification(title, { body: message });
+              const deliverBrowserNotification = async () => {
+                try {
+                  if ('serviceWorker' in navigator) {
+                    const registration = await navigator.serviceWorker.ready;
+                    if (registration && typeof registration.showNotification === 'function') {
+                      await registration.showNotification(title, {
+                        body: message,
+                        tag: 'ummahsalah-prayer-' + key,
+                        renotify: false
+                      });
+                      return;
+                    }
+                  }
+                } catch (e) {}
+                try { new Notification(title, { body: message }); } catch (e) {}
+              };
+              deliverBrowserNotification();
             }
           } catch (e) {}
         }
@@ -3708,7 +3763,7 @@ if (congregationVerified) for (const k of order) {
         alertsTitle: 'Prayer & Adhan Alerts', alertsSub: 'Choose which daily prayers trigger notifications.',
         alertTiming: 'Alert Timing', adhanSound: 'Adhan Chime Sound', addCustomRem: 'Add Custom Mosque / Event Reminder',
         eventsTitle: 'Islamic Events & Notifications (1448–1449 AH)', enableAll: 'Enable All',
-        openWeb: 'Open Website', findWeb: 'Find Website', copyUrl: 'Copy URL', viewTimes: 'View Times', selected: 'Selected', navHabits: 'Quran & Habits', makkahAdhanBtn: 'Masjid Haram Adhan', highLatLabel: 'High-Latitude (≥48°)', hijriOffsetLabel: 'Hijri Sighting Offset', habitTrackerTitle: 'Daily Prayer Habit Tracker', qadaTrackerTitle: 'Qada (Missed Prayer) Tracker', quranReaderTitle: 'Quran Reader & Audio Recitation', loadSurah: 'Load', adhkarTitle: 'Daily Adhkar & Tasbih Counter', resetBtn: 'Reset', browserAlerts: 'Browser Alerts', addBtn: 'Add', adhanSound: 'Silent Buzzer & Vibrate (Prayer Hall)', customRemPh: 'e.g., Taraweeh / Quran Circle',
+        openWeb: 'Open Website', findWeb: 'Find Website', copyUrl: 'Copy URL', viewTimes: 'View Times', selected: 'Selected', navHabits: 'Quran & Habits', makkahAdhanBtn: 'Masjid Haram Adhan', highLatLabel: 'High-Latitude (≥48°)', hijriOffsetLabel: 'Hijri Sighting Offset', habitTrackerTitle: 'Daily Prayer Habit Tracker', qadaTrackerTitle: 'Qada (Missed Prayer) Tracker', quranReaderTitle: 'Quran Reader & Audio Recitation', loadSurah: 'Load', adhkarTitle: 'Daily Adhkar & Tasbih Counter', resetBtn: 'Reset', browserAlerts: 'Browser Alerts', browserNotifEnable: 'Enable Browser Alerts', browserNotifBlockedBtn: 'Blocked', browserNotifUnavailableBtn: 'Unavailable', browserNotifGranted: 'Browser notifications are enabled in this browser.', browserNotifDenied: "Notifications are blocked. Change this site's permission in browser settings.", browserNotifUnsupported: 'This browser does not support notifications. In-app alerts remain available.', browserNotifInsecure: 'Browser notifications require a secure HTTPS connection. In-app alerts remain available.', browserNotifIosInstall: 'On iPhone or iPad, add UmmahSalah to your Home Screen and open the installed app to enable notifications.', browserNotifDefault: 'Browser notifications are optional. Choose Enable to request permission; in-app alerts work without it.', browserNotifAppOpenOnly: 'These are local browser reminders while UmmahSalah is open—not remote push alerts.', addBtn: 'Add', adhanSound: 'Silent Buzzer & Vibrate (Prayer Hall)', customRemPh: 'e.g., Taraweeh / Quran Circle',
         highlightVerse: "Highlight", verseHighlighted: "Highlighted", bookmarkChapter: "Bookmark Chapter", bookmarkVerse: "Bookmark Verse", chapterLabel: "Chapter", verseLabel: "Verse", quranBookmarks: "Quran Bookmarks", jumpBookmark: "Jump to bookmark...", noQuranBookmarks: "No Quran bookmarks yet. Highlight a verse to bookmark it, or bookmark the current chapter.", chapterSaved: "Chapter Bookmarked", verseSaved: "Verse Bookmarked"
       },
       da: {
@@ -3735,7 +3790,7 @@ if (congregationVerified) for (const k of order) {
         alertsTitle: 'Bøn & Adhan Påmindelser', alertsSub: 'Vælg hvilke daglige bønner der giver påmindelser.',
         alertTiming: 'Tidspunkt for Alarm', adhanSound: 'Adhan-lyd', addCustomRem: 'Tilføj Brugerdefineret Påmindelse',
         eventsTitle: 'Islamiske Begivenheder (1448–1449 AH)', enableAll: 'Aktivér Alle',
-        openWeb: 'Åbn Hjemmeside', findWeb: 'Find Hjemmeside', copyUrl: 'Kopiér Link', viewTimes: 'Se Tider', selected: 'Valgt', navHabits: 'Koran & Vaner', makkahAdhanBtn: 'Masjid Haram Adhan', highLatLabel: 'Høj Breddegrad (≥48°)', hijriOffsetLabel: 'Hijri Månejustering', habitTrackerTitle: 'Daglig Bønnevane-tracker', qadaTrackerTitle: 'Qada (Forsømte Bønner)', quranReaderTitle: 'Koranlæser & Lydrecitation', loadSurah: 'Indlæs', adhkarTitle: 'Daglig Adhkar & Tasbih-tæller', resetBtn: 'Nulstil', browserAlerts: 'Browseralarmer', addBtn: 'Tilføj', adhanSound: 'Lydløs Buzzer & Vibration (Bedesal)', customRemPh: 'f.eks. Taraweeh / Korancirkel',
+        openWeb: 'Åbn Hjemmeside', findWeb: 'Find Hjemmeside', copyUrl: 'Kopiér Link', viewTimes: 'Se Tider', selected: 'Valgt', navHabits: 'Koran & Vaner', makkahAdhanBtn: 'Masjid Haram Adhan', highLatLabel: 'Høj Breddegrad (≥48°)', hijriOffsetLabel: 'Hijri Månejustering', habitTrackerTitle: 'Daglig Bønnevane-tracker', qadaTrackerTitle: 'Qada (Forsømte Bønner)', quranReaderTitle: 'Koranlæser & Lydrecitation', loadSurah: 'Indlæs', adhkarTitle: 'Daglig Adhkar & Tasbih-tæller', resetBtn: 'Nulstil', browserAlerts: 'Browseralarmer', browserNotifEnable: 'Aktivér browseralarmer', browserNotifBlockedBtn: 'Blokeret', browserNotifUnavailableBtn: 'Ikke tilgængelig', browserNotifGranted: 'Browseralarmer er aktiveret i denne browser.', browserNotifDenied: 'Notifikationer er blokeret. Skift tilladelsen for dette websted i browserindstillingerne.', browserNotifUnsupported: 'Denne browser understøtter ikke notifikationer. Alarmer i appen er stadig tilgængelige.', browserNotifInsecure: 'Browseralarmer kræver en sikker HTTPS-forbindelse. Alarmer i appen er stadig tilgængelige.', browserNotifIosInstall: 'På iPhone eller iPad skal du føje UmmahSalah til hjemmeskærmen og åbne den installerede app for at aktivere notifikationer.', browserNotifDefault: 'Browsernotifikationer er valgfrie. Vælg Aktivér for at anmode om tilladelse; alarmer i appen virker uden den.', browserNotifAppOpenOnly: 'Dette er lokale browserpåmindelser, mens UmmahSalah er åben – ikke fjern-pushbeskeder.', addBtn: 'Tilføj', adhanSound: 'Lydløs Buzzer & Vibration (Bedesal)', customRemPh: 'f.eks. Taraweeh / Korancirkel',
         highlightVerse: "Fremhæv", verseHighlighted: "Fremhævet", bookmarkChapter: "Gem kapitel", bookmarkVerse: "Gem vers", chapterLabel: "Kapitel", verseLabel: "Vers", quranBookmarks: "Koranbogmærker", jumpBookmark: "Gå til bogmærke...", noQuranBookmarks: "Ingen bogmærker endnu. Fremhæv et vers for at gemme det, eller gem det aktuelle kapitel.", chapterSaved: "Kapitel gemt", verseSaved: "Vers gemt"
       },
       ar: {
@@ -3762,7 +3817,7 @@ if (congregationVerified) for (const k of order) {
         alertsTitle: 'تنبيهات الصلاة والأذان', alertsSub: 'اختر الصلوات التي تود تلقي تنبيهات لها.',
         alertTiming: 'توقيت التنبيه', adhanSound: 'صوت الأذان', addCustomRem: 'إضافة تذكير مخصص',
         eventsTitle: 'المناسبات الإسلامية (1448–1449 هـ)', enableAll: 'تفعيل الكل',
-        openWeb: 'فتح الموقع', findWeb: 'بحث عن الموقع', copyUrl: 'نسخ الرابط', viewTimes: 'عرض الأوقات', selected: 'مختار', navHabits: 'القرآن والأذكار', makkahAdhanBtn: 'أذان المسجد الحرام', highLatLabel: 'خط العرض العالي (≥48°)', hijriOffsetLabel: 'تعديل رؤية الهلال', habitTrackerTitle: 'متابع الصلوات اليومية', qadaTrackerTitle: 'متابع صلوات القضاء', quranReaderTitle: 'قارئ القرآن والتلاوة الصوتية', loadSurah: 'تحميل', adhkarTitle: 'الأذكار اليومية والمسبحة', resetBtn: 'إعادة ضبط', browserAlerts: 'تنبيهات المتصفح', addBtn: 'إضافة', adhanSound: 'جرس صامت واهتزاز (للمساجد)', customRemPh: 'مثلاً: صلاة التراويح / حلقة قرآن',
+        openWeb: 'فتح الموقع', findWeb: 'بحث عن الموقع', copyUrl: 'نسخ الرابط', viewTimes: 'عرض الأوقات', selected: 'مختار', navHabits: 'القرآن والأذكار', makkahAdhanBtn: 'أذان المسجد الحرام', highLatLabel: 'خط العرض العالي (≥48°)', hijriOffsetLabel: 'تعديل رؤية الهلال', habitTrackerTitle: 'متابع الصلوات اليومية', qadaTrackerTitle: 'متابع صلوات القضاء', quranReaderTitle: 'قارئ القرآن والتلاوة الصوتية', loadSurah: 'تحميل', adhkarTitle: 'الأذكار اليومية والمسبحة', resetBtn: 'إعادة ضبط', browserAlerts: 'تنبيهات المتصفح', browserNotifEnable: 'تفعيل تنبيهات المتصفح', browserNotifBlockedBtn: 'محظور', browserNotifUnavailableBtn: 'غير متاح', browserNotifGranted: 'تم تفعيل إشعارات المتصفح في هذا المتصفح.', browserNotifDenied: 'الإشعارات محظورة. غيّر إذن هذا الموقع من إعدادات المتصفح.', browserNotifUnsupported: 'هذا المتصفح لا يدعم الإشعارات. تظل التنبيهات داخل التطبيق متاحة.', browserNotifInsecure: 'تتطلب إشعارات المتصفح اتصال HTTPS آمناً. تظل التنبيهات داخل التطبيق متاحة.', browserNotifIosInstall: 'على iPhone أو iPad، أضف UmmahSalah إلى الشاشة الرئيسية وافتح التطبيق المثبّت لتفعيل الإشعارات.', browserNotifDefault: 'إشعارات المتصفح اختيارية. اختر تفعيل لطلب الإذن؛ وتعمل التنبيهات داخل التطبيق بدونه.', browserNotifAppOpenOnly: 'هذه تذكيرات محلية عبر المتصفح أثناء فتح UmmahSalah، وليست إشعارات دفع عن بُعد.', addBtn: 'إضافة', adhanSound: 'جرس صامت واهتزاز (للمساجد)', customRemPh: 'مثلاً: صلاة التراويح / حلقة قرآن',
         highlightVerse: "تمييز الآية", verseHighlighted: "تم تمييزها", bookmarkChapter: "حفظ السورة", bookmarkVerse: "حفظ الآية", chapterLabel: "سورة", verseLabel: "آية", quranBookmarks: "إشارات القرآن المرجعية", jumpBookmark: "الانتقال إلى إشارة مرجعية...", noQuranBookmarks: "لا توجد إشارات مرجعية بعد. ميّز آية لحفظها أو احفظ السورة الحالية.", chapterSaved: "تم حفظ السورة", verseSaved: "تم حفظ الآية"
       },
       tr: {
@@ -3789,7 +3844,7 @@ if (congregationVerified) for (const k of order) {
         alertsTitle: 'Namaz & Ezan Bildirimleri', alertsSub: 'Bildirim almak istediğiniz vakitleri seçin.',
         alertTiming: 'Bildirim Zamanı', adhanSound: 'Ezan Sesi', addCustomRem: 'Özel Hatırlatıcı Ekle',
         eventsTitle: 'Dini Günler ve Geceler (1448–1449)', enableAll: 'Tümünü Aç',
-        openWeb: 'Web Sitesi', findWeb: 'Site Bul', copyUrl: 'Linki Kopyala', viewTimes: 'Vakitler', selected: 'Seçili', navHabits: 'Kur’an & İbadet', makkahAdhanBtn: 'Mescid-i Haram Ezanı', highLatLabel: 'Yüksek Enlem (≥48°)', hijriOffsetLabel: 'Hicri Hilal Ayarı', habitTrackerTitle: 'Günlük Namaz Takibi', qadaTrackerTitle: 'Kaza Namazı Takibi', quranReaderTitle: 'Kur’an Okuyucu ve Sesli Tilavet', loadSurah: 'Yükle', adhkarTitle: 'Günlük Zikir ve Tesbih', resetBtn: 'Sıfırla', browserAlerts: 'Tarayıcı Uyarıları', addBtn: 'Ekle', adhanSound: 'Sessiz Titreşim & Uyarı (Cami Modu)', customRemPh: 'örn. Teravih / Kur’an Dersi',
+        openWeb: 'Web Sitesi', findWeb: 'Site Bul', copyUrl: 'Linki Kopyala', viewTimes: 'Vakitler', selected: 'Seçili', navHabits: 'Kur’an & İbadet', makkahAdhanBtn: 'Mescid-i Haram Ezanı', highLatLabel: 'Yüksek Enlem (≥48°)', hijriOffsetLabel: 'Hicri Hilal Ayarı', habitTrackerTitle: 'Günlük Namaz Takibi', qadaTrackerTitle: 'Kaza Namazı Takibi', quranReaderTitle: 'Kur’an Okuyucu ve Sesli Tilavet', loadSurah: 'Yükle', adhkarTitle: 'Günlük Zikir ve Tesbih', resetBtn: 'Sıfırla', browserAlerts: 'Tarayıcı Uyarıları', browserNotifEnable: 'Tarayıcı Bildirimlerini Aç', browserNotifBlockedBtn: 'Engellendi', browserNotifUnavailableBtn: 'Kullanılamıyor', browserNotifGranted: 'Tarayıcı bildirimleri bu tarayıcıda etkin.', browserNotifDenied: 'Bildirimler engellendi. Bu sitenin iznini tarayıcı ayarlarından değiştirin.', browserNotifUnsupported: 'Bu tarayıcı bildirimleri desteklemiyor. Uygulama içi uyarılar kullanılabilir.', browserNotifInsecure: 'Tarayıcı bildirimleri güvenli bir HTTPS bağlantısı gerektirir. Uygulama içi uyarılar kullanılabilir.', browserNotifIosInstall: 'iPhone veya iPad’de bildirimleri açmak için UmmahSalah’ı Ana Ekran’a ekleyip yüklenen uygulamayı açın.', browserNotifDefault: 'Tarayıcı bildirimleri isteğe bağlıdır. İzin istemek için Etkinleştir’i seçin; uygulama içi uyarılar izinsiz de çalışır.', browserNotifAppOpenOnly: 'Bunlar UmmahSalah açıkken çalışan yerel tarayıcı hatırlatıcılarıdır; uzaktan gönderilen anlık bildirimler değildir.', addBtn: 'Ekle', adhanSound: 'Sessiz Titreşim & Uyarı (Cami Modu)', customRemPh: 'örn. Teravih / Kur’an Dersi',
         highlightVerse: "Ayeti vurgula", verseHighlighted: "Vurgulandı", bookmarkChapter: "Sureyi kaydet", bookmarkVerse: "Ayeti kaydet", chapterLabel: "Sure", verseLabel: "Ayet", quranBookmarks: "Kur'an yer imleri", jumpBookmark: "Yer imine git...", noQuranBookmarks: "Henüz yer imi yok. Bir ayeti vurgulayarak kaydedin veya mevcut sureyi kaydedin.", chapterSaved: "Sure kaydedildi", verseSaved: "Ayet kaydedildi"
       },
       ur: {
@@ -3816,7 +3871,7 @@ if (congregationVerified) for (const k of order) {
         alertsTitle: 'نماز اور اذان الرٹس', alertsSub: 'جن نمازوں کی اطلاع درکار ہو انہیں منتخب کریں۔',
         alertTiming: 'اطلاع کا وقت', adhanSound: 'اذان کی آواز', addCustomRem: 'ذاتی یاددہانی شامل کریں',
         eventsTitle: 'اسلامی تہوار اور ایام (1448–1449)', enableAll: 'سب فعال کریں',
-        openWeb: 'ویب سائٹ کھولیں', findWeb: 'ویب سائٹ تلاش کریں', copyUrl: 'لنک کاپی کریں', viewTimes: 'اوقات دیکھیں', selected: 'منتخب', navHabits: 'قرآن و اذکار', makkahAdhanBtn: 'مسجد الحرام اذان', highLatLabel: 'بلند عرض بلد (≥48°)', hijriOffsetLabel: 'ہجری تاریخ کی تبدیلی', habitTrackerTitle: 'روزانہ نماز ٹریکر', qadaTrackerTitle: 'قضاء نماز ٹریکر', quranReaderTitle: 'قرآن ریڈر اور تلاوت', loadSurah: 'لوڈ کریں', adhkarTitle: 'روزانہ اذکار و تسبیح', resetBtn: 'ری سیٹ', browserAlerts: 'براؤزر الرٹس', addBtn: 'شامل کریں', adhanSound: 'خاموش بزر اور وائبریشن (مسجد موڈ)', customRemPh: 'مثلاً تراویح / درسِ قرآن',
+        openWeb: 'ویب سائٹ کھولیں', findWeb: 'ویب سائٹ تلاش کریں', copyUrl: 'لنک کاپی کریں', viewTimes: 'اوقات دیکھیں', selected: 'منتخب', navHabits: 'قرآن و اذکار', makkahAdhanBtn: 'مسجد الحرام اذان', highLatLabel: 'بلند عرض بلد (≥48°)', hijriOffsetLabel: 'ہجری تاریخ کی تبدیلی', habitTrackerTitle: 'روزانہ نماز ٹریکر', qadaTrackerTitle: 'قضاء نماز ٹریکر', quranReaderTitle: 'قرآن ریڈر اور تلاوت', loadSurah: 'لوڈ کریں', adhkarTitle: 'روزانہ اذکار و تسبیح', resetBtn: 'ری سیٹ', browserAlerts: 'براؤزر الرٹس', browserNotifEnable: 'براؤزر اطلاعات فعال کریں', browserNotifBlockedBtn: 'مسدود', browserNotifUnavailableBtn: 'دستیاب نہیں', browserNotifGranted: 'اس براؤزر میں اطلاعات فعال ہیں۔', browserNotifDenied: 'اطلاعات مسدود ہیں۔ براؤزر کی ترتیبات میں اس سائٹ کی اجازت تبدیل کریں۔', browserNotifUnsupported: 'یہ براؤزر اطلاعات کی سہولت نہیں دیتا۔ ایپ کے اندر الرٹس دستیاب رہیں گے۔', browserNotifInsecure: 'براؤزر اطلاعات کے لیے محفوظ HTTPS کنکشن ضروری ہے۔ ایپ کے اندر الرٹس دستیاب رہیں گے۔', browserNotifIosInstall: 'iPhone یا iPad پر اطلاعات فعال کرنے کے لیے UmmahSalah کو Home Screen پر شامل کریں اور انسٹال شدہ ایپ کھولیں۔', browserNotifDefault: 'براؤزر اطلاعات اختیاری ہیں۔ اجازت مانگنے کے لیے فعال کریں منتخب کریں؛ ایپ کے اندر الرٹس اس کے بغیر بھی کام کرتے ہیں۔', browserNotifAppOpenOnly: 'یہ UmmahSalah کھلا ہونے کے دوران مقامی براؤزر یاددہانیاں ہیں، ریموٹ پش اطلاعات نہیں۔', addBtn: 'شامل کریں', adhanSound: 'خاموش بزر اور وائبریشن (مسجد موڈ)', customRemPh: 'مثلاً تراویح / درسِ قرآن',
         highlightVerse: "آیت نمایاں کریں", verseHighlighted: "نمایاں کر دی گئی", bookmarkChapter: "سورت محفوظ کریں", bookmarkVerse: "آیت محفوظ کریں", chapterLabel: "سورت", verseLabel: "آیت", quranBookmarks: "قرآنی بک مارکس", jumpBookmark: "بک مارک پر جائیں...", noQuranBookmarks: "ابھی کوئی بک مارک نہیں۔ آیت کو نمایاں کرکے محفوظ کریں یا موجودہ سورت محفوظ کریں۔", chapterSaved: "سورت محفوظ ہوگئی", verseSaved: "آیت محفوظ ہوگئی"
       },
       sw: {
@@ -3843,7 +3898,7 @@ if (congregationVerified) for (const k of order) {
         alertsTitle: 'Arifa za Swala na Adhana', alertsSub: 'Chagua swala unazotaka kupokea arifa.',
         alertTiming: 'Muda wa Arifa', adhanSound: 'Sauti ya Adhana', addCustomRem: 'Ongeza Kikumbusho Chako',
         eventsTitle: 'Matukio ya Kiislamu (1448–1449 AH)', enableAll: 'Washa Zote',
-        openWeb: 'Fungua Tovuti', findWeb: 'Tafuta Tovuti', copyUrl: 'Nakili Kiungo', viewTimes: 'Ona Nyakati', selected: 'Umechaguliwa', navHabits: 'Qur’an & Ibada', makkahAdhanBtn: 'Adhana ya Masjid Haram', highLatLabel: 'Latitudo ya Juu (≥48°)', hijriOffsetLabel: 'Marekebisho ya Mwezi', habitTrackerTitle: 'Ufuatiliaji wa Swala za Kila Siku', qadaTrackerTitle: 'Ufuatiliaji wa Qada', quranReaderTitle: 'Msomaji wa Qur’an na Sauti', loadSurah: 'Pakia', adhkarTitle: 'Adhkar za Kila Siku & Tasbih', resetBtn: 'Weka Upya', browserAlerts: 'Arifa za Kivinjari', addBtn: 'Ongeza', adhanSound: 'Mtetemo Kimya (Ukumbi wa Swala)', customRemPh: 'mf. Taraweeh / Darasa la Qur’an',
+        openWeb: 'Fungua Tovuti', findWeb: 'Tafuta Tovuti', copyUrl: 'Nakili Kiungo', viewTimes: 'Ona Nyakati', selected: 'Umechaguliwa', navHabits: 'Qur’an & Ibada', makkahAdhanBtn: 'Adhana ya Masjid Haram', highLatLabel: 'Latitudo ya Juu (≥48°)', hijriOffsetLabel: 'Marekebisho ya Mwezi', habitTrackerTitle: 'Ufuatiliaji wa Swala za Kila Siku', qadaTrackerTitle: 'Ufuatiliaji wa Qada', quranReaderTitle: 'Msomaji wa Qur’an na Sauti', loadSurah: 'Pakia', adhkarTitle: 'Adhkar za Kila Siku & Tasbih', resetBtn: 'Weka Upya', browserAlerts: 'Arifa za Kivinjari', browserNotifEnable: 'Washa Arifa za Kivinjari', browserNotifBlockedBtn: 'Zimezuiwa', browserNotifUnavailableBtn: 'Hazipatikani', browserNotifGranted: 'Arifa za kivinjari zimewashwa katika kivinjari hiki.', browserNotifDenied: 'Arifa zimezuiwa. Badilisha ruhusa ya tovuti hii kwenye mipangilio ya kivinjari.', browserNotifUnsupported: 'Kivinjari hiki hakitumii arifa. Arifa za ndani ya programu bado zinapatikana.', browserNotifInsecure: 'Arifa za kivinjari zinahitaji muunganisho salama wa HTTPS. Arifa za ndani ya programu bado zinapatikana.', browserNotifIosInstall: 'Kwenye iPhone au iPad, ongeza UmmahSalah kwenye Skrini ya Mwanzo na ufungue programu iliyosakinishwa ili kuwezesha arifa.', browserNotifDefault: 'Arifa za kivinjari ni za hiari. Chagua Washa ili kuomba ruhusa; arifa za ndani ya programu hufanya kazi bila ruhusa hiyo.', browserNotifAppOpenOnly: 'Hizi ni vikumbusho vya ndani vya kivinjari wakati UmmahSalah imefunguliwa—si arifa za mbali za push.', addBtn: 'Ongeza', adhanSound: 'Mtetemo Kimya (Ukumbi wa Swala)', customRemPh: 'mf. Taraweeh / Darasa la Qur’an',
         highlightVerse: "Angazia Aya", verseHighlighted: "Imeangaziwa", bookmarkChapter: "Hifadhi Sura", bookmarkVerse: "Hifadhi Aya", chapterLabel: "Sura", verseLabel: "Aya", quranBookmarks: "Alamisho za Qurani", jumpBookmark: "Nenda kwenye alamisho...", noQuranBookmarks: "Hakuna alamisho bado. Angazia aya ili kuihifadhi au hifadhi sura ya sasa.", chapterSaved: "Sura imehifadhiwa", verseSaved: "Aya imehifadhiwa"
       },
       so: {
@@ -3870,7 +3925,7 @@ if (congregationVerified) for (const k of order) {
         alertsTitle: 'Ogeysiisyada Salaadda & Aadaanka', alertsSub: 'Dooro salaadaha aad rabto in laguu soo sheego.',
         alertTiming: 'Waqtiga Ogeysiiska', adhanSound: 'Codka Aadaanka', addCustomRem: 'Ku Dar Xasuusin Gaar ah',
         eventsTitle: 'Munaasabadaha Islaamka (1448–1449 AH)', enableAll: 'Daar Dhammaan',
-        openWeb: 'Fur Websaytka', findWeb: 'Raadi Websayt', copyUrl: 'Koobiyee Linkiga', viewTimes: 'Arag Waqtiyada', selected: 'La Doortay', navHabits: 'Quraan & Duco', makkahAdhanBtn: 'Aadaanka Masjid Haram', highLatLabel: 'Loolka Sare (≥48°)', hijriOffsetLabel: 'Saxitaanka Bisha Hijriga', habitTrackerTitle: 'La Socodka Salaadda Maalinlaha', qadaTrackerTitle: 'La Socodka Qada', quranReaderTitle: 'Akhriska Quraanka & Codka', loadSurah: 'Soo Raro', adhkarTitle: 'Adkaarta Maalinlaha & Tasbiix', resetBtn: 'Dib u Bilow', browserAlerts: 'Ogeysiisyada Browser-ka', addBtn: 'Ku Dar', adhanSound: 'Gariir Aamusan (Masaajidka)', customRemPh: 'tusaale Taraawiix / Darsi Quraan',
+        openWeb: 'Fur Websaytka', findWeb: 'Raadi Websayt', copyUrl: 'Koobiyee Linkiga', viewTimes: 'Arag Waqtiyada', selected: 'La Doortay', navHabits: 'Quraan & Duco', makkahAdhanBtn: 'Aadaanka Masjid Haram', highLatLabel: 'Loolka Sare (≥48°)', hijriOffsetLabel: 'Saxitaanka Bisha Hijriga', habitTrackerTitle: 'La Socodka Salaadda Maalinlaha', qadaTrackerTitle: 'La Socodka Qada', quranReaderTitle: 'Akhriska Quraanka & Codka', loadSurah: 'Soo Raro', adhkarTitle: 'Adkaarta Maalinlaha & Tasbiix', resetBtn: 'Dib u Bilow', browserAlerts: 'Ogeysiisyada Browser-ka', browserNotifEnable: 'Daar Ogeysiisyada Browser-ka', browserNotifBlockedBtn: 'Waa la xannibay', browserNotifUnavailableBtn: 'Lama heli karo', browserNotifGranted: 'Ogeysiisyada browser-ka waa laga hawlgeliyey browser-kan.', browserNotifDenied: 'Ogeysiisyada waa la xannibay. Ka beddel oggolaanshaha boggan dejinta browser-ka.', browserNotifUnsupported: 'Browser-kan ma taageero ogeysiisyada. Digniinaha app-ka gudihiisa weli way shaqaynayaan.', browserNotifInsecure: 'Ogeysiisyada browser-ku waxay u baahan yihiin xiriir HTTPS ammaan ah. Digniinaha app-ka gudihiisa weli way shaqaynayaan.', browserNotifIosInstall: 'iPhone ama iPad, ku dar UmmahSalah Home Screen-ka oo fur app-ka la rakibay si aad u hawlgeliso ogeysiisyada.', browserNotifDefault: 'Ogeysiisyada browser-ku waa ikhtiyaari. Dooro Daar si aad u codsato oggolaansho; digniinaha app-ka gudihiisa way shaqeeyaan oggolaansho la’aan.', browserNotifAppOpenOnly: 'Kuwani waa xusuusin browser oo maxalli ah inta UmmahSalah furan yahay—ma aha ogeysiisyo push fog.', addBtn: 'Ku Dar', adhanSound: 'Gariir Aamusan (Masaajidka)', customRemPh: 'tusaale Taraawiix / Darsi Quraan',
         highlightVerse: "Muuji Aayadda", verseHighlighted: "La muujiyey", bookmarkChapter: "Kaydi Suuradda", bookmarkVerse: "Kaydi Aayadda", chapterLabel: "Suurad", verseLabel: "Aayad", quranBookmarks: "Calaamadaha Qur'aanka", jumpBookmark: "U gudub calaamadda...", noQuranBookmarks: "Weli ma jiraan calaamado. Muuji aayad si aad u kaydiso ama kaydi suuradda hadda.", chapterSaved: "Suuradda waa la kaydiyey", verseSaved: "Aayadda waa la kaydiyey"
       }
     };
@@ -4959,7 +5014,7 @@ if (congregationVerified) for (const k of order) {
       }
     }
 
-    const APP_VERSION = '2026.12.05-RP112';
+    const APP_VERSION = '2026.12.05-RP113';
     const APP_VERSION_STORAGE_KEY = 'ummahsalah_last_seen_app_version';
 
     function showAppUpdateAnnouncement(version) {
@@ -5600,7 +5655,7 @@ if (congregationVerified) for (const k of order) {
         triggerFileDownload('manifest.json', JSON.stringify(manifest, null, 2), 'application/manifest+json');
       });
       document.getElementById('dl-sw-btn').addEventListener('click', () => {
-        const sw = String.raw`const CACHE = 'ummahsalah-v112-20261205';
+        const sw = String.raw`const CACHE = 'ummahsalah-v113-20261205';
 const REQUIRED_CORE = ['./', './index.html', './manifest.json', './version.json'];
 const OPTIONAL_CORE = ['./icon-512.jpg'];
 const isAppShellCache = (name) => /^ummahsalah-v\d+-\d{8}(?:-\d{4})?$/.test(name);
@@ -5675,7 +5730,7 @@ self.addEventListener('fetch', (event) => {
           document.getElementById('dl-html-btn').click();
           setTimeout(() => document.getElementById('dl-manifest-btn').click(), 250);
           setTimeout(() => document.getElementById('dl-sw-btn').click(), 500);
-          setTimeout(() => triggerFileDownload('version.json', JSON.stringify({ app: 'UmmahSalah', version: APP_VERSION, restorePoint: 'RP-112', timestamp: new Date().toISOString() }, null, 2), 'application/json'), 750);
+          setTimeout(() => triggerFileDownload('version.json', JSON.stringify({ app: 'UmmahSalah', version: APP_VERSION, restorePoint: 'RP-113', timestamp: new Date().toISOString() }, null, 2), 'application/json'), 750);
         });
       }
       const dlRpBtn = document.getElementById('dl-rp-btn');
@@ -6164,15 +6219,32 @@ self.addEventListener('fetch', (event) => {
         showToast('All Events Enabled', 'Notifications enabled for all Hijri 1448–1449 events.');
       });
       document.getElementById('enable-browser-notif-btn').addEventListener('click', async () => {
+        const permissionState = getBrowserNotificationState();
+        if (permissionState === 'ios-install') {
+          showToast('Browser Alerts', tr('browserNotifIosInstall'));
+          return;
+        }
+        if (permissionState === 'unsupported' || permissionState === 'insecure') {
+          showToast('In-App Alerts Active', tr(permissionState === 'insecure' ? 'browserNotifInsecure' : 'browserNotifUnsupported'));
+          return;
+        }
+        if (permissionState === 'denied') {
+          showToast('Browser Alerts Blocked', tr('browserNotifDenied'));
+          return;
+        }
+        if (permissionState === 'granted') {
+          showToast('Browser Alerts', tr('browserNotifGranted'));
+          return;
+        }
         try {
-          if (!('Notification' in window)) {
-            showToast('In-App Alerts Active', 'Browser push notifications are unavailable here; in-app alerts & chimes remain active.');
-            return;
-          }
-          const perm = await Notification.requestPermission();
-          showToast('Notification Permission', perm === 'granted' ? 'Browser notifications enabled.' : 'Using in-app toast & chime alerts.');
+          const permission = await Notification.requestPermission();
+          updateBrowserNotificationStatus();
+          showToast('Notification Permission', permission === 'granted'
+            ? tr('browserNotifGranted')
+            : permission === 'denied' ? tr('browserNotifDenied') : tr('browserNotifDefault'));
         } catch (e) {
-          showToast('In-App Alerts Active', 'Using in-app toast & Adhan chime alerts.');
+          updateBrowserNotificationStatus();
+          showToast('In-App Alerts Active', tr('browserNotifDefault'));
         }
       });
       document.getElementById('custom-reminder-form').addEventListener('submit', (e) => {
