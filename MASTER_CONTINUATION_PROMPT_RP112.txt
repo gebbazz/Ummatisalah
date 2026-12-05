@@ -119,7 +119,7 @@ STANDING USER REQUIREMENTS
 - Never merge PRs or deploy production without explicit approval.
 
  
-RP-112 IN-PROGRESS IMPLEMENTATION
+RP-112 IMPLEMENTATION AND VALIDATION
 - Branch: rp-112-global-discovery-resilience, based on RP-111.
 - Add a bounded 12-second timeout to Nominatim geocoding.
 - Prefer the first coordinate-valid geocoder record.
@@ -127,5 +127,6 @@ RP-112 IN-PROGRESS IMPLEMENTATION
 - Retry one transient coordinate-timezone lookup failure with a 10-second timeout per attempt; validate returned IANA zone with Intl.DateTimeFormat. Never silently substitute the device timezone.
 - Add regression tests for bbox fallback/clamping and timezone retry/invalid-zone behavior.
 - Version/cache: 2026.12.05-RP112 / ummahsalah-v112-20261205.
-- Run Node and Chromium CI, inspect artifact, and update this prompt, chronological history and portable summary after passing.
-- PR #22 should target rp-111-global-mosque-discovery-quality. Keep all PRs open/unmerged; no deployment without explicit user approval.
+- Node suite has 47 tests; CI run 47528007086 passed Node and generated artifact, but Chromium exposed a stale RP-111 version assertion in the browser test. That assertion is now updated to RP-112; final CI on the latest head must pass both jobs before calling RP-112 complete.
+- A full RP-112 source ZIP artifact was generated from commit a489d1ead793d1420a464b5ef6d20832bb53d696; regenerate from the final passing head after the browser-test correction.
+- PR #22 targets rp-111-global-mosque-discovery-quality. Keep all PRs open/unmerged; no deployment without explicit user approval.
