@@ -159,9 +159,9 @@ RP-114 — REAL BROWSER NOTIFICATION INTEGRATION (VERIFIED)
 - Grants notification permission in Chromium and verifies ServiceWorkerRegistration.showNotification plus getNotifications.
 - Retains existing mobile/desktop Quran verse/chapter bookmarks, Saad/Yasir floating audio controls, offline recovery/reconnect and multi-tab service-worker handover tests.
 - Version/cache: 2026.12.05-RP114 / ummahsalah-v114-20261205.
-- GitHub Actions run 47564636854 passed both jobs on final source commit 2405e6f05f1ce27245521fb4bc624019f83f119b.
+- Final GitHub Actions run 47564847011 passed both jobs on the latest documentation-complete source commit d86042c1be7da34f379a4ef4aa815a778530b964.
 - Node regression suite: 50/50 passed.
 - Chromium passed mobile/desktop Quran bookmarks and Saad/Yasir floating-player tests; user-initiated permission request; iPhone Home Screen guidance; controlled service-worker notification dispatch; offline recovery/reconnect; and two-tab RP-114 update handover with one announcement.
-- Complete RP-114 source ZIP generated and integrity-checked. Headless Chromium denies OS-level notification display; service-worker dispatch was tested with a controlled stub, not an actual OS notification surface.
+- Final complete RP-114 source ZIP artifact 15951209400 generated from commit d86042c1be7da34f379a4ef4aa815a778530b964, downloaded and integrity-checked. Headless Chromium denies OS-level notification display; service-worker dispatch was tested with a controlled stub, not an actual OS notification surface.
 - No physical iOS/Android verification, PR merge or production deployment.
 - PR #24 should target rp-113-notification-permission-ux. No merge or production deployment without explicit approval.
