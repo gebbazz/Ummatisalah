@@ -24,4 +24,12 @@ Final CI follow-up — 5 December 2026:
 
 ## 24. RP-113 — Browser notification permission UX — 5 December 2026
 
-Continued from verified RP-112 on branch rp-113-notification-permission-ux. Added a localized browser-notification status and permission flow across all seven supported languages. The UI distinguishes secure-context/API support, granted, denied and default states; detects iPhone/iPad regular browser tabs and explains the Home Screen installation requirement. Permission is requested only after an explicit user click. Denied or unsupported states retain in-app toast/chime alerts. The interface states that browser notifications are local reminders while UmmahSalah is open, not remote push alerts, and makes no closed-app delivery promise. Added Node tests for unsupported, insecure, iOS browser/standalone and denied states, localization wiring and absence of remote Push API subscription code. Advanced app metadata/cache to 2026.12.05-RP113 / ummahsalah-v113-20261205. CI validation pending. No merge, deployment or physical-device verification performed.
+Continued from verified RP-112 on branch rp-113-notification-permission-ux. Added a localized browser-notification status and permission flow across all seven supported languages. The UI distinguishes secure-context/API support, granted, denied and default states; detects iPhone/iPad regular browser tabs and explains the Home Screen installation requirement. Permission is requested only after an explicit user click. Denied or unsupported states retain in-app toast/chime alerts. The interface states that browser notifications are local reminders while UmmahSalah is open, not remote push alerts, and makes no closed-app delivery promise. Added Node tests for unsupported, insecure, iOS browser/standalone and denied states, localization wiring and absence of remote Push API subscription code. Advanced app metadata/cache to 2026.12.05-RP113 / ummahsalah-v113-20261205. GitHub Actions run 47529044553 passed both jobs on commit 4a73d4148668ec96c33e7f76a4489952d93268c2; complete source ZIP generated. No merge, deployment or physical-device verification performed.
+
+
+CI follow-up — 5 December 2026:
+- Initial Node CI found five retained metadata assertions still hard-coded to RP-112; updated escaped regex literals and release assertions to RP-113.
+- Node regression suite then passed 49/49.
+- GitHub Actions run 47529044553 passed both jobs on commit 4a73d4148668ec96c33e7f76a4489952d93268c2.
+- Chromium passed mobile and desktop Quran bookmark/floating-player regressions, offline app-shell recovery/reconnect and live multi-tab update handover.
+- Complete RP-113 source ZIP generated from the passing commit. No merge, production deployment or physical-device verification performed.
