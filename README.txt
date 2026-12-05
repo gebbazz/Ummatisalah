@@ -47,6 +47,13 @@ KEY FEATURES
      Adhkar counter, Private Prayer & Qada tracker, and Random Islamic
      Quiz with topic explanations.
 
+RP-115 NOTIFICATION DENIAL & UNSUPPORTED FALLBACK
+- Added Chromium regression coverage for denied permission: explain browser settings and do not repeat the permission prompt.
+- Added unsupported Notification API coverage: disable the browser-only control while retaining the in-app reminder explanation and alerts.
+- Preserve existing permission, iOS Home Screen guidance, service-worker dispatch, Quran, offline and auto-update tests.
+- App version/cache: 2026.12.05-RP115 / ummahsalah-v115-20261205.
+- Node and Chromium CI must pass before this restore point is considered verified.
+
 RP-114 BROWSER NOTIFICATION INTEGRATION
 - Added Chromium end-to-end checks for permission default state and explicit user-click request behavior.
 - Added iPhone/iPad browser user-agent coverage for Home Screen installation guidance.
