@@ -1,4 +1,4 @@
-# UmmahSalah — portable project continuation summary (RP-112)
+# UmmahSalah — portable project continuation summary (RP-111)
 
 Checkpoint: 2026-12-05
 Latest branch: rp-112-global-discovery-resilience
@@ -7,12 +7,19 @@ App version: 2026.12.05-RP112
 Service-worker cache: ummahsalah-v112-20261205
 Production deployment: not performed.
 
+## RP-112 — Global mosque discovery resilience
+- Continued from RP-111 on branch rp-112-global-discovery-resilience, based on rp-111-global-mosque-discovery-quality.
+- Nominatim geocoding now has a bounded 12-second timeout and selects the first geocoder result with valid geographic coordinates.
+- Geocoder bounding boxes are validated for finite values, geographic limits and correct ordering. Missing, malformed, inverted or unusable bounds fall back to a bounded coordinate-centred rectangle clamped to valid latitude/longitude ranges.
+- Coordinate-to-timezone lookup retries one transient failure after a short delay, with a 10-second timeout per attempt. Returned IANA identifiers must still pass Intl.DateTimeFormat validation; the device timezone is never substituted.
+- Added Node regressions for malformed/inverted bounds, fallback clamping near geographic edges, invalid coordinates, transient timezone retry success and invalid-zone rejection.
+- App version/cache advanced to 2026.12.05-RP112 / ummahsalah-v112-20261205; manifest, version.json, index.html, standalone/embedded worker, tests and CI artifact naming aligned.
+- The first CI attempts exposed stale RP-111 version constants in retained Node and browser regression assertions. Updated the tests to assert RP-112 release metadata; no application behavior was changed to satisfy the stale assertions.
+- Latest source head: 7212d36317741b96fc3022a7784a72070569bc43. Final CI validation is running; update this summary with the passing run and artifact once complete.
+- No merge, production deployment or physical-device verification performed.
+
 ## RP-111 — Worldwide mosque discovery quality
 - Preserved RP-110 foreground/resume prayer alert recovery, RP-109 mosque-local Adhan reminders, RP-108 timezone fixes, RP-107 multi-tab updater and RP-106 offline-safe service worker.
-- Added a 12-second Nominatim geocoding timeout and selects a coordinate-valid result if an earlier geocoder candidate is malformed.
-- Added validation for geocoder bounding boxes with bounded, clamped fallback search bounds when input is missing, malformed or inverted.
-- Added one bounded retry for transient timezone coordinate lookup failures (10-second timeout per attempt), while still requiring valid IANA timezone identifiers.
-- Added RP-112 Node regression coverage for bounding-box fallback/edge clamping and timezone retry/invalid-zone rejection.
 - Added strict coordinate validation for geocoded places and OpenStreetMap candidates: finite latitude [-90,90] and longitude [-180,180].
 - Changed timezone validation to use Intl.DateTimeFormat as the authority; valid identifiers such as UTC and Etc/UTC are accepted even though they do not have a slash. Invalid timezone values remain rejected.
 - Added Unicode NFKC mosque-name normalization preserving Arabic and other scripts.
@@ -71,15 +78,15 @@ Production deployment: not performed.
 - Live mosque sync requires existing Masjidi API key and Supabase server configuration; never invent or expose credentials.
 
 ## Validation status
-- RP-111 CI pending; no merge, production deployment or physical-device verification performed.
+- RP-111 CI passed on commit 85bf25a57b8b6ef7ab325c41fe160a7e329e5bed; PR #21 remains open/draft. No merge, production deployment or physical-device verification performed.
 - Android Chrome, iOS Safari Home Screen and desktop Chrome/Edge/Firefox manual checks remain future work.
 
 ## Next tasks
-1. Validate RP-111 Node and Chromium tests; fix failures and regenerate full source ZIP from final passing commit.
-2. Review global mosque search result relevance and timezone lookup resilience without weakening validation.
-3. Review notification permission UX and platform-specific installed-PWA limitations without claiming remote push support.
-4. Manually verify Android Chrome, iOS Safari Home Screen and desktop Chrome/Edge/Firefox.
-5. Preserve PR chain: RP-105 #15 -> RP-106 #16 -> RP-107 #17 -> RP-108 #18 -> RP-109 #19 -> RP-110 #20 -> RP-111 #21. Do not merge any PR without explicit approval.
+1. Complete final RP-112 Node and Chromium CI; regenerate/verify complete source ZIP from the final passing commit.
+2. Review notification permission UX and platform-specific installed-PWA limitations without claiming remote push support.
+3. Manually verify Android Chrome, iOS Safari Home Screen and desktop Chrome/Edge/Firefox.
+4. Continue auditing global mosque search relevance and timezone resilience without weakening validation.
+5. Preserve PR chain: RP-105 #15 -> RP-106 #16 -> RP-107 #17 -> RP-108 #18 -> RP-109 #19 -> RP-110 #20 -> RP-111 #21 -> RP-112 #22. Do not merge any PR without explicit approval.
 
 ## Standing requirements
 - Work directly on GitHub with branches, commits and draft PRs.
