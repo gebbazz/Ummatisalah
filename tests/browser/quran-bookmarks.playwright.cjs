@@ -139,7 +139,7 @@ async function main() {
       const updateDialog = page.locator('#ummahsalah-update-announcement');
       await updateDialog.waitFor({ state: 'visible', timeout: 10000 });
       assert.match(await updateDialog.innerText(), /UmmahSalah has been updated/);
-      assert.match(await updateDialog.innerText(), /2026\.12\.04-RP111/);
+      assert.match(await updateDialog.innerText(), /2026\.12\.05-RP112/);
       await updateDialog.getByRole('button', { name: 'Continue to UmmahSalah' }).click();
       await page.reload({ waitUntil: 'domcontentloaded' });
       await page.waitForTimeout(300);
@@ -292,7 +292,7 @@ async function main() {
     const rp110Worker = rp111Worker.replaceAll('ummahsalah-v111-20261204', 'ummahsalah-v110-20261204');
     const rp111Index = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
     const rp110Index = rp111Index
-      .replaceAll('2026.12.04-RP111', '2026.12.04-RP110')
+      .replaceAll('2026.12.05-RP112', '2026.12.04-RP110')
       .replaceAll('RP-111', 'RP-110')
       .replaceAll('RP111', 'RP110')
       .replaceAll('ummahsalah-v111-20261204', 'ummahsalah-v110-20261204');
@@ -326,7 +326,7 @@ async function main() {
       await registration.update();
     });
     await Promise.all([tabA, tabB].map(page => page.waitForFunction(
-      () => document.querySelector('meta[name="app-version"]')?.content === '2026.12.04-RP111',
+      () => document.querySelector('meta[name="app-version"]')?.content === '2026.12.05-RP112',
       null, { timeout: 20000 }
     )));
     await tabA.waitForTimeout(500);
