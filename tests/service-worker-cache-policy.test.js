@@ -880,11 +880,11 @@ test('RP-113 browser notification permission state handles unsupported, insecure
   const end = appSource.indexOf('\n    function updateBrowserNotificationStatus()', start);
   assert.ok(start >= 0 && end > start, 'browser notification state helper exists');
   const helper = appSource.slice(start, end) + '\nglobalThis.getBrowserNotificationState = getBrowserNotificationState;';
-  const makeContext = ({ secure = true, available = true, permission = 'default', userAgent = 'Desktop Chrome', platform = 'Win32', maxTouchPoints = 0, standalone = false } = {}) => ({
-    window: { isSecureContext: secure, matchMedia: () => ({ matches: standalone }) , ...(available ? {} : {}) },
-    navigator: { userAgent, platform, maxTouchPoints, standalone },
-    Notification: { permission }
-  });
+  const makeContext = ({ secure = true, available = true, permission = 'default', userAgent = 'Desktop Chrome', platform = 'Win32', maxTouchPoints = 0, standalone = false } = {}) => {
+    const window = { isSecureContext: secure, matchMedia: () => ({ matches: standalone }) };
+    if (available) window.Notification = { permission };
+    return { window, navigator: { userAgent, platform, maxTouchPoints, standalone }, Notification: window.Notification };
+  };
   let context = makeContext({ available: false });
   delete context.Notification;
   vm.runInNewContext(helper, context);
