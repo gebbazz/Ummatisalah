@@ -108,7 +108,7 @@ test('Rafiki does not report unverified Jumuah or derived Iqamah times', () => {
 test('downloadable service worker stays on the current safe cache policy', () => {
   const generatedWorker = appSource.match(/const sw = String\.raw`([\s\S]*?)`;/);
   assert.ok(generatedWorker, 'downloadable service-worker source is present');
-  assert.match(generatedWorker[1], /ummahsalah-v111-20261204/);
+  assert.match(generatedWorker[1], /ummahsalah-v112-20261205/);
   assert.match(generatedWorker[1], /isAppShellCache/);
   assert.match(generatedWorker[1], /status: 503/);
   assert.equal(generatedWorker[1], serviceWorkerSource.trimEnd());
@@ -294,11 +294,11 @@ test('RP-111 cache and app version metadata are aligned while retaining safe cac
   const manifest=JSON.parse(fs.readFileSync(path.join(__dirname,'..','manifest.json'),'utf8'));
   assert.equal(version.version,'2026.12.04-RP111');
   assert.equal(version.restorePoint,'RP-111');
-  assert.equal(version.cache,'ummahsalah-v111-20261204');
+  assert.equal(version.cache,'ummahsalah-v112-20261205');
   assert.equal(manifest.version,version.version);
-  assert.match(serviceWorkerSource,/const CACHE = 'ummahsalah-v111-20261204'/);
+  assert.match(serviceWorkerSource,/const CACHE = 'ummahsalah-v112-20261205'/);
   assert.match(serviceWorkerSource,/\.filter\(\(name\) => name !== CACHE && isAppShellCache\(name\)\)/);
-  assert.match(appSource,/const sw = String\.raw`const CACHE = 'ummahsalah-v111-20261204'/);
+  assert.match(appSource,/const sw = String\.raw`const CACHE = 'ummahsalah-v112-20261205'/);
   assert.match(appSource,/restorePoint: 'RP-111'/);
 });
 
@@ -361,9 +361,9 @@ test('RP-111 global updater is shared by browser tabs, bookmarks and installed P
 test('RP-111 service worker activates updates and keeps cache cleanup scoped to app-shell caches',()=>{
   assert.match(serviceWorkerSource,/self\.skipWaiting\(\)/);
   assert.match(serviceWorkerSource,/self\.clients\.claim\(\)/);
-  assert.match(serviceWorkerSource,/ummahsalah-v111-20261204/);
+  assert.match(serviceWorkerSource,/ummahsalah-v112-20261205/);
   assert.match(serviceWorkerSource,/\.filter\(\(name\) => name !== CACHE && isAppShellCache\(name\)\)/);
-  assert.match(appSource,/const sw = String\.raw`const CACHE = 'ummahsalah-v111-20261204'/);
+  assert.match(appSource,/const sw = String\.raw`const CACHE = 'ummahsalah-v112-20261205'/);
 });
 
 
@@ -414,7 +414,7 @@ test('RP-111 install waits for the required app shell before allowing the new wo
   harness.handlers.install({ waitUntil(promise) { installPromise = promise; } });
   assert.equal(harness.skippedWaiting, true);
   await installPromise;
-  assert.deepEqual(harness.openedCaches, ['ummahsalah-v111-20261204']);
+  assert.deepEqual(harness.openedCaches, ['ummahsalah-v112-20261205']);
   for (const path of ['./', './index.html', './manifest.json', './version.json']) {
     assert.ok(harness.stored.has(new URL(path, 'https://app.example').href), 'required shell asset cached: ' + path);
   }
@@ -466,7 +466,7 @@ test('RP-111 standalone and downloadable service workers remain behaviorally ali
   assert.match(embedded[1], /REQUIRED_CORE/);
   assert.match(embedded[1], /await cache\.addAll\(REQUIRED_CORE/);
   assert.match(embedded[1], /await cache\.put\(event\.request, response\.clone\(\)\)/);
-  assert.match(embedded[1], /ummahsalah-v111-20261204/);
+  assert.match(embedded[1], /ummahsalah-v112-20261205/);
   assert.match(serviceWorkerSource, /await cache\.addAll\(REQUIRED_CORE/);
   assert.match(serviceWorkerSource, /await cache\.put\(event\.request, response\.clone\(\)\)/);
   assert.equal(embedded[1], serviceWorkerSource.trimEnd(), 'downloadable worker source exactly matches deployed sw.js');
@@ -592,10 +592,10 @@ test('RP-111 app metadata, generated worker and canonical cache identifier are a
   const manifest = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'manifest.json'), 'utf8'));
   const version = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'version.json'), 'utf8'));
   assert.equal(generatedWorker[1], standaloneWorker);
-  assert.match(standaloneWorker, /ummahsalah-v111-20261204/);
+  assert.match(standaloneWorker, /ummahsalah-v112-20261205/);
   assert.equal(version.version, '2026.12.04-RP111');
   assert.equal(version.restorePoint, 'RP-111');
-  assert.equal(version.cache, 'ummahsalah-v111-20261204');
+  assert.equal(version.cache, 'ummahsalah-v112-20261205');
   assert.equal(manifest.version, version.version);
   assert.match(manifest.start_url, /v=2026\.12\.04-RP111/);
   assert.match(appSource, /2026\.12\.04-RP111/);
@@ -767,10 +767,10 @@ test('RP-111 app metadata, cache key and embedded worker remain aligned', () => 
   const manifest = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'manifest.json'), 'utf8'));
   const version = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'version.json'), 'utf8'));
   assert.equal(generatedWorker[1], standaloneWorker);
-  assert.match(standaloneWorker, /ummahsalah-v111-20261204/);
+  assert.match(standaloneWorker, /ummahsalah-v112-20261205/);
   assert.equal(version.version, '2026.12.04-RP111');
   assert.equal(version.restorePoint, 'RP-111');
-  assert.equal(version.cache, 'ummahsalah-v111-20261204');
+  assert.equal(version.cache, 'ummahsalah-v112-20261205');
   assert.equal(manifest.version, version.version);
   assert.match(manifest.start_url, /v=2026\.12\.04-RP111/);
   assert.match(appSource, /2026\.12\.04-RP111/);
@@ -825,9 +825,52 @@ test('RP-111 worldwide mosque candidates are ranked, geographically deduplicated
   assert.ok(result.every(item => !Object.hasOwn(item, 'normalizedName')), 'internal normalized-name keys are not leaked into stored results');
 });
 
-test('RP-111 worldwide search uses validated timezone identifiers and deduplicated nearest-first candidates', () => {
+test('RP-112 worldwide search uses validated timezone identifiers and deduplicated nearest-first candidates', () => {
   assert.ok(appSource.includes('if (!isValidIanaTimezone(zone))'));
   assert.ok(appSource.includes('if (!isValidMosqueCoordinates(lat, lon))'));
   assert.ok(appSource.includes('dedupeMosqueCandidates(rawCandidates, MOSQUES, lat, lon).slice(0, 40)'));
   assert.equal(appSource.includes("!zone.includes('/')"), false, 'UTC and Etc timezone identifiers are not rejected merely because they lack a slash');
+});
+
+test('RP-112 malformed or unusable geocoder bounds safely fall back to a valid bounded search area', () => {
+  const start = appSource.indexOf('    function haversineKm(');
+  const end = appSource.indexOf('    function computeQiblah(', start);
+  const helper = appSource.slice(start, end) + '\nglobalThis.testBuildMosqueSearchBounds = buildMosqueSearchBounds;';
+  const context = { Intl, Date, Math, Number };
+  vm.runInNewContext(helper, context);
+  const fallback = context.testBuildMosqueSearchBounds({ boundingbox: ['bad', 'data'] }, 40.7, -74.0);
+  assert.deepEqual([...fallback], [40.52, -74.22, 40.88, -73.78]);
+  const inverted = context.testBuildMosqueSearchBounds({ boundingbox: ['41', '40', '-75', '-73'] }, 40.7, -74.0);
+  assert.deepEqual([...inverted], [...fallback]);
+  const edge = context.testBuildMosqueSearchBounds({ boundingbox: ['89.9', '90', '179.8', '180'] }, 89.95, 179.9);
+  assert.ok(edge[0] >= -90 && edge[0] < edge[2] && edge[2] <= 90);
+  assert.ok(edge[1] >= -180 && edge[1] < edge[3] && edge[3] <= 180);
+  assert.equal(context.testBuildMosqueSearchBounds({}, 91, 0), null);
+});
+
+test('RP-112 timezone lookup retries transient failures but never accepts an invalid timezone', async () => {
+  const start = appSource.indexOf('      async function lookupMosqueTimezone(');
+  const end = appSource.indexOf('\n      async function searchWorldwideMosques()', start);
+  assert.ok(start >= 0 && end > start, 'timezone lookup function exists');
+  const fn = appSource.slice(start, end) + '\nglobalThis.testLookupMosqueTimezone = lookupMosqueTimezone;';
+  let calls = 0;
+  const context = {
+    fetch: async () => {
+      calls++;
+      if (calls === 1) throw new Error('temporary network failure');
+      return { ok: true, json: async () => ({ timeZone: 'UTC' }) };
+    },
+    isValidMosqueCoordinates: (lat, lng) => Number.isFinite(lat) && lat >= -90 && lat <= 90 && Number.isFinite(lng) && lng >= -180 && lng <= 180,
+    isValidIanaTimezone: zone => { try { new Intl.DateTimeFormat('en', { timeZone: zone }); return true; } catch { return false; } },
+    AbortSignal: { timeout: ms => ms },
+    setTimeout: fn => { fn(); return 0; },
+    Promise, encodeURIComponent
+  };
+  vm.runInNewContext(fn, context);
+  assert.equal(await context.testLookupMosqueTimezone(0, 0), 'UTC');
+  assert.equal(calls, 2);
+  calls = 0;
+  context.fetch = async () => { calls++; return { ok: true, json: async () => ({ timeZone: 'Not/A_Real_Zone' }) }; };
+  await assert.rejects(context.testLookupMosqueTimezone(0, 0), /invalid IANA timezone/);
+  assert.equal(calls, 2);
 });
