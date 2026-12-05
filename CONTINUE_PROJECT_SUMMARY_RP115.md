@@ -12,9 +12,9 @@ Production deployment: not performed.
 - Added Chromium browser test for a missing Notification API: status explains unsupported browser notifications, disables the browser-only control and leaves the in-app reminder explanation visible.
 - Preserves all RP-114 permission request, iOS Home Screen guidance and controlled service-worker dispatch tests.
 - App version/cache advanced to 2026.12.05-RP115 / ummahsalah-v115-20261205.
-- GitHub Actions run 47565447591 passed both jobs on source commit 06943b90284d9d3575b306e08d15055bf09ef728.
+- Final GitHub Actions run 47565582100 passed both jobs on source commit 08069f2b587b314dc6ef072608391c1ee96e0972.
 - Node regression suite: 51/51 passed. Chromium passed mobile/desktop Quran bookmark and floating-player controls, permission click behavior, iPhone Home Screen guidance, service-worker dispatch, denied-permission no-repeat behavior, unsupported API fallback, offline recovery/reconnect and two-tab update handover.
-- Complete RP-115 source artifact 15951493008 downloaded and ZIP integrity checked. Inner source ZIP SHA-256: 755bf088f149ae7d546556ebd29a7026e826cf84f1c7580c33d8a327e3edb177.
+- Final RP-115 source artifact 15951527497 generated from commit 08069f2b587b314dc6ef072608391c1ee96e0972, downloaded and ZIP integrity checked. Inner source ZIP SHA-256: 39dbf6b7ddc2af645666ce0218e7848695a767fc4f965e94c67c49e803511bedb.
 - No merge, production deployment or physical-device verification performed.
 
 ## RP-114 — Browser notification integration verification

@@ -71,3 +71,10 @@ Continued from verified RP-114 on branch rp-115-notification-fallback-coverage. 
 - Chromium passed nine logged groups: mobile, desktop, permission click behavior, iPhone Home Screen guidance, granted service-worker dispatch, denied permission without repeated prompt, unsupported Notification API with in-app fallback, offline recovery/reconnect and two-tab update handover.
 - Complete source artifact 15951493008 downloaded and ZIP integrity checked. Inner ZIP SHA-256: 755bf088f149ae7d546556ebd29a7026e826cf84f1c7580c33d8a327e3edb177.
 - No PR merge, production deployment or physical-device notification verification performed.
+
+
+Final documentation-complete CI — 5 December 2026:
+- Final GitHub Actions run 47565582100 passed both jobs on latest source commit 08069f2b587b314dc6ef072608391c1ee96e0972.
+- Node suite passed 51/51; Chromium passed all nine regression groups including denied-permission no-repeat and unsupported API fallback.
+- Final source artifact 15951527497 downloaded and ZIP integrity checked. Inner source ZIP SHA-256: 39dbf6b7ddc2af645666ce0218e7848695a767fc4f965e94c67c49e803511bedb.
+- No merge, production deployment or physical-device notification verification performed.
