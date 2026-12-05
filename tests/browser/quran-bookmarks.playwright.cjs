@@ -139,7 +139,7 @@ async function main() {
       const updateDialog = page.locator('#ummahsalah-update-announcement');
       await updateDialog.waitFor({ state: 'visible', timeout: 10000 });
       assert.match(await updateDialog.innerText(), /UmmahSalah has been updated/);
-      assert.match(await updateDialog.innerText(), /2026\.12\.05-RP112/);
+      assert.match(await updateDialog.innerText(), /2026\.12\.05-RP113/);
       await updateDialog.getByRole('button', { name: 'Continue to UmmahSalah' }).click();
       await page.reload({ waitUntil: 'domcontentloaded' });
       await page.waitForTimeout(300);
@@ -266,7 +266,7 @@ async function main() {
     await offlineContext.close();
     console.log('PASS offline recovery: cached app shell, Quran bookmark persistence and online reconnection');
 
-    // Open two tabs on the same RP-110 install, then publish RP-112 while both
+    // Open two tabs on the same RP-110 install, then publish RP-113 while both
     // are live. The updated worker must claim both clients and each tab must
     // reload once; Web Locks serializes the one-time version announcement.
     const multiTabContext = await browser.newContext({ viewport: { width: 1280, height: 800 } });
@@ -289,13 +289,13 @@ async function main() {
     await configureRoutes(tabB);
 
     const rp111Worker = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
-    const rp110Worker = rp111Worker.replaceAll('ummahsalah-v112-20261205', 'ummahsalah-v110-20261204');
+    const rp110Worker = rp111Worker.replaceAll('ummahsalah-v113-20261205', 'ummahsalah-v110-20261204');
     const rp111Index = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
     const rp110Index = rp111Index
-      .replaceAll('2026.12.05-RP112', '2026.12.04-RP110')
+      .replaceAll('2026.12.05-RP113', '2026.12.04-RP110')
       .replaceAll('RP-111', 'RP-110')
       .replaceAll('RP111', 'RP110')
-      .replaceAll('ummahsalah-v112-20261205', 'ummahsalah-v110-20261204');
+      .replaceAll('ummahsalah-v113-20261205', 'ummahsalah-v110-20261204');
     const rp111Manifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'manifest.json'), 'utf8'));
     const rp110Manifest = { ...rp111Manifest, version: '2026.12.04-RP110', start_url: './index.html?source=bookmark&v=2026.12.04-RP110' };
     const rp111Version = JSON.parse(fs.readFileSync(path.join(ROOT, 'version.json'), 'utf8'));
@@ -326,14 +326,14 @@ async function main() {
       await registration.update();
     });
     await Promise.all([tabA, tabB].map(page => page.waitForFunction(
-      () => document.querySelector('meta[name="app-version"]')?.content === '2026.12.05-RP112',
+      () => document.querySelector('meta[name="app-version"]')?.content === '2026.12.05-RP113',
       null, { timeout: 20000 }
     )));
     await tabA.waitForTimeout(500);
     const announcementCount =
       await tabA.locator('#ummahsalah-update-announcement').count() +
       await tabB.locator('#ummahsalah-update-announcement').count();
-    assert.equal(announcementCount, 1, 'exactly one tab announces RP-112 across a shared browser profile');
+    assert.equal(announcementCount, 1, 'exactly one tab announces RP-113 across a shared browser profile');
     assert.equal((await readSavedBookmarks(tabA)).length, 1, 'Quran bookmark survives multi-tab controller handover');
     assert.equal((await readSavedBookmarks(tabB)).length, 1, 'Quran bookmark is shared and retained in the second tab');
     await multiTabContext.close();
