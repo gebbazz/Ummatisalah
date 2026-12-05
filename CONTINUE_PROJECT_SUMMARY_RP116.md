@@ -13,10 +13,10 @@ Production deployment: not performed.
 - Checks reminder title, mosque name, alert severity and one-shot behavior.
 - Preserves RP-115 denied-permission no-repeat, unsupported browser fallback and RP-114 service-worker dispatch coverage.
 - App version/cache advanced to 2026.12.05-RP116 / ummahsalah-v116-20261205.
-- GitHub Actions run 47566203645 passed both jobs on source commit ea780f880bc855f17db9728917e6635ad29154bd.
+- Final GitHub Actions run 47566606332 passed both jobs on source commit 7ffa4431940c09ddcf61925620e5b33dc6726759.
 - Node regression suite: 52/52 passed. The new scheduler test confirms the due Fajr reminder still invokes the in-app alert toast when browser notifications are denied or unsupported.
 - Chromium passed mobile/desktop Quran bookmark/audio, permission flow, iPhone guidance, service-worker dispatch, denied/unsupported fallback, offline recovery and multi-tab update tests.
-- Final RP-116 source artifact 15952635058 downloaded and ZIP integrity checked. Inner ZIP SHA-256: f10f2307032558a005d6b740353d89a6d96b800dc2a2ecbbacd2bf68e9a03e30.
+- Final RP-116 source artifact 15951544212 generated from commit 7ffa4431940c09ddcf61925620e5b33dc6726759, downloaded and ZIP integrity checked. Inner ZIP SHA-256: 144798fdd49a4fa4308d0847c243e15a70b5a4b96abe5bfba65a6e1fd092b9aa.
 - No merge, production deployment or physical-device verification performed.
 
 ## RP-115 — Notification denial and unsupported fallback coverage

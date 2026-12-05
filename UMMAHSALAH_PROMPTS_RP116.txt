@@ -91,3 +91,11 @@ Final documentation-complete CI — 5 December 2026:
 - Chromium passed all nine logged regression groups, including Quran/audio, notification permission branches, offline recovery and two-tab update.
 - Final source artifact 15952635058 downloaded and ZIP integrity checked. Inner source ZIP SHA-256: f10f2307032558a005d6b740353d89a6d96b800dc2a2ecbbacd2bf68e9a03e30.
 - No PR merge, production deployment or physical-device notification verification performed.
+
+
+Final one-shot scheduler validation — 5 December 2026:
+- Tightened the RP-116 scheduler regression to invoke checkPrayerAdhanAlerts twice with the same due Fajr event and assert exactly one in-app toast, directly proving duplicate suppression remains intact for denied and unsupported notification states.
+- Final GitHub Actions run 47566606332 passed both jobs on latest source commit 7ffa4431940c09ddcf61925620e5b33dc6726759.
+- Node suite passed 52/52; Chromium passed all nine groups.
+- Final source artifact 15951544212 downloaded and ZIP integrity checked. Inner source ZIP SHA-256: 144798fdd49a4fa4308d0847c243e15a70b5a4b96abe5bfba65a6e1fd092b9aa.
+- No merge, production deployment or physical-device notification verification performed.
