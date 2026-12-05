@@ -123,7 +123,7 @@ RP-112 VERIFIED FOUNDATION
 - GitHub Actions run 47528535425 passed both jobs on commit 9b04d06727b8c973406c17b4c3f2b9f4b0d38385; Node 47/47 and Chromium mobile/desktop, offline recovery and two-tab update passed.
 - Full source ZIP generated and verified.
 
-RP-113 IMPLEMENTATION IN PROGRESS
+RP-113 IMPLEMENTATION AND VALIDATION
 - Branch: rp-112-global-discovery-resilience, based on RP-111.
 - Add a bounded 12-second timeout to Nominatim geocoding.
 - Prefer the first coordinate-valid geocoder record.
@@ -144,7 +144,8 @@ RP-113 — BROWSER NOTIFICATION PERMISSION UX
 - Localize permission/status guidance in all seven supported languages.
 - Keep in-app toast/chime alerts available as fallback.
 - State clearly that these are local reminders while UmmahSalah is open, not remote push; do not promise closed/suspended-app delivery.
-- Add regression tests for permission-state detection, iOS standalone requirements, localization wiring and absence of remote Push API subscriptions.
-- Version/cache: 2026.12.05-RP113 / ummahsalah-v113-20261205.
-- PR #23 should target rp-112-global-discovery-resilience. Validate Node and Chromium and generate the complete source ZIP before calling RP-113 complete.
+- Add ServiceWorkerRegistration.showNotification delivery for installed-PWA compatibility, with Notification constructor fallback.
+- GitHub Actions run 47529044553 passed both jobs on commit 4a73d4148668ec96c33e7f76a4489952d93268c2. Node suite passed 49/49; Chromium passed mobile/desktop Quran bookmarks/player, offline recovery and two-tab updater regression.
+- Complete RP-113 source ZIP generated from the passing commit. No physical-device verification, merge or production deployment performed.
+- PR #23 targets rp-112-global-discovery-resilience and remains open/draft.
 - Never merge or deploy without explicit user approval.
