@@ -934,3 +934,46 @@ test('RP-115 explains denied notification permission without repeating the promp
   assert.match(appSource, /browserNotifUnsupported/);
   assert.match(appSource, /browserNotifDenied/);
 });
+
+
+test('RP-116 keeps the in-app prayer reminder toast when browser notifications are denied or unsupported', () => {
+  const start = appSource.indexOf('    function checkPrayerAdhanAlerts(');
+  const end = appSource.indexOf('\n    function tick()', start);
+  assert.ok(start >= 0 && end > start, 'prayer alert scheduler exists');
+  const scheduler = appSource.slice(start, end) + '\nglobalThis.runPrayerAlertScheduler = checkPrayerAdhanAlerts;';
+
+  const runCase = ({ supported, permission }) => {
+    const toasts = [];
+    const context = {
+      state: {
+        alertLead: 0,
+        prayerAlerts: { Fajr: true, Dhuhr: false, Asr: false, Maghrib: false, Isha: false },
+        lastPrayerAlertKeys: {}
+      },
+      saveState() {},
+      showToast: (...args) => toasts.push(args),
+      window: supported ? { Notification: {} } : {},
+      Notification: { permission },
+      navigator: {}
+    };
+    vm.runInNewContext(scheduler, context);
+    context.runPrayerAlertScheduler(
+      { iso: '2026-12-05', hour: 5, minute: 0, second: 20 },
+      { id: 'mosque-test', name: 'Test Mosque' },
+      { adhan: { Fajr: 300 } },
+      {}
+    );
+    return toasts;
+  };
+
+  for (const state of [
+    { supported: true, permission: 'denied' },
+    { supported: false, permission: 'default' }
+  ]) {
+    const toasts = runCase(state);
+    assert.equal(toasts.length, 1, 'one in-app reminder is shown for each unsupported/denied state');
+    assert.match(toasts[0][0], /Prayer Reminder — Fajr/);
+    assert.match(toasts[0][1], /Test Mosque/);
+    assert.equal(toasts[0][2], 'alert');
+  }
+});
