@@ -3215,7 +3215,23 @@
           showToast(title, message, 'alert');
           try {
             if ('Notification' in window && Notification.permission === 'granted') {
-              new Notification(title, { body: message });
+              const deliverBrowserNotification = async () => {
+                try {
+                  if ('serviceWorker' in navigator) {
+                    const registration = await navigator.serviceWorker.ready;
+                    if (registration && typeof registration.showNotification === 'function') {
+                      await registration.showNotification(title, {
+                        body: message,
+                        tag: 'ummahsalah-prayer-' + key,
+                        renotify: false
+                      });
+                      return;
+                    }
+                  }
+                } catch (e) {}
+                try { new Notification(title, { body: message }); } catch (e) {}
+              };
+              deliverBrowserNotification();
             }
           } catch (e) {}
         }
