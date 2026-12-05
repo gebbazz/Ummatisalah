@@ -38,3 +38,15 @@ CI follow-up — 5 December 2026:
 ## 25. RP-114 — Real browser notification integration — 5 December 2026
 
 Continued from verified RP-113 on branch rp-114-browser-notification-integration. Added real Chromium browser integration tests for the browser notification permission flow: the app must not request permission on page load, and Notification.requestPermission must be called only after an explicit Enable Browser Alerts button click. Added simulated iPhone Safari user-agent coverage to verify Home Screen installation guidance. Added a granted-permission browser context that exercises ServiceWorkerRegistration.showNotification and verifies the notification via getNotifications. Retained the existing Quran bookmarks/highlighting, Saad/Yasir floating-player, offline recovery/reconnect and multi-tab automatic update tests. Advanced app version/cache to 2026.12.05-RP114 / ummahsalah-v114-20261205. CI pending. No merge, deployment or physical-device verification performed.
+
+
+## RP-114 CI follow-up — 5 December 2026
+- First CI run failed at parse time because the notification integration block was duplicated during sequential branch edits; removed the duplicate.
+- Next run showed headless Chromium starts with notifications denied, not default. The default-to-granted permission transition is now explicitly controlled in the browser test so the test verifies that permission is requested only after the button click.
+- The iPhone Safari user-agent simulation passed and showed Home Screen installation guidance.
+- The hosted Chromium runner also reported notifications blocked despite Playwright's permission grant. The test now stubs the ServiceWorkerRegistration.showNotification method while preserving the real browser registration and API surface, and verifies the app's dispatch arguments. This does not claim OS-level notification display.
+- A further test run revealed that the app registers its service worker only on HTTPS or hostname localhost, not 127.0.0.1. The granted-permission integration context now uses localhost and explicitly waits for an active worker.
+- GitHub Actions run 47564636854 passed both jobs on commit 2405e6f05f1ce27245521fb4bc624019f83f119b.
+- Node regression suite: 50/50 passed. Chromium passed mobile/desktop Quran bookmarks and floating-player controls, user-initiated permission request, iPhone Home Screen guidance, controlled service-worker notification dispatch, offline recovery/reconnect and two-tab update handover.
+- Complete RP-114 source ZIP artifact 15951229997 generated; SHA-256: 50e54384d671b45ae5f6e76ad0a6b843d42795dc40dd40ce4a28b1378ad4ffc3. Downloaded and ZIP integrity checked.
+- No PR merge, production deployment or physical-device notification verification performed.
