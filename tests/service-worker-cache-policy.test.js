@@ -108,7 +108,7 @@ test('Rafiki does not report unverified Jumuah or derived Iqamah times', () => {
 test('downloadable service worker stays on the current safe cache policy', () => {
   const generatedWorker = appSource.match(/const sw = String\.raw`([\s\S]*?)`;/);
   assert.ok(generatedWorker, 'downloadable service-worker source is present');
-  assert.match(generatedWorker[1], /ummahsalah-v116-20261205/);
+  assert.match(generatedWorker[1], /ummahsalah-v117-20261205/);
   assert.match(generatedWorker[1], /isAppShellCache/);
   assert.match(generatedWorker[1], /status: 503/);
   assert.equal(generatedWorker[1], serviceWorkerSource.trimEnd());
@@ -292,14 +292,14 @@ test('mixed Quran bookmark list retains legacy chapters and supports individual 
 test('RP-111 cache and app version metadata are aligned while retaining safe cache cleanup',()=>{
   const version=JSON.parse(fs.readFileSync(path.join(__dirname,'..','version.json'),'utf8'));
   const manifest=JSON.parse(fs.readFileSync(path.join(__dirname,'..','manifest.json'),'utf8'));
-  assert.equal(version.version,'2026.12.05-RP116');
-  assert.equal(version.restorePoint,'RP-116');
-  assert.equal(version.cache,'ummahsalah-v116-20261205');
+  assert.equal(version.version,'2026.12.05-RP117');
+  assert.equal(version.restorePoint,'RP-117');
+  assert.equal(version.cache,'ummahsalah-v117-20261205');
   assert.equal(manifest.version,version.version);
-  assert.match(serviceWorkerSource,/const CACHE = 'ummahsalah-v116-20261205'/);
+  assert.match(serviceWorkerSource,/const CACHE = 'ummahsalah-v117-20261205'/);
   assert.match(serviceWorkerSource,/\.filter\(\(name\) => name !== CACHE && isAppShellCache\(name\)\)/);
-  assert.match(appSource,/const sw = String\.raw`const CACHE = 'ummahsalah-v116-20261205'/);
-  assert.match(appSource,/restorePoint: 'RP-116'/);
+  assert.match(appSource,/const sw = String\.raw`const CACHE = 'ummahsalah-v117-20261205'/);
+  assert.match(appSource,/restorePoint: 'RP-117'/);
 });
 
 test('Quran verse selection toggles the selected Ayah highlight independently',()=>{
@@ -341,7 +341,7 @@ test('floating Quran player uses a valid CSS selector for the active word highli
 
 
 test('RP-111 global updater is shared by browser tabs, bookmarks and installed PWAs',()=>{
-  assert.match(appSource,/const APP_VERSION = '2026\.12\.05-RP116'/);
+  assert.match(appSource,/const APP_VERSION = '2026\.12\.05-RP117'/);
   assert.match(appSource,/function installAppUpdateManager\(\)/);
   assert.match(appSource,/navigator\.serviceWorker\.register\('\.\/sw\.js', \{ updateViaCache: 'none' \}\)/);
   assert.match(appSource,/registration\.update\(\)/);
@@ -361,9 +361,9 @@ test('RP-111 global updater is shared by browser tabs, bookmarks and installed P
 test('RP-111 service worker activates updates and keeps cache cleanup scoped to app-shell caches',()=>{
   assert.match(serviceWorkerSource,/self\.skipWaiting\(\)/);
   assert.match(serviceWorkerSource,/self\.clients\.claim\(\)/);
-  assert.match(serviceWorkerSource,/ummahsalah-v116-20261205/);
+  assert.match(serviceWorkerSource,/ummahsalah-v117-20261205/);
   assert.match(serviceWorkerSource,/\.filter\(\(name\) => name !== CACHE && isAppShellCache\(name\)\)/);
-  assert.match(appSource,/const sw = String\.raw`const CACHE = 'ummahsalah-v116-20261205'/);
+  assert.match(appSource,/const sw = String\.raw`const CACHE = 'ummahsalah-v117-20261205'/);
 });
 
 
@@ -414,7 +414,7 @@ test('RP-111 install waits for the required app shell before allowing the new wo
   harness.handlers.install({ waitUntil(promise) { installPromise = promise; } });
   assert.equal(harness.skippedWaiting, true);
   await installPromise;
-  assert.deepEqual(harness.openedCaches, ['ummahsalah-v116-20261205']);
+  assert.deepEqual(harness.openedCaches, ['ummahsalah-v117-20261205']);
   for (const path of ['./', './index.html', './manifest.json', './version.json']) {
     assert.ok(harness.stored.has(new URL(path, 'https://app.example').href), 'required shell asset cached: ' + path);
   }
@@ -466,7 +466,7 @@ test('RP-111 standalone and downloadable service workers remain behaviorally ali
   assert.match(embedded[1], /REQUIRED_CORE/);
   assert.match(embedded[1], /await cache\.addAll\(REQUIRED_CORE/);
   assert.match(embedded[1], /await cache\.put\(event\.request, response\.clone\(\)\)/);
-  assert.match(embedded[1], /ummahsalah-v116-20261205/);
+  assert.match(embedded[1], /ummahsalah-v117-20261205/);
   assert.match(serviceWorkerSource, /await cache\.addAll\(REQUIRED_CORE/);
   assert.match(serviceWorkerSource, /await cache\.put\(event\.request, response\.clone\(\)\)/);
   assert.equal(embedded[1], serviceWorkerSource.trimEnd(), 'downloadable worker source exactly matches deployed sw.js');
@@ -474,7 +474,7 @@ test('RP-111 standalone and downloadable service workers remain behaviorally ali
 
 
 test('RP-111 app metadata and user-owned state storage survive service-worker releases', () => {
-  assert.match(appSource, /<meta name="app-version" content="2026\.12\.05-RP116"/);
+  assert.match(appSource, /<meta name="app-version" content="2026\.12\.05-RP117"/);
   assert.match(appSource, /localStorage\.setItem\('salam_danmark_state_v1', json\)/);
   assert.match(appSource, /window\.name = 'SALAM_DK:' \+ json/);
   assert.doesNotMatch(serviceWorkerSource, /localStorage|sessionStorage|indexedDB/);
@@ -592,13 +592,13 @@ test('RP-111 app metadata, generated worker and canonical cache identifier are a
   const manifest = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'manifest.json'), 'utf8'));
   const version = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'version.json'), 'utf8'));
   assert.equal(generatedWorker[1], standaloneWorker);
-  assert.match(standaloneWorker, /ummahsalah-v116-20261205/);
-  assert.equal(version.version, '2026.12.05-RP116');
-  assert.equal(version.restorePoint, 'RP-116');
-  assert.equal(version.cache, 'ummahsalah-v116-20261205');
+  assert.match(standaloneWorker, /ummahsalah-v117-20261205/);
+  assert.equal(version.version, '2026.12.05-RP117');
+  assert.equal(version.restorePoint, 'RP-117');
+  assert.equal(version.cache, 'ummahsalah-v117-20261205');
   assert.equal(manifest.version, version.version);
-  assert.match(manifest.start_url, /v=2026\.12\.05-RP116/);
-  assert.match(appSource, /2026\.12\.05-RP116/);
+  assert.match(manifest.start_url, /v=2026\.12\.05-RP117/);
+  assert.match(appSource, /2026\.12\.05-RP117/);
 });
 
 
@@ -767,13 +767,13 @@ test('RP-111 app metadata, cache key and embedded worker remain aligned', () => 
   const manifest = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'manifest.json'), 'utf8'));
   const version = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'version.json'), 'utf8'));
   assert.equal(generatedWorker[1], standaloneWorker);
-  assert.match(standaloneWorker, /ummahsalah-v116-20261205/);
-  assert.equal(version.version, '2026.12.05-RP116');
-  assert.equal(version.restorePoint, 'RP-116');
-  assert.equal(version.cache, 'ummahsalah-v116-20261205');
+  assert.match(standaloneWorker, /ummahsalah-v117-20261205/);
+  assert.equal(version.version, '2026.12.05-RP117');
+  assert.equal(version.restorePoint, 'RP-117');
+  assert.equal(version.cache, 'ummahsalah-v117-20261205');
   assert.equal(manifest.version, version.version);
-  assert.match(manifest.start_url, /v=2026\.12\.05-RP116/);
-  assert.match(appSource, /2026\.12\.05-RP116/);
+  assert.match(manifest.start_url, /v=2026\.12\.05-RP117/);
+  assert.match(appSource, /2026\.12\.05-RP117/);
 });
 
 
@@ -978,4 +978,13 @@ test('RP-116 keeps the in-app prayer reminder toast when browser notifications a
     assert.match(toasts[0][1], /Test Mosque/);
     assert.equal(toasts[0][2], 'alert');
   }
+});
+
+
+test('RP-117 renders Arabic and translation separately and scopes audio word-sync to Arabic spans', () => {
+  assert.match(appSource, /<p class="quran-ar-text[^"]*"[^>]*>\$\{wrapQuranWords\(a\.text\)\}<\/p>/);
+  assert.match(appSource, /<p class="quran-en-text[^"]*"[^>]*>\$\{enText\}<\/p>/);
+  assert.match(appSource, /const wordSpans = Array\.from\(rowEl\.querySelectorAll\('\.quran-word'\)\)/);
+  assert.match(appSource, /attachWordSync\(__quranAudio, rowEl\)/);
+  assert.doesNotMatch(appSource, /quran-en-text[^\n]*quran-word/);
 });
