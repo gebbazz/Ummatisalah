@@ -2,7 +2,7 @@ UMMAHSALAH — MASTER CONTINUATION PROMPT (AFTER RP-111)
 
 Repository: https://github.com/gebbazz/Ummatisalah
 Latest branch: rp-112-global-discovery-resilience
-Base branch: rp-110-prayer-alert-resume-reliability
+Base branch: rp-111-global-mosque-discovery-quality
 App version: 2026.12.05-RP112
 Service-worker cache: ummahsalah-v112-20261205
 Production deployment: not performed.
