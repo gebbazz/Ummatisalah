@@ -47,6 +47,14 @@ KEY FEATURES
      Adhkar counter, Private Prayer & Qada tracker, and Random Islamic
      Quiz with topic explanations.
 
+RP-117 QURAN ARABIC / TRANSLATION / AUDIO ISOLATION
+- Added mobile and desktop browser coverage using deterministic AlQuran Cloud response fixtures.
+- Verifies Arabic text and English translation remain separate DOM paragraphs.
+- Verifies word-sync spans and amber playback highlighting remain inside Arabic text only.
+- Starts mocked audio playback and confirms neither Arabic nor translation content is mutated or mixed.
+- App version/cache: 2026.12.05-RP117 / ummahsalah-v117-20261205.
+- Node and Chromium CI must pass before this restore point is considered verified.
+
 RP-116 PRAYER ALERT IN-APP FALLBACK REGRESSION
 - Added Node regression coverage proving the scheduled Fajr reminder still invokes the in-app alert toast when browser notifications are denied or unsupported.
 - Keeps the browser notification API optional; no remote push or guaranteed closed-app delivery is claimed.
