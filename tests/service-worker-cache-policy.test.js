@@ -108,7 +108,7 @@ test('Rafiki does not report unverified Jumuah or derived Iqamah times', () => {
 test('downloadable service worker stays on the current safe cache policy', () => {
   const generatedWorker = appSource.match(/const sw = String\.raw`([\s\S]*?)`;/);
   assert.ok(generatedWorker, 'downloadable service-worker source is present');
-  assert.match(generatedWorker[1], /ummahsalah-v112-20261205/);
+  assert.match(generatedWorker[1], /ummahsalah-v113-20261205/);
   assert.match(generatedWorker[1], /isAppShellCache/);
   assert.match(generatedWorker[1], /status: 503/);
   assert.equal(generatedWorker[1], serviceWorkerSource.trimEnd());
@@ -292,14 +292,14 @@ test('mixed Quran bookmark list retains legacy chapters and supports individual 
 test('RP-111 cache and app version metadata are aligned while retaining safe cache cleanup',()=>{
   const version=JSON.parse(fs.readFileSync(path.join(__dirname,'..','version.json'),'utf8'));
   const manifest=JSON.parse(fs.readFileSync(path.join(__dirname,'..','manifest.json'),'utf8'));
-  assert.equal(version.version,'2026.12.05-RP112');
-  assert.equal(version.restorePoint,'RP-112');
-  assert.equal(version.cache,'ummahsalah-v112-20261205');
+  assert.equal(version.version,'2026.12.05-RP113');
+  assert.equal(version.restorePoint,'RP-113');
+  assert.equal(version.cache,'ummahsalah-v113-20261205');
   assert.equal(manifest.version,version.version);
-  assert.match(serviceWorkerSource,/const CACHE = 'ummahsalah-v112-20261205'/);
+  assert.match(serviceWorkerSource,/const CACHE = 'ummahsalah-v113-20261205'/);
   assert.match(serviceWorkerSource,/\.filter\(\(name\) => name !== CACHE && isAppShellCache\(name\)\)/);
-  assert.match(appSource,/const sw = String\.raw`const CACHE = 'ummahsalah-v112-20261205'/);
-  assert.match(appSource,/restorePoint: 'RP-112'/);
+  assert.match(appSource,/const sw = String\.raw`const CACHE = 'ummahsalah-v113-20261205'/);
+  assert.match(appSource,/restorePoint: 'RP-113'/);
 });
 
 test('Quran verse selection toggles the selected Ayah highlight independently',()=>{
@@ -361,9 +361,9 @@ test('RP-111 global updater is shared by browser tabs, bookmarks and installed P
 test('RP-111 service worker activates updates and keeps cache cleanup scoped to app-shell caches',()=>{
   assert.match(serviceWorkerSource,/self\.skipWaiting\(\)/);
   assert.match(serviceWorkerSource,/self\.clients\.claim\(\)/);
-  assert.match(serviceWorkerSource,/ummahsalah-v112-20261205/);
+  assert.match(serviceWorkerSource,/ummahsalah-v113-20261205/);
   assert.match(serviceWorkerSource,/\.filter\(\(name\) => name !== CACHE && isAppShellCache\(name\)\)/);
-  assert.match(appSource,/const sw = String\.raw`const CACHE = 'ummahsalah-v112-20261205'/);
+  assert.match(appSource,/const sw = String\.raw`const CACHE = 'ummahsalah-v113-20261205'/);
 });
 
 
@@ -414,7 +414,7 @@ test('RP-111 install waits for the required app shell before allowing the new wo
   harness.handlers.install({ waitUntil(promise) { installPromise = promise; } });
   assert.equal(harness.skippedWaiting, true);
   await installPromise;
-  assert.deepEqual(harness.openedCaches, ['ummahsalah-v112-20261205']);
+  assert.deepEqual(harness.openedCaches, ['ummahsalah-v113-20261205']);
   for (const path of ['./', './index.html', './manifest.json', './version.json']) {
     assert.ok(harness.stored.has(new URL(path, 'https://app.example').href), 'required shell asset cached: ' + path);
   }
@@ -466,7 +466,7 @@ test('RP-111 standalone and downloadable service workers remain behaviorally ali
   assert.match(embedded[1], /REQUIRED_CORE/);
   assert.match(embedded[1], /await cache\.addAll\(REQUIRED_CORE/);
   assert.match(embedded[1], /await cache\.put\(event\.request, response\.clone\(\)\)/);
-  assert.match(embedded[1], /ummahsalah-v112-20261205/);
+  assert.match(embedded[1], /ummahsalah-v113-20261205/);
   assert.match(serviceWorkerSource, /await cache\.addAll\(REQUIRED_CORE/);
   assert.match(serviceWorkerSource, /await cache\.put\(event\.request, response\.clone\(\)\)/);
   assert.equal(embedded[1], serviceWorkerSource.trimEnd(), 'downloadable worker source exactly matches deployed sw.js');
@@ -592,10 +592,10 @@ test('RP-111 app metadata, generated worker and canonical cache identifier are a
   const manifest = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'manifest.json'), 'utf8'));
   const version = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'version.json'), 'utf8'));
   assert.equal(generatedWorker[1], standaloneWorker);
-  assert.match(standaloneWorker, /ummahsalah-v112-20261205/);
-  assert.equal(version.version, '2026.12.05-RP112');
-  assert.equal(version.restorePoint, 'RP-112');
-  assert.equal(version.cache, 'ummahsalah-v112-20261205');
+  assert.match(standaloneWorker, /ummahsalah-v113-20261205/);
+  assert.equal(version.version, '2026.12.05-RP113');
+  assert.equal(version.restorePoint, 'RP-113');
+  assert.equal(version.cache, 'ummahsalah-v113-20261205');
   assert.equal(manifest.version, version.version);
   assert.match(manifest.start_url, /v=2026\.12\.05-RP112/);
   assert.match(appSource, /2026\.12\.05-RP112/);
@@ -767,10 +767,10 @@ test('RP-111 app metadata, cache key and embedded worker remain aligned', () => 
   const manifest = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'manifest.json'), 'utf8'));
   const version = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'version.json'), 'utf8'));
   assert.equal(generatedWorker[1], standaloneWorker);
-  assert.match(standaloneWorker, /ummahsalah-v112-20261205/);
-  assert.equal(version.version, '2026.12.05-RP112');
-  assert.equal(version.restorePoint, 'RP-112');
-  assert.equal(version.cache, 'ummahsalah-v112-20261205');
+  assert.match(standaloneWorker, /ummahsalah-v113-20261205/);
+  assert.equal(version.version, '2026.12.05-RP113');
+  assert.equal(version.restorePoint, 'RP-113');
+  assert.equal(version.cache, 'ummahsalah-v113-20261205');
   assert.equal(manifest.version, version.version);
   assert.match(manifest.start_url, /v=2026\.12\.05-RP112/);
   assert.match(appSource, /2026\.12\.05-RP112/);
@@ -873,4 +873,43 @@ test('RP-112 timezone lookup retries transient failures but never accepts an inv
   context.fetch = async () => { calls++; return { ok: true, json: async () => ({ timeZone: 'Not/A_Real_Zone' }) }; };
   await assert.rejects(context.testLookupMosqueTimezone(0, 0), /invalid IANA timezone/);
   assert.equal(calls, 2);
+});
+
+test('RP-113 browser notification permission state handles unsupported, insecure and iOS install requirements', () => {
+  const start = appSource.indexOf('    function getBrowserNotificationState() {');
+  const end = appSource.indexOf('\n    function updateBrowserNotificationStatus()', start);
+  assert.ok(start >= 0 && end > start, 'browser notification state helper exists');
+  const helper = appSource.slice(start, end) + '\nglobalThis.getBrowserNotificationState = getBrowserNotificationState;';
+  const makeContext = ({ secure = true, available = true, permission = 'default', userAgent = 'Desktop Chrome', platform = 'Win32', maxTouchPoints = 0, standalone = false } = {}) => ({
+    window: { isSecureContext: secure, matchMedia: () => ({ matches: standalone }) , ...(available ? {} : {}) },
+    navigator: { userAgent, platform, maxTouchPoints, standalone },
+    Notification: { permission }
+  });
+  let context = makeContext({ available: false });
+  delete context.Notification;
+  vm.runInNewContext(helper, context);
+  assert.equal(context.getBrowserNotificationState(), 'unsupported');
+  context = makeContext({ secure: false });
+  vm.runInNewContext(helper, context);
+  assert.equal(context.getBrowserNotificationState(), 'insecure');
+  context = makeContext({ userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X)', permission: 'default' });
+  vm.runInNewContext(helper, context);
+  assert.equal(context.getBrowserNotificationState(), 'ios-install');
+  context = makeContext({ userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X)', permission: 'granted', standalone: true });
+  vm.runInNewContext(helper, context);
+  assert.equal(context.getBrowserNotificationState(), 'granted');
+  context = makeContext({ permission: 'denied' });
+  vm.runInNewContext(helper, context);
+  assert.equal(context.getBrowserNotificationState(), 'denied');
+});
+
+test('RP-113 notification permission UX does not imply remote push and preserves in-app fallback', () => {
+  assert.match(appSource, /id="browser-notif-status"[^>]*role="status"[^>]*aria-live="polite"/);
+  assert.match(appSource, /function updateBrowserNotificationStatus\(\)/);
+  assert.match(appSource, /Notification\.requestPermission\(\)/);
+  assert.match(appSource, /browserNotifAppOpenOnly/);
+  assert.match(appSource, /showToast\('In-App Alerts Active'/);
+  assert.match(appSource, /navigator\.standalone === true/);
+  assert.match(appSource, /display-mode: standalone/);
+  assert.doesNotMatch(appSource, /pushManager\.subscribe|new PushSubscription/);
 });
