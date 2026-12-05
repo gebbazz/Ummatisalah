@@ -62,3 +62,12 @@ Final documentation-complete CI — 5 December 2026:
 ## 26. RP-115 — Notification denial and unsupported fallback coverage — 5 December 2026
 
 Continued from verified RP-114 on branch rp-115-notification-fallback-coverage. Added Chromium browser regression coverage for denied notification permission: the app must explain that permission is blocked in browser settings, label the control Blocked, and must not call Notification.requestPermission again after the user clicks. Added unsupported Notification API coverage: the app must explain browser notification support is unavailable, disable only the browser-notification control, and retain the in-app reminder explanation/fallback. Preserved the existing permission request, iPhone Home Screen guidance, service-worker dispatch, Quran bookmarks/audio controls, offline recovery and two-tab updater tests. Advanced app version/cache to 2026.12.05-RP115 / ummahsalah-v115-20261205. CI pending. No merge, deployment or physical-device verification performed.
+
+
+## RP-115 CI follow-up — 5 December 2026
+- First Node run exposed retained RP-114 metadata assertions in updater and app-state preservation tests. Updated the escaped version regexes, manifest start URL and restorePoint assertions to RP-115; no app behavior was changed to satisfy stale test constants.
+- GitHub Actions run 47565447591 passed both jobs on commit 06943b90284d9d3575b306e08d15055bf09ef728.
+- Node suite: 51/51 passed.
+- Chromium passed nine logged groups: mobile, desktop, permission click behavior, iPhone Home Screen guidance, granted service-worker dispatch, denied permission without repeated prompt, unsupported Notification API with in-app fallback, offline recovery/reconnect and two-tab update handover.
+- Complete source artifact 15951493008 downloaded and ZIP integrity checked. Inner ZIP SHA-256: 755bf088f149ae7d546556ebd29a7026e826cf84f1c7580c33d8a327e3edb177.
+- No PR merge, production deployment or physical-device notification verification performed.
