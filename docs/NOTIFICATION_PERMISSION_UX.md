@@ -10,6 +10,7 @@ Base: rp-112-global-discovery-resilience
 - Display a localized status message for granted, default, denied, unsupported and insecure-context states.
 - If permission is denied, explain that the site permission must be changed in browser settings; do not repeatedly prompt.
 - On iPhone/iPad browsers, explain that notifications require adding UmmahSalah to the Home Screen and opening the installed app; do not show an impossible permission prompt from a regular browser tab.
+- When browser notifications are granted, prefer ServiceWorkerRegistration.showNotification where available (including installed PWAs), with Notification constructor fallback.
 - Keep in-app toast/chime alerts available when browser notifications are unavailable or denied.
 - Explain that these are local reminders while UmmahSalah is open, not remote push alerts. Do not claim background delivery or guaranteed delivery while the app is closed/suspended.
 
