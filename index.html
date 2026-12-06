@@ -5684,6 +5684,70 @@ self.addEventListener('activate', (event) => {
   );
 });
 
+// Background push delivery is handled by the browser even when no app page is open.
+// A trusted server must send a compact JSON payload; this worker never schedules prayer times.
+self.addEventListener('push', (event) => {
+  event.waitUntil((async () => {
+    let payload = {};
+    try {
+      if (event.data) {
+        const parsed = event.data.json();
+        payload = parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : {};
+      }
+    } catch (error) {
+      try { payload = { body: event.data ? event.data.text() : '' }; } catch (ignored) {}
+    }
+
+    const title = String(payload.title || 'UmmahSalah Prayer Reminder').slice(0, 100);
+    const body = String(payload.body || 'A prayer reminder is ready.').slice(0, 240);
+    const requestedUrl = typeof payload.url === 'string' ? payload.url : './index.html';
+    let targetUrl = new URL('./index.html', self.location.origin).href;
+    try {
+      const candidate = new URL(requestedUrl, self.location.origin);
+      if (candidate.origin === self.location.origin) targetUrl = candidate.href;
+    } catch (error) {}
+
+    const tag = typeof payload.tag === 'string'
+      ? payload.tag.slice(0, 120)
+      : 'ummahsalah-prayer-reminder';
+    await self.registration.showNotification(title, {
+      body,
+      tag,
+      renotify: false,
+      icon: './icon-512.jpg',
+      data: { url: targetUrl }
+    });
+  })());
+});
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  event.waitUntil((async () => {
+    const requested = event.notification && event.notification.data
+      ? event.notification.data.url
+      : './index.html';
+    let targetUrl = new URL('./index.html', self.location.origin).href;
+    try {
+      const candidate = new URL(requested, self.location.origin);
+      if (candidate.origin === self.location.origin) targetUrl = candidate.href;
+    } catch (error) {}
+
+    const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    for (const client of windows) {
+      if (typeof client.focus === 'function') {
+        if (client.url !== targetUrl && typeof client.navigate === 'function') {
+          try { await client.navigate(targetUrl); } catch (error) {}
+        }
+        await client.focus();
+        return;
+      }
+    }
+    if (typeof self.clients.openWindow === 'function') {
+      await self.clients.openWindow(targetUrl);
+    }
+  })());
+});
+
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
   const url = new URL(event.request.url);
