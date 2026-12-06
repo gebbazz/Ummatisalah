@@ -427,3 +427,18 @@ The RP-117 GitHub Actions run 47675512237 completed with the Node regression job
 RP-118 creates a development branch from RP-117 and changes only the browser test: record the call-list length immediately before the explicit probe, invoke showNotification, and assert exactly one additional call with the expected title and tag. This preserves application behavior and retains a meaningful assertion. CI artifact naming is advanced to RP-118. No app runtime code, prayer alert behavior, notification UX, release version, service-worker cache, merge or deployment is changed.
 
 Validation status at branch creation: prior RP-117 run Node job passed; browser job failed only at the absolute notification-call count assertion after mobile/desktop Quran bookmark/player and notification permission/iOS guidance checks passed. RP-118 full CI is pending.
+
+
+## RP-119 — Opt-in live Quran reciter source smoke test — 6 December 2026
+
+The regular Playwright suite uses deterministic audio/API fixtures and cannot prove that the external EveryAyah host currently returns valid MP3 bytes. RP-119 adds a separate manual-only GitHub Actions workflow and a Node.js script that requests only the first 4 KB of Al-Fatihah 1:1 for Saad al-Ghamdi and Yasir al-Dawsari. The script uses a 15-second timeout, accepts HTTP 200/206, rejects obvious HTML/JSON error bodies, requires a minimum response prefix and checks for an ID3 tag or MPEG frame sync. It cancels the stream after reading the short prefix rather than downloading a full recording.
+
+Added unit tests for ID3 and MPEG frame signatures and rejection of arbitrary/HTML data. Standard PR CI remains independent of the external audio provider. The live workflow is manual-only and has not yet been run; no live provider availability or audible playback is claimed. No runtime app code or release metadata changes.
+
+Next: pass standard Node/Chromium CI, manually run the live audio smoke workflow, then verify actual browser/device playback for both reciters. Keep PRs unmerged and do not deploy without explicit approval.
+
+
+RP-119 standard CI validation update: GitHub Actions run #171 / 47687391224 passed both the Node.js regression and Chromium mobile/desktop jobs on commit 285441a4f98777d416eab27c7645528227f6943d. The new parser tests passed. Complete source artifact 16003905672 was downloaded and ZIP integrity checked. The manual-only live EveryAyah workflow has not been dispatched, so live endpoint availability and audible playback remain unverified.
+
+
+RP-119 follow-up CI: after the handover/readiness documents were updated, GitHub Actions run #174 / 47687565372 passed both Node and Chromium jobs on commit eb3c6611bcec5790b3e416037f57b104f4ee3c78. Complete source artifact 16002894455 was downloaded and ZIP integrity checked. The manual live audio workflow remains undispatched.
