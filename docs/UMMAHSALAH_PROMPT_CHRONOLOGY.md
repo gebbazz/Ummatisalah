@@ -439,3 +439,6 @@ Next: pass standard Node/Chromium CI, manually run the live audio smoke workflow
 
 
 RP-119 standard CI validation update: GitHub Actions run #171 / 47687391224 passed both the Node.js regression and Chromium mobile/desktop jobs on commit 285441a4f98777d416eab27c7645528227f6943d. The new parser tests passed. Complete source artifact 16003905672 was downloaded and ZIP integrity checked. The manual-only live EveryAyah workflow has not been dispatched, so live endpoint availability and audible playback remain unverified.
+
+
+RP-119 follow-up CI: after the handover/readiness documents were updated, GitHub Actions run #174 / 47687565372 passed both Node and Chromium jobs on commit eb3c6611bcec5790b3e416037f57b104f4ee3c78. Complete source artifact 16002894455 was downloaded and ZIP integrity checked. The manual live audio workflow remains undispatched.
