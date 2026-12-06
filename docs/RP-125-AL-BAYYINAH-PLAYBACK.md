@@ -1,18 +1,29 @@
 # RP-125 — Expanded full-Surah audio verification
 
 ## Objective
-Extend RP-124's real app-integrated Al-Fatihah playback verification to a second Surah, Al-Bayyinah (98), with eight Ayahs, for Saad al-Ghamdi and Yasir al-Dawsari.
+Extend RP-124's real app-integrated Al-Fatihah playback verification to Al-Bayyinah (98, eight Ayahs) for Saad al-Ghamdi and Yasir al-Dawsari.
 
 ## Test design
-- Uses the actual numeric Surah loader and Play Full Surah button in UmmahSalah.
-- The test API fixture supplies eight synthetic display rows to exercise the UI. These strings are test placeholders, not Quran text.
-- The EveryAyah audio requests are real network requests and are never fulfilled by a test fixture.
-- Checks exact sequential URLs in the reciter-specific directory: 098001.mp3 through 098008.mp3.
-- Requires eight audio ended events and zero media errors for each reciter.
-- Retains the existing seven-Ayah Al-Fatihah test.
+- Uses the actual numeric Surah loader and Play Full Surah control.
+- Test API fixture supplies eight synthetic display rows to exercise the UI. These strings are test placeholders, not Quran text.
+- EveryAyah audio requests are real network requests and are never fulfilled by a fixture.
+- Checks exact sequential URLs 098001.mp3 through 098008.mp3 for each reciter.
+- Requires eight ended events and zero media errors per reciter.
+- Retains the seven-Ayah Al-Fatihah test.
+
+## Defect found and corrected
+The first expanded live run passed the existing Al-Fatihah tests for both reciters, then timed out after changing reciters on the numeric Surah 98 selection. The app's reciter-change handler read the Surah dropdown, which could be stale when the user had loaded a chapter via the numeric field. This reset the active chapter.
+
+The app now uses a shared bounded current-Surah resolver (numeric field first, dropdown fallback) for reciter, translation-edition and Tajweed changes. A Node regression test covers the resolver and handler wiring.
+
+## Release metadata
+- App version: 2026.12.06-RP125
+- PWA manifest version: 2026.12.06-RP125
+- Service-worker cache: ummahsalah-v125-20261206
+- Standalone sw.js and downloadable embedded worker are synchronized.
 
 ## Validation status
-Pending live audio integration workflow and standard Node/Chromium CI. Do not describe the Al-Bayyinah playback as passed until run logs confirm all eight Ayahs for both reciters.
+Node regression suite passed on final code snapshot run 47695451187. Final Chromium mobile/desktop regression and live two-Surah playback run are pending. Do not describe Al-Bayyinah playback as passed until final run logs confirm all eight Ayahs for both reciters.
 
 ## Limits
 CI Chromium results do not replace physical Android/iOS tests or prove all 114 Surahs.
