@@ -2,26 +2,26 @@ UMMAHSALAH — MASTER CONTINUATION PROMPT (AFTER RP-124)
 
 Repository: https://github.com/gebbazz/Ummatisalah
 Latest branch: rp-124-full-surah-audio-continuity
+Pull request: https://github.com/gebbazz/Ummatisalah/pull/34 (draft, open, unmerged)
 Base: rp-123-real-app-audio-integration
 App release metadata and service-worker cache: unchanged.
 Production deployment: not performed.
 
-RP-124 CHANGES
-- Expanded the Al-Fatihah test fixture to seven Ayahs.
+RP-124 COMPLETED
+- Expanded the Al-Fatihah text/API fixture to seven Ayahs.
 - Added Playwright full-Surah continuity test through the actual UmmahSalah Play Full Surah button.
 - Uses real EveryAyah media for both reciters; Quran text/API only is mocked.
 - Tracks app-created active audio URLs, ended events and media errors.
 - Requires all seven URLs in order, seven ended events and zero media errors for both reciters.
-- Added Node regression test for full-Surah coverage.
-- Standard CI artifact naming advances to RP-124.
-- Live and standard CI validation pending.
+- Live run 47691377294 passed for both reciters; all seven Ayahs played in order, seven ended events, zero media errors; 38 media responses observed.
+- Standard Node and Chromium mobile/desktop CI run 47691447749 passed both jobs.
 - No app runtime or release metadata changes.
 
 NEXT
-1. Run live full-Surah continuity for both reciters and inspect all seven Ayahs.
-2. Run standard Node and Chromium mobile/desktop CI.
-3. Proceed to full-device testing on Android Chrome installed PWA and iOS Safari Home Screen.
-4. Keep PR draft/unmerged; never deploy without explicit approval.
+1. Broaden full-Surah continuity testing beyond Al-Fatihah, preferably include a medium-length Surah with a bounded CI duration.
+2. Perform physical Android Chrome installed-PWA and iOS Safari Home Screen acceptance.
+3. Verify prayer notifications/fallbacks, offline operation and PWA updates on devices.
+4. Keep PR #34 draft/unmerged; never deploy without explicit approval.
 
 PERMANENT REQUIREMENTS
 Preserve Quran reading, Tajweed, translation separation, verse/chapter bookmarks, highlights, Saad/Yasir reciters, floating audio player, prayer calculations, mosque discovery, prayer alerts/fallbacks, offline operation and same-origin PWA update behavior. Do not promise closed-app notifications or cross-domain/native updates without supporting infrastructure. After each milestone, generate a complete source ZIP, summary, master continuation prompt and chronological prompts file. Never merge or deploy without explicit approval.
