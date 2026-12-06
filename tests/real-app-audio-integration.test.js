@@ -29,13 +29,13 @@ test('real app audio integration covers both protected custom reciters', () => {
 
 test('real app integration verifies sequential full-Surah playback for Al-Fatihah and Al-Bayyinah without media mocks', () => {
   const script = fs.readFileSync(path.join(__dirname, 'browser', 'real-app-audio-integration.playwright.cjs'), 'utf8');
-  assert.match(script, /verifyFullSurahContinuity/);
-  assert.match(script, /window\\.__quranFullSurah\\.ended\\.push/);
-  assert.match(script, /expectedAyahs/);
-  assert.match(script, /result\\.ended\\.length !== expectedAyahs/);
-  assert.match(script, /Al-Bayyinah/);
-  assert.match(script, /quran-surah-num/);
-  assert.match(script, /surahNumber/);
-  assert.match(script, /everyayah\\.com/);
-  assert.match(script, /timeout: 240000/);
+  assert.ok(script.includes('verifyFullSurahContinuity'));
+  assert.ok(script.includes('window.__quranFullSurah.ended.push'));
+  assert.ok(script.includes('expectedAyahs'));
+  assert.ok(script.includes('result.ended.length !== expectedAyahs'));
+  assert.ok(script.includes('Al-Bayyinah'));
+  assert.ok(script.includes('#quran-surah-num'));
+  assert.ok(script.includes('surahNumber'));
+  assert.ok(script.includes('everyayah.com'));
+  assert.ok(script.includes('timeout: 240000'));
 });
