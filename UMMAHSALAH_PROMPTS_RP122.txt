@@ -1,0 +1,11 @@
+2026-12-06 — RP-122 real Chromium Quran audio playback
+
+- Created isolated branch rp-122-real-browser-audio-playback from RP-121.
+- Added Playwright harness that loads the eight actual EveryAyah audio URLs using HTMLAudioElement.
+- Waits for canplay, calls play(), verifies currentTime advances at least 0.15 seconds, then pauses.
+- Uses actual network media; no mocked audio route.
+- Added 20-second media-ready and 10-second playback-progress timeouts.
+- Added Node regression tests for the eight-source matrix and harness wiring.
+- Added separate manual and branch-scoped GitHub Actions workflow for real browser playback.
+- Live browser and standard CI validation pending.
+- No app runtime/release metadata changes, merge or deployment.
