@@ -1,0 +1,10 @@
+2026-12-07 — RP-138 free backend investigation and Cloudflare Workers/D1 prototype
+
+- Investigated current official Cloudflare Workers/D1, Supabase Free pausing, GitHub Actions scheduling and Firebase Functions billing requirements.
+- Recommended Cloudflare Workers Free + D1 as the best candidate for small beta: no documented seven-day inactivity pause, Workers Free includes 100k requests/day, 10ms CPU/invocation and five Cron triggers/account; D1 Free includes 5M reads/day, 100k writes/day, 5GB total and 500MB per DB.
+- Documented limitation: one push per minute in conservative prototype, theoretical 1,440/day before retries/missed invocations; not a global-scale guarantee. Cron uses UTC and delivery isn't exact-second.
+- Added Worker API, D1 schema, WebCrypto Web Push sender, scheduled dispatcher, retries, endpoint cleanup and VAPID generator.
+- Made frontend backend URL provider-neutral; Cloudflare placeholder default, Supabase endpoint remains supported.
+- Repaired malformed RP-137 Supabase SQL migration.
+- Added CI checks for schema, security, migration, TypeScript and Wrangler dry-run.
+- No provider account, resources, secrets, paid plan, real push, merge or deployment.
