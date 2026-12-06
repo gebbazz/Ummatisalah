@@ -1,0 +1,11 @@
+2026-12-06 — RP-130 multi-profile isolation and update acceptance
+
+- Created branch rp-130-multi-profile-isolation from RP-129.
+- Added Playwright test with two independent persistent Chromium profiles, each seeded with distinct chapter and verse bookmarks.
+- Simulated RP-125 to RP-130 service-worker update in both profiles.
+- Verified both receive the update announcement, new cache activation and no bookmark crossover.
+- Closed/reopened both profiles offline; updated shell and each profile's own bookmarks remained intact.
+- CI passed: https://github.com/gebbazz/Ummatisalah/actions/runs/47702214764
+- Node regression, mobile/desktop Quran browser regression, PWA install/offline/recovery, persistent profile restart, update handover and multi-profile isolation all passed.
+- No production runtime, manifest, version, service-worker or deployment code changed.
+- Physical device tests remain pending. No merge or deployment.
