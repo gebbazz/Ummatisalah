@@ -1,0 +1,31 @@
+UMMAHSALAH — MASTER CONTINUATION PROMPT (AFTER RP-132)
+
+Repository: https://github.com/gebbazz/Ummatisalah
+Latest branch: rp-132-push-event-foundation
+PR #42 pending CI; keep draft/unmerged.
+PR #41 RP-131 release-readiness docs CI passed.
+PR #40 RP-130 multi-profile isolation CI passed.
+PR #39 RP-129 update handover CI passed.
+PR #38 RP-128 persistent profile restart CI passed.
+PR #37 RP-127 PWA offline/manifest CI passed.
+PR #36 RP-126 Al-Mulk audio passed.
+PR #35 RP-125 Al-Bayyinah audio passed.
+No production deployment.
+
+RP-132
+- Added service worker push event handler, safe bounded payload parsing, same-origin click routing, focus/open behavior.
+- Synchronized sw.js and embedded worker in index.html.
+- Added Node VM tests and push architecture/limitations docs.
+- This is not an operational push system: no backend, VAPID secrets, subscription API/database, prayer scheduler or sender.
+- CI pending.
+
+NEXT
+1. Inspect RP-132 CI and fix actual failures without weakening assertions.
+2. Create complete RP-132 source ZIP, integrity-check, update summary/master/chronological prompts.
+3. Before backend implementation, identify the actual hosting/backend platform and provision server-only secrets. Do not invent a URL or store VAPID private keys in repository/client.
+4. Implement consent-based push subscription lifecycle, secure persistence, schedule computation only from verified prayer data, queue/sender, invalid endpoint cleanup, unsubscribe and opt-out, monitoring and real-device tests.
+5. Physical Android Chrome and iOS/iPadOS Safari checks require actual devices and HTTPS staging URL. Do not claim passed without evidence.
+6. Keep PR #42 and earlier PRs draft/unmerged. Never merge/deploy without owner approval.
+
+PERMANENT REQUIREMENTS
+Preserve Quran reading/scrolling, Tajweed, translation separation, verse/chapter bookmarks and highlights, both protected reciters, floating audio player, prayer calculations, mosque discovery, prayer alerts/fallbacks, offline operation and PWA update handover. Never promise closed-app notifications without real push infrastructure. After each milestone, create complete source ZIP, summary, master continuation and chronological prompts. Never merge or deploy without approval.
