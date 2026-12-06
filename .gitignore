@@ -1,0 +1,6 @@
+# Local secrets and Supabase development state
+.env
+.env.*
+!.env.example
+supabase/functions/.env
+supabase/.temp/

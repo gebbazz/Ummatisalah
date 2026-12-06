@@ -1,0 +1,41 @@
+UMMAHSALAH — MASTER CONTINUATION PROMPT (AFTER RP-133)
+
+Repository: https://github.com/gebbazz/Ummatisalah
+Latest branch: rp-133-supabase-free-backend-foundation
+PR #43 pending CI; keep draft/unmerged.
+PR #42 RP-132 browser-side push event foundation.
+PR #41 RP-131 release-readiness gate.
+No merges or production deployments.
+
+OWNER DECISIONS (confirmed)
+- Keep website/PWA hosting on GitHub Pages.
+- Add Supabase Free as a backend only.
+- No paid subscription, billing activation, migration of frontend hosting or deployment.
+
+RP-133
+- Added Supabase config, migration, RLS-private push tables, subscription register/revoke Edge Function, bounded prayer schedule queue Edge Function.
+- Exact APP_ORIGIN validation; HTTPS endpoint allowlist; SHA-256 installation token hashes; no public table policies; no client service-role key.
+- Added setup/security documentation and CI tests.
+- No Supabase project or secrets configured, no remote deployment, no sender/cron/client UI/live push yet.
+- CI pending.
+
+NEXT
+1. Inspect RP-133 CI and fix actual failures without weakening safeguards.
+2. Create complete RP-133 source ZIP and integrity-check.
+3. RP-134: implement Web Push sender with a maintained Deno/WebCrypto-compatible library, secret-only VAPID private key, scheduled dispatch, retry/deduplication, 404/410 endpoint cleanup and Cron SQL. Unit-test crypto/send wrapper using fake endpoints; never send real push until owner provisions secrets.
+4. RP-135: add explicit user-gesture opt-in UI, permission state, installation token lifecycle, subscribe/unsubscribe and schedule refresh based on the app's verified prayer-time calculation/source.
+5. Owner creates Supabase Free project and configures APP_ORIGIN, project URL, secret API key and VAPID secrets; only then deploy migration/functions after explicit confirmation.
+6. Never activate paid plan or enter payment details. Monitor free quotas and pausing. GitHub Pages remains the frontend.
+7. Physical Android Chrome and iOS/iPadOS Safari tests are required before production release.
+
+SECURITY
+- Never commit Supabase secret/service-role keys, database passwords, VAPID private key or .env files.
+- RLS enabled, no anon/authenticated access to subscription tables.
+- Validate exact configured origin, HTTPS push endpoint host, payload sizes, schedule horizon and installation token.
+- No precise GPS location in push backend.
+- Push payloads generic; avoid personal data.
+- Browser notification permission only after explicit user gesture.
+- Never claim closed-app push works until a real device receives a real push from configured backend.
+
+PERMANENT REQUIREMENTS
+Preserve Quran reading/scrolling, Tajweed, translation separation, verse/chapter bookmarks and highlights, both protected reciters, floating audio player, prayer calculations, mosque discovery, prayer alerts/fallbacks, offline operation and PWA update handover. After each milestone, create complete source ZIP, summary, master continuation and chronological prompts. Never merge/deploy without owner approval.

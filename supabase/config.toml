@@ -1,0 +1,10 @@
+project_id = "ummahsalah"
+
+[api]
+enabled = true
+
+[functions.push-subscriptions]
+verify_jwt = false
+
+[functions.schedule-prayer-reminders]
+verify_jwt = false
