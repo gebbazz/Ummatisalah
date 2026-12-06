@@ -13,7 +13,7 @@ Production deployment: not performed.
 - Confirms word-sync spans and amber active-word highlighting remain inside Arabic text only; translation contains no Quran word-sync spans.
 - Preserves all existing Quran bookmarks, Saad/Yasir floating audio, notification permission/fallback, prayer alert, offline and multi-tab updater coverage.
 - App version/cache advanced to 2026.12.05-RP117 / ummahsalah-v117-20261205.
-- CI pending; no merge, production deployment or physical-device verification performed.
+- Initial CI run 47567393126 passed Node but failed Chromium at the Quran stop-control cleanup after single-Ayah playback. Added explicit stop-control visibility assertions and deterministic media stubs that prevent real audio network requests. Latest commit 8f6d29062f02a9247232cd5e3d5ae2a3bdfd34c9: Node job passed; Chromium queued in run 47675389421. RP-117 remains unverified until Chromium passes and the exact-head source ZIP is checked. No merge, deployment or physical-device verification.
 
 ## RP-116 — Prayer alert in-app fallback regression
 - Added a Node VM test that executes the actual checkPrayerAdhanAlerts scheduler.
