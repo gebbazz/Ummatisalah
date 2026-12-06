@@ -486,7 +486,7 @@ async function main() {
     const currentIndex = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
     const rp110Index = currentIndex
       .replaceAll('2026.12.06-RP125', '2026.12.04-RP110')
-      .replaceAll('RP-111', 'RP-110')
+      .replaceAll('RP-125', 'RP-110')
       .replaceAll('RP111', 'RP110')
       .replaceAll('ummahsalah-v125-20261206', 'ummahsalah-v110-20261204');
     const currentManifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'manifest.json'), 'utf8'));
