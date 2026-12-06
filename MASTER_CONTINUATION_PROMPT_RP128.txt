@@ -1,0 +1,27 @@
+UMMAHSALAH — MASTER CONTINUATION PROMPT (AFTER RP-128)
+
+Repository: https://github.com/gebbazz/Ummatisalah
+Latest branch: rp-128-persistent-profile-restart
+PR #38: pending CI, keep draft/unmerged.
+PR #37: RP-127 PWA install/offline tests passed.
+PR #36: RP-126 live Al-Mulk audio passed.
+PR #35: RP-125 Al-Bayyinah audio passed.
+No production deployment.
+
+RP-128
+- Added real Chromium persistent-profile restart test.
+- Creates chapter and verse bookmarks through app UI, closes Chromium, reopens same profile in a new browser process while offline.
+- Verifies cached app shell opens and bookmarks survive, then reconnects and rechecks persistence.
+- Added Node source assertions and physical-device acceptance checklist.
+- No production runtime, manifest, version, service-worker or deployment code changes.
+- Await CI before marking automated test pass. This does not substitute for physical Android/iOS testing.
+
+NEXT
+1. Inspect RP-128 CI and fix actual failures without weakening assertions.
+2. Download/integrity-check complete RP-128 source ZIP, update summary/master/chronological prompts.
+3. Next highest-value test: simulate service-worker version upgrade across a persistent profile restart, verify one update announcement and preserve bookmarks.
+4. Physical Android Chrome and iOS/iPadOS Safari testing still requires actual devices and HTTPS staging URL. Do not claim passed without evidence.
+5. Keep PRs #38, #37, #36, #35 draft/unmerged. Never merge/deploy without explicit approval.
+
+PERMANENT REQUIREMENTS
+Preserve Quran reading/scrolling, Tajweed, translation separation, verse/chapter bookmarks and highlights, both protected reciters, floating audio player, prayer calculations, mosque discovery, prayer alerts/fallbacks, offline operation and PWA update handover. Never promise closed-app notifications without real push infrastructure. After each milestone, create complete source ZIP, summary, master continuation and chronological prompts. Never merge or deploy without approval.
