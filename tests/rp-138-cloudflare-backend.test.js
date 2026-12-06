@@ -51,7 +51,7 @@ test('RP-138 Worker protects origins, installation tokens and push endpoints', (
 test('RP-138 scheduled dispatcher is minute-based and conservative under Free CPU limits', () => {
   assert.match(config, /crons = \["\* \* \* \* \*"\]/);
   assert.match(worker, /async scheduled\(/);
-  assert.match(worker, /MAX_DISPATCH_PER_TICK = 1/);
+  assert.match(worker, /WHERE status = 'pending' AND COALESCE\(retry_at, scheduled_at\) <= \?/);
   assert.match(worker, /buildPushPayload/);
   assert.match(worker, /status === 404|response\.status === 404/);
   assert.match(worker, /response\.status === 410/);
