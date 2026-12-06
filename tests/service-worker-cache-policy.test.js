@@ -926,7 +926,7 @@ test('RP-114 browser notification permission state handles unsupported, insecure
   assert.equal(context.getBrowserNotificationState(), 'denied');
 });
 
-test('RP-114 notification permission UX does not imply remote push and preserves in-app fallback', () => {
+test('RP-114 local notification controls remain separate from opt-in background push and preserve in-app fallback', () => {
   assert.match(appSource, /id="browser-notif-status"[^>]*role="status"[^>]*aria-live="polite"/);
   assert.match(appSource, /function updateBrowserNotificationStatus\(\)/);
   assert.match(appSource, /Notification\.requestPermission\(\)/);
@@ -935,7 +935,11 @@ test('RP-114 notification permission UX does not imply remote push and preserves
   assert.match(appSource, /showToast\('In-App Alerts Active'/);
   assert.match(appSource, /navigator\.standalone === true/);
   assert.match(appSource, /display-mode: standalone/);
-  assert.doesNotMatch(appSource, /pushManager\.subscribe|new PushSubscription/);
+  const localStart = appSource.indexOf('    function updateBrowserNotificationStatus()');
+  const localEnd = appSource.indexOf('\n    function renderNotificationsView()', localStart);
+  assert.ok(localStart >= 0 && localEnd > localStart, 'local notification controls remain isolated');
+  assert.doesNotMatch(appSource.slice(localStart, localEnd), /pushManager\.subscribe|new PushSubscription/);
+  assert.match(appSource, /async function enableBackgroundPushAlerts\(\)/);
 });
 
 
