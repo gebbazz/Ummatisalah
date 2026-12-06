@@ -23,8 +23,8 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Run focused RP-138 push lifecycle tests
-        run: node --test tests/rp-137-push-lifecycle.test.js
+      - name: Run focused RP-137 and RP-138 backend tests
+        run: node --test tests/rp-137-push-lifecycle.test.js tests/rp-138-cloudflare-backend.test.js
       - name: Install Cloudflare Worker dependencies
         working-directory: cloudflare
         run: npm install --no-audit --no-fund
