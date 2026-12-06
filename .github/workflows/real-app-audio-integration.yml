@@ -7,6 +7,7 @@ on:
       - rp-123-real-app-audio-integration
       - rp-124-full-surah-audio-continuity
       - rp-125-al-bayyinah-full-surah-audio
+      - rp-126-al-mulk-full-surah-coverage
     paths:
       - index.html
       - sw.js
@@ -21,7 +22,7 @@ permissions:
 jobs:
   real-app-audio-integration:
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 30
     steps:
       - name: Checkout
         uses: actions/checkout@v4
