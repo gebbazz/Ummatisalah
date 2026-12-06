@@ -184,9 +184,9 @@ async function verifyFullSurahContinuity(page, reciter, surahNumber = 1, expecte
   if (playlistCount !== expectedAyahs) throw new Error(reciter.name + ': expected ' + expectedAyahs + ' ' + surahName + ' Ayahs, found ' + playlistCount);
 
   await page.locator('#quran-play-all-btn').click();
-  await page.waitForFunction(() => {
+  await page.waitForFunction(count => {
     const run = window.__quranFullSurah;
-    return run && run.ended.length >= expectedAyahs;
+    return run && run.ended.length >= count;
   }, expectedAyahs, { timeout: 240000 });
 
   const result = await page.evaluate(() => ({
@@ -200,7 +200,7 @@ async function verifyFullSurahContinuity(page, reciter, surahNumber = 1, expecte
     'https://everyayah.com/data/' + reciter.directory + '/' + String(surahNumber).padStart(3, '0') + String(index + 1).padStart(3, '0') + '.mp3'
   );
   if (JSON.stringify(result.created) !== JSON.stringify(expected)) {
-    throw new Error(reciter.name + ': full-Surah playlist did not play all seven Ayahs in order: ' + JSON.stringify(result));
+    throw new Error(reciter.name + ': full-Surah playlist did not play all expected Ayahs in order: ' + JSON.stringify(result));
   }
   if (result.ended.length !== expectedAyahs || result.errors.length !== 0) {
     throw new Error(reciter.name + ': full-Surah continuity had ended/error mismatch: ' + JSON.stringify(result));
