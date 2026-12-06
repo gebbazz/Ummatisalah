@@ -49,7 +49,7 @@ Deno.serve(async (request) => {
     const nowIso = new Date().toISOString();
     const { error: expiredError } = await admin.from("prayer_push_jobs")
       .update({ status: "expired", last_error: "Reminder expired before delivery", locked_at: null })
-      .eq("status", "pending")
+      .in("status", ["pending", "processing"])
       .lt("scheduled_at", new Date(Date.now() - 10 * 60 * 1000).toISOString());
     if (expiredError) throw expiredError;
 
