@@ -2,7 +2,7 @@ UMMAHSALAH — MASTER CONTINUATION PROMPT (AFTER RP-130)
 
 Repository: https://github.com/gebbazz/Ummatisalah
 Latest branch: rp-130-multi-profile-isolation
-PR #40: pending CI; keep draft/unmerged.
+PR #40: https://github.com/gebbazz/Ummatisalah/pull/40 (draft/open/unmerged).
 PR #39: RP-129 update handover passed.
 PR #38: RP-128 persistent profile restart passed.
 PR #37: RP-127 PWA install/offline tests passed.
@@ -10,19 +10,19 @@ PR #36: RP-126 live Al-Mulk audio passed.
 PR #35: RP-125 Al-Bayyinah audio passed.
 No production deployment.
 
-RP-130
+RP-130 VERIFIED
 - Added two separate persistent Chromium profiles with different chapter/verse bookmarks.
-- Simulates independent RP-125 → RP-130 service-worker updates.
-- Verifies each profile receives the new version and retains only its own bookmarks, without data crossover.
-- Closes/reopens both profiles offline and verifies updated shell and data isolation.
-- CI pending; do not mark passed until latest head workflow completes.
-- No production runtime, manifest, version, service-worker or deployment code changes.
-- Physical device tests remain pending.
+- Simulated independent RP-125 → RP-130 service-worker updates.
+- Both profiles received the update announcement and new cache; each retained only its own bookmarks, with no cross-profile leakage.
+- Closed/reopened both profiles offline; RP-130 app shell and each profile's own data remained.
+- Node suite, existing mobile/desktop Quran browser suite, PWA install/offline/recovery, persistent profile restart, update handover and multi-profile isolation all passed.
+- CI: https://github.com/gebbazz/Ummatisalah/actions/runs/47702214764
+- This is desktop Chromium profile simulation, not physical Android/iOS Home Screen evidence.
 
 NEXT
-1. Inspect RP-130 CI and fix actual failures without weakening checks.
-2. Update RP-130 summary/master/chronological prompts with verified result and download/integrity-check complete source ZIP.
-3. Physical Android Chrome and iOS/iPadOS Safari testing requires actual devices and HTTPS staging URL.
+1. Update RP-130 documentation to the latest successful CI commit and download/integrity-check the final complete source ZIP.
+2. Next work should focus on a physical-device acceptance round: Android Chrome PWA and iOS/iPadOS Safari Home Screen install, update handover, audio, bookmarks, offline relaunch and prayer alerts. This requires actual devices and HTTPS staging.
+3. Do not claim physical-device validation from desktop Chromium.
 4. Keep PRs #40 through #35 draft/unmerged. Never merge/deploy without explicit approval.
 
 PERMANENT REQUIREMENTS
