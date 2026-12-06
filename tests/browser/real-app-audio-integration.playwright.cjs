@@ -239,7 +239,7 @@ async function main() {
     await configureRoutes(page);
     await page.addInitScript(() => {
       localStorage.setItem('salam_danmark_state_v1', JSON.stringify({ activeTab: 'prayers', lang: 'en' }));
-      localStorage.setItem('ummahsalah_last_seen_app_version', '2026.12.05-RP117');
+      localStorage.setItem('ummahsalah_last_seen_app_version', '2026.12.06-RP125');
       window.__quranIntegrationEvents = [];
       window.__quranFullSurah = { created: [], ended: [], errors: [] };
       window.addEventListener('quran:audio-created', () => {
