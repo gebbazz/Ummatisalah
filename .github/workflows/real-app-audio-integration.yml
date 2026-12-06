@@ -5,6 +5,7 @@ on:
   push:
     branches:
       - rp-123-real-app-audio-integration
+      - rp-124-full-surah-audio-continuity
 
 permissions:
   contents: read
