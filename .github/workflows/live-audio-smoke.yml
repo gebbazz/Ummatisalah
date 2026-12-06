@@ -5,6 +5,7 @@ on:
   push:
     branches:
       - rp-120-live-audio-smoke-ci
+      - rp-121-multi-surah-audio-smoke
 
 permissions:
   contents: read
