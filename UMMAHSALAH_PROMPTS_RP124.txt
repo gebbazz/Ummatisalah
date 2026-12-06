@@ -1,0 +1,12 @@
+2026-12-06 — RP-124 full-Surah audio continuity
+
+- Created isolated branch rp-124-full-surah-audio-continuity from RP-123.
+- Expanded Al-Fatihah API fixture to seven Ayahs.
+- Added Playwright test that clicks the real app's Play Full Surah button for both custom reciters.
+- Tracks active audio creation, ended and error events.
+- Requires all seven EveryAyah audio URLs in order, seven ended events and zero media errors.
+- Uses real EveryAyah media; Quran text/API only is fixture data.
+- Live run 47691377294 passed for both reciters: seven Ayahs each in order, seven ended events, zero media errors, 38 media responses.
+- Standard Node and Chromium mobile/desktop CI run 47691447749 passed both jobs.
+- Created draft PR #34 targeting RP-123.
+- No app runtime/release metadata changes, merge or deployment.

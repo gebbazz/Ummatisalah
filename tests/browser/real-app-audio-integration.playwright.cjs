@@ -43,12 +43,20 @@ function mockSurahPayload() {
   const arabic = [
     'بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ',
     'الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ',
-    'الرَّحْمَٰنِ الرَّحِيمِ'
+    'الرَّحْمَٰنِ الرَّحِيمِ',
+    'مَالِكِ يَوْمِ الدِّينِ',
+    'إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ',
+    'اهْدِنَا الصِّرَاطَ الْمُسْتَقِيمَ',
+    'صِرَاطَ الَّذِينَ أَنْعَمْتَ عَلَيْهِمْ غَيْرِ الْمَغْضُوبِ عَلَيْهِمْ وَلَا الضَّالِّينَ'
   ];
   const english = [
-    'In the name of Allah, the Most Merciful.',
+    'In the name of Allah, the Most Compassionate, Most Merciful.',
     'All praise is for Allah, Lord of all worlds.',
-    'The Most Merciful.'
+    'The Most Compassionate, Most Merciful.',
+    'Master of the Day of Judgment.',
+    'You alone we worship and You alone we ask for help.',
+    'Guide us along the Straight Path.',
+    'The Path of those You have blessed, not those who are displeased with, or those who are astray.'
   ];
   return {
     code: 200,
@@ -154,6 +162,42 @@ async function verifyReciterPlayback(page, reciter) {
     ', playback=' + audioState.currentTime.toFixed(2) + 's, pause/resume/stop and floating player passed');
 }
 
+async function verifyFullSurahContinuity(page, reciter) {
+  await page.evaluate(() => {
+    window.__quranFullSurah = { created: [], ended: [], errors: [] };
+  });
+  const playlistCount = await page.evaluate(() => window.__quranPlaylist?.length || 0);
+  if (playlistCount !== 7) throw new Error(reciter.name + ': expected seven Al-Fatihah Ayahs, found ' + playlistCount);
+
+  await page.locator('#quran-play-all-btn').click();
+  await page.waitForFunction(() => {
+    const run = window.__quranFullSurah;
+    return run && run.ended.length >= 7;
+  }, null, { timeout: 180000 });
+
+  const result = await page.evaluate(() => ({
+    created: window.__quranFullSurah.created.slice(),
+    ended: window.__quranFullSurah.ended.slice(),
+    errors: window.__quranFullSurah.errors.slice(),
+    playlistCount: window.__quranPlaylist?.length || 0,
+    playButton: document.getElementById('quran-play-all-btn')?.innerText || ''
+  }));
+  const expected = Array.from({ length: 7 }, (_, index) =>
+    'https://everyayah.com/data/' + reciter.directory + '/001' + String(index + 1).padStart(3, '0') + '.mp3'
+  );
+  if (JSON.stringify(result.created) !== JSON.stringify(expected)) {
+    throw new Error(reciter.name + ': full-Surah playlist did not play all seven Ayahs in order: ' + JSON.stringify(result));
+  }
+  if (result.ended.length !== 7 || result.errors.length !== 0) {
+    throw new Error(reciter.name + ': full-Surah continuity had ended/error mismatch: ' + JSON.stringify(result));
+  }
+  if (!/Play Full Surah/i.test(result.playButton)) {
+    throw new Error(reciter.name + ': full-Surah control did not return to idle state: ' + result.playButton);
+  }
+  console.log('PASS full-Surah continuity ' + reciter.name +
+    ': all seven Al-Fatihah Ayahs played in order with seven ended events and no media errors');
+}
+
 async function main() {
   const { server, port } = await startServer();
   const browser = await chromium.launch({
@@ -183,12 +227,20 @@ async function main() {
       localStorage.setItem('salam_danmark_state_v1', JSON.stringify({ activeTab: 'prayers', lang: 'en' }));
       localStorage.setItem('ummahsalah_last_seen_app_version', '2026.12.05-RP117');
       window.__quranIntegrationEvents = [];
+      window.__quranFullSurah = { created: [], ended: [], errors: [] };
       window.addEventListener('quran:audio-created', () => {
         window.__quranIntegrationEvents.push('audio-created');
         const audio = window.__quranAudio;
         if (audio) {
           audio.addEventListener('play', () => window.__quranIntegrationEvents.push('play'));
           audio.addEventListener('pause', () => window.__quranIntegrationEvents.push('pause'));
+          audio.addEventListener('ended', () => {
+            if (window.__quranFullSurah) window.__quranFullSurah.ended.push(audio.src);
+          });
+          audio.addEventListener('error', () => {
+            if (window.__quranFullSurah) window.__quranFullSurah.errors.push(audio.src);
+          });
+          if (window.__quranFullSurah) window.__quranFullSurah.created.push(audio.src);
         }
       });
     });
@@ -196,16 +248,14 @@ async function main() {
     await page.locator('button[data-tab="habits"]').click();
     await page.waitForFunction(() => document.querySelectorAll('#quran-verses-box .quran-ayah-row').length >= 3, null, { timeout: 20000 });
 
-    await verifyReciterPlayback(page, {
-      id: 'everyayah.saad-al-ghamdi',
-      directory: 'Ghamadi_40kbps',
-      name: 'Saad al-Ghamdi'
-    });
-    await verifyReciterPlayback(page, {
-      id: 'everyayah.yasir-al-dawsari',
-      directory: 'Yasser_Ad-Dussary_128kbps',
-      name: 'Yasir al-Dawsari'
-    });
+    const reciters = [
+      { id: 'everyayah.saad-al-ghamdi', directory: 'Ghamadi_40kbps', name: 'Saad al-Ghamdi' },
+      { id: 'everyayah.yasir-al-dawsari', directory: 'Yasser_Ad-Dussary_128kbps', name: 'Yasir al-Dawsari' }
+    ];
+    for (const reciter of reciters) {
+      await verifyReciterPlayback(page, reciter);
+      await verifyFullSurahContinuity(page, reciter);
+    }
 
     if (pageErrors.length) throw new Error('Browser errors: ' + pageErrors.join(' | '));
     if (mediaResponses.length < 2) throw new Error('Expected real EveryAyah media responses; observed ' + mediaResponses.length);
