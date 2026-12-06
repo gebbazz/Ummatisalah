@@ -24,7 +24,7 @@ jobs:
       - name: Upload RP-125 source ZIP
         uses: actions/upload-artifact@v4
         with:
-          name: UmmahSalah-RP124-Source
+          name: UmmahSalah-RP125-Source
           path: UmmahSalah_RP-125_Source.zip
           if-no-files-found: error
           retention-days: 30
