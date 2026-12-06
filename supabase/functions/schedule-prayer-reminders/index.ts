@@ -68,12 +68,12 @@ Deno.serve(async (request) => {
       .delete()
       .eq("installation_id", installation.id)
       .eq("status", "pending")
-      .gte("scheduled_at", new Date().toISOString());
+      .gt("scheduled_at", new Date(Date.now() + 30_000).toISOString());
     if (deleteError) throw deleteError;
 
     if (rows.length) {
       const { error: insertError } = await admin.from("prayer_push_jobs")
-        .upsert(rows, { onConflict: "installation_id,prayer_name,scheduled_at" });
+        .upsert(rows, { onConflict: "installation_id,prayer_name,scheduled_at", ignoreDuplicates: true });
       if (insertError) throw insertError;
     }
     return jsonResponse(request, { ok: true, scheduled: rows.length });
