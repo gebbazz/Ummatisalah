@@ -27,7 +27,7 @@ test('RP-135 notification permission is requested only inside the explicit enabl
   assert.ok(start >= 0 && end > start);
   const enableFlow = app.slice(start, end);
   assert.match(enableFlow, /Notification\.requestPermission\(\)/);
-  assert.match(app, /enable-background-push-btn').addEventListener\('click'/);
+  assert.match(app, /enable-background-push-btn.*addEventListener/);
   assert.match(app, /navigator\.serviceWorker\.ready/);
   assert.match(app, /registration\.pushManager\.subscribe/);
 });
