@@ -36,3 +36,10 @@ The regular Chromium suite intentionally uses deterministic audio/API fixtures f
 2. If both endpoints return valid MP3 data, continue to real-browser audible playback checks for multiple Surahs and physical devices.
 3. Continue physical Android/iOS PWA, offline, prayer notification and update acceptance tests.
 4. Keep PR #29 draft/unmerged; never deploy without explicit approval.
+
+
+## Follow-up validation
+- Documentation and handover files were updated after the first successful RP-119 run.
+- GitHub Actions run #174 / 47687565372 passed both Node and Chromium jobs on commit eb3c6611bcec5790b3e416037f57b104f4ee3c78.
+- The complete RP-119 source artifact 16002894455 was downloaded; outer and inner ZIP integrity checks passed.
+- The manual live EveryAyah workflow remains undispatched. No live network availability or audible playback is claimed.
