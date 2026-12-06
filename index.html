@@ -1926,6 +1926,7 @@
       try {
         window.name = 'SALAM_DK:' + json;
       } catch (e) { /* ignore */ }
+      try { queuePushReminderRefresh(); } catch (e) { /* push setup is optional */ }
     }
 
     // Live API cache keyed by "mosqueId|date|method|asr"
@@ -3339,6 +3340,7 @@
 
     function renderNotificationsView() {
       updateBrowserNotificationStatus();
+      updateBackgroundPushStatus();
       const prayerContainer = document.getElementById('prayer-alert-toggles');
       const prayers = ['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha', 'Jumuah'];
       prayerContainer.innerHTML = prayers.map(p => {
@@ -6569,6 +6571,27 @@ self.addEventListener('fetch', (event) => {
         updateAlertBadge();
         showToast('All Events Enabled', 'Notifications enabled for all Hijri 1448–1449 events.');
       });
+      document.getElementById('enable-background-push-btn').addEventListener('click', async () => {
+        const button = document.getElementById('enable-background-push-btn');
+        button.disabled = true;
+        try {
+          await enableBackgroundPushAlerts();
+        } catch (error) {
+          showToast('Background Push Not Enabled', error.message || 'Please try again later.');
+        } finally {
+          await updateBackgroundPushStatus();
+        }
+      });
+      document.getElementById('disable-background-push-btn').addEventListener('click', async () => {
+        const button = document.getElementById('disable-background-push-btn');
+        button.disabled = true;
+        try {
+          await disableBackgroundPushAlerts();
+        } catch (error) {
+          showToast('Could Not Disable Push', error.message || 'Please try again later.');
+          await updateBackgroundPushStatus();
+        }
+      });
       document.getElementById('enable-browser-notif-btn').addEventListener('click', async () => {
         const permissionState = getBrowserNotificationState();
         if (permissionState === 'ios-install') {
@@ -7504,6 +7527,7 @@ ${summary}.`
       tick();
       requestAnimationFrame(() => tick()); setInterval(tick, 1000);
       installPrayerAlertResumeHandlers();
+      queuePushReminderRefresh();
     }
 
     function installPrayerAlertResumeHandlers() {
@@ -7513,11 +7537,14 @@ ${summary}.`
         try { tick(); } finally { __prayerResumeCatchup = false; }
       };
       document.addEventListener('visibilitychange', () => {
-        if (document.visibilityState === 'visible') resumePrayerTicker();
+        if (document.visibilityState === 'visible') {
+          resumePrayerTicker();
+          queuePushReminderRefresh();
+        }
       });
-      window.addEventListener('pageshow', resumePrayerTicker);
-      window.addEventListener('focus', resumePrayerTicker);
-      window.addEventListener('online', resumePrayerTicker);
+      window.addEventListener('pageshow', () => { resumePrayerTicker(); queuePushReminderRefresh(); });
+      window.addEventListener('focus', () => { resumePrayerTicker(); queuePushReminderRefresh(); });
+      window.addEventListener('online', () => { resumePrayerTicker(); queuePushReminderRefresh(); });
     }
 
     window.addEventListener('DOMContentLoaded', init);
