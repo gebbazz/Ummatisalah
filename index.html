@@ -7231,7 +7231,7 @@ ${summary}.`
         floatBar.classList.add('opacity-0', 'translate-y-4');
         floatBar.classList.remove('opacity-100', 'translate-y-0');
         setTimeout(() => {
-          if (!hasActiveSession || !isTopControlsOutOfView) floatBar.classList.add('hidden');
+          if (!hasActiveSession) floatBar.classList.add('hidden');
         }, 280);
       }
     }
