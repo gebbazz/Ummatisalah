@@ -22,5 +22,6 @@ test('real browser playback test uses actual media URLs without replacing them w
   assert.match(script, /await audio\.play\(\)/);
   assert.match(script, /audio\.currentTime >= 0\.15/);
   assert.match(script, /--autoplay-policy=no-user-gesture-required/);
+  assert.match(script, /!errorText\.includes\('ERR_ABORTED'\)/, 'expected abort after pausing a playing media element is not treated as a playback failure');
   assert.doesNotMatch(script, /page\.route\s*\(/);
 });
