@@ -1,0 +1,10 @@
+2026-12-06 — RP-128 persistent-profile restart acceptance
+
+- Created branch rp-128-persistent-profile-restart from RP-127.
+- Added Chromium persistent-profile browser test: create chapter and verse bookmarks through Quran UI, close browser process, reopen same profile offline, verify service-worker cached shell and bookmarks survive, reconnect and verify persistence.
+- Added Node assertions and physical-device acceptance checklist.
+- CI passed: https://github.com/gebbazz/Ummatisalah/actions/runs/47701231440
+- Node suite passed; existing mobile/desktop Quran browser suite passed; PWA install/offline/recovery test passed; persistent profile restart test passed.
+- Verified legacy chapter bookmark, verse bookmark and second chapter bookmark survive full browser close/reopen while offline.
+- No production runtime, manifest, version, service worker or deployment code changed.
+- Physical device tests remain pending. No merge or deployment.
