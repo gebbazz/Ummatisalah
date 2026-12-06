@@ -42,8 +42,9 @@ function startServer() {
 function mockSurahPayload(surahNumber = 1) {
   // Synthetic text fixtures are used only to drive the UI/API integration test.
   // Audio URLs are never mocked: EveryAyah media is fetched from the live provider.
-  if (Number(surahNumber) === 98) {
-    const testAyahs = Array.from({ length: 8 }, (_, index) => index + 1);
+  const fixtureAyahCounts = { 98: 8, 67: 30 };
+  if (fixtureAyahCounts[Number(surahNumber)]) {
+    const testAyahs = Array.from({ length: fixtureAyahCounts[Number(surahNumber)] }, (_, index) => index + 1);
     return {
       code: 200,
       status: 'OK',
@@ -196,7 +197,7 @@ async function verifyFullSurahContinuity(page, reciter, surahNumber = 1, expecte
   await page.waitForFunction(count => {
     const run = window.__quranFullSurah;
     return run && (run.ended.length >= count || run.errors.length > 0);
-  }, expectedAyahs, { timeout: 240000 });
+  }, expectedAyahs, { timeout: 900000 });
 
   const result = await page.evaluate(() => ({
     created: window.__quranFullSurah.created.slice(),
@@ -292,6 +293,24 @@ async function main() {
       await page.locator('#quran-reciter-select').selectOption(reciter.id);
       await page.waitForFunction(() => window.__quranPlaylist?.length === 8, null, { timeout: 15000 });
       await verifyFullSurahContinuity(page, reciter, 98, 8, 'Al-Bayyinah');
+    }
+
+    // Exercise a medium-length Surah (Al-Mulk, 30 Ayahs) with live EveryAyah audio.
+    await page.locator('#quran-surah-num').fill('67');
+    await page.locator('#quran-load-btn').click();
+    await page.waitForFunction(() => document.querySelectorAll('#quran-verses-box .quran-ayah-row').length === 30, null, { timeout: 20000 });
+    const loadedAlMulk = await page.evaluate(() => ({
+      number: document.getElementById('quran-surah-num')?.value,
+      playlistCount: window.__quranPlaylist?.length || 0
+    }));
+    if (loadedAlMulk.number !== '67' || loadedAlMulk.playlistCount !== 30) {
+      throw new Error('Al-Mulk load failed: ' + JSON.stringify(loadedAlMulk));
+    }
+    for (const reciter of reciters) {
+      await page.locator('#quran-reciter-select').selectOption(reciter.id);
+      await page.waitForFunction(firstUrl => window.__quranPlaylist?.[0]?.url === firstUrl,
+        'https://everyayah.com/data/' + reciter.directory + '/067001.mp3', { timeout: 20000 });
+      await verifyFullSurahContinuity(page, reciter, 67, 30, 'Al-Mulk');
     }
 
     if (pageErrors.length) throw new Error('Browser errors: ' + pageErrors.join(' | '));
