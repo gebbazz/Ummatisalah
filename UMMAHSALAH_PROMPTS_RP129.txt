@@ -1,0 +1,8 @@
+2026-12-06 — RP-129 persistent-profile update handover
+
+- Created branch rp-129-update-handover-profile-restart from RP-128.
+- Added Playwright test simulating an RP-125 to RP-129 update in the same persistent Chromium profile after a browser restart.
+- Verifies version announcement, new service-worker cache, retirement of old cache after activation, preservation of chapter and verse bookmarks, then offline relaunch with the updated shell.
+- Added Node assertions and physical-device update checklist.
+- No production runtime, manifest, version, service-worker or deployment code changed.
+- CI pending. No merge or deployment.
