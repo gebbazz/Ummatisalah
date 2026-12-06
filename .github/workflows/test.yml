@@ -23,8 +23,8 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Run focused RP-136 background push tests
-        run: node --test tests/rp-135-background-push-optin.test.js
+      - name: Run focused RP-136 schedule and VAPID tests
+        run: node --test tests/rp-136-prayer-push-schedule.test.js
       - name: Run all Node.js regression tests
         run: node --test tests/*.test.js
       - name: Package complete RP-136 source snapshot
