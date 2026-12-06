@@ -1,0 +1,50 @@
+'use strict';
+
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+
+const root = path.resolve(__dirname, '..');
+const app = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+const worker = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
+const manifest = JSON.parse(fs.readFileSync(path.join(root, 'manifest.json'), 'utf8'));
+
+test('RP-127 PWA manifest uses standalone display and an in-scope start URL', () => {
+  const manifestUrl = new URL('manifest.json', 'https://app.example/');
+  const scope = new URL(manifest.scope, manifestUrl);
+  const start = new URL(manifest.start_url, manifestUrl);
+  assert.equal(manifest.display, 'standalone');
+  assert.ok(start.href.startsWith(scope.href));
+  assert.ok(manifest.icons.length > 0);
+  assert.equal(manifest.icons[0].sizes, '512x512');
+  assert.equal(manifest.icons[0].type, 'image/jpeg');
+  assert.ok(fs.existsSync(path.join(root, manifest.icons[0].src.replace(/^\.\//, ''))));
+  assert.match(app, /<link rel="manifest" href="\.\//);
+  assert.match(app, /<link rel="apple-touch-icon"/);
+});
+
+test('RP-127 service worker registers on secure contexts and localhost development', () => {
+  assert.match(app, /navigator\.serviceWorker\.register\('\.\/sw\.js', \{ updateViaCache: 'none' \}\)/);
+  assert.match(app, /location\.protocol !== 'https:' && location\.hostname !== 'localhost'/);
+  assert.match(worker, /event\.request\.mode === 'navigate'/);
+  assert.match(worker, /caches\.match\('\.\/index\.html'\)/);
+});
+
+test('RP-127 offline shell fallback and app cache cleanup stay same-origin and scoped', () => {
+  assert.match(worker, /if \(url\.origin !== self\.location\.origin\) return;/);
+  assert.match(worker, /const REQUIRED_CORE = \['\.\/', '\.\/index\.html', '\.\/manifest\.json', '\.\/version\.json'\]/);
+  assert.match(worker, /await cache\.addAll\(REQUIRED_CORE/);
+  assert.match(worker, /if \(event\.request\.mode === 'navigate'\)[\s\S]*?caches\.match\('\.\/index\.html'\)/);
+  assert.match(worker, /isAppShellCache/);
+  assert.doesNotMatch(worker, /caches\.delete\([^)]*quran/i);
+});
+
+test('RP-127 browser acceptance test exercises real service-worker install and offline navigation', () => {
+  const browserTest = fs.readFileSync(path.join(__dirname, 'browser', 'pwa-install-offline.playwright.cjs'), 'utf8');
+  assert.match(browserTest, /navigator\.serviceWorker\.ready/);
+  assert.match(browserTest, /context\.setOffline\(true\)/);
+  assert.match(browserTest, /context\.setOffline\(false\)/);
+  assert.match(browserTest, /manifest\.display/);
+  assert.match(browserTest, /versioned app-shell cache is installed/);
+});
