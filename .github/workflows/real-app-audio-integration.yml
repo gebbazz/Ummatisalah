@@ -6,6 +6,7 @@ on:
     branches:
       - rp-123-real-app-audio-integration
       - rp-124-full-surah-audio-continuity
+      - rp-125-al-bayyinah-full-surah-audio
 
 permissions:
   contents: read
