@@ -1,0 +1,9 @@
+2026-12-06 — RP-120 live EveryAyah source smoke execution
+
+- Created isolated branch rp-120-live-audio-smoke-ci from RP-119 commit 9ab68b255badff9412e0ec8ede05c318d8f5d6e2.
+- Added a branch-scoped push trigger to the existing live-audio-smoke workflow while retaining workflow_dispatch.
+- Commit 14eb6116d4ee4acca24fc80227a10c6545f085ba triggered GitHub Actions run 47688398637.
+- Run succeeded. Logs confirmed Saad al-Ghamdi: HTTP 206, audio/mpeg, 4096 bytes, recognized MP3 prefix.
+- Logs confirmed Yasir al-Dawsari: HTTP 206, audio/mpeg, 4096 bytes, recognized MP3 prefix.
+- This validates current MP3 prefixes for Al-Fatihah 1:1 only; full-Surah playback, CORS, decoding and physical device audibility remain unverified.
+- No app runtime or release metadata changed. No PR merge or deployment.
