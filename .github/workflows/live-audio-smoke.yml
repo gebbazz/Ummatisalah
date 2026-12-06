@@ -1,0 +1,21 @@
+name: Live Quran Reciter Audio Smoke Test
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  live-audio-source-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Verify live EveryAyah MP3 source responses
+        run: node tests/live-audio-source-smoke.cjs
