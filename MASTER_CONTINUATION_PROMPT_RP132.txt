@@ -2,7 +2,7 @@ UMMAHSALAH — MASTER CONTINUATION PROMPT (AFTER RP-132)
 
 Repository: https://github.com/gebbazz/Ummatisalah
 Latest branch: rp-132-push-event-foundation
-PR #42 pending CI; keep draft/unmerged.
+PR #42 CI passed (run 47703880822); keep draft/unmerged.
 PR #41 RP-131 release-readiness docs CI passed.
 PR #40 RP-130 multi-profile isolation CI passed.
 PR #39 RP-129 update handover CI passed.
@@ -17,7 +17,7 @@ RP-132
 - Synchronized sw.js and embedded worker in index.html.
 - Added Node VM tests and push architecture/limitations docs.
 - This is not an operational push system: no backend, VAPID secrets, subscription API/database, prayer scheduler or sender.
-- CI pending.
+- CI passed: Node suite and all five Chromium browser suites. No real push service configured or tested.
 
 NEXT
 1. Inspect RP-132 CI and fix actual failures without weakening assertions.
