@@ -13,19 +13,25 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+      - name: Set up Deno
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Check Supabase Edge Functions
+        run: deno check supabase/functions/push-subscriptions/index.ts supabase/functions/schedule-prayer-reminders/index.ts supabase/functions/dispatch-prayer-push/index.ts
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 22
       - name: Run all Node.js regression tests
         run: node --test tests/*.test.js
-      - name: Package complete RP-133 source snapshot
-        run: git archive --format=zip --output=UmmahSalah_RP-133_Source.zip HEAD
-      - name: Upload RP-133 source ZIP
+      - name: Package complete RP-134 source snapshot
+        run: git archive --format=zip --output=UmmahSalah_RP-134_Source.zip HEAD
+      - name: Upload RP-134 source ZIP
         uses: actions/upload-artifact@v4
         with:
-          name: UmmahSalah-RP133-Source
-          path: UmmahSalah_RP-133_Source.zip
+          name: UmmahSalah-RP134-Source
+          path: UmmahSalah_RP-134_Source.zip
           if-no-files-found: error
           retention-days: 30
 
