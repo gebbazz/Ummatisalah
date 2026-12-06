@@ -1,15 +1,33 @@
 'use strict';
 
-const SOURCES = Object.freeze([
+const RECITERS = Object.freeze([
   {
     name: 'Saad al-Ghamdi',
-    url: 'https://everyayah.com/data/Ghamadi_40kbps/001001.mp3'
+    folder: 'Ghamadi_40kbps'
   },
   {
     name: 'Yasir al-Dawsari',
-    url: 'https://everyayah.com/data/Yasser_Ad-Dussary_128kbps/001001.mp3'
+    folder: 'Yasser_Ad-Dussary_128kbps'
   }
 ]);
+
+// Representative samples: opening, well-known long Surah verse, short Surah opening,
+// and final Surah verse. This is a source-prefix check, not a full-Surah playback test.
+const AYAH_SAMPLES = Object.freeze([
+  { label: 'Al-Fatihah 1:1', file: '001001.mp3' },
+  { label: 'Al-Baqarah 2:255', file: '002255.mp3' },
+  { label: 'Al-Ikhlas 112:1', file: '112001.mp3' },
+  { label: 'An-Nas 114:6', file: '114006.mp3' }
+]);
+
+const SOURCES = Object.freeze(RECITERS.flatMap(reciter =>
+  AYAH_SAMPLES.map(sample => ({
+    name: reciter.name + ' — ' + sample.label,
+    reciter: reciter.name,
+    ayah: sample.label,
+    url: 'https://everyayah.com/data/' + reciter.folder + '/' + sample.file
+  }))
+));
 
 function hasMp3Signature(bytes) {
   const data = Buffer.from(bytes);
@@ -82,7 +100,7 @@ async function main() {
     }
   }
   if (failed) process.exitCode = 1;
-  else console.log('PASS both live EveryAyah reciter sources returned recognizable MP3 data.');
+  else console.log('PASS all ' + SOURCES.length + ' configured live EveryAyah samples returned recognizable MP3 data.');
 }
 
 if (require.main === module) {
@@ -92,4 +110,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { SOURCES, hasMp3Signature, readPrefix };
+module.exports = { RECITERS, AYAH_SAMPLES, SOURCES, hasMp3Signature, readPrefix };
