@@ -1,0 +1,8 @@
+2026-12-06 — RP-127 PWA installability/offline smoke and physical-device acceptance checklist
+
+- Created branch rp-127-pwa-install-offline-acceptance from RP-126 PR head.
+- Added Playwright test using the real app and localhost service worker: active worker, standalone manifest scope/start URL, icon reachability, versioned cache, offline navigation and online recovery.
+- Added Node tests for PWA manifest, icon, secure-context SW registration, same-origin cache scope and offline fallback.
+- Added Android Chrome and iOS/iPadOS Safari physical-device checklist. All device results remain pending.
+- No runtime app, manifest, version, service worker or deployment code changed.
+- CI pending; no merge or deployment.
