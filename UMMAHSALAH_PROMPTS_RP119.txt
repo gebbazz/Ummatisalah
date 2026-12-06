@@ -5,5 +5,8 @@
 - Added unit tests for ID3, MPEG frame sync and rejection of HTML/arbitrary bytes.
 - Added a manual-only GitHub Actions workflow so ordinary PR CI does not depend on a third-party audio provider.
 - Updated standard CI artifact naming to RP-119.
-- No app runtime code or release metadata changed.
-- Standard CI pending; live workflow not yet run. No merge or deployment.
+- Created draft PR #29 targeting RP-118.
+- GitHub Actions run #171 / 47687391224 passed both Node and Chromium jobs.
+- Downloaded and integrity-checked complete RP-119 source artifact 16003905672.
+- Manual live audio workflow not yet run; no live provider availability or audible playback claimed.
+- No app runtime code or release metadata changed. No merge or deployment.
