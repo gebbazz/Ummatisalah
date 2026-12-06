@@ -1,0 +1,28 @@
+UMMAHSALAH — MASTER CONTINUATION PROMPT (AFTER RP-120)
+
+Repository: https://github.com/gebbazz/Ummatisalah
+Latest branch: rp-120-live-audio-smoke-ci
+Pull request: https://github.com/gebbazz/Ummatisalah/pull/30 (draft, open, unmerged)
+Base: rp-119-live-reciter-audio-smoke-check
+App runtime version and service-worker cache: unchanged.
+Production deployment: not performed.
+
+RP-120 COMPLETED
+- Added a push trigger scoped to the RP-120 branch to the live EveryAyah smoke workflow; workflow_dispatch remains.
+- Corrected the standard CI artifact name/path to RP-120.
+- Live smoke run 47688398637 passed; repeated run 47688584367 passed.
+- Both reciter endpoints returned HTTP 206, content-type audio/mpeg, and a recognizable MP3 prefix for Al-Fatihah 1:1 (4096 bytes inspected).
+- Standard PR CI run 47688591567 passed Node and Chromium mobile/desktop jobs.
+- CI artifact 16004226599 downloaded and ZIP integrity verified.
+- This does not establish full-Surah continuity, browser CORS, audio decoding or audible playback on physical devices.
+- PR #30 is draft/open/unmerged. No app runtime changes, merge or deployment.
+
+NEXT
+1. Broaden live audio checks to representative Ayahs across multiple Surahs for both reciters.
+2. Run real browser audible playback checks, not only mocked UI tests.
+3. Test physical Android Chrome installed PWA and iOS Safari Home Screen app.
+4. Verify offline, prayer notifications/fallbacks and service-worker updates on devices.
+5. Keep PRs draft/unmerged; never deploy without explicit approval.
+
+PERMANENT REQUIREMENTS
+Preserve Quran reading, Tajweed, translation separation, verse/chapter bookmarks, highlights, Saad/Yasir reciters, floating audio player, prayer calculations, mosque discovery, prayer alerts/fallbacks, offline operation and same-origin PWA update behavior. Do not promise closed-app notifications or cross-domain/native updates without supporting infrastructure. After each milestone, generate a complete source ZIP, summary, master continuation prompt and chronological prompts file. Never merge or deploy without explicit approval.
