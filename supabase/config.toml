@@ -8,6 +8,3 @@ verify_jwt = false
 
 [functions.schedule-prayer-reminders]
 verify_jwt = false
-
-[functions.dispatch-prayer-push]
-verify_jwt = false
