@@ -98,7 +98,7 @@ async function configureRoutes(page) {
       return route.fulfill({
         status: 200,
         contentType: 'application/json',
-        body: JSON.stringify(mockSurahPayload(Number(url.pathname.match(/\\/surah\\/(\\d+)/)?.[1] || 1)))
+        body: JSON.stringify(mockSurahPayload(Number(url.pathname.match(/\/surah\/(\d+)/)?.[1] || 1)))
       });
     }
     if (url.hostname === 'api.quran.com') {
