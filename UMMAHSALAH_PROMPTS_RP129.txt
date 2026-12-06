@@ -2,7 +2,9 @@
 
 - Created branch rp-129-update-handover-profile-restart from RP-128.
 - Added Playwright test simulating an RP-125 to RP-129 update in the same persistent Chromium profile after a browser restart.
-- Verifies version announcement, new service-worker cache, retirement of old cache after activation, preservation of chapter and verse bookmarks, then offline relaunch with the updated shell.
-- Added Node assertions and physical-device update checklist.
+- Verified version announcement, new service-worker cache, retirement of old cache after activation, preservation of chapter and verse bookmarks, then offline relaunch with the updated shell.
+- CI passed: https://github.com/gebbazz/Ummatisalah/actions/runs/47701693855
+- Node regression suite, mobile/desktop Quran browser regression, PWA install/offline/recovery, persistent profile restart and update handover all passed.
+- Verified bookmarks survive update and another full browser restart while offline.
 - No production runtime, manifest, version, service-worker or deployment code changed.
-- CI pending. No merge or deployment.
+- Physical device tests remain pending. No merge or deployment.
