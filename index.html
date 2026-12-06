@@ -5730,7 +5730,7 @@ self.addEventListener('fetch', (event) => {
           document.getElementById('dl-html-btn').click();
           setTimeout(() => document.getElementById('dl-manifest-btn').click(), 250);
           setTimeout(() => document.getElementById('dl-sw-btn').click(), 500);
-          setTimeout(() => triggerFileDownload('version.json', JSON.stringify({ app: 'UmmahSalah', version: APP_VERSION, restorePoint: 'RP-117', timestamp: new Date().toISOString() }, null, 2), 'application/json'), 750);
+          setTimeout(() => triggerFileDownload('version.json', JSON.stringify({ app: 'UmmahSalah', version: APP_VERSION, restorePoint: 'RP-125', timestamp: new Date().toISOString() }, null, 2), 'application/json'), 750);
         });
       }
       const dlRpBtn = document.getElementById('dl-rp-btn');
