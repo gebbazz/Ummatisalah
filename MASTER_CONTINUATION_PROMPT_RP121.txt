@@ -1,0 +1,28 @@
+UMMAHSALAH — MASTER CONTINUATION PROMPT (AFTER RP-121)
+
+Repository: https://github.com/gebbazz/Ummatisalah
+Latest branch: rp-121-multi-surah-audio-smoke
+Base: rp-120-live-audio-smoke-ci
+App runtime version and service-worker cache: unchanged.
+Production deployment: not performed.
+
+RP-121 CHANGES
+- Expand live EveryAyah sample checks from one Ayah to four representative Ayahs per reciter:
+  * Al-Fatihah 1:1 (001001.mp3)
+  * Al-Baqarah 2:255 (002255.mp3)
+  * Al-Ikhlas 112:1 (112001.mp3)
+  * An-Nas 114:6 (114006.mp3)
+- Eight total samples across Saad al-Ghamdi and Yasir al-Dawsari.
+- Each request reads at most 4096 bytes, has a 15-second timeout and cancels the stream after prefix inspection.
+- Keep HTTP/content-type/minimum-size/MP3 signature checks.
+- Added source matrix unit tests.
+- No app runtime or release metadata changes.
+
+NEXT
+1. Run the expanded live audio smoke workflow and inspect every sample.
+2. Run standard Node and Chromium mobile/desktop CI.
+3. If all samples pass, proceed to real browser playback and physical iOS/Android testing.
+4. Keep PR draft/unmerged; never deploy without explicit approval.
+
+PERMANENT REQUIREMENTS
+Preserve Quran reading, Tajweed, translation separation, verse/chapter bookmarks, highlights, Saad/Yasir reciters, floating audio player, prayer calculations, mosque discovery, prayer alerts/fallbacks, offline operation and same-origin PWA update behavior. Do not promise closed-app notifications or cross-domain/native updates without supporting infrastructure. After each milestone, generate a complete source ZIP, summary, master continuation prompt and chronological prompts file. Never merge or deploy without explicit approval.
