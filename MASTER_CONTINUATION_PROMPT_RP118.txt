@@ -1,0 +1,25 @@
+UMMAHSALAH — MASTER CONTINUATION PROMPT (AFTER RP-118)
+
+Repository: https://github.com/gebbazz/Ummatisalah
+Latest branch: rp-118-browser-notification-count-isolation
+Base branch: rp-117-quran-translation-audio-isolation
+App version: 2026.12.05-RP117 (unchanged; RP-118 is test/CI-only)
+Service-worker cache: ummahsalah-v117-20261205 (unchanged)
+Production deployment: not performed.
+
+RP-118 STATUS
+- RP-117 Actions run 47675512237: Node job passed; browser job failed at the granted-notification test because the test expected the total showNotification call list to contain one item, but the app may have legitimately emitted a prayer reminder before the test probe.
+- Fixed the test to capture the call-list length before its explicit probe and assert exactly one new call with the expected title/tag.
+- Updated CI source artifact naming to RP-118 and appended chronological prompt history.
+- No runtime code, prayer alert logic, notification behavior, Quran behavior, app version or service-worker cache changed.
+- RP-118 CI pending; do not claim browser pass before verified result.
+
+NEXT STEPS
+1. Check GitHub Actions for the RP-118 branch/PR.
+2. Inspect Node and Chromium jobs. If browser passes, download the source artifact and verify ZIP integrity. If it fails, inspect logs and fix narrowly without weakening tests.
+3. Continue real EveryAyah network/audio playback verification for Saad al-Ghamdi and Yasir al-Dawsari.
+4. Continue physical Android/iOS PWA, offline, prayer notification and update acceptance tests.
+5. Keep all PRs draft/unmerged and do not deploy production without explicit user approval.
+
+PERMANENT REQUIREMENTS
+Preserve the static monolithic PWA and all existing features: Quran reading, Tajweed, translation, bookmarks, verse highlights, Saad/Yasir reciters, floating audio player, prayer calculations, mosque discovery, prayer alerts, notification fallbacks, offline behavior and same-origin PWA update flow. Do not promise closed-app notifications or cross-domain/native updates without supporting infrastructure. After each milestone, create a complete incremented source ZIP, portable summary, master continuation prompt and chronological prompt history. Do not merge or deploy without explicit approval.
