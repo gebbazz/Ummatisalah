@@ -1,0 +1,44 @@
+UMMAHSALAH — MASTER CONTINUATION PROMPT (AFTER RP-134)
+
+Repository: https://github.com/gebbazz/Ummatisalah
+Latest branch: rp-134-webpush-dispatch-cron
+PR #44 pending CI; keep draft/unmerged.
+PR #43 RP-133 Supabase Free backend foundation; Node and browser CI passed.
+PR #42 RP-132 browser-side push event foundation.
+PR #41 RP-131 release-readiness.
+No merge/deployment.
+
+OWNER-APPROVED ARCHITECTURE
+- GitHub Pages remains the permanent website/PWA host.
+- Supabase Free is an additional backend only.
+- No paid subscription, billing activation or hosting migration.
+
+RP-134
+- Added safe due-job claim SQL with SKIP LOCKED, stale lock recovery and attempt tracking.
+- Added server-side Edge Function dispatcher using pinned @daaku/webpush@0.2.0.
+- Uses server-only VAPID JWK, VAPID subject and dispatch shared secret.
+- Three attempts max, removes permanently expired push endpoints, expires jobs >10 minutes late.
+- Added Vault-backed pg_cron/pg_net setup example.
+- Added Node static security tests and Deno type-check CI.
+- No Supabase project/secrets/migrations/functions/Cron job deployed; no live push tested.
+- CI pending.
+
+NEXT
+1. Inspect RP-134 CI and fix actual errors without weakening assertions.
+2. Build complete RP-134 source ZIP, integrity-check, update summary/master/chronological prompts.
+3. RP-135: frontend opt-in flow with user gesture, notification permission, random installation token, PushManager subscription using VAPID public key, schedule refresh from verified prayer-time engine, unsubscribe and status display.
+4. Keep push payload generic and avoid location/personal details. Ensure the client never receives service-role/VAPID private/dispatch secrets.
+5. Owner must create Supabase Free project, verify actual GitHub Pages origin, set APP_ORIGIN, VAPID_PRIVATE_KEY, VAPID_SUBJECT and PUSH_DISPATCH_SECRET. No billing/upgrade. Then only after explicit confirmation deploy migrations/functions and Cron.
+6. Physical Android Chrome and iOS/iPadOS Safari push tests; no production claim before real device evidence.
+7. Monitor Free quotas and pausing. No paid plan.
+
+SECURITY
+- Never commit Supabase secret/service-role keys, database passwords, VAPID private key, dispatch secret or .env.
+- RLS enabled, no anon/authenticated table policies.
+- Validate exact origin, HTTPS push host, schedule horizon and installation token.
+- Browser notification permission only after explicit gesture.
+- No precise GPS location in backend.
+- Never claim closed-app push works until a real device receives a real push.
+
+PERMANENT REQUIREMENTS
+Preserve Quran reading/scrolling, Tajweed, translation separation, verse/chapter bookmarks and highlights, both protected reciters, floating audio player, prayer calculations, mosque discovery, prayer alerts/fallbacks, offline operation and PWA update handover. After each milestone, create complete source ZIP, summary, master continuation and chronological prompts. Never merge/deploy without owner approval.
