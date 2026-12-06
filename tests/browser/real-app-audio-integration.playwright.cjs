@@ -39,7 +39,21 @@ function startServer() {
   });
 }
 
-function mockSurahPayload() {
+function mockSurahPayload(surahNumber = 1) {
+  // Synthetic text fixtures are used only to drive the UI/API integration test.
+  // Audio URLs are never mocked: EveryAyah media is fetched from the live provider.
+  if (Number(surahNumber) === 98) {
+    const testAyahs = Array.from({ length: 8 }, (_, index) => index + 1);
+    return {
+      code: 200,
+      status: 'OK',
+      data: [
+        { ayahs: testAyahs.map(numberInSurah => ({ numberInSurah, text: 'نص اختبار الآية ' + numberInSurah })) },
+        { ayahs: testAyahs.map(numberInSurah => ({ numberInSurah, text: 'Test fixture verse ' + numberInSurah })) },
+        { ayahs: testAyahs.map(numberInSurah => ({ numberInSurah, audio: 'https://audio.fixture/' + String(numberInSurah).padStart(3, '0') + '.mp3' })) }
+      ]
+    };
+  }
   const arabic = [
     'بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ',
     'الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ',
@@ -84,7 +98,7 @@ async function configureRoutes(page) {
       return route.fulfill({
         status: 200,
         contentType: 'application/json',
-        body: JSON.stringify(mockSurahPayload())
+        body: JSON.stringify(mockSurahPayload(Number(url.pathname.match(/\/surah\/(\d+)/)?.[1] || 1)))
       });
     }
     if (url.hostname === 'api.quran.com') {
@@ -162,18 +176,27 @@ async function verifyReciterPlayback(page, reciter) {
     ', playback=' + audioState.currentTime.toFixed(2) + 's, pause/resume/stop and floating player passed');
 }
 
-async function verifyFullSurahContinuity(page, reciter) {
+async function verifyFullSurahContinuity(page, reciter, surahNumber = 1, expectedAyahs = 7, surahName = 'Al-Fatihah') {
   await page.evaluate(() => {
     window.__quranFullSurah = { created: [], ended: [], errors: [] };
   });
-  const playlistCount = await page.evaluate(() => window.__quranPlaylist?.length || 0);
-  if (playlistCount !== 7) throw new Error(reciter.name + ': expected seven Al-Fatihah Ayahs, found ' + playlistCount);
+  const expected = Array.from({ length: expectedAyahs }, (_, index) =>
+    'https://everyayah.com/data/' + reciter.directory + '/' + String(surahNumber).padStart(3, '0') + String(index + 1).padStart(3, '0') + '.mp3'
+  );
+  await page.waitForFunction(firstUrl => {
+    const playlist = window.__quranPlaylist || [];
+    return playlist.length > 0 && playlist[0]?.url === firstUrl;
+  }, expected[0], { timeout: 20000 });
+  const playlistUrls = await page.evaluate(() => (window.__quranPlaylist || []).map(item => item.url));
+  if (JSON.stringify(playlistUrls) !== JSON.stringify(expected)) {
+    throw new Error(reciter.name + ': expected playlist did not load for ' + surahName + ': ' + JSON.stringify(playlistUrls));
+  }
 
   await page.locator('#quran-play-all-btn').click();
-  await page.waitForFunction(() => {
+  await page.waitForFunction(count => {
     const run = window.__quranFullSurah;
-    return run && run.ended.length >= 7;
-  }, null, { timeout: 180000 });
+    return run && (run.ended.length >= count || run.errors.length > 0);
+  }, expectedAyahs, { timeout: 240000 });
 
   const result = await page.evaluate(() => ({
     created: window.__quranFullSurah.created.slice(),
@@ -182,20 +205,17 @@ async function verifyFullSurahContinuity(page, reciter) {
     playlistCount: window.__quranPlaylist?.length || 0,
     playButton: document.getElementById('quran-play-all-btn')?.innerText || ''
   }));
-  const expected = Array.from({ length: 7 }, (_, index) =>
-    'https://everyayah.com/data/' + reciter.directory + '/001' + String(index + 1).padStart(3, '0') + '.mp3'
-  );
   if (JSON.stringify(result.created) !== JSON.stringify(expected)) {
-    throw new Error(reciter.name + ': full-Surah playlist did not play all seven Ayahs in order: ' + JSON.stringify(result));
+    throw new Error(reciter.name + ': full-Surah playlist did not play all expected Ayahs in order: ' + JSON.stringify(result));
   }
-  if (result.ended.length !== 7 || result.errors.length !== 0) {
+  if (result.ended.length !== expectedAyahs || result.errors.length !== 0) {
     throw new Error(reciter.name + ': full-Surah continuity had ended/error mismatch: ' + JSON.stringify(result));
   }
   if (!/Play Full Surah/i.test(result.playButton)) {
     throw new Error(reciter.name + ': full-Surah control did not return to idle state: ' + result.playButton);
   }
   console.log('PASS full-Surah continuity ' + reciter.name +
-    ': all seven Al-Fatihah Ayahs played in order with seven ended events and no media errors');
+    ': all ' + expectedAyahs + ' ' + surahName + ' Ayahs played in order with ' + expectedAyahs + ' ended events and no media errors');
 }
 
 async function main() {
@@ -225,7 +245,7 @@ async function main() {
     await configureRoutes(page);
     await page.addInitScript(() => {
       localStorage.setItem('salam_danmark_state_v1', JSON.stringify({ activeTab: 'prayers', lang: 'en' }));
-      localStorage.setItem('ummahsalah_last_seen_app_version', '2026.12.05-RP117');
+      localStorage.setItem('ummahsalah_last_seen_app_version', '2026.12.06-RP125');
       window.__quranIntegrationEvents = [];
       window.__quranFullSurah = { created: [], ended: [], errors: [] };
       window.addEventListener('quran:audio-created', () => {
@@ -255,6 +275,23 @@ async function main() {
     for (const reciter of reciters) {
       await verifyReciterPlayback(page, reciter);
       await verifyFullSurahContinuity(page, reciter);
+    }
+
+    // Exercise a second, non-Fatihah Surah via the app's numeric chapter loader.
+    await page.locator('#quran-surah-num').fill('98');
+    await page.locator('#quran-load-btn').click();
+    await page.waitForFunction(() => document.querySelectorAll('#quran-verses-box .quran-ayah-row').length === 8, null, { timeout: 20000 });
+    const loadedSurah = await page.evaluate(() => ({
+      number: document.getElementById('quran-surah-num')?.value,
+      playlistCount: window.__quranPlaylist?.length || 0
+    }));
+    if (loadedSurah.number !== '98' || loadedSurah.playlistCount !== 8) {
+      throw new Error('Second-Surah load failed for Al-Bayyinah fixture: ' + JSON.stringify(loadedSurah));
+    }
+    for (const reciter of reciters) {
+      await page.locator('#quran-reciter-select').selectOption(reciter.id);
+      await page.waitForFunction(() => window.__quranPlaylist?.length === 8, null, { timeout: 15000 });
+      await verifyFullSurahContinuity(page, reciter, 98, 8, 'Al-Bayyinah');
     }
 
     if (pageErrors.length) throw new Error('Browser errors: ' + pageErrors.join(' | '));
