@@ -195,7 +195,7 @@ async function verifyFullSurahContinuity(page, reciter, surahNumber = 1, expecte
   await page.locator('#quran-play-all-btn').click();
   await page.waitForFunction(count => {
     const run = window.__quranFullSurah;
-    return run && run.ended.length >= count;
+    return run && (run.ended.length >= count || run.errors.length > 0);
   }, expectedAyahs, { timeout: 240000 });
 
   const result = await page.evaluate(() => ({
