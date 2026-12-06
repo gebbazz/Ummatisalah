@@ -33,7 +33,10 @@ self.addEventListener('push', (event) => {
   event.waitUntil((async () => {
     let payload = {};
     try {
-      if (event.data) payload = event.data.json();
+      if (event.data) {
+        const parsed = event.data.json();
+        payload = parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : {};
+      }
     } catch (error) {
       try { payload = { body: event.data ? event.data.text() : '' }; } catch (ignored) {}
     }
