@@ -1,9 +1,11 @@
-2026-12-06 — RP-125 broadened full-Surah audio integration coverage
+2026-12-06 — RP-125 expanded full-Surah audio verification and numeric chapter retention fix
 
-- Branched from RP-124 full-Surah continuity checkpoint.
-- Generalized the app-integrated Playwright verifier for arbitrary Surah number and expected Ayah count.
-- Added test-only eight-row API fixture and numeric chapter loader flow for Surah 98 (Al-Bayyinah).
-- Added live EveryAyah expected URL sequence checks, ended-event count and zero media error assertions for both reciters.
-- Kept Quran audio unmocked; only text/API fixture data is synthetic for UI integration testing.
-- Updated standard CI artifact naming and live workflow branch trigger to RP-125.
-- Live and standard CI validation pending. No runtime app code, release metadata, merge or deployment.
+- Added app-integrated Al-Bayyinah (Surah 98, eight Ayahs) test for both custom reciters, retaining Al-Fatihah coverage.
+- Test uses the actual numeric chapter loader and Play Full Surah control. Text/API rows are synthetic UI fixtures; EveryAyah media is real and unmocked.
+- Initial live attempt passed Al-Fatihah for both reciters but failed when changing reciters after loading Surah 98 via numeric input. Diagnosis: reciter change handler used stale dropdown value rather than numeric field.
+- Fixed reciter, edition and Tajweed change handlers to resolve current chapter from the numeric field first, bounded 1–114.
+- Added Node regression test for numeric chapter preservation.
+- Bumped app version/manifest/version.json to 2026.12.06-RP125 and service-worker cache (standalone + embedded) to ummahsalah-v125-20261206.
+- Aligned PWA update tests and CI artifact name to RP-125.
+- Final Node suite passed run 47695451187. Final browser regression and live Al-Bayyinah playback verification pending.
+- No merge or deployment; PR #35 remains draft.
