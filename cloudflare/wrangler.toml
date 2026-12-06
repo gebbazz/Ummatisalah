@@ -1,0 +1,16 @@
+name = "ummahsalah-push-api"
+main = "src/index.ts"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+[vars]
+APP_ORIGIN = "https://YOUR_GITHUB_PAGES_ORIGIN"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "ummahsalah-push"
+database_id = "00000000000000000000000000000000"
+migrations_dir = "migrations"
+
+[triggers]
+crons = ["* * * * *"]
