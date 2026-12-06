@@ -1,0 +1,45 @@
+UMMAHSALAH — MASTER CONTINUATION PROMPT (AFTER RP-136)
+
+Repository: https://github.com/gebbazz/Ummatisalah
+Latest branch: rp-136-vapid-provisioning-and-schedule-tests
+PR #46 pending CI; keep draft/unmerged.
+PR #45 RP-135 client push opt-in and seven-day prayer scheduling.
+PR #44 RP-134 Web Push dispatcher/Cron.
+PR #43 RP-133 Supabase Free schema/subscription/schedule.
+PR #42 RP-132 service worker push events.
+PR #41 RP-131 release readiness.
+No merge/deployment.
+
+OWNER-APPROVED ARCHITECTURE
+- GitHub Pages remains the permanent website/PWA host.
+- Supabase Free is an additional backend only.
+- No paid subscription, billing activation or hosting migration.
+
+RP-136
+- Added local Node-only generator for P-256 VAPID private JWK, explicit VAPID subject and random 32-byte dispatch secret.
+- Generator requires contact subject, uses built-in crypto, no network/deployment, output must be stored directly in Supabase secrets and never committed/shared.
+- Added deterministic tests for actual app prayer scheduling: 7 days, prayer toggles, verified Friday Jumu'ah, unverified Iqamah suppression and Europe/Copenhagen DST.
+- Added VAPID provisioning guide and CI artifact naming.
+- No Supabase project/secrets/migrations/functions/Cron job deployed; no live push tested.
+- CI pending.
+
+NEXT
+1. Inspect RP-136 CI and fix actual failures without weakening checks.
+2. Build complete RP-136 source ZIP and integrity-check.
+3. RP-137: harden backend subscription endpoint rotation/idempotency and schedule refresh/cancellation semantics; ensure pending reminders close to delivery are not accidentally removed; add local integration tests for registration, unsubscribe, retries, endpoint 404/410 and job deduplication.
+4. Owner creates Supabase Free project, verifies GitHub Pages origin, sets APP_ORIGIN, VAPID_PRIVATE_KEY, VAPID_SUBJECT and PUSH_DISPATCH_SECRET using local generator. Never commit secrets.
+5. Set PUSH_BACKEND_BASE_URL to verified project functions URL in reviewed source change.
+6. Only after explicit owner confirmation, apply migrations, deploy Edge Functions and run Vault-backed Cron setup. No billing/upgrade.
+7. Test real Android Chrome and iOS/iPadOS Safari installed app; no production claim before real device push evidence.
+
+SECURITY
+- Never commit Supabase secret/service-role keys, database passwords, VAPID private key, dispatch secret or .env.
+- RLS enabled, no anon/authenticated table policies.
+- Validate exact origin, HTTPS push host, schedule horizon and installation token.
+- Browser notification permission only after explicit user gesture.
+- No precise GPS location in backend.
+- Generic push payloads only.
+- Do not claim closed-app push works until real device receives a real push.
+
+PERMANENT REQUIREMENTS
+Preserve Quran reading/scrolling, Tajweed, translation separation, verse/chapter bookmarks and highlights, both protected reciters, floating audio player, prayer calculations, mosque discovery, prayer alerts/fallbacks, offline operation and PWA update handover. After each milestone, create complete source ZIP, summary, master continuation and chronological prompts. Never merge/deploy without owner approval.
