@@ -151,7 +151,7 @@ async function main() {
       const updateDialog = page.locator('#ummahsalah-update-announcement');
       await updateDialog.waitFor({ state: 'visible', timeout: 10000 });
       assert.match(await updateDialog.innerText(), /UmmahSalah has been updated/);
-      assert.match(await updateDialog.innerText(), /2026\.12\.05-RP117/);
+      assert.match(await updateDialog.innerText(), /2026\.12\.06-RP125/);
       await updateDialog.getByRole('button', { name: 'Continue to UmmahSalah' }).click();
       await page.reload({ waitUntil: 'domcontentloaded' });
       await page.waitForTimeout(300);
@@ -530,7 +530,7 @@ async function main() {
     assert.equal((await readSavedBookmarks(tabA)).length, 1, 'Quran bookmark survives multi-tab controller handover');
     assert.equal((await readSavedBookmarks(tabB)).length, 1, 'Quran bookmark is shared and retained in the second tab');
     await multiTabContext.close();
-    console.log('PASS multi-tab update: both tabs hand over to RP-117 and exactly one version announcement is shown');
+    console.log('PASS multi-tab update: both tabs hand over to RP-125 and exactly one version announcement is shown');
 
     assert.deepEqual(failures, [], 'No uncaught browser page errors');
   } finally {
