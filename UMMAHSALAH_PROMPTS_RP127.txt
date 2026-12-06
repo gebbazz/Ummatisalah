@@ -3,6 +3,8 @@
 - Created branch rp-127-pwa-install-offline-acceptance from RP-126 PR head.
 - Added Playwright test using the real app and localhost service worker: active worker, standalone manifest scope/start URL, icon reachability, versioned cache, offline navigation and online recovery.
 - Added Node tests for PWA manifest, icon, secure-context SW registration, same-origin cache scope and offline fallback.
-- Added Android Chrome and iOS/iPadOS Safari physical-device checklist. All device results remain pending.
-- No runtime app, manifest, version, service worker or deployment code changed.
-- CI pending; no merge or deployment.
+- Initial PWA run proved manifest, worker and offline fallback, then exposed a test-harness-only Tailwind global dependency because third-party CDN traffic was intentionally blocked. Added a deterministic Tailwind global stub in the test harness; no app runtime code changed.
+- Final workflow #47700221719 passed Node, mobile/desktop Quran browser regression, PWA installability, offline navigation and online recovery.
+- RP-126 Al-Mulk live playback run #47698097588 also passed: three Surahs, both reciters, 90 sequential Ayah completions, zero errors.
+- Physical Android/iOS checklist added; actual devices not tested.
+- No merge or deployment.
