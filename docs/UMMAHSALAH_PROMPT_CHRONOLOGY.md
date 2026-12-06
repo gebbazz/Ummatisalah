@@ -436,3 +436,6 @@ The regular Playwright suite uses deterministic audio/API fixtures and cannot pr
 Added unit tests for ID3 and MPEG frame signatures and rejection of arbitrary/HTML data. Standard PR CI remains independent of the external audio provider. The live workflow is manual-only and has not yet been run; no live provider availability or audible playback is claimed. No runtime app code or release metadata changes.
 
 Next: pass standard Node/Chromium CI, manually run the live audio smoke workflow, then verify actual browser/device playback for both reciters. Keep PRs unmerged and do not deploy without explicit approval.
+
+
+RP-119 standard CI validation update: GitHub Actions run #171 / 47687391224 passed both the Node.js regression and Chromium mobile/desktop jobs on commit 285441a4f98777d416eab27c7645528227f6943d. The new parser tests passed. Complete source artifact 16003905672 was downloaded and ZIP integrity checked. The manual-only live EveryAyah workflow has not been dispatched, so live endpoint availability and audible playback remain unverified.
