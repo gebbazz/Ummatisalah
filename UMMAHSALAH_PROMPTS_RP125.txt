@@ -1,0 +1,9 @@
+2026-12-06 — RP-125 broadened full-Surah audio integration coverage
+
+- Branched from RP-124 full-Surah continuity checkpoint.
+- Generalized the app-integrated Playwright verifier for arbitrary Surah number and expected Ayah count.
+- Added test-only eight-row API fixture and numeric chapter loader flow for Surah 98 (Al-Bayyinah).
+- Added live EveryAyah expected URL sequence checks, ended-event count and zero media error assertions for both reciters.
+- Kept Quran audio unmocked; only text/API fixture data is synthetic for UI integration testing.
+- Updated standard CI artifact naming and live workflow branch trigger to RP-125.
+- Live and standard CI validation pending. No runtime app code, release metadata, merge or deployment.
