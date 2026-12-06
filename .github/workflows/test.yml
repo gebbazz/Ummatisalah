@@ -19,13 +19,13 @@ jobs:
           node-version: 22
       - name: Run all Node.js regression tests
         run: node --test tests/*.test.js
-      - name: Package complete RP-128 source snapshot
-        run: git archive --format=zip --output=UmmahSalah_RP-128_Source.zip HEAD
-      - name: Upload RP-128 source ZIP
+      - name: Package complete RP-129 source snapshot
+        run: git archive --format=zip --output=UmmahSalah_RP-129_Source.zip HEAD
+      - name: Upload RP-129 source ZIP
         uses: actions/upload-artifact@v4
         with:
-          name: UmmahSalah-RP128-Source
-          path: UmmahSalah_RP-128_Source.zip
+          name: UmmahSalah-RP129-Source
+          path: UmmahSalah_RP-129_Source.zip
           if-no-files-found: error
           retention-days: 30
 
@@ -48,3 +48,5 @@ jobs:
         run: node tests/browser/pwa-install-offline.playwright.cjs
       - name: Run persistent-profile restart and offline bookmark acceptance
         run: node tests/browser/persistent-profile-restart.playwright.cjs
+      - name: Run persistent-profile version update handover acceptance
+        run: node tests/browser/update-handover-profile-restart.playwright.cjs
