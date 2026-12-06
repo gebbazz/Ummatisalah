@@ -427,3 +427,12 @@ The RP-117 GitHub Actions run 47675512237 completed with the Node regression job
 RP-118 creates a development branch from RP-117 and changes only the browser test: record the call-list length immediately before the explicit probe, invoke showNotification, and assert exactly one additional call with the expected title and tag. This preserves application behavior and retains a meaningful assertion. CI artifact naming is advanced to RP-118. No app runtime code, prayer alert behavior, notification UX, release version, service-worker cache, merge or deployment is changed.
 
 Validation status at branch creation: prior RP-117 run Node job passed; browser job failed only at the absolute notification-call count assertion after mobile/desktop Quran bookmark/player and notification permission/iOS guidance checks passed. RP-118 full CI is pending.
+
+
+## RP-119 — Opt-in live Quran reciter source smoke test — 6 December 2026
+
+The regular Playwright suite uses deterministic audio/API fixtures and cannot prove that the external EveryAyah host currently returns valid MP3 bytes. RP-119 adds a separate manual-only GitHub Actions workflow and a Node.js script that requests only the first 4 KB of Al-Fatihah 1:1 for Saad al-Ghamdi and Yasir al-Dawsari. The script uses a 15-second timeout, accepts HTTP 200/206, rejects obvious HTML/JSON error bodies, requires a minimum response prefix and checks for an ID3 tag or MPEG frame sync. It cancels the stream after reading the short prefix rather than downloading a full recording.
+
+Added unit tests for ID3 and MPEG frame signatures and rejection of arbitrary/HTML data. Standard PR CI remains independent of the external audio provider. The live workflow is manual-only and has not yet been run; no live provider availability or audible playback is claimed. No runtime app code or release metadata changes.
+
+Next: pass standard Node/Chromium CI, manually run the live audio smoke workflow, then verify actual browser/device playback for both reciters. Keep PRs unmerged and do not deploy without explicit approval.
