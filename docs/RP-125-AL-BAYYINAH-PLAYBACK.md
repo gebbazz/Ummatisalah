@@ -10,6 +10,7 @@ Extend RP-124's real app-integrated Al-Fatihah playback verification to Al-Bayyi
 - Checks exact sequential URLs 098001.mp3 through 098008.mp3 for each reciter.
 - Requires eight ended events and zero media errors per reciter.
 - Retains the seven-Ayah Al-Fatihah test.
+- Waits for the exact expected first playlist URL before playback and exits promptly if a media error is emitted.
 
 ## Defect found and corrected
 The first expanded live run passed the existing Al-Fatihah tests for both reciters, then timed out after changing reciters on the numeric Surah 98 selection. The app's reciter-change handler read the Surah dropdown, which could be stale when the user had loaded a chapter via the numeric field. This reset the active chapter.
@@ -22,8 +23,17 @@ The app now uses a shared bounded current-Surah resolver (numeric field first, d
 - Service-worker cache: ummahsalah-v125-20261206
 - Standalone sw.js and downloadable embedded worker are synchronized.
 
-## Validation status
-Node regression suite passed on final code snapshot run 47695451187. Final Chromium mobile/desktop regression and live two-Surah playback run are pending. Do not describe Al-Bayyinah playback as passed until final run logs confirm all eight Ayahs for both reciters.
+## Validation — PASS
+Live run [47695808318](https://github.com/gebbazz/Ummatisalah/actions/runs/47695808318):
+- Saad al-Ghamdi: Al-Fatihah 7/7 and Al-Bayyinah 8/8 Ayahs played in order, zero media errors.
+- Yasir al-Dawsari: Al-Fatihah 7/7 and Al-Bayyinah 8/8 Ayahs played in order, zero media errors.
+- 80 EveryAyah media responses observed.
+
+Independent live run [47695724387](https://github.com/gebbazz/Ummatisalah/actions/runs/47695724387) passed the same sequence.
+
+Standard Node regression and Chromium mobile/desktop CI passed on [run 47696405099](https://github.com/gebbazz/Ummatisalah/actions/runs/47696405099). Complete RP-125 artifact 16006682893 downloaded; outer and inner ZIP integrity verified (147 source entries).
+
+A final repeat with the early-error guard was still running at the time this document was written; the completed runs above independently verify the full two-Surah behavior.
 
 ## Limits
 CI Chromium results do not replace physical Android/iOS tests or prove all 114 Surahs.
