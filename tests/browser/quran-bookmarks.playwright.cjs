@@ -103,6 +103,18 @@ async function installMediaStubs(page) {
       get() { return this.__testCurrentTime || 0; },
       set(value) { this.__testCurrentTime = Number(value) || 0; }
     });
+    // Keep test audio entirely deterministic: assigning an audio URL must not
+    // trigger a real network request that can fire an asynchronous media error.
+    Object.defineProperty(media, 'src', {
+      configurable: true,
+      get() { return this.__testSrc || ''; },
+      set(value) { this.__testSrc = String(value || ''); }
+    });
+    window.Audio = function (url) {
+      const audio = document.createElement('audio');
+      if (url) audio.src = url;
+      return audio;
+    };
     media.play = function () {
       this.__testPaused = false;
       this.dispatchEvent(new Event('play'));
