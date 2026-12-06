@@ -364,7 +364,7 @@ test('floating Quran player uses a valid CSS selector for the active word highli
 
 
 test('RP-111 global updater is shared by browser tabs, bookmarks and installed PWAs',()=>{
-  assert.match(appSource,/const APP_VERSION = '2026\.12\.05-RP117'/);
+  assert.match(appSource,/const APP_VERSION = '2026\.12\.06-RP125'/);
   assert.match(appSource,/function installAppUpdateManager\(\)/);
   assert.match(appSource,/navigator\.serviceWorker\.register\('\.\/sw\.js', \{ updateViaCache: 'none' \}\)/);
   assert.match(appSource,/registration\.update\(\)/);
@@ -497,7 +497,7 @@ test('RP-111 standalone and downloadable service workers remain behaviorally ali
 
 
 test('RP-111 app metadata and user-owned state storage survive service-worker releases', () => {
-  assert.match(appSource, /<meta name="app-version" content="2026\.12\.05-RP117"/);
+  assert.match(appSource, /<meta name="app-version" content="2026\.12\.06-RP125"/);
   assert.match(appSource, /localStorage\.setItem\('salam_danmark_state_v1', json\)/);
   assert.match(appSource, /window\.name = 'SALAM_DK:' \+ json/);
   assert.doesNotMatch(serviceWorkerSource, /localStorage|sessionStorage|indexedDB/);
@@ -620,8 +620,8 @@ test('RP-111 app metadata, generated worker and canonical cache identifier are a
   assert.equal(version.restorePoint, 'RP-125');
   assert.equal(version.cache, 'ummahsalah-v125-20261206');
   assert.equal(manifest.version, version.version);
-  assert.match(manifest.start_url, /v=2026\.12\.05-RP117/);
-  assert.match(appSource, /2026\.12\.05-RP117/);
+  assert.match(manifest.start_url, /v=2026\.12\.06-RP125/);
+  assert.match(appSource, /2026\.12\.06-RP125/);
 });
 
 
@@ -795,8 +795,8 @@ test('RP-111 app metadata, cache key and embedded worker remain aligned', () => 
   assert.equal(version.restorePoint, 'RP-125');
   assert.equal(version.cache, 'ummahsalah-v125-20261206');
   assert.equal(manifest.version, version.version);
-  assert.match(manifest.start_url, /v=2026\.12\.05-RP117/);
-  assert.match(appSource, /2026\.12\.05-RP117/);
+  assert.match(manifest.start_url, /v=2026\.12\.06-RP125/);
+  assert.match(appSource, /2026\.12\.06-RP125/);
 });
 
 
