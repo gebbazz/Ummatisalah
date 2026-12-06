@@ -108,7 +108,7 @@ test('RP-136 Iqamah reminders are suppressed when mosque congregation times are 
     mosque: { scheduleVerified: false },
     state: { alertLead: 'iqamah' }
   });
-  assert.deepEqual(ctx.__build(), []);
+  assert.equal(ctx.__build().length, 0);
 });
 
 test('RP-136 VAPID generator creates a valid P-256 private JWK and independent dispatch secret', () => {
