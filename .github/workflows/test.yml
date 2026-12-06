@@ -23,17 +23,17 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Run focused RP-136 schedule and VAPID tests
-        run: node --test tests/rp-136-prayer-push-schedule.test.js
+      - name: Run focused RP-137 push lifecycle tests
+        run: node --test tests/rp-137-push-lifecycle.test.js
       - name: Run all Node.js regression tests
         run: node --test tests/*.test.js
-      - name: Package complete RP-136 source snapshot
-        run: git archive --format=zip --output=UmmahSalah_RP-136_Source.zip HEAD
-      - name: Upload RP-136 source ZIP
+      - name: Package complete RP-137 source snapshot
+        run: git archive --format=zip --output=UmmahSalah_RP-137_Source.zip HEAD
+      - name: Upload RP-137 source ZIP
         uses: actions/upload-artifact@v4
         with:
-          name: UmmahSalah-RP136-Source
-          path: UmmahSalah_RP-136_Source.zip
+          name: UmmahSalah-RP137-Source
+          path: UmmahSalah_RP-137_Source.zip
           if-no-files-found: error
           retention-days: 30
 
