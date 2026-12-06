@@ -1,0 +1,13 @@
+2026-12-06 — RP-121 multi-Surah live audio sample coverage
+
+- Created isolated branch rp-121-multi-surah-audio-smoke from RP-120.
+- Expanded EveryAyah live source checks to four representative Ayahs per reciter: Al-Fatihah 1:1, Al-Baqarah 2:255, Al-Ikhlas 112:1 and An-Nas 114:6.
+- Eight total bounded prefix requests; each reads at most 4096 bytes, has a 15-second timeout and cancels the stream after inspection.
+- Retained HTTP, content-type, minimum-size and MP3 ID3/MPEG signature validation.
+- Added unit test for full eight-source matrix.
+- Live workflow run 47689047713 passed all eight samples for both reciters.
+- Standard Node and Chromium mobile/desktop CI run 47689091940 passed.
+- Created draft PR #31 targeting RP-120.
+- Downloaded and integrity-checked CI source artifact 16004740115.
+- Limits: sample prefixes only; full-Surah continuity, browser CORS, decoding, audible playback and physical-device tests remain outstanding.
+- No app runtime/release metadata changes, merge or deployment.
