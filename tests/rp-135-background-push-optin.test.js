@@ -13,8 +13,10 @@ const scheduling = fs.readFileSync(path.join(root, 'supabase/functions/schedule-
 const migration = fs.readFileSync(path.join(root, 'supabase/migrations/20261206000300_allow_jumuah_reminders.sql'), 'utf8');
 
 test('RP-135 background push stays opt-in and disabled until a real backend URL is configured', () => {
-  assert.match(app, /PUSH_BACKEND_BASE_URL = 'https:\/\/YOUR_PROJECT_REF\.supabase\.co\/functions\/v1'/);
-  assert.match(app, /!PUSH_BACKEND_BASE_URL\.includes\('YOUR_PROJECT_REF'\)/);
+  assert.match(app, /PUSH_BACKEND_BASE_URL = 'https:\/\/YOUR_WORKER\.YOUR_SUBDOMAIN\.workers\.dev\/api'/);
+  assert.match(app, /\/YOUR_|PLACEHOLDER\/i\.test\(PUSH_BACKEND_BASE_URL\)/);
+  assert.match(app, /url\.hostname\.endsWith\('\.workers\.dev'\)/);
+  assert.match(app, /url\.hostname\) && url\.pathname === '\/functions\/v1'/);
   assert.match(app, /Background Prayer Push/);
   assert.match(app, /Backend setup is pending\. No background push service is connected yet\./);
   assert.match(app, /enableButton\.disabled = true/);
