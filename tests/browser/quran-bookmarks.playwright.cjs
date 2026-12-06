@@ -165,6 +165,8 @@ async function main() {
       // Start audio and advance the mocked playback clock: highlighting must stay inside Arabic.
       await firstRow.locator('.play-ayah-btn').click();
       await page.waitForFunction(() => window.__quranAudio && window.__quranAudio.paused === false);
+      const stopControl = page.locator('#quran-stop-btn');
+      assert.equal(await stopControl.isVisible(), true, 'stop control is visible while single-Ayah playback is active');
       await page.evaluate(() => { window.__quranAudio.currentTime = 90; });
       await page.waitForFunction(() => Array.from(document.querySelectorAll('.quran-ar-text .quran-word'))
         .some(word => word.classList.contains('bg-amber-300/75')));
@@ -174,7 +176,8 @@ async function main() {
         'Arabic word highlight is not applied to the English translation');
       assert.equal(await arabicText.innerText(), arabicBeforePlayback, 'Arabic text content remains unchanged during playback');
       assert.equal(await englishText.innerText(), englishBeforePlayback, 'translation text content remains unchanged during playback');
-      await page.locator('#quran-stop-btn').click();
+      assert.equal(await stopControl.isVisible(), true, 'stop control remains visible while the recitation is playing');
+      await stopControl.click();
 
       await firstRow.locator('[data-highlight-ayah="1:1"]').click();
       await page.waitForFunction(() => document.querySelector('[data-verse-key="1:1"]')?.classList.contains('border-amber-400'));
