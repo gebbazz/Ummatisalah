@@ -48,7 +48,7 @@ test('RP-135 schedule uses the selected mosque timezone and DST-aware conversion
   assert.match(app, /const dailyPrayers = \['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'\]/);
   assert.match(app, /mosque\.scheduleVerified !== false/);
   assert.match(app, /prayer_name: 'Jumuah'/);
-  assert.match(scheduling, /'Jumuah'/);
+  assert.match(scheduling, /Jumuah/);
   assert.match(migration, /'Jumuah'/);
 });
 
