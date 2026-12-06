@@ -180,8 +180,17 @@ async function verifyFullSurahContinuity(page, reciter, surahNumber = 1, expecte
   await page.evaluate(() => {
     window.__quranFullSurah = { created: [], ended: [], errors: [] };
   });
-  const playlistCount = await page.evaluate(() => window.__quranPlaylist?.length || 0);
-  if (playlistCount !== expectedAyahs) throw new Error(reciter.name + ': expected ' + expectedAyahs + ' ' + surahName + ' Ayahs, found ' + playlistCount);
+  const expected = Array.from({ length: expectedAyahs }, (_, index) =>
+    'https://everyayah.com/data/' + reciter.directory + '/' + String(surahNumber).padStart(3, '0') + String(index + 1).padStart(3, '0') + '.mp3'
+  );
+  await page.waitForFunction(firstUrl => {
+    const playlist = window.__quranPlaylist || [];
+    return playlist.length > 0 && playlist[0]?.url === firstUrl;
+  }, expected[0], { timeout: 20000 });
+  const playlistUrls = await page.evaluate(() => (window.__quranPlaylist || []).map(item => item.url));
+  if (JSON.stringify(playlistUrls) !== JSON.stringify(expected)) {
+    throw new Error(reciter.name + ': expected playlist did not load for ' + surahName + ': ' + JSON.stringify(playlistUrls));
+  }
 
   await page.locator('#quran-play-all-btn').click();
   await page.waitForFunction(count => {
@@ -196,9 +205,6 @@ async function verifyFullSurahContinuity(page, reciter, surahNumber = 1, expecte
     playlistCount: window.__quranPlaylist?.length || 0,
     playButton: document.getElementById('quran-play-all-btn')?.innerText || ''
   }));
-  const expected = Array.from({ length: expectedAyahs }, (_, index) =>
-    'https://everyayah.com/data/' + reciter.directory + '/' + String(surahNumber).padStart(3, '0') + String(index + 1).padStart(3, '0') + '.mp3'
-  );
   if (JSON.stringify(result.created) !== JSON.stringify(expected)) {
     throw new Error(reciter.name + ': full-Surah playlist did not play all expected Ayahs in order: ' + JSON.stringify(result));
   }
