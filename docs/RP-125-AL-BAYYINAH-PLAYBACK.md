@@ -24,16 +24,16 @@ The app now uses a shared bounded current-Surah resolver (numeric field first, d
 - Standalone sw.js and downloadable embedded worker are synchronized.
 
 ## Validation — PASS
-Live run [47695808318](https://github.com/gebbazz/Ummatisalah/actions/runs/47695808318):
+Live run [47696399684](https://github.com/gebbazz/Ummatisalah/actions/runs/47696399684):
 - Saad al-Ghamdi: Al-Fatihah 7/7 and Al-Bayyinah 8/8 Ayahs played in order, zero media errors.
 - Yasir al-Dawsari: Al-Fatihah 7/7 and Al-Bayyinah 8/8 Ayahs played in order, zero media errors.
 - 80 EveryAyah media responses observed.
 
-Independent live run [47695724387](https://github.com/gebbazz/Ummatisalah/actions/runs/47695724387) passed the same sequence.
+Independent live runs [47695808318](https://github.com/gebbazz/Ummatisalah/actions/runs/47695808318) and [47695724387](https://github.com/gebbazz/Ummatisalah/actions/runs/47695724387) passed the same sequence.
 
-Standard Node regression and Chromium mobile/desktop CI passed on [run 47696405099](https://github.com/gebbazz/Ummatisalah/actions/runs/47696405099). Complete RP-125 artifact 16006682893 downloaded; outer and inner ZIP integrity verified (147 source entries).
+Standard Node regression and Chromium mobile/desktop CI passed on [run 47697121983](https://github.com/gebbazz/Ummatisalah/actions/runs/47697121983). Complete RP-125 artifact 16007212432 downloaded; outer and inner ZIP integrity verified (147 source entries).
 
-A final repeat with the early-error guard was still running at the time this document was written; the completed runs above independently verify the full two-Surah behavior.
+The later workflow run on the docs/workflow-only head is a repeat of the same application code and is being monitored.
 
 ## Limits
 CI Chromium results do not replace physical Android/iOS tests or prove all 114 Surahs.

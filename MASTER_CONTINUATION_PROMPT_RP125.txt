@@ -14,12 +14,13 @@ RP-125 COMPLETED
 - Fixed a real bug: changing reciter/edition/Tajweed after numeric chapter selection now preserves the numeric Surah rather than reverting to a stale dropdown value.
 - Added regression coverage for chapter retention, exact playlist readiness and early media-error handling.
 - Bumped app/manifest/version metadata to 2026.12.06-RP125 and synchronized standalone + embedded worker cache to ummahsalah-v125-20261206.
-- Live run 47695808318 passed: both reciters completed Al-Fatihah 7/7 and Al-Bayyinah 8/8 in order, zero media errors, 80 EveryAyah media responses. Independent live run 47695724387 also passed.
-- Standard Node and Chromium mobile/desktop CI passed on run 47696405099. Complete RP-125 source artifact 16006682893 downloaded and ZIP integrity verified.
-- A repeat live workflow after the defensive early-error guard was running when this prompt was written; the earlier completed runs provide the live two-Surah pass evidence.
+- Live run 47696399684 passed: both reciters completed Al-Fatihah 7/7 and Al-Bayyinah 8/8 in order, zero media errors, 80 EveryAyah media responses. Independent live runs 47695808318 and 47695724387 also passed.
+- Standard Node and Chromium mobile/desktop CI passed on run 47697121983.
+- Complete RP-125 source artifact 16007212432 downloaded and ZIP integrity verified (147 source entries).
+- Latest docs/workflow-only commit retains the tested application code. A final live workflow repeat on that head is being monitored.
 
 NEXT
-1. Inspect the final repeat live workflow run for the early-error guard and confirm success.
+1. Inspect final repeat live workflow run on the docs/workflow-only head.
 2. Perform physical Android Chrome installed-PWA and iOS Safari Home Screen acceptance tests; these cannot be truthfully claimed from CI.
 3. Verify prayer notifications/fallbacks, offline launch/recovery and PWA update handover on physical devices.
 4. Broaden bounded full-Surah coverage further only where runtime remains reliable.

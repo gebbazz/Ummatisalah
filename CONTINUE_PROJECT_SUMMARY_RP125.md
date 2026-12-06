@@ -23,14 +23,14 @@ Broaden live, app-integrated full-Surah playback verification beyond Al-Fatihah.
 - Live integration workflow now runs only when app/runtime/test inputs change, not for docs-only updates.
 
 ## Validation — PASS
-- Real app live audio run [47695808318](https://github.com/gebbazz/Ummatisalah/actions/runs/47695808318):
+- Real app live audio run [47696399684](https://github.com/gebbazz/Ummatisalah/actions/runs/47696399684):
   - Saad al-Ghamdi: Al-Fatihah 7/7 and Al-Bayyinah 8/8 Ayahs completed in order, zero media errors.
   - Yasir al-Dawsari: Al-Fatihah 7/7 and Al-Bayyinah 8/8 Ayahs completed in order, zero media errors.
   - 80 EveryAyah media responses observed.
-- Independent live run [47695724387](https://github.com/gebbazz/Ummatisalah/actions/runs/47695724387) also passed the same sequence.
-- Standard Node regression and Chromium mobile/desktop browser suites passed on final source snapshot run [47696405099](https://github.com/gebbazz/Ummatisalah/actions/runs/47696405099).
-- Complete RP-125 source artifact 16006682893 downloaded; outer and inner ZIP integrity verified. 147 source entries; SHA-256: 3ff696c34b49a6f3f2dfb1f899ca29f803aefe706fb9f0c8b6e1b3362dc4f85e.
-- A final repeat of the live workflow with the added early-error guard was still running at the time this summary was written; the already-completed live runs above independently verify the full two-Surah behavior.
+- Independent live runs [47695808318](https://github.com/gebbazz/Ummatisalah/actions/runs/47695808318) and [47695724387](https://github.com/gebbazz/Ummatisalah/actions/runs/47695724387) also passed the same sequence.
+- Standard Node regression and Chromium mobile/desktop browser suites passed on final source snapshot run [47697121983](https://github.com/gebbazz/Ummatisalah/actions/runs/47697121983).
+- Complete RP-125 source artifact 16007212432 downloaded; outer and inner ZIP integrity verified. 147 source entries; SHA-256: 59d09a97d09e3bc979570c24d652a5cd21c5a935c49b0ad245dd41058122da72.
+- The later run on the docs/workflow-only head is a repeat of the same application code; it is separately monitored.
 
 ## Limits
 Verified Surahs are Al-Fatihah and Al-Bayyinah only, in CI Chromium. This does not prove all 114 Surahs, physical Android/iOS device playback or future provider uptime.
