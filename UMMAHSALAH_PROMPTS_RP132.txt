@@ -1,0 +1,10 @@
+2026-12-06 — RP-132 background push event foundation
+
+- Created branch rp-132-push-event-foundation from RP-131.
+- Added service-worker push event handler with safe bounded payloads and same-origin notification target validation.
+- Added notification-click handling to focus/navigate an existing app window or open the app.
+- Hardened malformed/null/non-object payload handling.
+- Synchronized sw.js and embedded downloadable service worker in index.html.
+- Added Node VM tests and push architecture/limitations documentation.
+- No backend, VAPID secrets, subscription API/database, scheduler, sender, or deployment.
+- CI pending; no merge/deployment.
