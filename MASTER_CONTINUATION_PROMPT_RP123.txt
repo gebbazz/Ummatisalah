@@ -2,24 +2,26 @@ UMMAHSALAH — MASTER CONTINUATION PROMPT (AFTER RP-123)
 
 Repository: https://github.com/gebbazz/Ummatisalah
 Latest branch: rp-123-real-app-audio-integration
+Pull request: https://github.com/gebbazz/Ummatisalah/pull/33 (draft, open, unmerged)
 Base: rp-122-real-browser-audio-playback
-App runtime version and service-worker cache: unchanged.
+App release metadata and service-worker cache: unchanged.
 Production deployment: not performed.
 
-RP-123 CHANGES
-- Added Playwright test that launches the real UmmahSalah app and exercises actual Quran UI controls with real EveryAyah audio.
-- Only Quran text/API payloads are mocked; everyayah.com media requests are allowed through.
-- Selects Saad and Yasir in the app, clicks the actual Ayah Play button, verifies app-created audio readyState and playback progress, then tests floating player, pause/resume and stop.
-- Added Node regression tests for harness coverage.
-- Standard CI artifact naming advances to RP-123.
-- Added a separate manually runnable and branch-scoped live app integration workflow.
-- No app runtime or release metadata changes.
+RP-123 COMPLETED
+- Added Playwright integration test that launches the real UmmahSalah app and uses its reciter selector, Ayah Play button, floating player, pause/resume and stop controls.
+- Quran text/API responses are fixtures; actual EveryAyah media requests are allowed through. No media stubs.
+- Selects Saad and Yasir, verifies expected source URL, readyState >= 2 and real playback progress.
+- Exposed and fixed a real floating-player race: stale delayed hide timeout could add hidden after playback started. The timeout now checks only that the session remains inactive.
+- Added regression test simulating an inactive hide timeout followed by playback start, proving stale timeout cannot hide active player.
+- Live integration run 47690773908 passed both reciters through app UI; readyState 4, playback advanced ~0.17s and ~0.16s; pause/resume/stop and floating player passed.
+- Standard Node + Chromium mobile/desktop CI run 47690779008 passed.
+- No app release metadata or service-worker cache change.
 
 NEXT
-1. Run live real-app audio integration workflow and inspect both reciters.
-2. Run standard Node and Chromium mobile/desktop CI.
-3. If successful, proceed to physical Android Chrome installed-PWA and iOS Safari Home Screen testing.
-4. Keep PR draft/unmerged; never deploy without explicit approval.
+1. Extend app-integrated live playback to sequential Ayahs/full Surah continuity.
+2. Perform physical Android Chrome installed-PWA and iOS Safari Home Screen acceptance.
+3. Verify prayer notifications/fallbacks, offline operation and PWA updates on physical devices.
+4. Keep PR #33 draft/unmerged; never deploy without explicit approval.
 
 PERMANENT REQUIREMENTS
 Preserve Quran reading, Tajweed, translation separation, verse/chapter bookmarks, highlights, Saad/Yasir reciters, floating audio player, prayer calculations, mosque discovery, prayer alerts/fallbacks, offline operation and same-origin PWA update behavior. Do not promise closed-app notifications or cross-domain/native updates without supporting infrastructure. After each milestone, generate a complete source ZIP, summary, master continuation prompt and chronological prompts file. Never merge or deploy without explicit approval.
