@@ -19,13 +19,13 @@ jobs:
           node-version: 22
       - name: Run all Node.js regression tests
         run: node --test tests/*.test.js
-      - name: Package complete RP-126 source snapshot
-        run: git archive --format=zip --output=UmmahSalah_RP-126_Source.zip HEAD
-      - name: Upload RP-126 source ZIP
+      - name: Package complete RP-127 source snapshot
+        run: git archive --format=zip --output=UmmahSalah_RP-127_Source.zip HEAD
+      - name: Upload RP-127 source ZIP
         uses: actions/upload-artifact@v4
         with:
-          name: UmmahSalah-RP126-Source
-          path: UmmahSalah_RP-126_Source.zip
+          name: UmmahSalah-RP127-Source
+          path: UmmahSalah_RP-127_Source.zip
           if-no-files-found: error
           retention-days: 30
 
@@ -44,3 +44,5 @@ jobs:
         run: npx playwright install --with-deps chromium
       - name: Run Quran bookmark browser regression (mobile and desktop)
         run: node tests/browser/quran-bookmarks.playwright.cjs
+      - name: Run PWA installability and offline navigation smoke
+        run: node tests/browser/pwa-install-offline.playwright.cjs
