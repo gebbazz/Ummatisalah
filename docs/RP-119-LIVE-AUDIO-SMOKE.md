@@ -26,3 +26,8 @@ A successful smoke test proves that the endpoints returned a recognizable MP3 pr
 
 - Standard Node.js and Chromium CI passed in GitHub Actions run #171 / 47687391224.
 - The manual live workflow has not yet been dispatched; current endpoint availability is unverified.
+
+
+## Standard CI validation
+
+GitHub Actions run #171 / 47687391224 and follow-up run #174 / 47687565372 both passed the Node.js regression and Chromium mobile/desktop jobs. Complete source artifacts were downloaded and ZIP integrity checked. The manual live EveryAyah workflow remains undispatched.
