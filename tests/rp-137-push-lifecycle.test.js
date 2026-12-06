@@ -7,6 +7,7 @@ const path = require('node:path');
 
 const root = path.resolve(__dirname, '..');
 const migration = fs.readFileSync(path.join(root, 'supabase/migrations/20261206000400_atomic_push_installation_registration.sql'), 'utf8');
+const schema = fs.readFileSync(path.join(root, 'supabase/migrations/20261206000100_push_notification_schema.sql'), 'utf8');
 const registration = fs.readFileSync(path.join(root, 'supabase/functions/push-subscriptions/index.ts'), 'utf8');
 const scheduling = fs.readFileSync(path.join(root, 'supabase/functions/schedule-prayer-reminders/index.ts'), 'utf8');
 
@@ -36,5 +37,5 @@ test('RP-137 duplicate schedule refresh never resets an already-sent job to pend
   assert.match(scheduling, /ignoreDuplicates: true/);
   assert.match(scheduling, /onConflict: "installation_id,prayer_name,scheduled_at"/);
   assert.match(scheduling, /status: "pending"/);
-  assert.match(migration, /unique \(installation_id, prayer_name, scheduled_at\)/i);
+  assert.match(schema, /unique \(installation_id, prayer_name, scheduled_at\)/i);
 });
