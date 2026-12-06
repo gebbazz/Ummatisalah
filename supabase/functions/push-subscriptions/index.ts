@@ -77,17 +77,14 @@ Deno.serve(async (request) => {
     }
 
     const endpointHash = await sha256(sub.endpoint);
-    const { error } = await admin.from("push_installations").upsert({
-      endpoint: sub.endpoint,
-      endpoint_hash: endpointHash,
-      p256dh: sub.keys.p256dh,
-      auth_secret: sub.keys.auth,
-      installation_token_hash: tokenHash,
-      timezone,
-      enabled: true,
-      updated_at: new Date().toISOString(),
-      last_seen_at: new Date().toISOString(),
-    }, { onConflict: "endpoint_hash" });
+    const { error } = await admin.rpc("register_push_installation", {
+      p_endpoint: sub.endpoint,
+      p_endpoint_hash: endpointHash,
+      p_p256dh: sub.keys.p256dh,
+      p_auth_secret: sub.keys.auth,
+      p_installation_token_hash: tokenHash,
+      p_timezone: timezone,
+    });
     if (error) throw error;
     return jsonResponse(request, { ok: true, subscribed: true });
   } catch (error) {
