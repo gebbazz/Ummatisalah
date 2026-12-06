@@ -53,7 +53,7 @@ test('RP-131 documentation does not misrepresent local reminders as remote push'
 });
 
 test('RP-131 does not claim native binaries or physical-device checks are complete', () => {
-  assert.match(deployment, /do not prove that a signed iOS.*ready/i);
+  assert.match(deployment, /do not by themselves prove that a signed iOS.*ready/i);
   assert.match(deployment, /desktop Chromium test is not a substitute/i);
   assert.match(readiness, /Physical Android and iOS\/iPadOS testing is outstanding/);
   assert.match(readiness, /Native store packages\/signing and store submission are not established/);
