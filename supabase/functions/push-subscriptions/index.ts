@@ -27,8 +27,12 @@ function validEndpoint(value: unknown): value is string {
   }
 }
 
-function validKey(value: unknown): value is string {
-  return typeof value === "string" && /^[A-Za-z0-9_-]{40,200}$/.test(value);
+function validP256dh(value: unknown): value is string {
+  return typeof value === "string" && /^[A-Za-z0-9_-]{80,100}$/.test(value);
+}
+
+function validAuthSecret(value: unknown): value is string {
+  return typeof value === "string" && /^[A-Za-z0-9_-]{16,64}$/.test(value);
 }
 
 Deno.serve(async (request) => {
@@ -59,7 +63,7 @@ Deno.serve(async (request) => {
     if (body.action !== "subscribe") return jsonResponse(request, { error: "Unsupported action" }, 400);
     const sub = body.subscription;
     if (!sub || !validEndpoint(sub.endpoint) || !sub.keys ||
-        !validKey(sub.keys.p256dh) || !validKey(sub.keys.auth)) {
+        !validP256dh(sub.keys.p256dh) || !validAuthSecret(sub.keys.auth)) {
       return jsonResponse(request, { error: "Invalid push subscription" }, 400);
     }
 
