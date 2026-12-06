@@ -33,7 +33,6 @@ const ALLOWED_PRAYERS = new Set([
 ]);
 const MAX_REMINDERS = 48;
 const MAX_HORIZON_MS = 8 * 24 * 60 * 60 * 1000;
-const MAX_DISPATCH_PER_TICK = 1;
 const ALLOWED_PUSH_HOSTS = new Set([
   "fcm.googleapis.com",
   "updates.push.services.mozilla.com",
@@ -99,7 +98,9 @@ async function readJson(request: Request): Promise<Record<string, unknown> | nul
   const length = Number(request.headers.get("Content-Length") || 0);
   if (length > 16_384) return null;
   try {
-    const body: unknown = await request.json();
+    const raw = await request.text();
+    if (new TextEncoder().encode(raw).byteLength > 16_384) return null;
+    const body: unknown = JSON.parse(raw);
     return body && typeof body === "object" && !Array.isArray(body)
       ? body as Record<string, unknown>
       : null;
