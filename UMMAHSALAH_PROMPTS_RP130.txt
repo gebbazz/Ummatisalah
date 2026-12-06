@@ -1,0 +1,9 @@
+2026-12-06 — RP-130 multi-profile isolation and update acceptance
+
+- Created branch rp-130-multi-profile-isolation from RP-129.
+- Added Playwright test with two independent persistent Chromium profiles, each seeded with distinct chapter and verse bookmarks.
+- Simulates RP-125 to RP-130 service-worker update in both profiles; checks independent update announcements and no bookmark crossover.
+- Closes/reopens both profiles offline and verifies updated shell and profile-specific data.
+- Added Node assertions and physical-device checklist.
+- No production runtime, manifest, version, service-worker or deployment code changed.
+- CI pending. No merge or deployment.
