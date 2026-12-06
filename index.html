@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="UmmahSalah" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="theme-color" content="#064e3b" />
-  <meta name="app-version" content="2026.12.05-RP117" />
+  <meta name="app-version" content="2026.12.06-RP125" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/jpeg" href="./icon-512.jpg" />
   <link rel="apple-touch-icon" sizes="180x180" href="./icon-512.jpg" />
@@ -5014,7 +5014,7 @@ if (congregationVerified) for (const k of order) {
       }
     }
 
-    const APP_VERSION = '2026.12.05-RP117';
+    const APP_VERSION = '2026.12.06-RP125';
     const APP_VERSION_STORAGE_KEY = 'ummahsalah_last_seen_app_version';
 
     function showAppUpdateAnnouncement(version) {
@@ -5655,7 +5655,7 @@ if (congregationVerified) for (const k of order) {
         triggerFileDownload('manifest.json', JSON.stringify(manifest, null, 2), 'application/manifest+json');
       });
       document.getElementById('dl-sw-btn').addEventListener('click', () => {
-        const sw = String.raw`const CACHE = 'ummahsalah-v117-20261205';
+        const sw = String.raw`const CACHE = 'ummahsalah-v125-20261206';
 const REQUIRED_CORE = ['./', './index.html', './manifest.json', './version.json'];
 const OPTIONAL_CORE = ['./icon-512.jpg'];
 const isAppShellCache = (name) => /^ummahsalah-v\d+-\d{8}(?:-\d{4})?$/.test(name);
@@ -6924,10 +6924,16 @@ ${summary}.`
 
 
             populateAll114Surahs();
+      const getCurrentQuranSurahNumber = () => {
+        const numericValue = document.getElementById('quran-surah-num')?.value;
+        const selectedValue = document.getElementById('quran-surah-select')?.value;
+        const parsed = parseInt(numericValue || selectedValue || '1', 10);
+        return Number.isFinite(parsed) ? Math.min(114, Math.max(1, parsed)) : 1;
+      };
       const qEdSel = document.getElementById('quran-edition-select');
       if (qEdSel) {
         qEdSel.addEventListener('change', () => {
-          loadQuranSurah(document.getElementById('quran-surah-select').value || 1);
+          loadQuranSurah(getCurrentQuranSurahNumber());
         });
       }
       const qSurahSel = document.getElementById('quran-surah-select');
@@ -6938,7 +6944,7 @@ ${summary}.`
       const tajweedToggle = document.getElementById('tajweed-toggle');
       if (tajweedToggle) {
         tajweedToggle.addEventListener('change', () => {
-          loadQuranSurah(document.getElementById('quran-surah-select').value || 1);
+          loadQuranSurah(getCurrentQuranSurahNumber());
         });
       }
       const qEnlargeBtn = document.getElementById('quran-enlarge-btn');
@@ -7047,7 +7053,7 @@ ${summary}.`
 
       const qRecSel = document.getElementById('quran-reciter-select');
       if (qRecSel) {
-        qRecSel.addEventListener('change', () => loadQuranSurah(document.getElementById('quran-surah-select').value || 1));
+        qRecSel.addEventListener('change', () => loadQuranSurah(getCurrentQuranSurahNumber()));
       }
       const hBookSel = document.getElementById('hadith-book-select');
       if (hBookSel) hBookSel.addEventListener('change', () => { __hadithIdx = 0; renderHadithBox(); });
