@@ -76,7 +76,9 @@ async function main() {
   const page = await browser.newPage();
   const failures = [];
   page.on('requestfailed', request => {
-    failures.push(request.url() + ': ' + (request.failure()?.errorText || 'request failed'));
+    const errorText = request.failure()?.errorText || 'request failed';
+    // Chromium reports net::ERR_ABORTED when pause()/src cleanup cancels the remaining media transfer after playback succeeds.
+    if (!errorText.includes('ERR_ABORTED')) failures.push(request.url() + ': ' + errorText);
   });
 
   let failed = false;
