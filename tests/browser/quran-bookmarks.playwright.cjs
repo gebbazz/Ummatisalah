@@ -127,6 +127,18 @@ async function installMediaStubs(page) {
   });
 }
 
+async function reloadAfterServiceWorkerHandover(page, options = {}) {
+  try {
+    await page.reload({ waitUntil: 'domcontentloaded', ...options });
+  } catch (error) {
+    // The app may perform its own one-time reload when the newly installed
+    // service worker claims the page. Treat only that aborted navigation as
+    // the expected handover and still assert the resulting document state.
+    if (!/net::ERR_ABORTED|frame was detached/i.test(String(error && error.message))) throw error;
+    await page.waitForLoadState('domcontentloaded', { timeout: options.timeout || 15000 });
+  }
+}
+
 async function waitForAyahs(page, count = 1) {
   await page.waitForFunction(n => document.querySelectorAll('#quran-verses-box .quran-ayah-row').length >= n, count, { timeout: 15000 });
 }
@@ -446,14 +458,14 @@ async function main() {
       const registration = await navigator.serviceWorker.ready;
       return !!registration.active;
     }, null, { timeout: 15000 });
-    await offlinePage.reload({ waitUntil: 'domcontentloaded' });
+    await reloadAfterServiceWorkerHandover(offlinePage);
     await offlinePage.waitForFunction(() => !!navigator.serviceWorker?.controller, null, { timeout: 10000 });
     await offlineContext.setOffline(true);
-    await offlinePage.reload({ waitUntil: 'domcontentloaded', timeout: 15000 });
+    await reloadAfterServiceWorkerHandover(offlinePage, { timeout: 15000 });
     assert.match(await offlinePage.title(), /UmmahSalah/);
     assert.equal((await readSavedBookmarks(offlinePage)).length, 1, 'Quran bookmark survives offline app-shell recovery');
     await offlineContext.setOffline(false);
-    await offlinePage.reload({ waitUntil: 'domcontentloaded' });
+    await reloadAfterServiceWorkerHandover(offlinePage);
     assert.match(await offlinePage.title(), /UmmahSalah/);
     assert.equal((await readSavedBookmarks(offlinePage)).length, 1, 'Quran bookmark remains after reconnect');
     await offlineContext.close();
