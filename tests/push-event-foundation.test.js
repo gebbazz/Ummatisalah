@@ -97,7 +97,6 @@ test('RP-132 notification click focuses an existing app window and navigates onl
   await completion;
   assert.equal(closed, true);
   assert.deepEqual(actions, [
-    ['navigate', 'https://app.example/index.html'],
     ['focus']
   ]);
   assert.deepEqual(harness.opened, []);
