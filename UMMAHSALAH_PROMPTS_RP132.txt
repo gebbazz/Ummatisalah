@@ -7,4 +7,4 @@
 - Synchronized sw.js and embedded downloadable service worker in index.html.
 - Added Node VM tests and push architecture/limitations documentation.
 - No backend, VAPID secrets, subscription API/database, scheduler, sender, or deployment.
-- CI pending; no merge/deployment.
+- CI passed: Node regression and all five Chromium browser suites (run 47703880822). Push event behavior is VM-tested only; no real push service configured or tested. No merge/deployment.
