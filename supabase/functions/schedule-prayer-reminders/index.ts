@@ -7,7 +7,7 @@ import {
   sha256,
 } from "../_shared/push.ts";
 
-const allowedPrayers = new Set(["Fajr", "Sunrise", "Dhuhr", "Asr", "Maghrib", "Isha"]);
+const allowedPrayers = new Set(["Fajr", "Sunrise", "Dhuhr", "Asr", "Maghrib", "Isha", "Jumuah"]);
 const MAX_HORIZON_MS = 8 * 24 * 60 * 60 * 1000;
 
 Deno.serve(async (request) => {

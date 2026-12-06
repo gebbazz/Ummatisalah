@@ -9,7 +9,7 @@ export function corsHeaders(request: Request): Headers {
   const headers = new Headers(jsonHeaders);
   if (allowedOrigin && origin === allowedOrigin) {
     headers.set("Access-Control-Allow-Origin", allowedOrigin);
-    headers.set("Access-Control-Allow-Methods", "POST, OPTIONS");
+    headers.set("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
     headers.set("Access-Control-Allow-Headers", "authorization, apikey, content-type, x-installation-token");
     headers.set("Access-Control-Max-Age", "600");
   }

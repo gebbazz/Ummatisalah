@@ -1266,6 +1266,22 @@
             <p id="browser-notif-status" class="text-[11px] text-stone-600 dark:text-stone-300" role="status" aria-live="polite"></p>
             <p class="text-[10px] text-stone-500 dark:text-stone-400" data-i18n="browserNotifAppOpenOnly">These are local browser reminders while UmmahSalah is open—not remote push alerts.</p>
           </div>
+          <div class="p-3 rounded-xl border border-emerald-200 dark:border-emerald-900 bg-emerald-50/60 dark:bg-emerald-950/20 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <h3 class="text-xs font-bold text-emerald-900 dark:text-emerald-200">Background Prayer Push</h3>
+                <p class="text-[10px] text-stone-600 dark:text-stone-400">Receive prayer reminders when the app is closed on supported installed browsers.</p>
+              </div>
+              <span class="text-[10px] font-semibold text-emerald-700 dark:text-emerald-300">Optional</span>
+            </div>
+            <p id="background-push-status" class="text-[11px] text-stone-600 dark:text-stone-300" role="status" aria-live="polite">Checking background push availability…</p>
+            <div class="flex flex-wrap gap-2">
+              <button id="enable-background-push-btn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-700 hover:bg-emerald-800 text-white disabled:opacity-50 disabled:cursor-not-allowed">Enable Background Push</button>
+              <button id="disable-background-push-btn" type="button" disabled class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-stone-200 dark:bg-stone-800 text-stone-700 dark:text-stone-300 disabled:opacity-50 disabled:cursor-not-allowed">Disable</button>
+            </div>
+            <p class="text-[10px] text-stone-500 dark:text-stone-400">Delivery depends on browser, device, connectivity and the push service. It may not arrive at the exact prayer minute.</p>
+          </div>
+          </div>
 
           <div class="flex items-center justify-between p-3 rounded-xl bg-stone-50 dark:bg-stone-800/60 border border-stone-200 dark:border-stone-700">
             <label for="notif-lead-select" data-i18n="alertTiming" class="text-xs font-semibold">Alert Timing</label>
@@ -1910,6 +1926,7 @@
       try {
         window.name = 'SALAM_DK:' + json;
       } catch (e) { /* ignore */ }
+      try { if (typeof queuePushReminderRefresh === 'function') queuePushReminderRefresh(); } catch (e) { /* push setup is optional */ }
     }
 
     // Live API cache keyed by "mosqueId|date|method|asr"
@@ -3016,6 +3033,277 @@
       });
     }
 
+    // Background Web Push is optional and remains disabled until the owner
+    // creates a Supabase Free project and configures its public function URL.
+    const PUSH_BACKEND_BASE_URL = 'https://YOUR_PROJECT_REF.supabase.co/functions/v1';
+    const PUSH_INSTALL_TOKEN_KEY = 'ummahsalah_push_installation_token_v1';
+    let __pushRefreshTimer = null;
+    let __pushLastScheduleSignature = '';
+
+    function isPushBackendConfigured() {
+      return /^https:\/\/[a-z0-9-]+\.supabase\.co\/functions\/v1$/i.test(PUSH_BACKEND_BASE_URL) &&
+        !PUSH_BACKEND_BASE_URL.includes('YOUR_PROJECT_REF');
+    }
+
+    function getOrCreatePushInstallationToken() {
+      try {
+        let token = localStorage.getItem(PUSH_INSTALL_TOKEN_KEY);
+        if (token && /^[A-Za-z0-9_-]{40,100}$/.test(token)) return token;
+        const bytes = crypto.getRandomValues(new Uint8Array(32));
+        token = btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/g, '');
+        localStorage.setItem(PUSH_INSTALL_TOKEN_KEY, token);
+        return token;
+      } catch (error) {
+        throw new Error('This browser cannot securely store the installation token.');
+      }
+    }
+
+    function getPushInstallationToken() {
+      try {
+        const token = localStorage.getItem(PUSH_INSTALL_TOKEN_KEY);
+        return token && /^[A-Za-z0-9_-]{40,100}$/.test(token) ? token : null;
+      } catch (error) {
+        return null;
+      }
+    }
+
+    function decodeVapidPublicKey(value) {
+      const normalized = String(value || '').replace(/-/g, '+').replace(/_/g, '/');
+      const padded = normalized + '='.repeat((4 - normalized.length % 4) % 4);
+      const raw = atob(padded);
+      return Uint8Array.from(raw, character => character.charCodeAt(0));
+    }
+
+    async function callPushBackend(functionName, body, token, method = 'POST') {
+      if (!isPushBackendConfigured()) throw new Error('Background push backend has not been configured yet.');
+      const headers = {};
+      if (method === 'POST') headers['Content-Type'] = 'application/json';
+      if (token) headers['x-installation-token'] = token;
+      const response = await fetch(PUSH_BACKEND_BASE_URL + '/' + functionName, {
+        method,
+        headers,
+        body: method === 'POST' ? JSON.stringify(body || {}) : undefined,
+        cache: 'no-store'
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(result.error || ('Push backend returned HTTP ' + response.status));
+      return result;
+    }
+
+    function localPrayerDateTimeToUtc(isoDate, minutes, timezone) {
+      const dayShift = Math.floor(minutes / 1440);
+      const normalizedMinutes = ((Math.trunc(minutes) % 1440) + 1440) % 1440;
+      const targetIso = addDaysIso(isoDate, dayShift);
+      const [year, month, day] = targetIso.split('-').map(Number);
+      const hour = Math.floor(normalizedMinutes / 60);
+      const minute = normalizedMinutes % 60;
+      const targetAsUtc = Date.UTC(year, month - 1, day, hour, minute, 0);
+      let guess = targetAsUtc;
+      const formatter = new Intl.DateTimeFormat('en-GB', {
+        timeZone: timezone,
+        year: 'numeric', month: '2-digit', day: '2-digit',
+        hour: '2-digit', minute: '2-digit', second: '2-digit',
+        hourCycle: 'h23'
+      });
+      for (let attempt = 0; attempt < 4; attempt++) {
+        const parts = {};
+        for (const part of formatter.formatToParts(new Date(guess))) parts[part.type] = part.value;
+        const representedAsUtc = Date.UTC(
+          Number(parts.year), Number(parts.month) - 1, Number(parts.day),
+          Number(parts.hour), Number(parts.minute), Number(parts.second)
+        );
+        const difference = targetAsUtc - representedAsUtc;
+        guess += difference;
+        if (difference === 0) break;
+      }
+      return new Date(guess);
+    }
+
+    function buildNextPrayerPushReminders() {
+      const mosque = getSelectedMosque();
+      const timezone = mosque.tz || 'Europe/Copenhagen';
+      const today = getDenmarkNowParts(timezone).iso;
+      const now = Date.now();
+      const reminders = [];
+      const dailyPrayers = ['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'];
+      const iqamahMode = state.alertLead === 'iqamah';
+      if (iqamahMode && mosque.scheduleVerified === false) return reminders;
+
+      for (let day = 0; day < 7; day++) {
+        const iso = addDaysIso(today, day);
+        const schedule = getPrayerScheduleForDate(mosque, iso);
+        for (const prayer of dailyPrayers) {
+          if (!state.prayerAlerts || state.prayerAlerts[prayer] === false) continue;
+          const minutes = iqamahMode
+            ? schedule.iqamah[prayer]
+            : schedule.adhan[prayer] - (Number(state.alertLead) || 0);
+          if (!Number.isFinite(minutes)) continue;
+          const when = localPrayerDateTimeToUtc(iso, minutes, timezone);
+          if (when.getTime() <= now + 30000) continue;
+          reminders.push({ prayer_name: prayer, scheduled_at: when.toISOString(), timezone });
+        }
+
+        // Jumu'ah is scheduled only from a verified Friday mosque timetable.
+        const weekday = new Date(iso + 'T12:00:00Z').getUTCDay();
+        if (weekday === 5 && state.prayerAlerts && state.prayerAlerts.Jumuah &&
+            mosque.scheduleVerified !== false) {
+          let jumuahMinutes = null;
+          if (iqamahMode) {
+            if (schedule.jumuahIqamah) jumuahMinutes = hhmmToMins(schedule.jumuahIqamah);
+          } else if (schedule.jumuah) {
+            jumuahMinutes = hhmmToMins(schedule.jumuah) - (Number(state.alertLead) || 0);
+          }
+          if (Number.isFinite(jumuahMinutes)) {
+            const when = localPrayerDateTimeToUtc(iso, jumuahMinutes, timezone);
+            if (when.getTime() > now + 30000) {
+              reminders.push({ prayer_name: 'Jumuah', scheduled_at: when.toISOString(), timezone });
+            }
+          }
+        }
+      }
+      return reminders.slice(0, 48);
+    }
+
+    async function refreshPushReminderScheduleIfSubscribed(force = false) {
+      if (!isPushBackendConfigured() || !('Notification' in window) || Notification.permission !== 'granted' ||
+          !('serviceWorker' in navigator) || !('PushManager' in window)) return;
+      const token = getPushInstallationToken();
+      if (!token) return;
+      const registration = await navigator.serviceWorker.ready;
+      const subscription = await registration.pushManager.getSubscription();
+      if (!subscription) return;
+
+      const mosque = getSelectedMosque();
+      const timezone = mosque.tz || 'Europe/Copenhagen';
+      const today = getDenmarkNowParts(timezone).iso;
+      const signature = JSON.stringify({
+        today,
+        mosque: mosque.id,
+        method: state.calcMethod,
+        asr: state.asrMethod,
+        highLat: state.highLatRule,
+        lead: state.alertLead,
+        alerts: state.prayerAlerts,
+        verified: mosque.scheduleVerified !== false
+      });
+      if (!force && signature === __pushLastScheduleSignature) return;
+
+      const reminders = buildNextPrayerPushReminders();
+      const result = await callPushBackend('schedule-prayer-reminders', {
+        installationToken: token,
+        reminders
+      }, token);
+      __pushLastScheduleSignature = signature;
+      const status = document.getElementById('background-push-status');
+      if (status) status.textContent = 'Background push enabled. ' + (result.scheduled || 0) +
+        ' upcoming prayer reminders queued for ' + mosque.name + '.';
+    }
+
+    function queuePushReminderRefresh() {
+      if (!isPushBackendConfigured() || !getPushInstallationToken()) return;
+      if (__pushRefreshTimer) clearTimeout(__pushRefreshTimer);
+      __pushRefreshTimer = setTimeout(() => {
+        __pushRefreshTimer = null;
+        refreshPushReminderScheduleIfSubscribed().catch(error => {
+          console.warn('Background prayer schedule refresh failed:', error.message);
+        });
+      }, 900);
+    }
+
+    async function updateBackgroundPushStatus() {
+      const status = document.getElementById('background-push-status');
+      const enableButton = document.getElementById('enable-background-push-btn');
+      const disableButton = document.getElementById('disable-background-push-btn');
+      if (!status || !enableButton || !disableButton) return;
+
+      if (!isPushBackendConfigured()) {
+        status.textContent = 'Backend setup is pending. No background push service is connected yet.';
+        enableButton.disabled = true;
+        disableButton.disabled = true;
+        return;
+      }
+      if (!window.isSecureContext || !('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) {
+        status.textContent = 'Background push is not supported in this browser or secure context. In-app reminders remain available.';
+        enableButton.disabled = true;
+        disableButton.disabled = true;
+        return;
+      }
+      if (getBrowserNotificationState() === 'ios-install') {
+        status.textContent = 'On iPhone or iPad, install UmmahSalah on the Home Screen and open the installed app first.';
+        enableButton.disabled = true;
+        disableButton.disabled = true;
+        return;
+      }
+      try {
+        const registration = await navigator.serviceWorker.ready;
+        const subscription = await registration.pushManager.getSubscription();
+        const enabled = !!subscription && Notification.permission === 'granted' && !!getPushInstallationToken();
+        status.textContent = enabled
+          ? 'Background push is enabled on this installation.'
+          : Notification.permission === 'denied'
+            ? 'Notifications are blocked in browser settings.'
+            : 'Background push is not enabled on this installation.';
+        enableButton.disabled = enabled || Notification.permission === 'denied';
+        disableButton.disabled = !enabled;
+      } catch (error) {
+        status.textContent = 'Could not check this installation’s push status.';
+        enableButton.disabled = false;
+        disableButton.disabled = true;
+      }
+    }
+
+    async function enableBackgroundPushAlerts() {
+      const permissionState = getBrowserNotificationState();
+      if (permissionState === 'ios-install') throw new Error('Install UmmahSalah on the iPhone or iPad Home Screen before enabling background push.');
+      if (permissionState === 'unsupported' || permissionState === 'insecure') throw new Error('This browser does not support background push in the current context.');
+      if (permissionState === 'denied') throw new Error('Notifications are blocked in browser settings.');
+      if (!isPushBackendConfigured()) throw new Error('The Supabase backend URL has not been configured yet.');
+
+      let permission = Notification.permission;
+      if (permission !== 'granted') permission = await Notification.requestPermission();
+      if (permission !== 'granted') throw new Error('Notification permission was not granted.');
+
+      const config = await callPushBackend('push-config', null, null, 'GET');
+      if (!config.vapidPublicKey) throw new Error('The push server has not published its VAPID public key.');
+      const registration = await navigator.serviceWorker.ready;
+      let subscription = await registration.pushManager.getSubscription();
+      if (!subscription) {
+        subscription = await registration.pushManager.subscribe({
+          userVisibleOnly: true,
+          applicationServerKey: decodeVapidPublicKey(config.vapidPublicKey)
+        });
+      }
+
+      const token = getOrCreatePushInstallationToken();
+      await callPushBackend('push-subscriptions', {
+        action: 'subscribe',
+        installationToken: token,
+        subscription: subscription.toJSON(),
+        timezone: getSelectedMosque().tz || 'Europe/Copenhagen'
+      }, token);
+      __pushLastScheduleSignature = '';
+      await refreshPushReminderScheduleIfSubscribed(true);
+      await updateBackgroundPushStatus();
+      showToast('Background Prayer Push Enabled', 'This installation has been registered for supported background prayer reminders.');
+    }
+
+    async function disableBackgroundPushAlerts() {
+      const token = getPushInstallationToken();
+      const registration = await navigator.serviceWorker.ready;
+      const subscription = await registration.pushManager.getSubscription();
+      if (token && isPushBackendConfigured()) {
+        await callPushBackend('push-subscriptions', {
+          action: 'unsubscribe',
+          installationToken: token
+        }, token);
+      }
+      if (subscription) await subscription.unsubscribe();
+      try { localStorage.removeItem(PUSH_INSTALL_TOKEN_KEY); } catch (error) {}
+      __pushLastScheduleSignature = '';
+      await updateBackgroundPushStatus();
+      showToast('Background Prayer Push Disabled', 'This browser installation will no longer receive scheduled prayer push reminders.');
+    }
+
     function getBrowserNotificationState() {
       if (!window.isSecureContext) return 'insecure';
       if (!('Notification' in window)) return 'unsupported';
@@ -3052,6 +3340,7 @@
 
     function renderNotificationsView() {
       updateBrowserNotificationStatus();
+      if (typeof updateBackgroundPushStatus === 'function') updateBackgroundPushStatus();
       const prayerContainer = document.getElementById('prayer-alert-toggles');
       const prayers = ['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha', 'Jumuah'];
       prayerContainer.innerHTML = prayers.map(p => {
@@ -6282,6 +6571,27 @@ self.addEventListener('fetch', (event) => {
         updateAlertBadge();
         showToast('All Events Enabled', 'Notifications enabled for all Hijri 1448–1449 events.');
       });
+      document.getElementById('enable-background-push-btn').addEventListener('click', async () => {
+        const button = document.getElementById('enable-background-push-btn');
+        button.disabled = true;
+        try {
+          await enableBackgroundPushAlerts();
+        } catch (error) {
+          showToast('Background Push Not Enabled', error.message || 'Please try again later.');
+        } finally {
+          await updateBackgroundPushStatus();
+        }
+      });
+      document.getElementById('disable-background-push-btn').addEventListener('click', async () => {
+        const button = document.getElementById('disable-background-push-btn');
+        button.disabled = true;
+        try {
+          await disableBackgroundPushAlerts();
+        } catch (error) {
+          showToast('Could Not Disable Push', error.message || 'Please try again later.');
+          await updateBackgroundPushStatus();
+        }
+      });
       document.getElementById('enable-browser-notif-btn').addEventListener('click', async () => {
         const permissionState = getBrowserNotificationState();
         if (permissionState === 'ios-install') {
@@ -7217,6 +7527,7 @@ ${summary}.`
       tick();
       requestAnimationFrame(() => tick()); setInterval(tick, 1000);
       installPrayerAlertResumeHandlers();
+      if (typeof queuePushReminderRefresh === 'function') queuePushReminderRefresh();
     }
 
     function installPrayerAlertResumeHandlers() {
@@ -7226,11 +7537,14 @@ ${summary}.`
         try { tick(); } finally { __prayerResumeCatchup = false; }
       };
       document.addEventListener('visibilitychange', () => {
-        if (document.visibilityState === 'visible') resumePrayerTicker();
+        if (document.visibilityState === 'visible') {
+          resumePrayerTicker();
+          if (typeof queuePushReminderRefresh === 'function') queuePushReminderRefresh();
+        }
       });
-      window.addEventListener('pageshow', resumePrayerTicker);
-      window.addEventListener('focus', resumePrayerTicker);
-      window.addEventListener('online', resumePrayerTicker);
+      window.addEventListener('pageshow', () => { resumePrayerTicker(); if (typeof queuePushReminderRefresh === 'function') queuePushReminderRefresh(); });
+      window.addEventListener('focus', () => { resumePrayerTicker(); if (typeof queuePushReminderRefresh === 'function') queuePushReminderRefresh(); });
+      window.addEventListener('online', () => { resumePrayerTicker(); if (typeof queuePushReminderRefresh === 'function') queuePushReminderRefresh(); });
     }
 
     window.addEventListener('DOMContentLoaded', init);

@@ -1,0 +1,12 @@
+2026-12-06 — RP-135 client push opt-in and prayer schedule
+
+- Created branch rp-135-background-push-optin-ui from RP-134.
+- Added push-config Edge Function returning only VAPID public key with exact origin check.
+- Added opt-in UI separate from local alerts; permission only requested after explicit user click.
+- Added browser PushManager subscribe/unsubscribe and random local installation token.
+- Added seven-day schedule from existing selected-mosque prayer engine, timezone and DST conversion.
+- Respects prayer alert toggles and lead-time preference; verified Jumu'ah and suppresses unverified Iqamah/Jumu'ah.
+- Added Jumu'ah DB constraint migration and schedule function allowlist.
+- Added Node tests and Deno check.
+- Backend URL intentionally placeholder; no Supabase project/secrets/migrations/functions/Cron deployment and no live push.
+- CI pending; no merge or deployment.
