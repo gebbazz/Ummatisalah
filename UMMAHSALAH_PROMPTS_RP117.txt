@@ -104,3 +104,14 @@ Final one-shot scheduler validation — 5 December 2026:
 ## 28. RP-117 — Quran Arabic, translation and audio isolation regression — 5 December 2026
 
 Continued from verified RP-116 on branch rp-117-quran-translation-audio-isolation. Added mobile and desktop browser regression using deterministic AlQuran Cloud fixtures. The test checks Arabic and English translation are separate paragraphs, Arabic-only word-sync spans, and active-word highlighting remains inside Arabic while mocked Ayah audio is playing. Both text blocks must remain unchanged throughout playback. This protects against Arabic/English text mixing without changing Quran content or the audio engine. Advanced app version/cache to 2026.12.05-RP117 / ummahsalah-v117-20261205. CI pending. No merge, deployment or physical-device verification performed.
+
+
+## RP-117 CI investigation — 6 December 2026
+
+- First GitHub Actions run 47567393126: Node suite passed and source artifact was generated, but Chromium failed at the Quran playback cleanup step because #quran-stop-btn remained hidden after the Arabic/translation playback assertions.
+- Added explicit browser assertions that the Quran stop control is visible during single-Ayah playback and remains visible after seeking/highlighting.
+- Hardened the Playwright media fixture by overriding the Audio constructor and media src property so mocked audio URLs do not issue real network requests or trigger asynchronous media errors. This keeps the audio test deterministic and prevents a network failure from silently resetting the playback controls.
+- Latest source commit: 8f6d29062f02a9247232cd5e3d5ae2a3bdfd34c9.
+- Node regression job passed and generated a new RP-117 source artifact. Chromium job is queued in GitHub Actions run 47675389421; do not mark RP-117 complete until Chromium passes and the artifact from that exact passing commit is downloaded and integrity-checked.
+- No application playback code was changed in this diagnostic step. If the new explicit stop-control assertion fails, inspect the app playback-control state rather than weakening the assertion.
+- No merge, production deployment or physical-device verification performed.
