@@ -1,0 +1,31 @@
+UMMAHSALAH — MASTER CONTINUATION PROMPT (AFTER RP-131)
+
+Repository: https://github.com/gebbazz/Ummatisalah
+Latest branch: rp-131-release-readiness-deployment-docs
+PR #41 pending CI; keep draft/unmerged.
+PR #40 RP-130 multi-profile isolation CI passed.
+PR #39 RP-129 update handover CI passed.
+PR #38 RP-128 persistent profile restart CI passed.
+PR #37 RP-127 PWA offline/manifest CI passed.
+PR #36 RP-126 Al-Mulk audio passed.
+PR #35 RP-125 Al-Bayyinah audio passed.
+No production deployment.
+
+RP-131
+- Corrected deployment guide: complete root upload includes index.html, sw.js, manifest.json, version.json and icon-512.jpg.
+- Documented HTTPS, MIME types, service-worker scope and cache/CDN requirements.
+- Corrected notification claims: app says local browser reminders while open; remote push/closed-app delivery not established.
+- Clarified native signed binaries/store packaging are not proven by this repository.
+- Added automated fail-closed release gate and physical device checklist.
+- No runtime app, manifest, version, service worker, hosting or deployment code changed.
+- CI pending.
+
+NEXT
+1. Inspect RP-131 CI and fix actual failures without weakening assertions.
+2. Download and integrity-check the complete RP-131 source ZIP; update all handover files.
+3. If background notifications are required, design real push architecture (subscription consent/storage, VAPID key management, secure server endpoint, push worker, delivery/expiry handling, opt-out/deletion, privacy/security and device tests). Never expose private keys in repository or client.
+4. Physical Android Chrome and iOS/iPadOS Safari checks require actual devices and HTTPS staging URL. Do not claim passed without evidence.
+5. Keep PRs #41 through #35 draft/unmerged unless explicitly approved. Never merge/deploy without owner approval.
+
+PERMANENT REQUIREMENTS
+Preserve Quran reading/scrolling, Tajweed, translation separation, verse/chapter bookmarks and highlights, both protected reciters, floating audio player, prayer calculations, mosque discovery, prayer alerts/fallbacks, offline operation and PWA update handover. Never promise closed-app notifications without real push infrastructure. After each milestone, create complete source ZIP, summary, master continuation and chronological prompts. Never merge or deploy without approval.
