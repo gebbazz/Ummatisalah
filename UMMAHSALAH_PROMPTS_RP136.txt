@@ -1,0 +1,9 @@
+2026-12-06 — RP-136 VAPID provisioning and prayer schedule verification
+
+- Created branch rp-136-vapid-provisioning-and-schedule-tests from RP-135.
+- Added local Node crypto script to generate P-256 VAPID private JWK, required VAPID subject and separate 32-byte dispatch secret.
+- Script requires explicit contact, has no network/deploy actions; output must be entered only in Supabase secret store and never committed/shared.
+- Added deterministic tests around app's actual seven-day reminder generator: selected mosque timezone, Copenhagen spring/autumn DST, prayer toggles, verified Friday Jumu'ah, unverified Iqamah suppression and future-only timestamps.
+- Added provisioning/schedule verification docs and CI artifact name.
+- No Supabase project/secrets/deployment/live push.
+- CI pending; no merge or deployment.
