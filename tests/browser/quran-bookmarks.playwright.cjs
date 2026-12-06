@@ -368,15 +368,16 @@ async function main() {
     const shownNotifications = await grantedPage.evaluate(async () => {
       const registration = await navigator.serviceWorker.ready;
       if (typeof registration.showNotification !== 'function') return -1;
-      await registration.showNotification('RP-117 integration check', {
+      const callsBeforeProbe = window.__serviceWorkerNotificationCalls.length;
+      await registration.showNotification('RP-118 integration check', {
         body: 'Service-worker notification dispatch path is available.',
-        tag: 'rp114-browser-integration'
+        tag: 'rp118-browser-integration'
       });
-      return window.__serviceWorkerNotificationCalls;
+      return window.__serviceWorkerNotificationCalls.slice(callsBeforeProbe);
     });
-    assert.equal(shownNotifications.length, 1, 'service-worker notification method is called when permission is granted');
-    assert.equal(shownNotifications[0].title, 'RP-117 integration check');
-    assert.equal(shownNotifications[0].options.tag, 'rp114-browser-integration');
+    assert.equal(shownNotifications.length, 1, 'the explicit service-worker notification probe adds exactly one call');
+    assert.equal(shownNotifications[0].title, 'RP-118 integration check');
+    assert.equal(shownNotifications[0].options.tag, 'rp118-browser-integration');
     await grantedContext.close();
     console.log('PASS notifications: granted permission and service-worker notification dispatch API');
 
