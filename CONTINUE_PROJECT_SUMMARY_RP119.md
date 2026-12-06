@@ -3,6 +3,7 @@
 Date: 2026-12-06
 Repository: https://github.com/gebbazz/Ummatisalah
 Branch: rp-119-live-reciter-audio-smoke-check
+Pull request: https://github.com/gebbazz/Ummatisalah/pull/29 (draft, unmerged)
 Base: rp-118-browser-notification-count-isolation
 App version remains: 2026.12.05-RP117
 Service-worker cache remains: ummahsalah-v117-20261205
@@ -15,18 +16,23 @@ The regular Chromium suite intentionally uses deterministic audio/API fixtures f
 - Uses an HTTP Range request and a 15-second timeout; reads only a short response prefix and cancels the stream rather than downloading a full Surah.
 - Verifies successful HTTP status, rejects obvious HTML/JSON error bodies, requires a minimally sized response and recognizes an ID3 tag or MPEG audio frame sync.
 - Added unit tests for ID3, MPEG frame sync and rejection of HTML/arbitrary bytes.
-- Added a manual GitHub Actions workflow so live provider checks are opt-in and do not make standard PR CI flaky.
+- Added a manual GitHub Actions workflow so live provider checks are opt-in and do not make standard CI flaky.
 - Updated standard CI source artifact naming to RP-119.
 - No Quran app runtime code, reciter mapping, audio player, prayer logic, notification behavior, app version or service-worker cache changed.
 
-## Validation
-- Unit tests and standard mobile/desktop browser CI are pending on the RP-119 PR.
-- The live audio workflow is manual-only; it has not yet been run. Do not claim that current EveryAyah network delivery or playback is verified until that workflow passes.
-- The smoke check verifies a recognizable MP3 response prefix, not audible playback, CORS behavior in a browser, full-Surah continuity or physical-device output.
+## Validation — GitHub Actions run #171
+- Run ID: 47687391224.
+- Final RP-119 commit: 285441a4f98777d416eab27c7645528227f6943d.
+- Node.js regression job: passed, including the new MP3 signature parser tests.
+- Chromium mobile/desktop browser job: passed.
+- Browser checks: Quran bookmark/player controls, notification permission flows, iOS guidance, offline recovery/reconnect and two-tab update handover.
+- Complete RP-119 source artifact 16003905672 downloaded; outer and inner ZIP integrity checks passed.
+- Manual live EveryAyah workflow has NOT been dispatched. Current external endpoint availability and audible playback remain unverified.
+- Smoke test validates a recognizable MP3 response prefix only; it does not prove full-Surah continuity, browser CORS, decoding on devices or audible playback.
 - No merge, production deployment or physical-device testing.
 
 ## Next
-1. Run standard Node and Chromium CI for RP-119.
-2. Manually dispatch the Live Quran Reciter Audio Smoke Test workflow and inspect both source results.
-3. If both endpoints return valid MP3 data, continue to a real-browser audible playback check on a physical device.
-4. Keep PR draft/unmerged; never deploy without explicit approval.
+1. Manually dispatch the Live Quran Reciter Audio Smoke Test workflow and inspect both source results.
+2. If both endpoints return valid MP3 data, continue to real-browser audible playback checks for multiple Surahs and physical devices.
+3. Continue physical Android/iOS PWA, offline, prayer notification and update acceptance tests.
+4. Keep PR #29 draft/unmerged; never deploy without explicit approval.
