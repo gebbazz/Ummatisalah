@@ -1,0 +1,29 @@
+UMMAHSALAH — MASTER CONTINUATION PROMPT (AFTER RP-130)
+
+Repository: https://github.com/gebbazz/Ummatisalah
+Latest branch: rp-130-multi-profile-isolation
+PR #40: pending CI; keep draft/unmerged.
+PR #39: RP-129 update handover passed.
+PR #38: RP-128 persistent profile restart passed.
+PR #37: RP-127 PWA install/offline tests passed.
+PR #36: RP-126 live Al-Mulk audio passed.
+PR #35: RP-125 Al-Bayyinah audio passed.
+No production deployment.
+
+RP-130
+- Added two separate persistent Chromium profiles with different chapter/verse bookmarks.
+- Simulates independent RP-125 → RP-130 service-worker updates.
+- Verifies each profile receives the new version and retains only its own bookmarks, without data crossover.
+- Closes/reopens both profiles offline and verifies updated shell and data isolation.
+- CI pending; do not mark passed until latest head workflow completes.
+- No production runtime, manifest, version, service-worker or deployment code changes.
+- Physical device tests remain pending.
+
+NEXT
+1. Inspect RP-130 CI and fix actual failures without weakening checks.
+2. Update RP-130 summary/master/chronological prompts with verified result and download/integrity-check complete source ZIP.
+3. Physical Android Chrome and iOS/iPadOS Safari testing requires actual devices and HTTPS staging URL.
+4. Keep PRs #40 through #35 draft/unmerged. Never merge/deploy without explicit approval.
+
+PERMANENT REQUIREMENTS
+Preserve Quran reading/scrolling, Tajweed, translation separation, verse/chapter bookmarks and highlights, both protected reciters, floating audio player, prayer calculations, mosque discovery, prayer alerts/fallbacks, offline operation and PWA update handover. Never promise closed-app notifications without real push infrastructure. After each milestone, create complete source ZIP, summary, master continuation and chronological prompts. Never merge or deploy without approval.
