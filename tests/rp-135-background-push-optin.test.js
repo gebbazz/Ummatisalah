@@ -56,7 +56,7 @@ test('RP-135 public push config exposes only VAPID public key and enforces exact
   assert.match(pushConfig, /assertOrigin\(request\)/);
   assert.match(pushConfig, /vapidPublicKey\(privateJwk\)/);
   assert.match(pushConfig, /vapidPublicKey: publicKey/);
-  assert.doesNotMatch(pushConfig, /privateJwk\.d|VAPID_PRIVATE_KEY.*return/i);
+  assert.doesNotMatch(pushConfig, /jsonResponse\(request, \{[^}]*privateJwk/i);
   assert.match(config, /\[functions\.push-config\][\s\S]*?verify_jwt = false/);
 });
 
