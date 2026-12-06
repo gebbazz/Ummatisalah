@@ -519,14 +519,14 @@ async function main() {
       await registration.update();
     });
     await Promise.all([tabA, tabB].map(page => page.waitForFunction(
-      () => document.querySelector('meta[name="app-version"]')?.content === '2026.12.05-RP117',
+      () => document.querySelector('meta[name="app-version"]')?.content === '2026.12.06-RP125',
       null, { timeout: 20000 }
     )));
     await tabA.waitForTimeout(500);
     const announcementCount =
       await tabA.locator('#ummahsalah-update-announcement').count() +
       await tabB.locator('#ummahsalah-update-announcement').count();
-    assert.equal(announcementCount, 1, 'exactly one tab announces RP-117 across a shared browser profile');
+    assert.equal(announcementCount, 1, 'exactly one tab announces RP-125 across a shared browser profile');
     assert.equal((await readSavedBookmarks(tabA)).length, 1, 'Quran bookmark survives multi-tab controller handover');
     assert.equal((await readSavedBookmarks(tabB)).length, 1, 'Quran bookmark is shared and retained in the second tab');
     await multiTabContext.close();
