@@ -61,6 +61,7 @@ async function main() {
       return url.origin === origin ? route.continue() : route.abort();
     });
     await page.addInitScript(() => {
+      window.tailwind = window.tailwind || {};
       localStorage.setItem('ummahsalah_last_seen_app_version', '2026.12.06-RP125');
     });
 
