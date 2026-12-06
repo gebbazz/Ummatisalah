@@ -23,7 +23,7 @@ Begin real background prayer notification support without falsely claiming push 
 - No deployment.
 
 ## Validation
-CI pending. Must pass all existing Node and Playwright suites. No real push service configured or tested.
+CI passed: all Node regression tests and all five Chromium browser suites passed. Push event tests passed in the Node VM. No real push service configured or tested.
 
 ## Next
 1. Inspect RP-132 CI and fix actual failures.
