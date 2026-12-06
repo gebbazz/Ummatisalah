@@ -38,14 +38,14 @@ function startServer() {
   });
   return new Promise((resolve, reject) => {
     server.once('error', reject);
-    server.listen(0, '127.0.0.1', () => resolve(server));
+    server.listen(0, 'localhost', () => resolve(server));
   });
 }
 
 async function main() {
   const server = await startServer();
   const address = server.address();
-  const origin = 'http://127.0.0.1:' + address.port;
+  const origin = 'http://localhost:' + address.port;
   const browser = await chromium.launch({ headless: true, args: ['--no-sandbox'] });
   const context = await browser.newContext({
     viewport: { width: 390, height: 844 },
