@@ -27,11 +27,15 @@ test('real app audio integration covers both protected custom reciters', () => {
   assert.match(script, /Yasser_Ad-Dussary_128kbps/);
 });
 
-test('real app integration verifies seven sequential Ayah tracks per reciter without media mocks', () => {
+test('real app integration verifies sequential full-Surah playback for Al-Fatihah and Al-Bayyinah without media mocks', () => {
   const script = fs.readFileSync(path.join(__dirname, 'browser', 'real-app-audio-integration.playwright.cjs'), 'utf8');
   assert.match(script, /verifyFullSurahContinuity/);
-  assert.match(script, /window\.__quranFullSurah\.ended\.push/);
-  assert.match(script, /result\.ended\.length !== 7/);
-  assert.match(script, /all seven Al-Fatihah Ayahs played in order/);
-  assert.match(script, /timeout: 180000/);
+  assert.match(script, /window\\.__quranFullSurah\\.ended\\.push/);
+  assert.match(script, /expectedAyahs/);
+  assert.match(script, /result\\.ended\\.length !== expectedAyahs/);
+  assert.match(script, /Al-Bayyinah/);
+  assert.match(script, /quran-surah-num/);
+  assert.match(script, /surahNumber/);
+  assert.match(script, /everyayah\\.com/);
+  assert.match(script, /timeout: 240000/);
 });
