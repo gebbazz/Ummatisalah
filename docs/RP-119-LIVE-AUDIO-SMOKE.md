@@ -24,4 +24,5 @@ A successful smoke test proves that the endpoints returned a recognizable MP3 pr
 
 ## Current status
 
-RP-119 adds the script, unit tests and manual workflow. The live workflow has not yet been dispatched; current endpoint availability is unverified.
+- Standard Node.js and Chromium CI passed in GitHub Actions run #171 / 47687391224.
+- The manual live workflow has not yet been dispatched; current endpoint availability is unverified.
