@@ -1,0 +1,27 @@
+UMMAHSALAH — MASTER CONTINUATION PROMPT (AFTER RP-127)
+
+Repository: https://github.com/gebbazz/Ummatisalah
+Latest branch: rp-127-pwa-install-offline-acceptance
+Base: rp-126-al-mulk-full-surah-coverage
+PR #37: pending CI/draft creation.
+PR #36: draft/open/unmerged; Al-Mulk live audio status previously still in progress.
+PR #35: draft/open/unmerged.
+No production deployment.
+
+RP-127
+- Added real-app Chromium PWA smoke test: service-worker active/controller, standalone manifest, in-scope start URL, icon HTTP/MIME, versioned app cache, offline cached navigation, online recovery.
+- Added Node assertions for manifest, service-worker secure-context registration, same-origin caching and offline fallback.
+- Added physical Android Chrome and iOS/iPadOS Safari acceptance checklist with all results explicitly pending.
+- No app runtime, manifest, version, sw.js or deployment code changes.
+- Browser simulation does not count as physical-device validation.
+
+NEXT
+1. Run Node regression and RP-127 Playwright PWA smoke on PR #37.
+2. Resolve any real failures; do not weaken assertions to force green.
+3. Recheck RP-126 live Al-Mulk workflow; require all 30 Ayahs sequentially for each reciter with zero errors before marking passed.
+4. Download/integrity-check RP-127 complete source artifact and update handover files.
+5. Physical Android/iOS testing requires actual devices and an HTTPS staging/production URL. Ask user for device access/results only when ready.
+6. Keep PR #37, #36, #35 draft/unmerged. No merge or deploy without explicit approval.
+
+PERMANENT REQUIREMENTS
+Preserve Quran reading/scrolling, Tajweed, translation separation, verse/chapter bookmarks and highlights, both protected reciters, floating audio player, prayer calculations, mosque discovery, prayer alerts/fallbacks, offline operation and PWA update handover. Never promise closed-app notifications without real push infrastructure. After each milestone, create complete source ZIP, summary, master continuation and chronological prompts. Never merge/deploy without approval.
