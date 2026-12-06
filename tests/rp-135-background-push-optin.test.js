@@ -62,7 +62,7 @@ test('RP-135 public push config exposes only VAPID public key and enforces exact
 
 test('RP-135 local browser reminders remain separate and existing notification control is preserved', () => {
   assert.match(app, /id="enable-browser-notif-btn"/);
-  assert.match(app, /These local reminders run while UmmahSalah is open/);
+  assert.match(app, /These are local browser reminders while UmmahSalah is open—not remote push alerts/);
   assert.match(app, /id="enable-background-push-btn"/);
   assert.match(app, /id="disable-background-push-btn"/);
 });
