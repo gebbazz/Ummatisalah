@@ -1,0 +1,10 @@
+2026-12-06 — RP-126 started: Al-Mulk 30-Ayah live audio coverage
+
+- Created branch rp-126-al-mulk-full-surah-coverage from the validated RP-125 PR head.
+- Added 30-row synthetic UI/API fixture for Al-Mulk (Surah 67); no Quran text is represented as authentic content.
+- Added actual app numeric-loader + Play Full Surah test for both protected reciters.
+- Requires exact EveryAyah paths 067001.mp3 through 067030.mp3, 30 ended events and zero media errors per reciter.
+- Retained RP-125 Al-Fatihah and Al-Bayyinah live playback coverage.
+- Raised per-Surah timeout to 15 minutes and workflow job timeout to 30 minutes for longer playback.
+- Updated Node test assertions and RP-126 source artifact labels.
+- Runtime app and release metadata unchanged. CI validation pending. No merge/deployment.
