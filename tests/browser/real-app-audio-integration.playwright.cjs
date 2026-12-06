@@ -115,11 +115,22 @@ async function verifyReciterPlayback(page, reciter) {
     throw new Error(reciter.name + ': app audio did not reach playing state: ' + JSON.stringify(audioState));
   }
 
+  await page.waitForTimeout(500);
+  const floatingDiagnostics = await page.evaluate(() => ({
+    events: window.__quranIntegrationEvents || [],
+    className: document.getElementById('quranFloatingCtrl')?.className || 'missing',
+    playerHtml: document.getElementById('quranFloatingCtrl')?.innerHTML?.slice(0, 400) || '',
+    audio: {
+      src: window.__quranAudio?.src || '',
+      paused: window.__quranAudio?.paused ?? true,
+      readyState: window.__quranAudio?.readyState ?? 0,
+      currentTime: window.__quranAudio?.currentTime ?? 0
+    }
+  }));
   const floating = page.locator('#quranFloatingCtrl');
-  await page.waitForFunction(() => {
-    const bar = document.getElementById('quranFloatingCtrl');
-    return bar && !bar.classList.contains('hidden');
-  }, null, { timeout: 5000 });
+  if (await floating.evaluate(el => el.classList.contains('hidden'))) {
+    throw new Error(reciter.name + ': floating player stayed hidden after real playback: ' + JSON.stringify(floatingDiagnostics));
+  }
 
   const pause = page.locator('#quran-pause-btn');
   await pause.click();
@@ -171,6 +182,15 @@ async function main() {
     await page.addInitScript(() => {
       localStorage.setItem('salam_danmark_state_v1', JSON.stringify({ activeTab: 'prayers', lang: 'en' }));
       localStorage.setItem('ummahsalah_last_seen_app_version', '2026.12.05-RP117');
+      window.__quranIntegrationEvents = [];
+      window.addEventListener('quran:audio-created', () => {
+        window.__quranIntegrationEvents.push('audio-created');
+        const audio = window.__quranAudio;
+        if (audio) {
+          audio.addEventListener('play', () => window.__quranIntegrationEvents.push('play'));
+          audio.addEventListener('pause', () => window.__quranIntegrationEvents.push('pause'));
+        }
+      });
     });
     await page.goto('http://127.0.0.1:' + port + '/index.html', { waitUntil: 'domcontentloaded' });
     await page.locator('button[data-tab="habits"]').click();
