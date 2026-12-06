@@ -1,0 +1,26 @@
+UMMAHSALAH — MASTER CONTINUATION PROMPT (AFTER RP-120)
+
+Repository: https://github.com/gebbazz/Ummatisalah
+Latest branch: rp-120-live-audio-smoke-ci
+Base: rp-119-live-reciter-audio-smoke-check
+App runtime version and service-worker cache: unchanged.
+Production deployment: not performed.
+
+RP-120 COMPLETED
+- Changed .github/workflows/live-audio-smoke.yml to retain workflow_dispatch and add a push trigger scoped to rp-120-live-audio-smoke-ci.
+- This safely executes the live source check on the isolated development branch.
+- GitHub Actions run 47688398637 succeeded.
+- Logs explicitly show Saad al-Ghamdi HTTP 206, audio/mpeg, 4096 bytes inspected, MP3 prefix recognized.
+- Logs explicitly show Yasir al-Dawsari HTTP 206, audio/mpeg, 4096 bytes inspected, MP3 prefix recognized.
+- This is proof of recognizable MP3 response prefixes for Al-Fatihah 1:1 at test time, not full Surah continuity or physical audible playback.
+- No app runtime changes, merge, or deployment.
+
+NEXT
+1. Open a draft PR targeting rp-119-live-reciter-audio-smoke-check.
+2. Run standard Node + Chromium CI and inspect both jobs.
+3. Test real audible playback for both reciters across several Surahs, then physical iOS and Android.
+4. Continue offline, prayer notification, mosque and PWA update acceptance.
+5. Keep PRs draft/unmerged and do not deploy without explicit approval.
+
+PERMANENT REQUIREMENTS
+Preserve Quran reading, Tajweed, translation separation, verse/chapter bookmarks, highlights, Saad/Yasir reciters, floating audio player, prayer calculations, mosque discovery, prayer alerts/fallbacks, offline operation and same-origin PWA update behavior. Do not promise closed-app notifications or cross-domain/native updates without supporting infrastructure. After each milestone, generate a complete source ZIP, summary, master continuation prompt and chronological prompts file. Never merge or deploy without explicit approval.
