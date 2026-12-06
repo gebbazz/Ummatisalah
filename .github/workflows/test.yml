@@ -19,13 +19,13 @@ jobs:
           node-version: 22
       - name: Run all Node.js regression tests
         run: node --test tests/*.test.js
-      - name: Package complete RP-129 source snapshot
-        run: git archive --format=zip --output=UmmahSalah_RP-129_Source.zip HEAD
-      - name: Upload RP-129 source ZIP
+      - name: Package complete RP-130 source snapshot
+        run: git archive --format=zip --output=UmmahSalah_RP-130_Source.zip HEAD
+      - name: Upload RP-130 source ZIP
         uses: actions/upload-artifact@v4
         with:
-          name: UmmahSalah-RP129-Source
-          path: UmmahSalah_RP-129_Source.zip
+          name: UmmahSalah-RP130-Source
+          path: UmmahSalah_RP-130_Source.zip
           if-no-files-found: error
           retention-days: 30
 
@@ -50,3 +50,5 @@ jobs:
         run: node tests/browser/persistent-profile-restart.playwright.cjs
       - name: Run persistent-profile version update handover acceptance
         run: node tests/browser/update-handover-profile-restart.playwright.cjs
+      - name: Run multi-profile update isolation acceptance
+        run: node tests/browser/multi-profile-isolation.playwright.cjs
