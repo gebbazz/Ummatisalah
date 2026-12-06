@@ -1,0 +1,69 @@
+# UmmahSalah Cloudflare Free backend prototype
+
+This optional backend keeps the UmmahSalah website and PWA on GitHub Pages. It uses Cloudflare Workers + D1 only for background push endpoints, subscription storage and the scheduled dispatcher.
+
+## Why this alternative was selected for evaluation
+
+Unlike Supabase Free, Cloudflare Workers/D1 has no documented seven-day inactivity pause for the Free plan. Workers Free is the default account plan; it includes scheduled Cron Triggers and D1. No paid plan is required for this prototype. The account owner must still review Cloudflare's current signup and verification requirements; this repository does not create an account or accept terms.
+
+## Free limits that affect the design
+
+- Workers: 100,000 requests/day and 10 ms CPU per invocation.
+- Cron Triggers: up to five per account.
+- D1: 5 million rows read/day, 100,000 rows written/day, 5 GB total Free-plan storage; the per-database Free limit is 500 MB.
+- The prototype uses one Cron Trigger every minute and deliberately dispatches one push per tick to stay conservative with the 10 ms CPU allowance. This is a small-beta throughput limit, not a global-scale guarantee.
+- Cron uses UTC. A scheduled invocation and the downstream browser push service/device can be delayed; do not promise exact-second notification delivery.
+- Exceeding D1 daily read/write quotas causes D1 queries to fail until the daily reset. Monitor quotas before increasing the dispatch batch size.
+
+Official references:
+- Workers pricing: https://developers.cloudflare.com/workers/platform/pricing/
+- Workers limits: https://developers.cloudflare.com/workers/platform/limits/
+- Cron Triggers: https://developers.cloudflare.com/workers/configuration/cron-triggers/
+- D1 pricing: https://developers.cloudflare.com/d1/platform/pricing/
+- D1 FAQ: https://developers.cloudflare.com/d1/reference/faq/
+
+## API compatibility
+
+The Worker exposes the same endpoint names expected by the app's provider-neutral client:
+
+- `GET /api/push-config`
+- `POST /api/push-subscriptions`
+- `POST /api/schedule-prayer-reminders`
+- `GET /health`
+
+The app's backend base URL is deliberately a placeholder until the owner creates the Cloudflare resources. GitHub Pages stays the frontend host. The existing Supabase Functions source remains in the repository as an alternative/prototype; only one backend should be configured for a given deployment.
+
+## Local development and setup
+
+Prerequisites: Node.js 22+ and a Cloudflare account on the Free plan.
+
+1. Create a D1 database named `ummahsalah-push` in the Cloudflare dashboard or with Wrangler.
+2. Copy the generated D1 database ID into `wrangler.toml`. Never use the all-zero placeholder for deployment.
+3. Set `APP_ORIGIN` to the exact origin of the live GitHub Pages site (scheme + hostname only, no path). Confirm it in GitHub repository Settings → Pages before setting it.
+4. Install dependencies from this directory: `npm install`.
+5. Apply the local schema: `npx wrangler d1 migrations apply ummahsalah-push --local`.
+6. Generate VAPID keys locally: `node scripts/generate-vapid-keys.cjs mailto:YOUR-CONTACT`.
+7. Set the three generated VAPID values as Worker secrets using `npx wrangler secret put VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, and `VAPID_SUBJECT`. Paste values only into the terminal prompt; never into source or GitHub.
+8. For local testing, use `wrangler dev` with local-only `.dev.vars`; never commit `.dev.vars`.
+9. Deploy only after explicit owner approval: `npx wrangler deploy`.
+
+The migration and worker are safe to test locally without creating a live Cloudflare resource. A real Cloudflare deployment requires owner-controlled account access and explicit approval.
+
+## Security
+
+- Exact-origin CORS check; no wildcard origin.
+- Installation bearer tokens are hashed with SHA-256 before storage.
+- Push endpoints must be HTTPS and use known browser push-service hosts.
+- VAPID private key is a Worker secret, never a browser variable.
+- D1 is accessed only through the Worker; no direct browser binding.
+- Unsubscribe deletes queued jobs and installation data.
+- Reminders are accepted only from app-computed prayer times, with an eight-day horizon and bounded request size.
+- Push content is generic and avoids location or account data.
+
+## Important operational caveats
+
+- One push is dispatched per minute in the Free prototype (maximum theoretical 1,440/day before missed runs/retries). This is not sufficient for a large public user base; measure actual queue backlog and CPU time.
+- Web Push delivery depends on the browser vendor push service and device OS. A successful push-service response is not proof the notification was displayed.
+- iOS/iPadOS Web Push requires a qualifying Home Screen web app and supported OS version; test on physical devices.
+- If Cloudflare Free quotas become insufficient, the service should stop safely and report queue backlog; it must not silently enable paid billing.
+- No Cloudflare account, D1 database, Worker, secret or Cron Trigger has been created/deployed by this source change.
