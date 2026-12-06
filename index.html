@@ -1264,7 +1264,7 @@
           </div>
           <div class="space-y-1">
             <p id="browser-notif-status" class="text-[11px] text-stone-600 dark:text-stone-300" role="status" aria-live="polite"></p>
-            <p class="text-[10px] text-stone-500 dark:text-stone-400" data-i18n="browserNotifAppOpenOnly">These local reminders run while UmmahSalah is open. Background push is a separate optional feature.</p>
+            <p class="text-[10px] text-stone-500 dark:text-stone-400" data-i18n="browserNotifAppOpenOnly">These are local browser reminders while UmmahSalah is open—not remote push alerts.</p>
           </div>
           <div class="p-3 rounded-xl border border-emerald-200 dark:border-emerald-900 bg-emerald-50/60 dark:bg-emerald-950/20 space-y-2">
             <div class="flex items-center justify-between gap-2">
@@ -1926,7 +1926,7 @@
       try {
         window.name = 'SALAM_DK:' + json;
       } catch (e) { /* ignore */ }
-      try { queuePushReminderRefresh(); } catch (e) { /* push setup is optional */ }
+      try { if (typeof queuePushReminderRefresh === 'function') queuePushReminderRefresh(); } catch (e) { /* push setup is optional */ }
     }
 
     // Live API cache keyed by "mosqueId|date|method|asr"
@@ -3340,7 +3340,7 @@
 
     function renderNotificationsView() {
       updateBrowserNotificationStatus();
-      updateBackgroundPushStatus();
+      if (typeof updateBackgroundPushStatus === 'function') updateBackgroundPushStatus();
       const prayerContainer = document.getElementById('prayer-alert-toggles');
       const prayers = ['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha', 'Jumuah'];
       prayerContainer.innerHTML = prayers.map(p => {
@@ -4052,7 +4052,7 @@ if (congregationVerified) for (const k of order) {
         alertsTitle: 'Prayer & Adhan Alerts', alertsSub: 'Choose which daily prayers trigger notifications.',
         alertTiming: 'Alert Timing', adhanSound: 'Adhan Chime Sound', addCustomRem: 'Add Custom Mosque / Event Reminder',
         eventsTitle: 'Islamic Events & Notifications (1448–1449 AH)', enableAll: 'Enable All',
-        openWeb: 'Open Website', findWeb: 'Find Website', copyUrl: 'Copy URL', viewTimes: 'View Times', selected: 'Selected', navHabits: 'Quran & Habits', makkahAdhanBtn: 'Masjid Haram Adhan', highLatLabel: 'High-Latitude (≥48°)', hijriOffsetLabel: 'Hijri Sighting Offset', habitTrackerTitle: 'Daily Prayer Habit Tracker', qadaTrackerTitle: 'Qada (Missed Prayer) Tracker', quranReaderTitle: 'Quran Reader & Audio Recitation', loadSurah: 'Load', adhkarTitle: 'Daily Adhkar & Tasbih Counter', resetBtn: 'Reset', browserAlerts: 'Browser Alerts', browserNotifEnable: 'Enable Browser Alerts', browserNotifBlockedBtn: 'Blocked', browserNotifUnavailableBtn: 'Unavailable', browserNotifGranted: 'Browser notifications are enabled in this browser.', browserNotifDenied: "Notifications are blocked. Change this site's permission in browser settings.", browserNotifUnsupported: 'This browser does not support notifications. In-app alerts remain available.', browserNotifInsecure: 'Browser notifications require a secure HTTPS connection. In-app alerts remain available.', browserNotifIosInstall: 'On iPhone or iPad, add UmmahSalah to your Home Screen and open the installed app to enable notifications.', browserNotifDefault: 'Browser notifications are optional. Choose Enable to request permission; in-app alerts work without it.', browserNotifAppOpenOnly: 'These local reminders run while UmmahSalah is open. Background push is a separate optional feature.', addBtn: 'Add', adhanSound: 'Silent Buzzer & Vibrate (Prayer Hall)', customRemPh: 'e.g., Taraweeh / Quran Circle',
+        openWeb: 'Open Website', findWeb: 'Find Website', copyUrl: 'Copy URL', viewTimes: 'View Times', selected: 'Selected', navHabits: 'Quran & Habits', makkahAdhanBtn: 'Masjid Haram Adhan', highLatLabel: 'High-Latitude (≥48°)', hijriOffsetLabel: 'Hijri Sighting Offset', habitTrackerTitle: 'Daily Prayer Habit Tracker', qadaTrackerTitle: 'Qada (Missed Prayer) Tracker', quranReaderTitle: 'Quran Reader & Audio Recitation', loadSurah: 'Load', adhkarTitle: 'Daily Adhkar & Tasbih Counter', resetBtn: 'Reset', browserAlerts: 'Browser Alerts', browserNotifEnable: 'Enable Browser Alerts', browserNotifBlockedBtn: 'Blocked', browserNotifUnavailableBtn: 'Unavailable', browserNotifGranted: 'Browser notifications are enabled in this browser.', browserNotifDenied: "Notifications are blocked. Change this site's permission in browser settings.", browserNotifUnsupported: 'This browser does not support notifications. In-app alerts remain available.', browserNotifInsecure: 'Browser notifications require a secure HTTPS connection. In-app alerts remain available.', browserNotifIosInstall: 'On iPhone or iPad, add UmmahSalah to your Home Screen and open the installed app to enable notifications.', browserNotifDefault: 'Browser notifications are optional. Choose Enable to request permission; in-app alerts work without it.', browserNotifAppOpenOnly: 'These are local browser reminders while UmmahSalah is open—not remote push alerts.', addBtn: 'Add', adhanSound: 'Silent Buzzer & Vibrate (Prayer Hall)', customRemPh: 'e.g., Taraweeh / Quran Circle',
         highlightVerse: "Highlight", verseHighlighted: "Highlighted", bookmarkChapter: "Bookmark Chapter", bookmarkVerse: "Bookmark Verse", chapterLabel: "Chapter", verseLabel: "Verse", quranBookmarks: "Quran Bookmarks", jumpBookmark: "Jump to bookmark...", noQuranBookmarks: "No Quran bookmarks yet. Highlight a verse to bookmark it, or bookmark the current chapter.", chapterSaved: "Chapter Bookmarked", verseSaved: "Verse Bookmarked"
       },
       da: {
@@ -7527,7 +7527,7 @@ ${summary}.`
       tick();
       requestAnimationFrame(() => tick()); setInterval(tick, 1000);
       installPrayerAlertResumeHandlers();
-      queuePushReminderRefresh();
+      if (typeof queuePushReminderRefresh === 'function') queuePushReminderRefresh();
     }
 
     function installPrayerAlertResumeHandlers() {
@@ -7539,12 +7539,12 @@ ${summary}.`
       document.addEventListener('visibilitychange', () => {
         if (document.visibilityState === 'visible') {
           resumePrayerTicker();
-          queuePushReminderRefresh();
+          if (typeof queuePushReminderRefresh === 'function') queuePushReminderRefresh();
         }
       });
-      window.addEventListener('pageshow', () => { resumePrayerTicker(); queuePushReminderRefresh(); });
-      window.addEventListener('focus', () => { resumePrayerTicker(); queuePushReminderRefresh(); });
-      window.addEventListener('online', () => { resumePrayerTicker(); queuePushReminderRefresh(); });
+      window.addEventListener('pageshow', () => { resumePrayerTicker(); if (typeof queuePushReminderRefresh === 'function') queuePushReminderRefresh(); });
+      window.addEventListener('focus', () => { resumePrayerTicker(); if (typeof queuePushReminderRefresh === 'function') queuePushReminderRefresh(); });
+      window.addEventListener('online', () => { resumePrayerTicker(); if (typeof queuePushReminderRefresh === 'function') queuePushReminderRefresh(); });
     }
 
     window.addEventListener('DOMContentLoaded', init);
