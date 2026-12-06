@@ -2,6 +2,9 @@ name: Live Quran Reciter Audio Smoke Test
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - rp-120-live-audio-smoke-ci
 
 permissions:
   contents: read
