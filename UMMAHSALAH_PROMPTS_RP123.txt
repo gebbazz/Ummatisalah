@@ -1,0 +1,11 @@
+2026-12-06 — RP-123 real UmmahSalah app audio integration
+
+- Created isolated branch rp-123-real-app-audio-integration from RP-122.
+- Added Playwright integration test that launches actual UmmahSalah app and uses its reciter selector, Ayah Play button, floating player, pause/resume and stop controls.
+- Quran API/text payloads are deterministic fixtures; actual EveryAyah media requests are allowed through with no media stubs.
+- Test asserts app-created audio element selects the correct reciter URL, reaches readyState >= 2 and advances playback.
+- Added Node regression tests for harness coverage.
+- Updated standard CI artifact name to RP-123.
+- Added a separate manually runnable and branch-scoped live integration workflow.
+- Live integration and standard CI pending.
+- No app runtime/release metadata changes, merge or deployment.
