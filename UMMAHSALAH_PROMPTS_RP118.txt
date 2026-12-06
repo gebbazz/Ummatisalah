@@ -5,5 +5,8 @@
 - Determined the test counted the entire page session; the app can legitimately add a reminder notification before the explicit test probe.
 - Changed the test to snapshot the initial count and assert exactly one additional call.
 - Updated CI artifact labels to RP-118.
-- No runtime app code or release metadata changed.
-- RP-118 CI pending; no merge or deployment.
+- Created draft PR #28 targeting RP-117.
+- GitHub Actions run #168 / 47686811943 passed both Node and Chromium jobs.
+- Browser passed mobile/desktop Quran bookmarks and player controls, notification permission flows, iOS guidance, offline recovery/reconnect and two-tab update handover.
+- Downloaded and integrity-checked the RP-118 CI source artifact.
+- No runtime app code or release metadata changed. No merge or deployment.
