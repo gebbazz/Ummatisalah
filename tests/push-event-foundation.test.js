@@ -119,3 +119,17 @@ test('RP-132 embedded downloadable worker stays byte-for-byte synchronized with 
   assert.ok(match, 'embedded worker source exists');
   assert.equal(match[1], workerSource.trimEnd());
 });
+
+test('RP-132 null and array JSON payloads safely use default notification content', async () => {
+  for (const parsed of [null, ['unexpected']]) {
+    const harness = createWorkerHarness();
+    let completion;
+    harness.handlers.push({
+      data: { json: () => parsed },
+      waitUntil(promise) { completion = promise; }
+    });
+    await completion;
+    assert.equal(harness.notifications[0].title, 'UmmahSalah Prayer Reminder');
+    assert.equal(harness.notifications[0].options.body, 'A prayer reminder is ready.');
+  }
+});
