@@ -302,6 +302,12 @@ export default {
       if (!originAllowed(request, env)) return new Response("Origin not allowed", { status: 403 });
       return new Response(null, { status: 204, headers: corsHeaders(request, env) });
     }
+
+    // Public liveness probe: allow direct browser/monitor requests without an Origin header.
+    if (url.pathname === "/health" && request.method === "GET") {
+      return json(request, env, { ok: true });
+    }
+
     if (!originAllowed(request, env)) return json(request, env, { error: "Origin not allowed" }, 403);
 
     if (url.pathname === "/api/push-config" && request.method === "GET") {
@@ -310,7 +316,6 @@ export default {
     }
     if (url.pathname === "/api/push-subscriptions") return handleSubscription(request, env);
     if (url.pathname === "/api/schedule-prayer-reminders") return handleSchedule(request, env);
-    if (url.pathname === "/health" && request.method === "GET") return json(request, env, { ok: true });
     return json(request, env, { error: "Not found" }, 404);
   },
 
