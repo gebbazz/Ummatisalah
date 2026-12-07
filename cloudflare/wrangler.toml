@@ -4,7 +4,7 @@ compatibility_date = "2026-12-01"
 workers_dev = true
 
 [vars]
-APP_ORIGIN = "https://YOUR_GITHUB_PAGES_ORIGIN"
+APP_ORIGIN = "https://gebbazz.github.io"
 
 [[d1_databases]]
 binding = "DB"
