@@ -9,7 +9,7 @@ APP_ORIGIN = "https://YOUR_GITHUB_PAGES_ORIGIN"
 [[d1_databases]]
 binding = "DB"
 database_name = "ummahsalah-push"
-database_id = "00000000000000000000000000000000"
+database_id = "62b5d908-002b-496c-9bac-23554837b14b"
 migrations_dir = "migrations"
 
 [triggers]
