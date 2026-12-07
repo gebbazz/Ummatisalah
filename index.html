@@ -3033,16 +3033,25 @@
       });
     }
 
-    // Background Web Push is optional and remains disabled until the owner
-    // creates a Supabase Free project and configures its public function URL.
-    const PUSH_BACKEND_BASE_URL = 'https://YOUR_PROJECT_REF.supabase.co/functions/v1';
+    // GitHub Pages remains the permanent frontend host. The recommended
+    // no-subscription backend prototype is Cloudflare Workers Free + D1.
+    // Supabase Functions remain a compatible alternative if configured later.
+    // Set this to the deployed provider's public API base URL only after owner setup.
+    const PUSH_BACKEND_BASE_URL = 'https://YOUR_WORKER.YOUR_SUBDOMAIN.workers.dev/api';
     const PUSH_INSTALL_TOKEN_KEY = 'ummahsalah_push_installation_token_v1';
     let __pushRefreshTimer = null;
     let __pushLastScheduleSignature = '';
 
     function isPushBackendConfigured() {
-      return /^https:\/\/[a-z0-9-]+\.supabase\.co\/functions\/v1$/i.test(PUSH_BACKEND_BASE_URL) &&
-        !PUSH_BACKEND_BASE_URL.includes('YOUR_PROJECT_REF');
+      try {
+        const url = new URL(PUSH_BACKEND_BASE_URL);
+        if (url.protocol !== 'https:' || /YOUR_|PLACEHOLDER/i.test(PUSH_BACKEND_BASE_URL)) return false;
+        const cloudflare = url.hostname.endsWith('.workers.dev') && url.pathname === '/api';
+        const supabase = /^[a-z0-9-]+\.supabase\.co$/i.test(url.hostname) && url.pathname === '/functions/v1';
+        return (cloudflare || supabase) && !url.search && !url.hash;
+      } catch (error) {
+        return false;
+      }
     }
 
     function getOrCreatePushInstallationToken() {
@@ -3257,7 +3266,7 @@
       if (permissionState === 'ios-install') throw new Error('Install UmmahSalah on the iPhone or iPad Home Screen before enabling background push.');
       if (permissionState === 'unsupported' || permissionState === 'insecure') throw new Error('This browser does not support background push in the current context.');
       if (permissionState === 'denied') throw new Error('Notifications are blocked in browser settings.');
-      if (!isPushBackendConfigured()) throw new Error('The Supabase backend URL has not been configured yet.');
+      if (!isPushBackendConfigured()) throw new Error('The background push backend URL has not been configured yet.');
 
       let permission = Notification.permission;
       if (permission !== 'granted') permission = await Notification.requestPermission();
