@@ -30,16 +30,16 @@ jobs:
         run: npm install --no-audit --no-fund
       - name: Type-check and dry-run Cloudflare Worker bundle
         working-directory: cloudflare
-        run: npx tsc --noEmit && npx wrangler deploy --dry-run --outdir ./.wrangler-dry-run
+        run: npm run types && npx tsc --noEmit && npm run check
       - name: Run all Node.js regression tests
         run: node --test tests/*.test.js
-      - name: Package complete RP-138 source snapshot
-        run: git archive --format=zip --output=UmmahSalah_RP-138_Source.zip HEAD
-      - name: Upload RP-138 source ZIP
+      - name: Package complete RP-139 source snapshot
+        run: git archive --format=zip --output=UmmahSalah_RP-139_Source.zip HEAD
+      - name: Upload RP-139 source ZIP
         uses: actions/upload-artifact@v4
         with:
-          name: UmmahSalah-RP138-Source
-          path: UmmahSalah_RP-138_Source.zip
+          name: UmmahSalah-RP139-Source
+          path: UmmahSalah_RP-139_Source.zip
           if-no-files-found: error
           retention-days: 30
 
