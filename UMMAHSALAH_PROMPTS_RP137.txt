@@ -1,0 +1,9 @@
+2026-12-06 — RP-137 push subscription idempotency and queue safety
+
+- Created branch rp-137-subscription-idempotency-queue-safety from RP-136.
+- Added atomic SECURITY DEFINER register_push_installation RPC, service_role-only.
+- Updated subscription Edge Function to use RPC for endpoint/token rotation.
+- Schedule refresh now preserves pending jobs within 30 seconds and uses ignoreDuplicates to avoid resetting sent jobs.
+- Added Node lifecycle regression tests and docs.
+- No Supabase project/secrets/remote migration/function/Cron deployment or live push.
+- CI pending; no merge or deployment.

@@ -1,0 +1,7 @@
+UMMAHSALAH — CHRONOLOGICAL USER PROMPTS — RP-101
+
+RP-101 is a test-only follow-up to the user's request to restore the missing floating Quran audio player and prevent regression. It adds a behavior-level VM test executing the actual floating-controller IIFE with fake DOM/audio objects. It verifies EveryAyah audio binding, visible state on play, play-icon state on pause, and hiding on quran:stop.
+
+No runtime code or reciter audio mappings changed from RP-100. The user-confirmed working Saad al-Ghamdi and Yasir al-Dawsari sources remain locked.
+
+Standing requirement: after every UmmahSalah development prompt/milestone, generate incremented source ZIP, master continuation prompt, chronological prompts text/history and portable project summary. Do not merge or deploy without explicit approval.

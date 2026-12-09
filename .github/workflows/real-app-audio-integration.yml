@@ -1,0 +1,38 @@
+name: Live Quran Audio — Real App Integration
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - rp-123-real-app-audio-integration
+      - rp-124-full-surah-audio-continuity
+      - rp-125-al-bayyinah-full-surah-audio
+      - rp-126-al-mulk-full-surah-coverage
+    paths:
+      - index.html
+      - sw.js
+      - manifest.json
+      - version.json
+      - tests/**
+      - .github/workflows/real-app-audio-integration.yml
+
+permissions:
+  contents: read
+
+jobs:
+  real-app-audio-integration:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install Playwright
+        run: npm install --no-save --no-package-lock playwright@1.56.1
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Verify live audio through UmmahSalah Quran controls
+        run: node tests/browser/real-app-audio-integration.playwright.cjs

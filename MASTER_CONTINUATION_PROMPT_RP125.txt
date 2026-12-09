@@ -1,0 +1,30 @@
+UMMAHSALAH — MASTER CONTINUATION PROMPT (AFTER RP-125)
+
+Repository: https://github.com/gebbazz/Ummatisalah
+Latest branch: rp-125-al-bayyinah-full-surah-audio
+Pull request: https://github.com/gebbazz/Ummatisalah/pull/35 (draft, open, unmerged)
+Base: rp-124-full-surah-audio-continuity
+App version: 2026.12.06-RP125
+Service-worker cache: ummahsalah-v125-20261206
+Production deployment: not performed.
+
+RP-125 COMPLETED
+- Expanded actual app-integrated full-Surah playback to Al-Fatihah (7 Ayahs) and Al-Bayyinah (8 Ayahs) for Saad al-Ghamdi and Yasir al-Dawsari.
+- Uses actual numeric Surah loader and Play Full Surah control. Text/API fixture is synthetic test UI data only; EveryAyah audio remains real network media.
+- Fixed a real bug: changing reciter/edition/Tajweed after numeric chapter selection now preserves the numeric Surah rather than reverting to a stale dropdown value.
+- Added regression coverage for chapter retention, exact playlist readiness and early media-error handling.
+- Bumped app/manifest/version metadata to 2026.12.06-RP125 and synchronized standalone + embedded worker cache to ummahsalah-v125-20261206.
+- Live run 47696399684 passed: both reciters completed Al-Fatihah 7/7 and Al-Bayyinah 8/8 in order, zero media errors, 80 EveryAyah media responses. Independent live runs 47695808318 and 47695724387 also passed.
+- Standard Node and Chromium mobile/desktop CI passed on run 47697121983.
+- Complete RP-125 source artifact 16007212432 downloaded and ZIP integrity verified (147 source entries).
+- Latest docs/workflow-only commit retains the tested application code. A final live workflow repeat on that head is being monitored.
+
+NEXT
+1. Inspect final repeat live workflow run on the docs/workflow-only head.
+2. Perform physical Android Chrome installed-PWA and iOS Safari Home Screen acceptance tests; these cannot be truthfully claimed from CI.
+3. Verify prayer notifications/fallbacks, offline launch/recovery and PWA update handover on physical devices.
+4. Broaden bounded full-Surah coverage further only where runtime remains reliable.
+5. Keep PR #35 draft/unmerged; never deploy without explicit approval.
+
+PERMANENT REQUIREMENTS
+Preserve Quran reading, Tajweed, translation separation, verse/chapter bookmarks, highlights, Saad/Yasir reciters, floating audio player, prayer calculations, mosque discovery, prayer alerts/fallbacks, offline operation and same-origin PWA update behavior. Do not promise closed-app notifications or cross-domain/native updates without supporting infrastructure. After each milestone, create a complete source ZIP, summary, master continuation prompt and chronological prompts file. Never merge or deploy without explicit approval.

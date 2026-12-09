@@ -1,0 +1,35 @@
+UMMAHSALAH — MASTER CONTINUATION PROMPT (AFTER RP-119)
+
+Repository: https://github.com/gebbazz/Ummatisalah
+Latest branch: rp-119-live-reciter-audio-smoke-check
+Pull request: https://github.com/gebbazz/Ummatisalah/pull/29 (draft, unmerged)
+Base branch: rp-118-browser-notification-count-isolation
+App version: 2026.12.05-RP117 (unchanged; RP-119 is test/workflow-only)
+Service-worker cache: ummahsalah-v117-20261205 (unchanged)
+Production deployment: not performed.
+
+RP-118 VERIFIED
+- Draft PR #28 remains open/unmerged.
+- GitHub Actions run #170 / 47687031162 passed Node and Chromium jobs on final RP-118 commit 62a3f98de5c92adfc58d1db19ec1cf2657cc3362.
+- Browser passed mobile/desktop Quran bookmark/player controls, granted/denied/unsupported notifications, iOS guidance, offline recovery/reconnect and two-tab update handover.
+- Complete RP-118 source artifact downloaded and ZIP integrity verified.
+
+RP-119 STANDARD CI VERIFIED
+- Draft PR #29 targets RP-118.
+- GitHub Actions run #171 / 47687391224 passed both jobs on commit 285441a4f98777d416eab27c7645528227f6943d.
+- Node.js regression suite passed, including three MP3 signature parser tests.
+- Chromium mobile/desktop regression passed Quran bookmark/player controls, notifications, iOS guidance, offline recovery/reconnect and multi-tab update handover.
+- Complete RP-119 source artifact 16003905672 downloaded; ZIP integrity verified.
+- Added an opt-in manual live EveryAyah smoke script/workflow for Saad al-Ghamdi and Yasir al-Dawsari. The live workflow has NOT yet been dispatched, so live endpoint availability and audible playback remain unverified.
+- No app runtime or release metadata changes.
+
+NEXT STEPS
+1. Manually dispatch the Live Quran Reciter Audio Smoke Test workflow. If it passes, follow with real browser playback checks for multiple Surahs and physical-device tests.
+2. Continue physical Android/iOS PWA, offline, prayer notification and update acceptance tests.
+3. Keep PRs #28 and #29 draft/unmerged; no production deployment without explicit approval.
+
+PERMANENT REQUIREMENTS
+Preserve the static monolithic PWA and all existing features: Quran reading, Tajweed, translation, bookmarks, verse highlights, Saad/Yasir reciters, floating audio player, prayer calculations, mosque discovery, prayer alerts, notification fallbacks, offline behavior and same-origin PWA update flow. Do not promise closed-app notifications or cross-domain/native updates without supporting infrastructure. After each milestone, create a complete incremented source ZIP, portable summary, master continuation prompt and chronological prompt history. Do not merge or deploy without explicit approval.
+
+
+FOLLOW-UP CI: GitHub Actions run #174 / 47687565372 passed both Node and Chromium jobs on the follow-up documentation commit eb3c6611bcec5790b3e416037f57b104f4ee3c78. Artifact 16002894455 downloaded and ZIP integrity verified. Manual live audio workflow still not run.

@@ -1,0 +1,10 @@
+2026-12-06 — RP-133 Supabase Free backend foundation
+
+- Created branch rp-133-supabase-free-backend-foundation from RP-132.
+- Owner confirmed GitHub Pages remains frontend host and approved Supabase Free as additional backend only; no paid subscription or deployment.
+- Added Supabase config and private push installation/reminder queue schema with RLS and no browser-role policies.
+- Added Edge Function registration/revocation with exact APP_ORIGIN, HTTPS push endpoint allowlist and hashed installation token.
+- Added Edge Function to queue bounded future reminders computed by app, with prayer/timezone validation and eight-day horizon.
+- Added .gitignore, safe env example, setup/security documentation and Node tests.
+- No Supabase account/project, secrets, migration deployment, Edge Function deployment, push sender, Cron job or app UI integration yet.
+- CI pending; no merge or deployment.

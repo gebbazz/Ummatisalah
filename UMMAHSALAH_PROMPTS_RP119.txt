@@ -1,0 +1,14 @@
+2026-12-06 — RP-119 live Quran reciter audio source smoke test
+
+- Added an opt-in Node.js smoke script for live EveryAyah MP3 response prefixes for Saad al-Ghamdi and Yasir al-Dawsari.
+- Uses Range bytes 0-4095, a 15-second timeout, limited streaming and ID3/MPEG-frame signature checks.
+- Added unit tests for ID3, MPEG frame sync and rejection of HTML/arbitrary bytes.
+- Added a manual-only GitHub Actions workflow so ordinary PR CI does not depend on a third-party audio provider.
+- Updated standard CI artifact naming to RP-119.
+- Created draft PR #29 targeting RP-118.
+- GitHub Actions run #171 / 47687391224 passed both Node and Chromium jobs.
+- Downloaded and integrity-checked complete RP-119 source artifact 16003905672.
+- Manual live audio workflow not yet run; no live provider availability or audible playback claimed.
+- No app runtime code or release metadata changed. No merge or deployment.
+
+Follow-up documentation commit was validated by GitHub Actions run #174 / 47687565372; Node and Chromium passed. Complete source artifact 16002894455 downloaded and integrity checked. Live audio workflow still not run.

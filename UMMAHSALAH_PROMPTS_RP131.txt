@@ -1,0 +1,11 @@
+2026-12-06 — RP-131 release-readiness documentation and automated gate
+
+- Created branch rp-131-release-readiness-deployment-docs from RP-130.
+- Audited actual root app-shell files, service worker, manifest, version metadata, notification UI and prior deployment guide.
+- Corrected deployment instructions to include version.json and require complete root deployment over HTTPS.
+- Documented service worker scope, MIME/cache behavior, staging, physical Android/iOS install evidence.
+- Explicitly distinguished local browser reminders while app is open from remote push/closed-app notifications, which are not implemented/verified in this repo.
+- Clarified native store packaging is not established by current PWA source.
+- Added automated release gate and physical-device checklist.
+- No runtime app, manifest, version, service worker or deployment configuration changed.
+- CI pending; no merge or production deployment.

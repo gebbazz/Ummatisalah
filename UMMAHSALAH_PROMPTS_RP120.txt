@@ -1,0 +1,12 @@
+2026-12-06 — RP-120 live EveryAyah source smoke execution
+
+- Created isolated branch rp-120-live-audio-smoke-ci from RP-119.
+- Added a branch-scoped push trigger to the live audio workflow while retaining workflow_dispatch.
+- Live workflow run 47688398637 passed: Saad al-Ghamdi and Yasir al-Dawsari each returned HTTP 206, content-type audio/mpeg, and 4096 bytes with recognizable MP3 prefixes for Al-Fatihah 1:1.
+- Corrected standard CI artifact naming to RP-120.
+- Repeated live source run 47688584367 passed for both reciters.
+- Opened draft PR #30 targeting rp-119-live-reciter-audio-smoke-check.
+- Standard Node and Chromium mobile/desktop CI run 47688591567 passed.
+- Downloaded and integrity-checked CI source artifact 16004226599.
+- Limits: only Al-Fatihah 1:1 response prefixes validated; full-Surah continuity, browser CORS, decoding, audible playback and physical devices remain unverified.
+- No app runtime/release metadata changed. No PR merge or production deployment.

@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="UmmahSalah" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="theme-color" content="#064e3b" />
-  <meta name="app-version" content="2026.11.26-RP15" />
+  <meta name="app-version" content="2026.12.06-RP125" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/jpeg" href="./icon-512.jpg" />
   <link rel="apple-touch-icon" sizes="180x180" href="./icon-512.jpg" />
@@ -755,7 +755,7 @@
           <div class="space-y-2">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <p data-i18n="selMosqueLabel" class="text-[11px] uppercase tracking-wider text-emerald-200/80 font-semibold">Selected Mosque (Quick Dropdown)</p>
-              <button id="hero-change-mosque-btn" title="Open the full 67-mosque directory tab" class="text-xs px-2.5 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-white font-medium transition-colors">Browse All 94</button>
+              <button id="hero-change-mosque-btn" title="Open the full 67-mosque directory tab" class="text-xs px-2.5 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-white font-medium transition-colors">Browse All Mosques</button>
             </div>
             <div class="flex flex-col sm:flex-row gap-2">
               <select id="hero-mosque-dropdown" aria-label="Select a Mosque" class="flex-1 min-w-0 px-3.5 py-2.5 rounded-xl bg-white/15 hover:bg-white/20 text-white border border-amber-300/30 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-amber-400 cursor-pointer">
@@ -1098,6 +1098,20 @@
         </div>
       </div>
 
+      <div class="bg-white dark:bg-stone-900 rounded-2xl border border-emerald-200 dark:border-emerald-900/60 p-4 shadow-sm space-y-3">
+        <div>
+          <h3 class="text-sm font-bold text-emerald-800 dark:text-emerald-300">Discover Mosques Worldwide</h3>
+          <p class="text-xs text-stone-500 dark:text-stone-400 mt-1">Search a city or area to find additional mosques mapped by OpenStreetMap. Results are checked before being added to your personal list.</p>
+        </div>
+        <div class="flex flex-col sm:flex-row gap-2">
+          <input id="mosque-global-search-input" type="text" maxlength="120" placeholder="Enter a city or area (e.g. Berlin, Nairobi, Toronto)" class="flex-1 min-w-0 px-3.5 py-2 rounded-xl border border-stone-300 dark:border-stone-700 bg-stone-50 dark:bg-stone-800 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+          <button id="mosque-global-search-btn" type="button" class="px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs sm:text-sm font-semibold transition-colors">Find Mosques</button>
+        </div>
+        <p id="mosque-global-search-status" role="status" aria-live="polite" class="text-xs text-stone-500 dark:text-stone-400">Online search uses OpenStreetMap data. Existing saved mosques remain available offline.</p>
+        <div id="mosque-global-search-results" class="grid grid-cols-1 md:grid-cols-2 gap-2"></div>
+        <p class="text-[10px] text-stone-400">Map data © OpenStreetMap contributors · Search requires an internet connection.</p>
+      </div>
+
       <!-- Add Any Global Mosque / Custom Coordinates -->
       <details class="bg-white dark:bg-stone-900 rounded-2xl border border-stone-200 dark:border-stone-800 p-4 shadow-sm">
         <summary class="cursor-pointer text-xs sm:text-sm font-bold text-emerald-700 dark:text-emerald-400">+ Add Your Local Mosque Anywhere in the World (Saved Locally)</summary>
@@ -1246,7 +1260,27 @@
               <h2 class="text-lg font-bold">Prayer & Adhan Alerts</h2>
               <p data-i18n="alertsSub" class="text-xs text-stone-500 dark:text-stone-400">Choose which daily prayers trigger notifications.</p>
             </div>
-            <button id="enable-browser-notif-btn" title="Request browser notification permission for Adhan & Iqamah alerts" data-i18n="browserAlerts" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-700 hover:bg-emerald-800 text-white transition-colors">Browser Alerts</button>
+            <button id="enable-browser-notif-btn" type="button" title="Request browser notification permission for local prayer reminders" data-i18n="browserNotifEnable" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-700 hover:bg-emerald-800 text-white transition-colors">Enable Browser Alerts</button>
+          </div>
+          <div class="space-y-1">
+            <p id="browser-notif-status" class="text-[11px] text-stone-600 dark:text-stone-300" role="status" aria-live="polite"></p>
+            <p class="text-[10px] text-stone-500 dark:text-stone-400" data-i18n="browserNotifAppOpenOnly">These are local browser reminders while UmmahSalah is open—not remote push alerts.</p>
+          </div>
+          <div class="p-3 rounded-xl border border-emerald-200 dark:border-emerald-900 bg-emerald-50/60 dark:bg-emerald-950/20 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <h3 class="text-xs font-bold text-emerald-900 dark:text-emerald-200">Background Prayer Push</h3>
+                <p class="text-[10px] text-stone-600 dark:text-stone-400">Receive prayer reminders when the app is closed on supported installed browsers.</p>
+              </div>
+              <span class="text-[10px] font-semibold text-emerald-700 dark:text-emerald-300">Optional</span>
+            </div>
+            <p id="background-push-status" class="text-[11px] text-stone-600 dark:text-stone-300" role="status" aria-live="polite">Checking background push availability…</p>
+            <div class="flex flex-wrap gap-2">
+              <button id="enable-background-push-btn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-700 hover:bg-emerald-800 text-white disabled:opacity-50 disabled:cursor-not-allowed">Enable Background Push</button>
+              <button id="disable-background-push-btn" type="button" disabled class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-stone-200 dark:bg-stone-800 text-stone-700 dark:text-stone-300 disabled:opacity-50 disabled:cursor-not-allowed">Disable</button>
+            </div>
+            <p class="text-[10px] text-stone-500 dark:text-stone-400">Delivery depends on browser, device, connectivity and the push service. It may not arrive at the exact prayer minute.</p>
+          </div>
           </div>
 
           <div class="flex items-center justify-between p-3 rounded-xl bg-stone-50 dark:bg-stone-800/60 border border-stone-200 dark:border-stone-700">
@@ -1353,6 +1387,8 @@
                   <option value="ar.minshawi">Mohamed Al-Minshawi</option>
                   <option value="ar.abdurrahmaansudais">Abdurrahman As-Sudais</option>
                   <option value="ar.mahermuaiqly">Maher Al-Muaiqly</option>
+                  <option value="everyayah.saad-al-ghamdi">Saad al-Ghamdi</option>
+                  <option value="everyayah.yasir-al-dawsari">Yasir al-Dawsari</option>
                 </select>
                 <select id="quran-edition-select" class="px-2.5 py-1.5 rounded-xl border border-stone-300 dark:border-stone-700 bg-stone-50 dark:bg-stone-800 text-xs font-semibold">
                   <option value="">Auto (English / Swahili Al-Barwani)</option>
@@ -1396,8 +1432,8 @@
             <div class="p-2.5 rounded-xl bg-stone-50 dark:bg-stone-800/60 border border-stone-200 dark:border-stone-700 space-y-2">
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <div class="flex items-center gap-2">
-                  <span class="text-[11px] font-bold uppercase tracking-wider text-amber-700 dark:text-amber-400">&#9733; Bookmarked Chapters (<span id="quran-bm-count">0</span>)</span>
-                  <select id="quran-bm-dropdown" aria-label="Jump to bookmarked Quran chapter" class="px-2.5 py-1 rounded-lg border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-900 text-xs font-semibold">
+                  <span class="text-[11px] font-bold uppercase tracking-wider text-amber-700 dark:text-amber-400">&#9733; <span id="quran-bookmarks-title">Quran Bookmarks</span> (<span id="quran-bm-count">0</span>)</span>
+                  <select id="quran-bm-dropdown" aria-label="Jump to bookmarked Quran chapter or verse" class="px-2.5 py-1 rounded-lg border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-900 text-xs font-semibold">
                     <option value="">Jump to bookmark...</option>
                   </select>
                 </div>
@@ -1856,6 +1892,7 @@
       customAdhanOffsets: {},
       soundEnabled: true,
       alertLead: '0',
+      lastPrayerAlertKeys: {},
       prayerAlerts: { Fajr: true, Dhuhr: true, Asr: true, Maghrib: true, Isha: true, Jumuah: true },
       eventAlerts: { ramadan1448: true, qadr1448: true, eidfitr1448: true, arafah1448: true, eidadha1448: true },
       customReminders: [],
@@ -1889,6 +1926,7 @@
       try {
         window.name = 'SALAM_DK:' + json;
       } catch (e) { /* ignore */ }
+      try { if (typeof queuePushReminderRefresh === 'function') queuePushReminderRefresh(); } catch (e) { /* push setup is optional */ }
     }
 
     // Live API cache keyed by "mosqueId|date|method|asr"
@@ -1906,6 +1944,9 @@
       try {
         const d = new Date(Date.UTC(year, month - 1, day, 12, 0, 0));
         const str = new Intl.DateTimeFormat('en-US', { timeZone: tzName, timeZoneName: 'shortOffset' }).format(d);
+        // Intl formats zero-offset zones as bare "GMT" in several engines.
+        // Treat that as UTC rather than falling back to the device's own zone.
+        if (/^(?:GMT|UTC)$/i.test(str.trim())) return 0;
         const m = str.match(/GMT([+-]\d+)(?::(\d+))?/);
         if (m) {
           const hrs = parseInt(m[1], 10);
@@ -1972,6 +2013,88 @@
       return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
     }
 
+    function isValidMosqueCoordinates(lat, lng) {
+      return Number.isFinite(lat) && lat >= -90 && lat <= 90 &&
+        Number.isFinite(lng) && lng >= -180 && lng <= 180;
+    }
+
+    function buildMosqueSearchBounds(place, lat, lng) {
+      const fallback = [
+        Math.max(-90, lat - 0.18),
+        Math.max(-180, lng - 0.22),
+        Math.min(90, lat + 0.18),
+        Math.min(180, lng + 0.22)
+      ];
+      if (!isValidMosqueCoordinates(lat, lng)) return null;
+      const raw = Array.isArray(place?.boundingbox) && place.boundingbox.length === 4
+        ? place.boundingbox.map(Number) : [];
+      if (raw.length !== 4 || !raw.every(Number.isFinite)) return fallback;
+      const [southRaw, northRaw, westRaw, eastRaw] = raw;
+      if (southRaw < -90 || northRaw > 90 || westRaw < -180 || eastRaw > 180 ||
+          southRaw >= northRaw || westRaw >= eastRaw) return fallback;
+      const bounds = [
+        Math.max(-90, Math.max(southRaw, lat - 0.18)),
+        Math.max(-180, Math.max(westRaw, lng - 0.22)),
+        Math.min(90, Math.min(northRaw, lat + 0.18)),
+        Math.min(180, Math.min(eastRaw, lng + 0.22))
+      ];
+      if (bounds.some(value => !Number.isFinite(value)) ||
+          bounds[0] >= bounds[2] || bounds[1] >= bounds[3]) return fallback;
+      return bounds;
+    }
+
+    function isValidIanaTimezone(zone) {
+      if (typeof zone !== 'string' || !zone.trim()) return false;
+      try {
+        new Intl.DateTimeFormat('en', { timeZone: zone }).format(new Date(0));
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function normalizeMosqueName(name) {
+      return String(name || '').normalize('NFKC').toLowerCase()
+        .replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+    }
+
+    function dedupeMosqueCandidates(candidates, existingMosques, centerLat, centerLng) {
+      const centerIsValid = isValidMosqueCoordinates(centerLat, centerLng);
+      const ranked = (Array.isArray(candidates) ? candidates : [])
+        .filter(candidate => candidate && typeof candidate.id === 'string' &&
+          isValidMosqueCoordinates(Number(candidate.lat), Number(candidate.lng)))
+        .map(candidate => ({
+          ...candidate,
+          lat: Number(candidate.lat),
+          lng: Number(candidate.lng),
+          distanceKm: centerIsValid ? haversineKm(centerLat, centerLng, Number(candidate.lat), Number(candidate.lng)) : null,
+          normalizedName: normalizeMosqueName(candidate.name)
+        }))
+        .sort((a, b) => {
+          const aNamed = a.normalizedName && a.normalizedName !== 'unnamed mosque';
+          const bNamed = b.normalizedName && b.normalizedName !== 'unnamed mosque';
+          if (aNamed !== bNamed) return aNamed ? -1 : 1;
+          return (a.distanceKm ?? Infinity) - (b.distanceKm ?? Infinity);
+        });
+      const accepted = [];
+      const existing = Array.isArray(existingMosques) ? existingMosques : [];
+      for (const candidate of ranked) {
+        const candidateUnnamed = !candidate.normalizedName || candidate.normalizedName === 'unnamed mosque';
+        const isDuplicateOf = other => {
+          if (!isValidMosqueCoordinates(Number(other?.lat), Number(other?.lng))) return false;
+          const distance = haversineKm(candidate.lat, candidate.lng, Number(other.lat), Number(other.lng));
+          const otherName = normalizeMosqueName(other.name);
+          if (!candidateUnnamed && candidate.normalizedName === otherName) return distance <= 0.15;
+          return candidateUnnamed && (!otherName || otherName === 'unnamed mosque') && distance <= 0.03;
+        };
+        if (existing.some(isDuplicateOf) || accepted.some(isDuplicateOf)) continue;
+        delete candidate.normalizedName;
+        accepted.push(candidate);
+      }
+      return accepted;
+    }
+
+
     function computeQiblah(lat, lng) {
       const kaabaLat = 21.4225 * Math.PI / 180;
       const kaabaLng = 39.8262 * Math.PI / 180;
@@ -1991,7 +2114,7 @@
     const __solarCache = {};
     function computePrayerTimes(isoDate, lat, lng, methodKey, asrMethod, tzName) {
       const hl = state.highLatRule || 'OneSeventh';
-      const sck = `${isoDate}|${lat.toFixed(4)}|${lng.toFixed(4)}|${methodKey}|${asrMethod}|${hl}`;
+      const sck = `${isoDate}|${lat.toFixed(4)}|${lng.toFixed(4)}|${tzName || 'Europe/Copenhagen'}|${methodKey}|${asrMethod}|${hl}`;
       if (__solarCache[sck]) return __solarCache[sck];
       const [Y, M, D] = isoDate.split('-').map(Number);
       const tz = getZoneUtcOffsetHours(tzName || 'Europe/Copenhagen', Y, M, D);
@@ -2481,7 +2604,12 @@
     }
 
     function getMosqueWebsiteUrl(mosque) {
-      if (mosque.website) return mosque.website;
+      if (mosque.website) {
+        try {
+          const parsed = new URL(mosque.website);
+          if (parsed.protocol === 'https:' || parsed.protocol === 'http:') return parsed.href;
+        } catch (e) { /* use a safe search link for malformed or unsafe URLs */ }
+      }
       return `https://www.google.com/search?q=${encodeURIComponent(mosque.name + ' ' + mosque.city + ' mosque')}`;
     }
 
@@ -2538,11 +2666,14 @@
       }
       document.getElementById('hero-api-status').textContent = sched.source;
       document.getElementById('mosque-detail-city').textContent = `${mosque.city} (${mosque.area})`;
-      document.getElementById('timetable-subtitle').textContent = `${mosque.name} · ${mosque.city}`;
-
-      const jMins = hhmmToMins(sched.jumuah);
-      document.getElementById('jumuah-khutbah-time').textContent = sched.jumuah;
-      document.getElementById('jumuah-iqamah-time').textContent = sched.jumuahIqamah || minsToHHMM(jMins + 25);
+      const congregationVerified = mosque.scheduleVerified !== false;
+      document.getElementById('timetable-subtitle').textContent =
+        `${mosque.name} · ${mosque.city}` + (congregationVerified ? '' : ' · ' + tr('scheduleUnverified'));
+      const jMins = congregationVerified ? hhmmToMins(sched.jumuah) : null;
+      document.getElementById('jumuah-khutbah-time').textContent = congregationVerified ? sched.jumuah : tr('scheduleUnverified');
+      document.getElementById('jumuah-iqamah-time').textContent = congregationVerified
+        ? (sched.jumuahIqamah || tr('scheduleUnverified'))
+        : tr('scheduleUnverified');
 
       const prayerOrder = [
         { key: 'Fajr', label: 'Fajr', ar: 'الفجر', sub: 'Dawn' },
@@ -2570,7 +2701,8 @@
       prayerOrder.forEach(p => {
         const isNext = p.key === nextKey;
         const adhanStr = minsToHHMM(sched.adhan[p.key]);
-        const iqamahStr = sched.iqamah[p.key] !== null ? minsToHHMM(sched.iqamah[p.key]) : '—';
+        const iqamahStr = !congregationVerified ? tr('scheduleUnverified')
+          : sched.iqamah[p.key] !== null ? minsToHHMM(sched.iqamah[p.key]) : '—';
         const card = document.createElement('div');
         card.className = isNext
           ? 'rounded-2xl p-4 bg-gradient-to-br from-emerald-800 to-teal-900 text-white shadow-md ring-2 ring-amber-400/80 transition-all'
@@ -2612,12 +2744,12 @@
             <div class="font-semibold text-stone-900 dark:text-stone-100">${dateLabel}</div>
             <div class="text-[11px] text-stone-500 dark:text-stone-400">${h.day} ${h.monthName}</div>
           </td>
-          <td class="py-2.5 px-2"><div>${minsToHHMM(dSched.adhan.Fajr)}</div><div class="text-[10px] text-emerald-700 dark:text-emerald-400">${minsToHHMM(dSched.iqamah.Fajr)}</div></td>
+          <td class="py-2.5 px-2"><div>${minsToHHMM(dSched.adhan.Fajr)}</div><div class="text-[10px] text-emerald-700 dark:text-emerald-400">${congregationVerified ? minsToHHMM(dSched.iqamah.Fajr) : '—'}</div></td>
           <td class="py-2.5 px-2 text-stone-500">${minsToHHMM(dSched.adhan.Sunrise)}</td>
-          <td class="py-2.5 px-2"><div>${minsToHHMM(dSched.adhan.Dhuhr)}</div><div class="text-[10px] text-emerald-700 dark:text-emerald-400">${minsToHHMM(dSched.iqamah.Dhuhr)}</div></td>
-          <td class="py-2.5 px-2"><div>${minsToHHMM(dSched.adhan.Asr)}</div><div class="text-[10px] text-emerald-700 dark:text-emerald-400">${minsToHHMM(dSched.iqamah.Asr)}</div></td>
-          <td class="py-2.5 px-2"><div>${minsToHHMM(dSched.adhan.Maghrib)}</div><div class="text-[10px] text-emerald-700 dark:text-emerald-400">${minsToHHMM(dSched.iqamah.Maghrib)}</div></td>
-          <td class="py-2.5 pl-2"><div>${minsToHHMM(dSched.adhan.Isha)}</div><div class="text-[10px] text-emerald-700 dark:text-emerald-400">${minsToHHMM(dSched.iqamah.Isha)}</div></td>
+          <td class="py-2.5 px-2"><div>${minsToHHMM(dSched.adhan.Dhuhr)}</div><div class="text-[10px] text-emerald-700 dark:text-emerald-400">${congregationVerified ? minsToHHMM(dSched.iqamah.Dhuhr) : '—'}</div></td>
+          <td class="py-2.5 px-2"><div>${minsToHHMM(dSched.adhan.Asr)}</div><div class="text-[10px] text-emerald-700 dark:text-emerald-400">${congregationVerified ? minsToHHMM(dSched.iqamah.Asr) : '—'}</div></td>
+          <td class="py-2.5 px-2"><div>${minsToHHMM(dSched.adhan.Maghrib)}</div><div class="text-[10px] text-emerald-700 dark:text-emerald-400">${congregationVerified ? minsToHHMM(dSched.iqamah.Maghrib) : '—'}</div></td>
+          <td class="py-2.5 pl-2"><div>${minsToHHMM(dSched.adhan.Isha)}</div><div class="text-[10px] text-emerald-700 dark:text-emerald-400">${congregationVerified ? minsToHHMM(dSched.iqamah.Isha) : '—'}</div></td>
         `;
         tbody.appendChild(tr);
       }
@@ -2626,6 +2758,37 @@
       const ramSched = getPrayerScheduleForDate(mosque, '2027-02-08');
       document.getElementById('ramadan-fast-preview').textContent =
         `${mosque.city} Day 1: Fajr (Suhoor ends) ${minsToHHMM(ramSched.adhan.Fajr)} · Maghrib (Iftar) ${minsToHHMM(ramSched.adhan.Maghrib)}`;
+    }
+
+    function escapeHTML(value) {
+      return String(value ?? '').replace(/[&<>"']/g, char => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      })[char]);
+    }
+
+    function ensureMosqueCityFilterOption(mosque) {
+      const select = document.getElementById('mosque-city-filter');
+      if (!select || !mosque) return;
+      const country = getMosqueCountry(mosque);
+      let group = [...select.querySelectorAll('optgroup')].find(item => item.label === country);
+      if (!group) {
+        group = document.createElement('optgroup');
+        group.label = country;
+        select.appendChild(group);
+      }
+      const countryValue = 'COUNTRY:' + country;
+      if (![...group.options].some(option => option.value === countryValue)) {
+        const allOption = document.createElement('option');
+        allOption.value = countryValue;
+        allOption.textContent = 'All in ' + country;
+        group.prepend(allOption);
+      }
+      if (![...select.options].some(option => option.value === mosque.city)) {
+        const cityOption = document.createElement('option');
+        cityOption.value = mosque.city;
+        cityOption.textContent = mosque.city + ' (' + country + ')';
+        group.appendChild(cityOption);
+      }
     }
 
     function getMosqueCountry(m) {
@@ -2638,6 +2801,18 @@
     }
 
     function renderMosques() {
+      const citySelect = document.getElementById('mosque-city-filter');
+      const heading = document.querySelector('#view-mosques h2');
+      if (heading && citySelect) {
+        const value = citySelect.value;
+        const selectedOption = citySelect.options[citySelect.selectedIndex];
+        heading.textContent = value === 'ALL_WORLD' ? 'Mosques Worldwide'
+          : value === 'ALL_DENMARK' ? 'Mosques Across Denmark'
+          : value.startsWith('COUNTRY:') ? 'Mosques in ' + value.slice(8)
+          : 'Mosques in ' + (selectedOption?.textContent || value);
+      }
+      const navMosques = document.querySelector('button[data-tab="mosques"]');
+      if (navMosques) navMosques.textContent = 'Mosques (' + MOSQUES.length + ')';
       const query = document.getElementById('mosque-search-input').value.trim().toLowerCase();
       const city = document.getElementById('mosque-city-filter').value;
       const dk = getDenmarkNowParts();
@@ -2668,11 +2843,11 @@
         card.innerHTML = `
           <div>
             <div class="flex items-start justify-between gap-2">
-              <span class="px-2 py-0.5 rounded-md bg-stone-100 dark:bg-stone-800 text-[11px] font-semibold text-stone-700 dark:text-stone-300">${m.city} · ${m.area}</span>
-              <button data-fav="${m.id}" class="fav-btn text-sm px-1.5 py-0.5 rounded-md hover:bg-stone-100 dark:hover:bg-stone-800" title="Toggle favorite">${isFav ? '★' : '☆'}</button>
+              <span class="px-2 py-0.5 rounded-md bg-stone-100 dark:bg-stone-800 text-[11px] font-semibold text-stone-700 dark:text-stone-300">${escapeHTML(m.city)} · ${escapeHTML(m.area)}</span>
+              <button data-fav="${escapeHTML(m.id)}" class="fav-btn text-sm px-1.5 py-0.5 rounded-md hover:bg-stone-100 dark:hover:bg-stone-800" title="Toggle favorite">${isFav ? '★' : '☆'}</button>
             </div>
-            <h3 class="font-bold text-sm sm:text-base mt-2 text-stone-900 dark:text-white">${m.name}</h3>
-            <a href="${getGoogleMapsUrl(m)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-xs text-stone-500 dark:text-stone-400 hover:text-emerald-700 dark:hover:text-emerald-400 underline decoration-stone-300 dark:decoration-stone-700 underline-offset-2 mt-0.5 transition-colors" title="Open in Google Maps"><span>&#x1F4CD;</span><span>${m.address}</span><span>&#8599;</span></a>
+            <h3 class="font-bold text-sm sm:text-base mt-2 text-stone-900 dark:text-white">${escapeHTML(m.name)}</h3>
+            <a href="${escapeHTML(getGoogleMapsUrl(m))}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-xs text-stone-500 dark:text-stone-400 hover:text-emerald-700 dark:hover:text-emerald-400 underline decoration-stone-300 dark:decoration-stone-700 underline-offset-2 mt-0.5 transition-colors" title="Open in Google Maps"><span>&#x1F4CD;</span><span>${escapeHTML(m.address)}</span><span>&#8599;</span></a>
           </div>
           <div class="grid grid-cols-5 gap-1 text-center text-[11px] bg-stone-50 dark:bg-stone-800/60 p-2 rounded-xl tabular-nums">
             <div><div class="text-stone-400">Fajr</div><div class="font-bold">${minsToHHMM(sched.adhan.Fajr)}</div></div>
@@ -2682,10 +2857,10 @@
             <div><div class="text-stone-400">Isha</div><div class="font-bold">${minsToHHMM(sched.adhan.Isha)}</div></div>
           </div>
           <div class="flex items-center justify-between gap-2 pt-1">
-            <span class="text-xs text-stone-500 dark:text-stone-400">Jumu'ah: <strong class="text-stone-800 dark:text-stone-200">${sched.jumuah}</strong></span>
+            <span class="text-xs text-stone-500 dark:text-stone-400">${m.scheduleVerified === false ? tr('scheduleUnverified') : "Jumu'ah: " + escapeHTML(sched.jumuah)}</span>
             <div class="flex items-center gap-1.5">
-              <a href="${getMosqueWebsiteUrl(m)}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-amber-400/50 bg-amber-50 dark:bg-amber-950/30 hover:bg-amber-100 dark:hover:bg-amber-900/40 text-amber-800 dark:text-amber-300 transition-colors">${m.website ? tr('websiteLbl') + ' &#8599;' : tr('findSiteLbl') + ' &#8599;'}</a><a href="${getGoogleMapsUrl(m)}" target="_blank" rel="noopener noreferrer" class="px-2 py-1.5 rounded-lg text-xs font-semibold border border-stone-300 dark:border-stone-700 hover:bg-stone-100 dark:hover:bg-stone-800 text-stone-700 dark:text-stone-300 transition-colors" title="Directions in Google Maps">${tr('mapLbl')} &#8599;</a>
-              <button data-select-mosque="${m.id}" class="select-mosque-btn px-3 py-1.5 rounded-lg text-xs font-semibold ${isSel ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-300' : 'bg-emerald-700 hover:bg-emerald-800 text-white'} transition-colors">
+              <a href="${escapeHTML(getMosqueWebsiteUrl(m))}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-amber-400/50 bg-amber-50 dark:bg-amber-950/30 hover:bg-amber-100 dark:hover:bg-amber-900/40 text-amber-800 dark:text-amber-300 transition-colors">${m.website ? tr('websiteLbl') + ' &#8599;' : tr('findSiteLbl') + ' &#8599;'}</a><a href="${getGoogleMapsUrl(m)}" target="_blank" rel="noopener noreferrer" class="px-2 py-1.5 rounded-lg text-xs font-semibold border border-stone-300 dark:border-stone-700 hover:bg-stone-100 dark:hover:bg-stone-800 text-stone-700 dark:text-stone-300 transition-colors" title="Directions in Google Maps">${tr('mapLbl')} &#8599;</a>
+              <button data-select-mosque="${escapeHTML(m.id)}" class="select-mosque-btn px-3 py-1.5 rounded-lg text-xs font-semibold ${isSel ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-300' : 'bg-emerald-700 hover:bg-emerald-800 text-white'} transition-colors">
                 ${isSel ? tr('selectedLbl') : tr('viewTimesLbl')}
               </button>
             </div>
@@ -2858,7 +3033,325 @@
       });
     }
 
+    // GitHub Pages remains the permanent frontend host. The recommended
+    // no-subscription backend prototype is Cloudflare Workers Free + D1.
+    // Supabase Functions remain a compatible alternative if configured later.
+    // Existing Cloudflare Workers Free + D1 push backend. This branch only
+    // connects the frontend source; GitHub Pages remains unchanged until an
+    // explicitly approved merge and deployment.
+    const PUSH_BACKEND_BASE_URL = 'https://ummahsalah-push-api.gebbaz.workers.dev/api';
+    const PUSH_INSTALL_TOKEN_KEY = 'ummahsalah_push_installation_token_v1';
+    let __pushRefreshTimer = null;
+    let __pushLastScheduleSignature = '';
+
+    function isPushBackendConfigured() {
+      try {
+        const url = new URL(PUSH_BACKEND_BASE_URL);
+        if (url.protocol !== 'https:' || /YOUR_|PLACEHOLDER/i.test(PUSH_BACKEND_BASE_URL)) return false;
+        const cloudflare = url.hostname.endsWith('.workers.dev') && url.pathname === '/api';
+        const supabase = /^[a-z0-9-]+\.supabase\.co$/i.test(url.hostname) && url.pathname === '/functions/v1';
+        return (cloudflare || supabase) && !url.search && !url.hash;
+      } catch (error) {
+        return false;
+      }
+    }
+
+    function getOrCreatePushInstallationToken() {
+      try {
+        let token = localStorage.getItem(PUSH_INSTALL_TOKEN_KEY);
+        if (token && /^[A-Za-z0-9_-]{40,100}$/.test(token)) return token;
+        const bytes = crypto.getRandomValues(new Uint8Array(32));
+        token = btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/g, '');
+        localStorage.setItem(PUSH_INSTALL_TOKEN_KEY, token);
+        return token;
+      } catch (error) {
+        throw new Error('This browser cannot securely store the installation token.');
+      }
+    }
+
+    function getPushInstallationToken() {
+      try {
+        const token = localStorage.getItem(PUSH_INSTALL_TOKEN_KEY);
+        return token && /^[A-Za-z0-9_-]{40,100}$/.test(token) ? token : null;
+      } catch (error) {
+        return null;
+      }
+    }
+
+    function decodeVapidPublicKey(value) {
+      const normalized = String(value || '').replace(/-/g, '+').replace(/_/g, '/');
+      const padded = normalized + '='.repeat((4 - normalized.length % 4) % 4);
+      const raw = atob(padded);
+      return Uint8Array.from(raw, character => character.charCodeAt(0));
+    }
+
+    async function callPushBackend(functionName, body, token, method = 'POST') {
+      if (!isPushBackendConfigured()) throw new Error('Background push backend has not been configured yet.');
+      const headers = {};
+      if (method === 'POST') headers['Content-Type'] = 'application/json';
+      if (token) headers['x-installation-token'] = token;
+      const response = await fetch(PUSH_BACKEND_BASE_URL + '/' + functionName, {
+        method,
+        headers,
+        body: method === 'POST' ? JSON.stringify(body || {}) : undefined,
+        cache: 'no-store'
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(result.error || ('Push backend returned HTTP ' + response.status));
+      return result;
+    }
+
+    function localPrayerDateTimeToUtc(isoDate, minutes, timezone) {
+      const dayShift = Math.floor(minutes / 1440);
+      const normalizedMinutes = ((Math.trunc(minutes) % 1440) + 1440) % 1440;
+      const targetIso = addDaysIso(isoDate, dayShift);
+      const [year, month, day] = targetIso.split('-').map(Number);
+      const hour = Math.floor(normalizedMinutes / 60);
+      const minute = normalizedMinutes % 60;
+      const targetAsUtc = Date.UTC(year, month - 1, day, hour, minute, 0);
+      let guess = targetAsUtc;
+      const formatter = new Intl.DateTimeFormat('en-GB', {
+        timeZone: timezone,
+        year: 'numeric', month: '2-digit', day: '2-digit',
+        hour: '2-digit', minute: '2-digit', second: '2-digit',
+        hourCycle: 'h23'
+      });
+      for (let attempt = 0; attempt < 4; attempt++) {
+        const parts = {};
+        for (const part of formatter.formatToParts(new Date(guess))) parts[part.type] = part.value;
+        const representedAsUtc = Date.UTC(
+          Number(parts.year), Number(parts.month) - 1, Number(parts.day),
+          Number(parts.hour), Number(parts.minute), Number(parts.second)
+        );
+        const difference = targetAsUtc - representedAsUtc;
+        guess += difference;
+        if (difference === 0) break;
+      }
+      return new Date(guess);
+    }
+
+    function buildNextPrayerPushReminders() {
+      const mosque = getSelectedMosque();
+      const timezone = mosque.tz || 'Europe/Copenhagen';
+      const today = getDenmarkNowParts(timezone).iso;
+      const now = Date.now();
+      const reminders = [];
+      const dailyPrayers = ['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'];
+      const iqamahMode = state.alertLead === 'iqamah';
+      if (iqamahMode && mosque.scheduleVerified === false) return reminders;
+
+      for (let day = 0; day < 7; day++) {
+        const iso = addDaysIso(today, day);
+        const schedule = getPrayerScheduleForDate(mosque, iso);
+        for (const prayer of dailyPrayers) {
+          if (!state.prayerAlerts || state.prayerAlerts[prayer] === false) continue;
+          const minutes = iqamahMode
+            ? schedule.iqamah[prayer]
+            : schedule.adhan[prayer] - (Number(state.alertLead) || 0);
+          if (!Number.isFinite(minutes)) continue;
+          const when = localPrayerDateTimeToUtc(iso, minutes, timezone);
+          if (when.getTime() <= now + 30000) continue;
+          reminders.push({ prayer_name: prayer, scheduled_at: when.toISOString(), timezone });
+        }
+
+        // Jumu'ah is scheduled only from a verified Friday mosque timetable.
+        const weekday = new Date(iso + 'T12:00:00Z').getUTCDay();
+        if (weekday === 5 && state.prayerAlerts && state.prayerAlerts.Jumuah &&
+            mosque.scheduleVerified !== false) {
+          let jumuahMinutes = null;
+          if (iqamahMode) {
+            if (schedule.jumuahIqamah) jumuahMinutes = hhmmToMins(schedule.jumuahIqamah);
+          } else if (schedule.jumuah) {
+            jumuahMinutes = hhmmToMins(schedule.jumuah) - (Number(state.alertLead) || 0);
+          }
+          if (Number.isFinite(jumuahMinutes)) {
+            const when = localPrayerDateTimeToUtc(iso, jumuahMinutes, timezone);
+            if (when.getTime() > now + 30000) {
+              reminders.push({ prayer_name: 'Jumuah', scheduled_at: when.toISOString(), timezone });
+            }
+          }
+        }
+      }
+      return reminders.slice(0, 48);
+    }
+
+    async function refreshPushReminderScheduleIfSubscribed(force = false) {
+      if (!isPushBackendConfigured() || !('Notification' in window) || Notification.permission !== 'granted' ||
+          !('serviceWorker' in navigator) || !('PushManager' in window)) return;
+      const token = getPushInstallationToken();
+      if (!token) return;
+      const registration = await navigator.serviceWorker.ready;
+      const subscription = await registration.pushManager.getSubscription();
+      if (!subscription) return;
+
+      const mosque = getSelectedMosque();
+      const timezone = mosque.tz || 'Europe/Copenhagen';
+      const today = getDenmarkNowParts(timezone).iso;
+      const signature = JSON.stringify({
+        today,
+        mosque: mosque.id,
+        method: state.calcMethod,
+        asr: state.asrMethod,
+        highLat: state.highLatRule,
+        lead: state.alertLead,
+        alerts: state.prayerAlerts,
+        verified: mosque.scheduleVerified !== false
+      });
+      if (!force && signature === __pushLastScheduleSignature) return;
+
+      const reminders = buildNextPrayerPushReminders();
+      const result = await callPushBackend('schedule-prayer-reminders', {
+        installationToken: token,
+        reminders
+      }, token);
+      __pushLastScheduleSignature = signature;
+      const status = document.getElementById('background-push-status');
+      if (status) status.textContent = 'Background push enabled. ' + (result.scheduled || 0) +
+        ' upcoming prayer reminders queued for ' + mosque.name + '.';
+    }
+
+    function queuePushReminderRefresh() {
+      if (!isPushBackendConfigured() || !getPushInstallationToken()) return;
+      if (__pushRefreshTimer) clearTimeout(__pushRefreshTimer);
+      __pushRefreshTimer = setTimeout(() => {
+        __pushRefreshTimer = null;
+        refreshPushReminderScheduleIfSubscribed().catch(error => {
+          console.warn('Background prayer schedule refresh failed:', error.message);
+        });
+      }, 900);
+    }
+
+    async function updateBackgroundPushStatus() {
+      const status = document.getElementById('background-push-status');
+      const enableButton = document.getElementById('enable-background-push-btn');
+      const disableButton = document.getElementById('disable-background-push-btn');
+      if (!status || !enableButton || !disableButton) return;
+
+      if (!isPushBackendConfigured()) {
+        status.textContent = 'Backend setup is pending. No background push service is connected yet.';
+        enableButton.disabled = true;
+        disableButton.disabled = true;
+        return;
+      }
+      if (!window.isSecureContext || !('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) {
+        status.textContent = 'Background push is not supported in this browser or secure context. In-app reminders remain available.';
+        enableButton.disabled = true;
+        disableButton.disabled = true;
+        return;
+      }
+      if (getBrowserNotificationState() === 'ios-install') {
+        status.textContent = 'On iPhone or iPad, install UmmahSalah on the Home Screen and open the installed app first.';
+        enableButton.disabled = true;
+        disableButton.disabled = true;
+        return;
+      }
+      try {
+        const registration = await navigator.serviceWorker.ready;
+        const subscription = await registration.pushManager.getSubscription();
+        const enabled = !!subscription && Notification.permission === 'granted' && !!getPushInstallationToken();
+        status.textContent = enabled
+          ? 'Background push is enabled on this installation.'
+          : Notification.permission === 'denied'
+            ? 'Notifications are blocked in browser settings.'
+            : 'Background push is not enabled on this installation.';
+        enableButton.disabled = enabled || Notification.permission === 'denied';
+        disableButton.disabled = !enabled;
+      } catch (error) {
+        status.textContent = 'Could not check this installation’s push status.';
+        enableButton.disabled = false;
+        disableButton.disabled = true;
+      }
+    }
+
+    async function enableBackgroundPushAlerts() {
+      const permissionState = getBrowserNotificationState();
+      if (permissionState === 'ios-install') throw new Error('Install UmmahSalah on the iPhone or iPad Home Screen before enabling background push.');
+      if (permissionState === 'unsupported' || permissionState === 'insecure') throw new Error('This browser does not support background push in the current context.');
+      if (permissionState === 'denied') throw new Error('Notifications are blocked in browser settings.');
+      if (!isPushBackendConfigured()) throw new Error('The background push backend URL has not been configured yet.');
+
+      let permission = Notification.permission;
+      if (permission !== 'granted') permission = await Notification.requestPermission();
+      if (permission !== 'granted') throw new Error('Notification permission was not granted.');
+
+      const config = await callPushBackend('push-config', null, null, 'GET');
+      if (!config.vapidPublicKey) throw new Error('The push server has not published its VAPID public key.');
+      const registration = await navigator.serviceWorker.ready;
+      let subscription = await registration.pushManager.getSubscription();
+      if (!subscription) {
+        subscription = await registration.pushManager.subscribe({
+          userVisibleOnly: true,
+          applicationServerKey: decodeVapidPublicKey(config.vapidPublicKey)
+        });
+      }
+
+      const token = getOrCreatePushInstallationToken();
+      await callPushBackend('push-subscriptions', {
+        action: 'subscribe',
+        installationToken: token,
+        subscription: subscription.toJSON(),
+        timezone: getSelectedMosque().tz || 'Europe/Copenhagen'
+      }, token);
+      __pushLastScheduleSignature = '';
+      await refreshPushReminderScheduleIfSubscribed(true);
+      await updateBackgroundPushStatus();
+      showToast('Background Prayer Push Enabled', 'This installation has been registered for supported background prayer reminders.');
+    }
+
+    async function disableBackgroundPushAlerts() {
+      const token = getPushInstallationToken();
+      const registration = await navigator.serviceWorker.ready;
+      const subscription = await registration.pushManager.getSubscription();
+      if (token && isPushBackendConfigured()) {
+        await callPushBackend('push-subscriptions', {
+          action: 'unsubscribe',
+          installationToken: token
+        }, token);
+      }
+      if (subscription) await subscription.unsubscribe();
+      try { localStorage.removeItem(PUSH_INSTALL_TOKEN_KEY); } catch (error) {}
+      __pushLastScheduleSignature = '';
+      await updateBackgroundPushStatus();
+      showToast('Background Prayer Push Disabled', 'This browser installation will no longer receive scheduled prayer push reminders.');
+    }
+
+    function getBrowserNotificationState() {
+      if (!window.isSecureContext) return 'insecure';
+      if (!('Notification' in window)) return 'unsupported';
+      const userAgent = navigator.userAgent || '';
+      const isAppleMobile = /iPhone|iPad|iPod/i.test(userAgent) ||
+        (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      const isStandalone = navigator.standalone === true ||
+        (typeof window.matchMedia === 'function' && window.matchMedia('(display-mode: standalone)').matches);
+      if (isAppleMobile && !isStandalone) return 'ios-install';
+      return Notification.permission;
+    }
+
+    function updateBrowserNotificationStatus() {
+      const status = document.getElementById('browser-notif-status');
+      const button = document.getElementById('enable-browser-notif-btn');
+      if (!status || !button) return;
+      const permissionState = getBrowserNotificationState();
+      const messages = {
+        granted: 'browserNotifGranted',
+        denied: 'browserNotifDenied',
+        unsupported: 'browserNotifUnsupported',
+        insecure: 'browserNotifInsecure',
+        'ios-install': 'browserNotifIosInstall',
+        default: 'browserNotifDefault'
+      };
+      status.textContent = tr(messages[permissionState] || 'browserNotifDefault');
+      button.textContent = permissionState === 'granted' ? tr('enabledLbl') :
+        permissionState === 'denied' ? tr('browserNotifBlockedBtn') :
+        permissionState === 'unsupported' || permissionState === 'insecure' ? tr('browserNotifUnavailableBtn') :
+        tr('browserNotifEnable');
+      button.disabled = permissionState === 'granted' || permissionState === 'unsupported' || permissionState === 'insecure';
+      button.setAttribute('aria-disabled', button.disabled ? 'true' : 'false');
+    }
+
     function renderNotificationsView() {
+      updateBrowserNotificationStatus();
+      if (typeof updateBackgroundPushStatus === 'function') updateBackgroundPushStatus();
       const prayerContainer = document.getElementById('prayer-alert-toggles');
       const prayers = ['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha', 'Jumuah'];
       prayerContainer.innerHTML = prayers.map(p => {
@@ -2972,10 +3465,84 @@
     // =========================================================================
     // 7. LIVE TICKER (DENMARK CLOCK, NEXT PRAYER, RAMADAN COUNTDOWN)
     // =========================================================================
+    let __prayerResumeCatchup = false;
+
+    function checkPrayerAdhanAlerts(dk, mosque, sched, options = {}) {
+      // "Iqamah" keeps the existing exact congregation-time alert path.
+      if (state.alertLead === 'iqamah') return;
+      const lead = Number(state.alertLead);
+      if (![0, 10, 15].includes(lead)) return;
+      const nowSecs = dk.hour * 3600 + dk.minute * 60 + dk.second;
+      const candidates = [{ prayerDate: dk.iso, schedule: sched }];
+      if (lead > 0) {
+        const tomorrow = addDaysIso(dk.iso, 1);
+        candidates.push({ prayerDate: tomorrow, schedule: getPrayerScheduleForDate(mosque, tomorrow) });
+      }
+      if (!state.lastPrayerAlertKeys || typeof state.lastPrayerAlertKeys !== 'object') state.lastPrayerAlertKeys = {};
+
+      for (const candidate of candidates) {
+        for (const prayer of ['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha']) {
+          if (!state.prayerAlerts[prayer]) continue;
+          const adhanMinutes = candidate.schedule.adhan[prayer];
+          if (!Number.isFinite(adhanMinutes)) continue;
+          const rawTarget = adhanMinutes - lead;
+          const targetDate = rawTarget < 0
+            ? addDaysIso(candidate.prayerDate, -1)
+            : (rawTarget >= 1440 ? addDaysIso(candidate.prayerDate, 1) : candidate.prayerDate);
+          if (targetDate !== dk.iso) continue;
+          const targetMinutes = ((rawTarget % 1440) + 1440) % 1440;
+          const targetSecs = targetMinutes * 60;
+          // Normal ticks have a one-minute window. On foreground/pageshow/online
+          // recovery, allow a bounded five-minute catch-up for suspended timers.
+          // This is not background push delivery and never replays older reminders.
+          const graceSeconds = options.resume === true ? 5 * 60 : 60;
+          if (nowSecs < targetSecs || nowSecs >= targetSecs + graceSeconds) continue;
+
+          const key = `${mosque.id}|${candidate.prayerDate}|${prayer}|${lead}`;
+          if (state.lastPrayerAlertKeys[key]) continue;
+          state.lastPrayerAlertKeys[key] = true;
+          const keys = Object.keys(state.lastPrayerAlertKeys);
+          if (keys.length > 60) keys.slice(0, keys.length - 60).forEach(oldKey => delete state.lastPrayerAlertKeys[oldKey]);
+          saveState();
+
+          const lateSeconds = nowSecs - targetSecs;
+          const scheduledAdhan = `${String(Math.floor(adhanMinutes / 60) % 24).padStart(2, '0')}:${String(adhanMinutes % 60).padStart(2, '0')}`;
+          const timing = lateSeconds >= 60
+            ? `Reminder recovered; Adhan was scheduled for ${scheduledAdhan}.`
+            : (lead === 0 ? 'Adhan time now.' : `Adhan in ${lead} minutes.`);
+          const title = `Prayer Reminder — ${prayer}`;
+          const message = `${mosque.name}: ${timing}`;
+          showToast(title, message, 'alert');
+          try {
+            if ('Notification' in window && Notification.permission === 'granted') {
+              const deliverBrowserNotification = async () => {
+                try {
+                  if ('serviceWorker' in navigator) {
+                    const registration = await navigator.serviceWorker.ready;
+                    if (registration && typeof registration.showNotification === 'function') {
+                      await registration.showNotification(title, {
+                        body: message,
+                        tag: 'ummahsalah-prayer-' + key,
+                        renotify: false
+                      });
+                      return;
+                    }
+                  }
+                } catch (e) {}
+                try { new Notification(title, { body: message }); } catch (e) {}
+              };
+              deliverBrowserNotification();
+            }
+          } catch (e) {}
+        }
+      }
+    }
+
     function tick() {
       const dk = getDenmarkNowParts();
       const mosque = getSelectedMosque();
       const sched = getPrayerScheduleForDate(mosque, dk.iso);
+      checkPrayerAdhanAlerts(dk, mosque, sched, { resume: __prayerResumeCatchup });
       const hijriToday = gregorianToHijri(dk.iso);
 
       const activeTz = getActiveTimezone();
@@ -3043,6 +3610,9 @@
       }
 
       // Next Prayer OR Active Iqamah Window Detection
+      // OSM-discovered mosques have no verified congregation schedule. Do not
+      // trigger Iqamah countdowns, buzzers, reminders or widgets from placeholders.
+      const congregationVerified = mosque.scheduleVerified !== false;
       const arabicMap = { Fajr: 'الفجر', Dhuhr: 'الظهر', Asr: 'العصر', Maghrib: 'المغرب', Isha: 'العشاء' };
       const nowSecs = dk.hour * 3600 + dk.minute * 60 + dk.second;
       const order = ['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'];
@@ -3056,7 +3626,7 @@
       try {
         const [jy, jm, jd] = dk.iso.split('-').map(Number);
         const dow = new Date(Date.UTC(jy, jm - 1, jd, 12, 0, 0)).getUTCDay(); // 5 = Friday
-        if (dow === 5) {
+if (dow === 5 && congregationVerified) {
           const jKhutbahSecs = hhmmToMins(sched.jumuah) * 60;
           if (nowSecs >= jKhutbahSecs - 3600 && nowSecs < jKhutbahSecs) {
             if (window.__lastKahfPromptDate !== dk.iso) {
@@ -3068,7 +3638,7 @@
       } catch (e) {}
 
       // Check exact Iqamah arrival (short buzz + vibration once per prayer) & Adhan-to-Iqamah window
-      for (const k of order) {
+if (congregationVerified) for (const k of order) {
         const aSecs = sched.adhan[k] * 60;
         const iqSecs = sched.iqamah[k] * 60;
         if (nowSecs >= iqSecs && nowSecs < iqSecs + 2) {
@@ -3126,6 +3696,7 @@
         iqamahTotalSecs = 15 * 60;
       }
 
+      if (!congregationVerified) nextIqamahMins = null;
       const ch = String(Math.floor(diffSecs / 3600)).padStart(2, '0');
       const cm = String(Math.floor((diffSecs % 3600) / 60)).padStart(2, '0');
       const cs = String(diffSecs % 60).padStart(2, '0');
@@ -3143,7 +3714,8 @@
       document.getElementById('next-prayer-name').textContent = nextP;
       digitalEl.textContent = `${ch}:${cm}:${cs}`;
       document.getElementById('next-prayer-adhan').textContent = minsToHHMM(nextAdhanMins);
-      document.getElementById('next-prayer-iqamah').textContent = minsToHHMM(nextIqamahMins);
+      document.getElementById('next-prayer-iqamah').textContent = congregationVerified && Number.isFinite(nextIqamahMins)
+        ? minsToHHMM(nextIqamahMins) : tr('scheduleUnverified');
 
       // Update Analog Clock & Digital Readout Style per Layout + Iqamah Highlight
       const layout = state.layout || 'classic';
@@ -3292,7 +3864,8 @@
       if (wNext) wNext.textContent = isIqamahMode ? `${nextP} Iqamah` : nextP;
       if (wCd) wCd.textContent = `${ch}:${cm}:${cs}`;
       if (wAdhan) wAdhan.textContent = minsToHHMM(nextAdhanMins);
-      if (wIqamah) wIqamah.textContent = minsToHHMM(nextIqamahMins);
+      if (wIqamah) wIqamah.textContent = congregationVerified && Number.isFinite(nextIqamahMins)
+        ? minsToHHMM(nextIqamahMins) : tr('scheduleUnverified');
 
       const ramadanTargetUtc = Date.UTC(2027, 1, 7, 23, 0, 0); // 2027-02-08 00:00 CET (UTC+1)
       const ny1448Utc = Date.UTC(2026, 5, 15, 22, 0, 0); // 2026-06-16 00:00 CEST (UTC+2)
@@ -3467,13 +4040,13 @@
       }
     const I18N = {
       en: {
-        allCities: 'All Cities in Denmark', firstDayFast: 'First Day of Fasting', last10Nights: 'Last 10 Nights', qadrWindow: 'Laylat al-Qadr Window', hijriProgress: 'Hijri Year 1448 Progress', calPrev: '← Prev', calNext: 'Next →', resetDefault: 'Reset Default', saveSchedule: 'Save Schedule', noCong: 'No Congregation', saveFav: '☆ Save Fav', savedFav: '★ Saved', favBtn: '★ Favorites', soundOn: 'Sound On', soundMuted: 'Muted', enabledLbl: 'Enabled', offLbl: 'Off', notifyOn: 'Notify On', removeLbl: 'Remove', markPrayed: 'Mark Prayed', prayedLbl: '✓ Prayed', totalLbl: 'Total', mapBtn: 'Map', calibrateBtn: 'Calibrate',
+        allCities: 'All Cities in Denmark', firstDayFast: 'First Day of Fasting', last10Nights: 'Last 10 Nights', qadrWindow: 'Laylat al-Qadr Window', hijriProgress: 'Hijri Year 1448 Progress', calPrev: '← Prev', calNext: 'Next →', resetDefault: 'Reset Default', saveSchedule: 'Save Schedule', noCong: 'No Congregation', scheduleUnverified: 'Congregation schedule not verified', saveFav: '☆ Save Fav', savedFav: '★ Saved', favBtn: '★ Favorites', soundOn: 'Sound On', soundMuted: 'Muted', enabledLbl: 'Enabled', offLbl: 'Off', notifyOn: 'Notify On', removeLbl: 'Remove', markPrayed: 'Mark Prayed', prayedLbl: '✓ Prayed', totalLbl: 'Total', mapBtn: 'Map', calibrateBtn: 'Calibrate',
         islamicEvent: 'Islamic Event', whiteDays: 'White Days', wMon: 'Mon', wTue: 'Tue', wWed: 'Wed', wThu: 'Thu', wFri: 'Fri', wSat: 'Sat', wSun: 'Sun', qiblahLbl: 'Qiblah', qiblahLocked: '✓ QIBLAH LOCKED', totalLbl: 'Total',
         enabledLbl: 'Enabled', offLbl: 'Off', soundOnLbl: 'Sound On', mutedLbl: 'Muted', notifyOnLbl: 'Notify On', removeLbl: 'Remove', viewTimesLbl: 'View Times', selectedLbl: 'Selected', websiteLbl: 'Website', findSiteLbl: 'Find Site', mapLbl: 'Map', qiblahLbl: 'Qiblah',
         playAdhan: 'Play Adhan', stopAdhan: 'Stop Adhan', habitTrackerTitle: 'Daily Prayer Habit Tracker', qadaTrackerTitle: 'Qada (Missed Prayer) Tracker', quranReaderTitle: 'Quran Reader & Audio Recitation', adhkarTitle: 'Daily Adhkar & Tasbih Counter', loadSurah: 'Load Surah', resetBtn: 'Reset',
         iosAndroid: 'iOS / Android', playAdhan: 'Play Adhan', autoLocate: '📍 Auto-Locate', previewIqamah: 'Preview Iqamah', calibrate: 'Calibrate',
         navPrayers: 'Prayer Times', navHabits: 'Quran & Habits', navMosques: 'Mosques (94)', navRamadan: 'Ramadan', navCalendar: 'Calendar', navAlerts: 'Alerts', navHabits: 'Quran & Habits',
-        testAlert: 'Test Alert', selMosqueLabel: 'Selected Mosque (Quick Dropdown)', browseAll: 'Browse All 94',
+        testAlert: 'Test Alert', selMosqueLabel: 'Selected Mosque (Quick Dropdown)', browseAll: 'Browse All Mosques',
         nextAdhan: 'Next Adhan', iqamahSoon: 'Iqamah Soon', nextPrayer: 'Next Prayer', iqamahIn: 'Iqamah In',
         adhan: 'Adhan', iqamah: 'Iqamah', ramadanCdTitle: 'Ramadan 1448 AH Countdown', ramadanExpected: 'Expected: Monday, Feb 8, 2027',
         details: 'Details', days: 'Days', hours: 'Hours', mins: 'Mins', secs: 'Secs',
@@ -3490,10 +4063,11 @@
         alertsTitle: 'Prayer & Adhan Alerts', alertsSub: 'Choose which daily prayers trigger notifications.',
         alertTiming: 'Alert Timing', adhanSound: 'Adhan Chime Sound', addCustomRem: 'Add Custom Mosque / Event Reminder',
         eventsTitle: 'Islamic Events & Notifications (1448–1449 AH)', enableAll: 'Enable All',
-        openWeb: 'Open Website', findWeb: 'Find Website', copyUrl: 'Copy URL', viewTimes: 'View Times', selected: 'Selected', navHabits: 'Quran & Habits', makkahAdhanBtn: 'Masjid Haram Adhan', highLatLabel: 'High-Latitude (≥48°)', hijriOffsetLabel: 'Hijri Sighting Offset', habitTrackerTitle: 'Daily Prayer Habit Tracker', qadaTrackerTitle: 'Qada (Missed Prayer) Tracker', quranReaderTitle: 'Quran Reader & Audio Recitation', loadSurah: 'Load', adhkarTitle: 'Daily Adhkar & Tasbih Counter', resetBtn: 'Reset', browserAlerts: 'Browser Alerts', addBtn: 'Add', adhanSound: 'Silent Buzzer & Vibrate (Prayer Hall)', customRemPh: 'e.g., Taraweeh / Quran Circle'
+        openWeb: 'Open Website', findWeb: 'Find Website', copyUrl: 'Copy URL', viewTimes: 'View Times', selected: 'Selected', navHabits: 'Quran & Habits', makkahAdhanBtn: 'Masjid Haram Adhan', highLatLabel: 'High-Latitude (≥48°)', hijriOffsetLabel: 'Hijri Sighting Offset', habitTrackerTitle: 'Daily Prayer Habit Tracker', qadaTrackerTitle: 'Qada (Missed Prayer) Tracker', quranReaderTitle: 'Quran Reader & Audio Recitation', loadSurah: 'Load', adhkarTitle: 'Daily Adhkar & Tasbih Counter', resetBtn: 'Reset', browserAlerts: 'Browser Alerts', browserNotifEnable: 'Enable Browser Alerts', browserNotifBlockedBtn: 'Blocked', browserNotifUnavailableBtn: 'Unavailable', browserNotifGranted: 'Browser notifications are enabled in this browser.', browserNotifDenied: "Notifications are blocked. Change this site's permission in browser settings.", browserNotifUnsupported: 'This browser does not support notifications. In-app alerts remain available.', browserNotifInsecure: 'Browser notifications require a secure HTTPS connection. In-app alerts remain available.', browserNotifIosInstall: 'On iPhone or iPad, add UmmahSalah to your Home Screen and open the installed app to enable notifications.', browserNotifDefault: 'Browser notifications are optional. Choose Enable to request permission; in-app alerts work without it.', browserNotifAppOpenOnly: 'These are local browser reminders while UmmahSalah is open—not remote push alerts.', addBtn: 'Add', adhanSound: 'Silent Buzzer & Vibrate (Prayer Hall)', customRemPh: 'e.g., Taraweeh / Quran Circle',
+        highlightVerse: "Highlight", verseHighlighted: "Highlighted", bookmarkChapter: "Bookmark Chapter", bookmarkVerse: "Bookmark Verse", chapterLabel: "Chapter", verseLabel: "Verse", quranBookmarks: "Quran Bookmarks", jumpBookmark: "Jump to bookmark...", noQuranBookmarks: "No Quran bookmarks yet. Highlight a verse to bookmark it, or bookmark the current chapter.", chapterSaved: "Chapter Bookmarked", verseSaved: "Verse Bookmarked"
       },
       da: {
-        allCities: 'Alle byer i Danmark', firstDayFast: 'Første fastedag', last10Nights: 'Sidste 10 nætter', qadrWindow: 'Laylat al-Qadr periode', hijriProgress: 'Hijri år 1448 fremgang', calPrev: '← Forrige', calNext: 'Næste →', resetDefault: 'Nulstil', saveSchedule: 'Gem tider', noCong: 'Ingen fællesbøn', saveFav: '☆ Gem fav', savedFav: '★ Gemt', favBtn: '★ Favoritter', soundOn: 'Lyd til', soundMuted: 'Lydløs', enabledLbl: 'Aktiv', offLbl: 'Fra', notifyOn: 'Alarm til', removeLbl: 'Fjern', markPrayed: 'Marker bedt', prayedLbl: '✓ Bedt', totalLbl: 'I alt', mapBtn: 'Kort', calibrateBtn: 'Kalibrer',
+        allCities: 'Alle byer i Danmark', firstDayFast: 'Første fastedag', last10Nights: 'Sidste 10 nætter', qadrWindow: 'Laylat al-Qadr periode', hijriProgress: 'Hijri år 1448 fremgang', calPrev: '← Forrige', calNext: 'Næste →', resetDefault: 'Nulstil', saveSchedule: 'Gem tider', noCong: 'Ingen fællesbøn', scheduleUnverified: 'Menighedens tider er ikke bekræftet', saveFav: '☆ Gem fav', savedFav: '★ Gemt', favBtn: '★ Favoritter', soundOn: 'Lyd til', soundMuted: 'Lydløs', enabledLbl: 'Aktiv', offLbl: 'Fra', notifyOn: 'Alarm til', removeLbl: 'Fjern', markPrayed: 'Marker bedt', prayedLbl: '✓ Bedt', totalLbl: 'I alt', mapBtn: 'Kort', calibrateBtn: 'Kalibrer',
         islamicEvent: 'Islamisk Begivenhed', whiteDays: 'Hvide Dage', wMon: 'Man', wTue: 'Tir', wWed: 'Ons', wThu: 'Tor', wFri: 'Fre', wSat: 'Lør', wSun: 'Søn', qiblahLbl: 'Qiblah', qiblahLocked: '✓ QIBLAH LÅST', totalLbl: 'Total',
         enabledLbl: 'Aktiveret', offLbl: 'Fra', soundOnLbl: 'Lyd Til', mutedLbl: 'Lydløs', notifyOnLbl: 'Alarm Til', removeLbl: 'Fjern', viewTimesLbl: 'Se Tider', selectedLbl: 'Valgt', websiteLbl: 'Hjemmeside', findSiteLbl: 'Find Side', mapLbl: 'Kort', qiblahLbl: 'Qiblah',
         playAdhan: 'Afspil Adhan', stopAdhan: 'Stop Adhan', habitTrackerTitle: 'Daglig Bønnevane-tracker', qadaTrackerTitle: 'Qada (Forsømte Bønner)', quranReaderTitle: 'Koranlæser & Lydrecitation', adhkarTitle: 'Daglig Adhkar & Tasbih', loadSurah: 'Indlæs Sura', resetBtn: 'Nulstil',
@@ -3516,10 +4090,11 @@
         alertsTitle: 'Bøn & Adhan Påmindelser', alertsSub: 'Vælg hvilke daglige bønner der giver påmindelser.',
         alertTiming: 'Tidspunkt for Alarm', adhanSound: 'Adhan-lyd', addCustomRem: 'Tilføj Brugerdefineret Påmindelse',
         eventsTitle: 'Islamiske Begivenheder (1448–1449 AH)', enableAll: 'Aktivér Alle',
-        openWeb: 'Åbn Hjemmeside', findWeb: 'Find Hjemmeside', copyUrl: 'Kopiér Link', viewTimes: 'Se Tider', selected: 'Valgt', navHabits: 'Koran & Vaner', makkahAdhanBtn: 'Masjid Haram Adhan', highLatLabel: 'Høj Breddegrad (≥48°)', hijriOffsetLabel: 'Hijri Månejustering', habitTrackerTitle: 'Daglig Bønnevane-tracker', qadaTrackerTitle: 'Qada (Forsømte Bønner)', quranReaderTitle: 'Koranlæser & Lydrecitation', loadSurah: 'Indlæs', adhkarTitle: 'Daglig Adhkar & Tasbih-tæller', resetBtn: 'Nulstil', browserAlerts: 'Browseralarmer', addBtn: 'Tilføj', adhanSound: 'Lydløs Buzzer & Vibration (Bedesal)', customRemPh: 'f.eks. Taraweeh / Korancirkel'
+        openWeb: 'Åbn Hjemmeside', findWeb: 'Find Hjemmeside', copyUrl: 'Kopiér Link', viewTimes: 'Se Tider', selected: 'Valgt', navHabits: 'Koran & Vaner', makkahAdhanBtn: 'Masjid Haram Adhan', highLatLabel: 'Høj Breddegrad (≥48°)', hijriOffsetLabel: 'Hijri Månejustering', habitTrackerTitle: 'Daglig Bønnevane-tracker', qadaTrackerTitle: 'Qada (Forsømte Bønner)', quranReaderTitle: 'Koranlæser & Lydrecitation', loadSurah: 'Indlæs', adhkarTitle: 'Daglig Adhkar & Tasbih-tæller', resetBtn: 'Nulstil', browserAlerts: 'Browseralarmer', browserNotifEnable: 'Aktivér browseralarmer', browserNotifBlockedBtn: 'Blokeret', browserNotifUnavailableBtn: 'Ikke tilgængelig', browserNotifGranted: 'Browseralarmer er aktiveret i denne browser.', browserNotifDenied: 'Notifikationer er blokeret. Skift tilladelsen for dette websted i browserindstillingerne.', browserNotifUnsupported: 'Denne browser understøtter ikke notifikationer. Alarmer i appen er stadig tilgængelige.', browserNotifInsecure: 'Browseralarmer kræver en sikker HTTPS-forbindelse. Alarmer i appen er stadig tilgængelige.', browserNotifIosInstall: 'På iPhone eller iPad skal du føje UmmahSalah til hjemmeskærmen og åbne den installerede app for at aktivere notifikationer.', browserNotifDefault: 'Browsernotifikationer er valgfrie. Vælg Aktivér for at anmode om tilladelse; alarmer i appen virker uden den.', browserNotifAppOpenOnly: 'Dette er lokale browserpåmindelser, mens UmmahSalah er åben – ikke fjern-pushbeskeder.', addBtn: 'Tilføj', adhanSound: 'Lydløs Buzzer & Vibration (Bedesal)', customRemPh: 'f.eks. Taraweeh / Korancirkel',
+        highlightVerse: "Fremhæv", verseHighlighted: "Fremhævet", bookmarkChapter: "Gem kapitel", bookmarkVerse: "Gem vers", chapterLabel: "Kapitel", verseLabel: "Vers", quranBookmarks: "Koranbogmærker", jumpBookmark: "Gå til bogmærke...", noQuranBookmarks: "Ingen bogmærker endnu. Fremhæv et vers for at gemme det, eller gem det aktuelle kapitel.", chapterSaved: "Kapitel gemt", verseSaved: "Vers gemt"
       },
       ar: {
-        allCities: 'جميع المدن في الدنمارك', firstDayFast: 'أول أيام الصيام', last10Nights: 'العشر الأواخر', qadrWindow: 'ليالي ليلة القدر', hijriProgress: 'تقدم السنة الهجرية ١٤٤٨', calPrev: '← السابق', calNext: 'التالي →', resetDefault: 'إعادة ضبط', saveSchedule: 'حفظ الجدول', noCong: 'بدون جماعة', saveFav: '☆ حفظ', savedFav: '★ محفوظ', favBtn: '★ المفضلة', soundOn: 'الصوت مفعل', soundMuted: 'صامت', enabledLbl: 'مفعل', offLbl: 'إيقاف', notifyOn: 'تنبيه مفعل', removeLbl: 'حذف', markPrayed: 'تمت الصلاة', prayedLbl: '✓ صليت', totalLbl: 'المجموع', mapBtn: 'خريطة', calibrateBtn: 'معايرة',
+        allCities: 'جميع المدن في الدنمارك', firstDayFast: 'أول أيام الصيام', last10Nights: 'العشر الأواخر', qadrWindow: 'ليالي ليلة القدر', hijriProgress: 'تقدم السنة الهجرية ١٤٤٨', calPrev: '← السابق', calNext: 'التالي →', resetDefault: 'إعادة ضبط', saveSchedule: 'حفظ الجدول', noCong: 'بدون جماعة', scheduleUnverified: 'لم يتم التحقق من مواعيد الجماعة', saveFav: '☆ حفظ', savedFav: '★ محفوظ', favBtn: '★ المفضلة', soundOn: 'الصوت مفعل', soundMuted: 'صامت', enabledLbl: 'مفعل', offLbl: 'إيقاف', notifyOn: 'تنبيه مفعل', removeLbl: 'حذف', markPrayed: 'تمت الصلاة', prayedLbl: '✓ صليت', totalLbl: 'المجموع', mapBtn: 'خريطة', calibrateBtn: 'معايرة',
         islamicEvent: 'مناسبة إسلامية', whiteDays: 'الأيام البيض', wMon: 'إثنين', wTue: 'ثلاثاء', wWed: 'أربعاء', wThu: 'خميس', wFri: 'جمعة', wSat: 'سبت', wSun: 'أحد', qiblahLbl: 'القبلة', qiblahLocked: '✓ تم تثبيت القبلة', totalLbl: 'المجموع',
         enabledLbl: 'مُفعّل', offLbl: 'إيقاف', soundOnLbl: 'الصوت يعمل', mutedLbl: 'صامت', notifyOnLbl: 'التنبيه يعمل', removeLbl: 'حذف', viewTimesLbl: 'عرض الأوقات', selectedLbl: 'مختار', websiteLbl: 'الموقع', findSiteLbl: 'بحث عن موقع', mapLbl: 'الخريطة', qiblahLbl: 'القبلة',
         playAdhan: 'تشغيل الأذان', stopAdhan: 'إيقاف الأذان', habitTrackerTitle: 'متابع الصلوات اليومية', qadaTrackerTitle: 'متابع صلوات القضاء', quranReaderTitle: 'قارئ القرآن والتلاوة الصوتية', adhkarTitle: 'الأذكار اليومية والمسبحة', loadSurah: 'تحميل السورة', resetBtn: 'تصفير',
@@ -3542,10 +4117,11 @@
         alertsTitle: 'تنبيهات الصلاة والأذان', alertsSub: 'اختر الصلوات التي تود تلقي تنبيهات لها.',
         alertTiming: 'توقيت التنبيه', adhanSound: 'صوت الأذان', addCustomRem: 'إضافة تذكير مخصص',
         eventsTitle: 'المناسبات الإسلامية (1448–1449 هـ)', enableAll: 'تفعيل الكل',
-        openWeb: 'فتح الموقع', findWeb: 'بحث عن الموقع', copyUrl: 'نسخ الرابط', viewTimes: 'عرض الأوقات', selected: 'مختار', navHabits: 'القرآن والأذكار', makkahAdhanBtn: 'أذان المسجد الحرام', highLatLabel: 'خط العرض العالي (≥48°)', hijriOffsetLabel: 'تعديل رؤية الهلال', habitTrackerTitle: 'متابع الصلوات اليومية', qadaTrackerTitle: 'متابع صلوات القضاء', quranReaderTitle: 'قارئ القرآن والتلاوة الصوتية', loadSurah: 'تحميل', adhkarTitle: 'الأذكار اليومية والمسبحة', resetBtn: 'إعادة ضبط', browserAlerts: 'تنبيهات المتصفح', addBtn: 'إضافة', adhanSound: 'جرس صامت واهتزاز (للمساجد)', customRemPh: 'مثلاً: صلاة التراويح / حلقة قرآن'
+        openWeb: 'فتح الموقع', findWeb: 'بحث عن الموقع', copyUrl: 'نسخ الرابط', viewTimes: 'عرض الأوقات', selected: 'مختار', navHabits: 'القرآن والأذكار', makkahAdhanBtn: 'أذان المسجد الحرام', highLatLabel: 'خط العرض العالي (≥48°)', hijriOffsetLabel: 'تعديل رؤية الهلال', habitTrackerTitle: 'متابع الصلوات اليومية', qadaTrackerTitle: 'متابع صلوات القضاء', quranReaderTitle: 'قارئ القرآن والتلاوة الصوتية', loadSurah: 'تحميل', adhkarTitle: 'الأذكار اليومية والمسبحة', resetBtn: 'إعادة ضبط', browserAlerts: 'تنبيهات المتصفح', browserNotifEnable: 'تفعيل تنبيهات المتصفح', browserNotifBlockedBtn: 'محظور', browserNotifUnavailableBtn: 'غير متاح', browserNotifGranted: 'تم تفعيل إشعارات المتصفح في هذا المتصفح.', browserNotifDenied: 'الإشعارات محظورة. غيّر إذن هذا الموقع من إعدادات المتصفح.', browserNotifUnsupported: 'هذا المتصفح لا يدعم الإشعارات. تظل التنبيهات داخل التطبيق متاحة.', browserNotifInsecure: 'تتطلب إشعارات المتصفح اتصال HTTPS آمناً. تظل التنبيهات داخل التطبيق متاحة.', browserNotifIosInstall: 'على iPhone أو iPad، أضف UmmahSalah إلى الشاشة الرئيسية وافتح التطبيق المثبّت لتفعيل الإشعارات.', browserNotifDefault: 'إشعارات المتصفح اختيارية. اختر تفعيل لطلب الإذن؛ وتعمل التنبيهات داخل التطبيق بدونه.', browserNotifAppOpenOnly: 'هذه تذكيرات محلية عبر المتصفح أثناء فتح UmmahSalah، وليست إشعارات دفع عن بُعد.', addBtn: 'إضافة', adhanSound: 'جرس صامت واهتزاز (للمساجد)', customRemPh: 'مثلاً: صلاة التراويح / حلقة قرآن',
+        highlightVerse: "تمييز الآية", verseHighlighted: "تم تمييزها", bookmarkChapter: "حفظ السورة", bookmarkVerse: "حفظ الآية", chapterLabel: "سورة", verseLabel: "آية", quranBookmarks: "إشارات القرآن المرجعية", jumpBookmark: "الانتقال إلى إشارة مرجعية...", noQuranBookmarks: "لا توجد إشارات مرجعية بعد. ميّز آية لحفظها أو احفظ السورة الحالية.", chapterSaved: "تم حفظ السورة", verseSaved: "تم حفظ الآية"
       },
       tr: {
-        allCities: 'Danimarka Tüm Şehirler', firstDayFast: 'İlk Oruç Günü', last10Nights: 'Son 10 Gece', qadrWindow: 'Kadir Gecesi Aralığı', hijriProgress: 'Hicri 1448 Yılı İlerlemesi', calPrev: '← Önceki', calNext: 'Sonraki →', resetDefault: 'Sıfırla', saveSchedule: 'Kaydet', noCong: 'Cemaat Yok', saveFav: '☆ Favori', savedFav: '★ Kayıtlı', favBtn: '★ Favoriler', soundOn: 'Ses Açık', soundMuted: 'Sessiz', enabledLbl: 'Açık', offLbl: 'Kapalı', notifyOn: 'Bildirim Açık', removeLbl: 'Kaldır', markPrayed: 'Kılındı İşaretle', prayedLbl: '✓ Kılındı', totalLbl: 'Toplam', mapBtn: 'Harita', calibrateBtn: 'Kalibre Et',
+        allCities: 'Danimarka Tüm Şehirler', firstDayFast: 'İlk Oruç Günü', last10Nights: 'Son 10 Gece', qadrWindow: 'Kadir Gecesi Aralığı', hijriProgress: 'Hicri 1448 Yılı İlerlemesi', calPrev: '← Önceki', calNext: 'Sonraki →', resetDefault: 'Sıfırla', saveSchedule: 'Kaydet', noCong: 'Cemaat Yok', scheduleUnverified: 'Cemaat saatleri doğrulanmadı', saveFav: '☆ Favori', savedFav: '★ Kayıtlı', favBtn: '★ Favoriler', soundOn: 'Ses Açık', soundMuted: 'Sessiz', enabledLbl: 'Açık', offLbl: 'Kapalı', notifyOn: 'Bildirim Açık', removeLbl: 'Kaldır', markPrayed: 'Kılındı İşaretle', prayedLbl: '✓ Kılındı', totalLbl: 'Toplam', mapBtn: 'Harita', calibrateBtn: 'Kalibre Et',
         islamicEvent: 'Dini Gün', whiteDays: 'Eyyam-ı Biyd', wMon: 'Pzt', wTue: 'Sal', wWed: 'Çar', wThu: 'Per', wFri: 'Cum', wSat: 'Cmt', wSun: 'Paz', qiblahLbl: 'Kıble', qiblahLocked: '✓ KIBLE KİLİTLENDİ', totalLbl: 'Toplam',
         enabledLbl: 'Açık', offLbl: 'Kapalı', soundOnLbl: 'Ses Açık', mutedLbl: 'Sessiz', notifyOnLbl: 'Bildirim Açık', removeLbl: 'Kaldır', viewTimesLbl: 'Vakitler', selectedLbl: 'Seçili', websiteLbl: 'Web Sitesi', findSiteLbl: 'Site Bul', mapLbl: 'Harita', qiblahLbl: 'Kıble',
         playAdhan: 'Ezan Oku', stopAdhan: 'Ezanı Durdur', habitTrackerTitle: 'Günlük Namaz Takibi', qadaTrackerTitle: 'Kaza Namazı Takibi', quranReaderTitle: 'Kuran Okuyucu & Sesli Tilavet', adhkarTitle: 'Günlük Zikir & Tesbih', loadSurah: 'Sure Yükle', resetBtn: 'Sıfırla',
@@ -3568,10 +4144,11 @@
         alertsTitle: 'Namaz & Ezan Bildirimleri', alertsSub: 'Bildirim almak istediğiniz vakitleri seçin.',
         alertTiming: 'Bildirim Zamanı', adhanSound: 'Ezan Sesi', addCustomRem: 'Özel Hatırlatıcı Ekle',
         eventsTitle: 'Dini Günler ve Geceler (1448–1449)', enableAll: 'Tümünü Aç',
-        openWeb: 'Web Sitesi', findWeb: 'Site Bul', copyUrl: 'Linki Kopyala', viewTimes: 'Vakitler', selected: 'Seçili', navHabits: 'Kur’an & İbadet', makkahAdhanBtn: 'Mescid-i Haram Ezanı', highLatLabel: 'Yüksek Enlem (≥48°)', hijriOffsetLabel: 'Hicri Hilal Ayarı', habitTrackerTitle: 'Günlük Namaz Takibi', qadaTrackerTitle: 'Kaza Namazı Takibi', quranReaderTitle: 'Kur’an Okuyucu ve Sesli Tilavet', loadSurah: 'Yükle', adhkarTitle: 'Günlük Zikir ve Tesbih', resetBtn: 'Sıfırla', browserAlerts: 'Tarayıcı Uyarıları', addBtn: 'Ekle', adhanSound: 'Sessiz Titreşim & Uyarı (Cami Modu)', customRemPh: 'örn. Teravih / Kur’an Dersi'
+        openWeb: 'Web Sitesi', findWeb: 'Site Bul', copyUrl: 'Linki Kopyala', viewTimes: 'Vakitler', selected: 'Seçili', navHabits: 'Kur’an & İbadet', makkahAdhanBtn: 'Mescid-i Haram Ezanı', highLatLabel: 'Yüksek Enlem (≥48°)', hijriOffsetLabel: 'Hicri Hilal Ayarı', habitTrackerTitle: 'Günlük Namaz Takibi', qadaTrackerTitle: 'Kaza Namazı Takibi', quranReaderTitle: 'Kur’an Okuyucu ve Sesli Tilavet', loadSurah: 'Yükle', adhkarTitle: 'Günlük Zikir ve Tesbih', resetBtn: 'Sıfırla', browserAlerts: 'Tarayıcı Uyarıları', browserNotifEnable: 'Tarayıcı Bildirimlerini Aç', browserNotifBlockedBtn: 'Engellendi', browserNotifUnavailableBtn: 'Kullanılamıyor', browserNotifGranted: 'Tarayıcı bildirimleri bu tarayıcıda etkin.', browserNotifDenied: 'Bildirimler engellendi. Bu sitenin iznini tarayıcı ayarlarından değiştirin.', browserNotifUnsupported: 'Bu tarayıcı bildirimleri desteklemiyor. Uygulama içi uyarılar kullanılabilir.', browserNotifInsecure: 'Tarayıcı bildirimleri güvenli bir HTTPS bağlantısı gerektirir. Uygulama içi uyarılar kullanılabilir.', browserNotifIosInstall: 'iPhone veya iPad’de bildirimleri açmak için UmmahSalah’ı Ana Ekran’a ekleyip yüklenen uygulamayı açın.', browserNotifDefault: 'Tarayıcı bildirimleri isteğe bağlıdır. İzin istemek için Etkinleştir’i seçin; uygulama içi uyarılar izinsiz de çalışır.', browserNotifAppOpenOnly: 'Bunlar UmmahSalah açıkken çalışan yerel tarayıcı hatırlatıcılarıdır; uzaktan gönderilen anlık bildirimler değildir.', addBtn: 'Ekle', adhanSound: 'Sessiz Titreşim & Uyarı (Cami Modu)', customRemPh: 'örn. Teravih / Kur’an Dersi',
+        highlightVerse: "Ayeti vurgula", verseHighlighted: "Vurgulandı", bookmarkChapter: "Sureyi kaydet", bookmarkVerse: "Ayeti kaydet", chapterLabel: "Sure", verseLabel: "Ayet", quranBookmarks: "Kur'an yer imleri", jumpBookmark: "Yer imine git...", noQuranBookmarks: "Henüz yer imi yok. Bir ayeti vurgulayarak kaydedin veya mevcut sureyi kaydedin.", chapterSaved: "Sure kaydedildi", verseSaved: "Ayet kaydedildi"
       },
       ur: {
-        allCities: 'ڈنمارک کے تمام شہر', firstDayFast: 'پہلا روزہ', last10Nights: 'آخری عشرہ', qadrWindow: 'شبِ قدر کا عشرہ', hijriProgress: 'ہجری سال 1448 کی پیشرفت', calPrev: '← پچھلا', calNext: 'اگلا →', resetDefault: 'ڈیفالٹ بحال', saveSchedule: 'محفوظ کریں', noCong: 'جماعت نہیں', saveFav: '☆ محفوظ کریں', savedFav: '★ محفوظ', favBtn: '★ پسندیدہ', soundOn: 'آواز آن', soundMuted: 'خاموش', enabledLbl: 'فعال', offLbl: 'بند', notifyOn: 'اطلاع آن', removeLbl: 'ہٹائیں', markPrayed: 'پڑھی گئی', prayedLbl: '✓ ادا کی', totalLbl: 'کل', mapBtn: 'نقشہ', calibrateBtn: 'کیلیبریٹ',
+        allCities: 'ڈنمارک کے تمام شہر', firstDayFast: 'پہلا روزہ', last10Nights: 'آخری عشرہ', qadrWindow: 'شبِ قدر کا عشرہ', hijriProgress: 'ہجری سال 1448 کی پیشرفت', calPrev: '← پچھلا', calNext: 'اگلا →', resetDefault: 'ڈیفالٹ بحال', saveSchedule: 'محفوظ کریں', noCong: 'جماعت نہیں', scheduleUnverified: 'جماعت کے اوقات کی تصدیق نہیں ہوئی', saveFav: '☆ محفوظ کریں', savedFav: '★ محفوظ', favBtn: '★ پسندیدہ', soundOn: 'آواز آن', soundMuted: 'خاموش', enabledLbl: 'فعال', offLbl: 'بند', notifyOn: 'اطلاع آن', removeLbl: 'ہٹائیں', markPrayed: 'پڑھی گئی', prayedLbl: '✓ ادا کی', totalLbl: 'کل', mapBtn: 'نقشہ', calibrateBtn: 'کیلیبریٹ',
         islamicEvent: 'اسلامی تقریب', whiteDays: 'ایامِ بیض', wMon: 'پیر', wTue: 'منگل', wWed: 'بدھ', wThu: 'جمعرات', wFri: 'جمعہ', wSat: 'ہفتہ', wSun: 'اتوار', qiblahLbl: 'قبلہ', qiblahLocked: '✓ قبلہ مقرر', totalLbl: 'کل',
         enabledLbl: 'فعال', offLbl: 'بند', soundOnLbl: 'آواز آن', mutedLbl: 'خاموش', notifyOnLbl: 'اطلاع آن', removeLbl: 'ہٹائیں', viewTimesLbl: 'اوقات دیکھیں', selectedLbl: 'منتخب', websiteLbl: 'ویب سائٹ', findSiteLbl: 'سائٹ تلاش', mapLbl: 'نقشہ', qiblahLbl: 'قبلہ',
         playAdhan: 'اذان چلائیں', stopAdhan: 'اذان روکیں', habitTrackerTitle: 'روزانہ نماز ٹریکر', qadaTrackerTitle: 'قضا نماز ٹریکر', quranReaderTitle: 'قرآن ریڈر اور تلاوت', adhkarTitle: 'روزانہ اذکار اور تسبیح', loadSurah: 'سورہ لوڈ کریں', resetBtn: 'ری سیٹ',
@@ -3594,10 +4171,11 @@
         alertsTitle: 'نماز اور اذان الرٹس', alertsSub: 'جن نمازوں کی اطلاع درکار ہو انہیں منتخب کریں۔',
         alertTiming: 'اطلاع کا وقت', adhanSound: 'اذان کی آواز', addCustomRem: 'ذاتی یاددہانی شامل کریں',
         eventsTitle: 'اسلامی تہوار اور ایام (1448–1449)', enableAll: 'سب فعال کریں',
-        openWeb: 'ویب سائٹ کھولیں', findWeb: 'ویب سائٹ تلاش کریں', copyUrl: 'لنک کاپی کریں', viewTimes: 'اوقات دیکھیں', selected: 'منتخب', navHabits: 'قرآن و اذکار', makkahAdhanBtn: 'مسجد الحرام اذان', highLatLabel: 'بلند عرض بلد (≥48°)', hijriOffsetLabel: 'ہجری تاریخ کی تبدیلی', habitTrackerTitle: 'روزانہ نماز ٹریکر', qadaTrackerTitle: 'قضاء نماز ٹریکر', quranReaderTitle: 'قرآن ریڈر اور تلاوت', loadSurah: 'لوڈ کریں', adhkarTitle: 'روزانہ اذکار و تسبیح', resetBtn: 'ری سیٹ', browserAlerts: 'براؤزر الرٹس', addBtn: 'شامل کریں', adhanSound: 'خاموش بزر اور وائبریشن (مسجد موڈ)', customRemPh: 'مثلاً تراویح / درسِ قرآن'
+        openWeb: 'ویب سائٹ کھولیں', findWeb: 'ویب سائٹ تلاش کریں', copyUrl: 'لنک کاپی کریں', viewTimes: 'اوقات دیکھیں', selected: 'منتخب', navHabits: 'قرآن و اذکار', makkahAdhanBtn: 'مسجد الحرام اذان', highLatLabel: 'بلند عرض بلد (≥48°)', hijriOffsetLabel: 'ہجری تاریخ کی تبدیلی', habitTrackerTitle: 'روزانہ نماز ٹریکر', qadaTrackerTitle: 'قضاء نماز ٹریکر', quranReaderTitle: 'قرآن ریڈر اور تلاوت', loadSurah: 'لوڈ کریں', adhkarTitle: 'روزانہ اذکار و تسبیح', resetBtn: 'ری سیٹ', browserAlerts: 'براؤزر الرٹس', browserNotifEnable: 'براؤزر اطلاعات فعال کریں', browserNotifBlockedBtn: 'مسدود', browserNotifUnavailableBtn: 'دستیاب نہیں', browserNotifGranted: 'اس براؤزر میں اطلاعات فعال ہیں۔', browserNotifDenied: 'اطلاعات مسدود ہیں۔ براؤزر کی ترتیبات میں اس سائٹ کی اجازت تبدیل کریں۔', browserNotifUnsupported: 'یہ براؤزر اطلاعات کی سہولت نہیں دیتا۔ ایپ کے اندر الرٹس دستیاب رہیں گے۔', browserNotifInsecure: 'براؤزر اطلاعات کے لیے محفوظ HTTPS کنکشن ضروری ہے۔ ایپ کے اندر الرٹس دستیاب رہیں گے۔', browserNotifIosInstall: 'iPhone یا iPad پر اطلاعات فعال کرنے کے لیے UmmahSalah کو Home Screen پر شامل کریں اور انسٹال شدہ ایپ کھولیں۔', browserNotifDefault: 'براؤزر اطلاعات اختیاری ہیں۔ اجازت مانگنے کے لیے فعال کریں منتخب کریں؛ ایپ کے اندر الرٹس اس کے بغیر بھی کام کرتے ہیں۔', browserNotifAppOpenOnly: 'یہ UmmahSalah کھلا ہونے کے دوران مقامی براؤزر یاددہانیاں ہیں، ریموٹ پش اطلاعات نہیں۔', addBtn: 'شامل کریں', adhanSound: 'خاموش بزر اور وائبریشن (مسجد موڈ)', customRemPh: 'مثلاً تراویح / درسِ قرآن',
+        highlightVerse: "آیت نمایاں کریں", verseHighlighted: "نمایاں کر دی گئی", bookmarkChapter: "سورت محفوظ کریں", bookmarkVerse: "آیت محفوظ کریں", chapterLabel: "سورت", verseLabel: "آیت", quranBookmarks: "قرآنی بک مارکس", jumpBookmark: "بک مارک پر جائیں...", noQuranBookmarks: "ابھی کوئی بک مارک نہیں۔ آیت کو نمایاں کرکے محفوظ کریں یا موجودہ سورت محفوظ کریں۔", chapterSaved: "سورت محفوظ ہوگئی", verseSaved: "آیت محفوظ ہوگئی"
       },
       sw: {
-        allCities: 'Miji Yote Denmark', firstDayFast: 'Siku ya Kwanza ya Saumu', last10Nights: 'Usiku 10 wa Mwisho', qadrWindow: 'Kipindi cha Laylat al-Qadr', hijriProgress: 'Maendeleo ya Mwaka 1448 AH', calPrev: '← Nyuma', calNext: 'Mbele →', resetDefault: 'Rejesha', saveSchedule: 'Hifadhi Ratiba', noCong: 'Hakuna Jamaa', saveFav: '☆ Hifadhi', savedFav: '★ Imehifadhiwa', favBtn: '★ Vipendwa', soundOn: 'Sauti Imewashwa', soundMuted: 'Kimya', enabledLbl: 'Imewashwa', offLbl: 'Zima', notifyOn: 'Arifa Imewashwa', removeLbl: 'Ondoa', markPrayed: 'Weka Imeswaliwa', prayedLbl: '✓ Imeswaliwa', totalLbl: 'Jumla', mapBtn: 'Ramani', calibrateBtn: 'Rekebisha',
+        allCities: 'Miji Yote Denmark', firstDayFast: 'Siku ya Kwanza ya Saumu', last10Nights: 'Usiku 10 wa Mwisho', qadrWindow: 'Kipindi cha Laylat al-Qadr', hijriProgress: 'Maendeleo ya Mwaka 1448 AH', calPrev: '← Nyuma', calNext: 'Mbele →', resetDefault: 'Rejesha', saveSchedule: 'Hifadhi Ratiba', noCong: 'Hakuna Jamaa', scheduleUnverified: 'Ratiba ya swala ya jamaa haijathibitishwa', saveFav: '☆ Hifadhi', savedFav: '★ Imehifadhiwa', favBtn: '★ Vipendwa', soundOn: 'Sauti Imewashwa', soundMuted: 'Kimya', enabledLbl: 'Imewashwa', offLbl: 'Zima', notifyOn: 'Arifa Imewashwa', removeLbl: 'Ondoa', markPrayed: 'Weka Imeswaliwa', prayedLbl: '✓ Imeswaliwa', totalLbl: 'Jumla', mapBtn: 'Ramani', calibrateBtn: 'Rekebisha',
         islamicEvent: 'Tukio la Kiislamu', whiteDays: 'Siku Nyeupe', wMon: 'Jtt', wTue: 'Jnn', wWed: 'Jtn', wThu: 'Alh', wFri: 'Ijm', wSat: 'Jms', wSun: 'Jpl', qiblahLbl: 'Qiblah', qiblahLocked: '✓ QIBLAH IMEFUNGWA', totalLbl: 'Jumla',
         enabledLbl: 'Imewashwa', offLbl: 'Zima', soundOnLbl: 'Sauti Iko', mutedLbl: 'Kimya', notifyOnLbl: 'Taarifa Iko', removeLbl: 'Ondoa', viewTimesLbl: 'Ona Nyakati', selectedLbl: 'Umechaguliwa', websiteLbl: 'Tovuti', findSiteLbl: 'Tafuta Tovuti', mapLbl: 'Ramani', qiblahLbl: 'Qiblah',
         playAdhan: 'Cheza Adhana', stopAdhan: 'Simamisha Adhana', habitTrackerTitle: 'Kifuatiliaji cha Swala', qadaTrackerTitle: 'Kifuatiliaji cha Qada', quranReaderTitle: 'Msomaji wa Quran & Sauti', adhkarTitle: 'Adhkar za Kila Siku & Tasbih', loadSurah: 'Pakia Sura', resetBtn: 'Weka Upya',
@@ -3620,10 +4198,11 @@
         alertsTitle: 'Arifa za Swala na Adhana', alertsSub: 'Chagua swala unazotaka kupokea arifa.',
         alertTiming: 'Muda wa Arifa', adhanSound: 'Sauti ya Adhana', addCustomRem: 'Ongeza Kikumbusho Chako',
         eventsTitle: 'Matukio ya Kiislamu (1448–1449 AH)', enableAll: 'Washa Zote',
-        openWeb: 'Fungua Tovuti', findWeb: 'Tafuta Tovuti', copyUrl: 'Nakili Kiungo', viewTimes: 'Ona Nyakati', selected: 'Umechaguliwa', navHabits: 'Qur’an & Ibada', makkahAdhanBtn: 'Adhana ya Masjid Haram', highLatLabel: 'Latitudo ya Juu (≥48°)', hijriOffsetLabel: 'Marekebisho ya Mwezi', habitTrackerTitle: 'Ufuatiliaji wa Swala za Kila Siku', qadaTrackerTitle: 'Ufuatiliaji wa Qada', quranReaderTitle: 'Msomaji wa Qur’an na Sauti', loadSurah: 'Pakia', adhkarTitle: 'Adhkar za Kila Siku & Tasbih', resetBtn: 'Weka Upya', browserAlerts: 'Arifa za Kivinjari', addBtn: 'Ongeza', adhanSound: 'Mtetemo Kimya (Ukumbi wa Swala)', customRemPh: 'mf. Taraweeh / Darasa la Qur’an'
+        openWeb: 'Fungua Tovuti', findWeb: 'Tafuta Tovuti', copyUrl: 'Nakili Kiungo', viewTimes: 'Ona Nyakati', selected: 'Umechaguliwa', navHabits: 'Qur’an & Ibada', makkahAdhanBtn: 'Adhana ya Masjid Haram', highLatLabel: 'Latitudo ya Juu (≥48°)', hijriOffsetLabel: 'Marekebisho ya Mwezi', habitTrackerTitle: 'Ufuatiliaji wa Swala za Kila Siku', qadaTrackerTitle: 'Ufuatiliaji wa Qada', quranReaderTitle: 'Msomaji wa Qur’an na Sauti', loadSurah: 'Pakia', adhkarTitle: 'Adhkar za Kila Siku & Tasbih', resetBtn: 'Weka Upya', browserAlerts: 'Arifa za Kivinjari', browserNotifEnable: 'Washa Arifa za Kivinjari', browserNotifBlockedBtn: 'Zimezuiwa', browserNotifUnavailableBtn: 'Hazipatikani', browserNotifGranted: 'Arifa za kivinjari zimewashwa katika kivinjari hiki.', browserNotifDenied: 'Arifa zimezuiwa. Badilisha ruhusa ya tovuti hii kwenye mipangilio ya kivinjari.', browserNotifUnsupported: 'Kivinjari hiki hakitumii arifa. Arifa za ndani ya programu bado zinapatikana.', browserNotifInsecure: 'Arifa za kivinjari zinahitaji muunganisho salama wa HTTPS. Arifa za ndani ya programu bado zinapatikana.', browserNotifIosInstall: 'Kwenye iPhone au iPad, ongeza UmmahSalah kwenye Skrini ya Mwanzo na ufungue programu iliyosakinishwa ili kuwezesha arifa.', browserNotifDefault: 'Arifa za kivinjari ni za hiari. Chagua Washa ili kuomba ruhusa; arifa za ndani ya programu hufanya kazi bila ruhusa hiyo.', browserNotifAppOpenOnly: 'Hizi ni vikumbusho vya ndani vya kivinjari wakati UmmahSalah imefunguliwa—si arifa za mbali za push.', addBtn: 'Ongeza', adhanSound: 'Mtetemo Kimya (Ukumbi wa Swala)', customRemPh: 'mf. Taraweeh / Darasa la Qur’an',
+        highlightVerse: "Angazia Aya", verseHighlighted: "Imeangaziwa", bookmarkChapter: "Hifadhi Sura", bookmarkVerse: "Hifadhi Aya", chapterLabel: "Sura", verseLabel: "Aya", quranBookmarks: "Alamisho za Qurani", jumpBookmark: "Nenda kwenye alamisho...", noQuranBookmarks: "Hakuna alamisho bado. Angazia aya ili kuihifadhi au hifadhi sura ya sasa.", chapterSaved: "Sura imehifadhiwa", verseSaved: "Aya imehifadhiwa"
       },
       so: {
-        allCities: 'Dhammaan Magaalooyinka Denmark', firstDayFast: 'Maalinta Kowaad ee Soonka', last10Nights: '10-ka Habeen ee Ugu Dambeeya', qadrWindow: 'Xilliga Laylatul Qadr', hijriProgress: 'Horumarka Sannadka 1448 AH', calPrev: '← Hore', calNext: 'Xiga →', resetDefault: 'Soo Celi', saveSchedule: 'Kaydi Jadwalka', noCong: 'Jamaaco Ma Jiro', saveFav: '☆ Kaydi', savedFav: '★ La Kaydiyay', favBtn: '★ La Jecel Yahay', soundOn: 'Codku Wuu Shidan Yahay', soundMuted: 'Aamusan', enabledLbl: 'Shidan', offLbl: 'Daran', notifyOn: 'Ogeysiis Shidan', removeLbl: 'Ka Saar', markPrayed: 'Calaamadee Tukaday', prayedLbl: '✓ La Tukaday', totalLbl: 'Wadarta', mapBtn: 'Khariidad', calibrateBtn: 'Hagaaji',
+        allCities: 'Dhammaan Magaalooyinka Denmark', firstDayFast: 'Maalinta Kowaad ee Soonka', last10Nights: '10-ka Habeen ee Ugu Dambeeya', qadrWindow: 'Xilliga Laylatul Qadr', hijriProgress: 'Horumarka Sannadka 1448 AH', calPrev: '← Hore', calNext: 'Xiga →', resetDefault: 'Soo Celi', saveSchedule: 'Kaydi Jadwalka', noCong: 'Jamaaco Ma Jiro', scheduleUnverified: 'Jadwalka jamaacada lama xaqiijin', saveFav: '☆ Kaydi', savedFav: '★ La Kaydiyay', favBtn: '★ La Jecel Yahay', soundOn: 'Codku Wuu Shidan Yahay', soundMuted: 'Aamusan', enabledLbl: 'Shidan', offLbl: 'Daran', notifyOn: 'Ogeysiis Shidan', removeLbl: 'Ka Saar', markPrayed: 'Calaamadee Tukaday', prayedLbl: '✓ La Tukaday', totalLbl: 'Wadarta', mapBtn: 'Khariidad', calibrateBtn: 'Hagaaji',
         islamicEvent: 'Munaasabad Islaami ah', whiteDays: 'Maalmaha Cadcad', wMon: 'Isn', wTue: 'Tal', wWed: 'Arb', wThu: 'Kha', wFri: 'Jim', wSat: 'Sab', wSun: 'Axa', qiblahLbl: 'Qiblah', qiblahLocked: '✓ QIBLADA WAA LA XIRAY', totalLbl: 'Wadarta',
         enabledLbl: 'Daaran', offLbl: 'Damsan', soundOnLbl: 'Codku Waa Daaran', mutedLbl: 'Cod La’aan', notifyOnLbl: 'Ogeysiis Daaran', removeLbl: 'Ka Saar', viewTimesLbl: 'Arag Waqtiyada', selectedLbl: 'La Doortay', websiteLbl: 'Websaytka', findSiteLbl: 'Raadi Bogga', mapLbl: 'Khariidad', qiblahLbl: 'Qiblada',
         playAdhan: 'Shid Aadaanka', stopAdhan: 'Jooji Aadaanka', habitTrackerTitle: 'La Socodka Salaadda', qadaTrackerTitle: 'La Socodka Qadada', quranReaderTitle: 'Akhriyaha Quraanka & Codka', adhkarTitle: 'Adkaarta & Tasbiixda', loadSurah: 'Soo Rogo Suuradda', resetBtn: 'Nadiifi',
@@ -3646,7 +4225,8 @@
         alertsTitle: 'Ogeysiisyada Salaadda & Aadaanka', alertsSub: 'Dooro salaadaha aad rabto in laguu soo sheego.',
         alertTiming: 'Waqtiga Ogeysiiska', adhanSound: 'Codka Aadaanka', addCustomRem: 'Ku Dar Xasuusin Gaar ah',
         eventsTitle: 'Munaasabadaha Islaamka (1448–1449 AH)', enableAll: 'Daar Dhammaan',
-        openWeb: 'Fur Websaytka', findWeb: 'Raadi Websayt', copyUrl: 'Koobiyee Linkiga', viewTimes: 'Arag Waqtiyada', selected: 'La Doortay', navHabits: 'Quraan & Duco', makkahAdhanBtn: 'Aadaanka Masjid Haram', highLatLabel: 'Loolka Sare (≥48°)', hijriOffsetLabel: 'Saxitaanka Bisha Hijriga', habitTrackerTitle: 'La Socodka Salaadda Maalinlaha', qadaTrackerTitle: 'La Socodka Qada', quranReaderTitle: 'Akhriska Quraanka & Codka', loadSurah: 'Soo Raro', adhkarTitle: 'Adkaarta Maalinlaha & Tasbiix', resetBtn: 'Dib u Bilow', browserAlerts: 'Ogeysiisyada Browser-ka', addBtn: 'Ku Dar', adhanSound: 'Gariir Aamusan (Masaajidka)', customRemPh: 'tusaale Taraawiix / Darsi Quraan'
+        openWeb: 'Fur Websaytka', findWeb: 'Raadi Websayt', copyUrl: 'Koobiyee Linkiga', viewTimes: 'Arag Waqtiyada', selected: 'La Doortay', navHabits: 'Quraan & Duco', makkahAdhanBtn: 'Aadaanka Masjid Haram', highLatLabel: 'Loolka Sare (≥48°)', hijriOffsetLabel: 'Saxitaanka Bisha Hijriga', habitTrackerTitle: 'La Socodka Salaadda Maalinlaha', qadaTrackerTitle: 'La Socodka Qada', quranReaderTitle: 'Akhriska Quraanka & Codka', loadSurah: 'Soo Raro', adhkarTitle: 'Adkaarta Maalinlaha & Tasbiix', resetBtn: 'Dib u Bilow', browserAlerts: 'Ogeysiisyada Browser-ka', browserNotifEnable: 'Daar Ogeysiisyada Browser-ka', browserNotifBlockedBtn: 'Waa la xannibay', browserNotifUnavailableBtn: 'Lama heli karo', browserNotifGranted: 'Ogeysiisyada browser-ka waa laga hawlgeliyey browser-kan.', browserNotifDenied: 'Ogeysiisyada waa la xannibay. Ka beddel oggolaanshaha boggan dejinta browser-ka.', browserNotifUnsupported: 'Browser-kan ma taageero ogeysiisyada. Digniinaha app-ka gudihiisa weli way shaqaynayaan.', browserNotifInsecure: 'Ogeysiisyada browser-ku waxay u baahan yihiin xiriir HTTPS ammaan ah. Digniinaha app-ka gudihiisa weli way shaqaynayaan.', browserNotifIosInstall: 'iPhone ama iPad, ku dar UmmahSalah Home Screen-ka oo fur app-ka la rakibay si aad u hawlgeliso ogeysiisyada.', browserNotifDefault: 'Ogeysiisyada browser-ku waa ikhtiyaari. Dooro Daar si aad u codsato oggolaansho; digniinaha app-ka gudihiisa way shaqeeyaan oggolaansho la’aan.', browserNotifAppOpenOnly: 'Kuwani waa xusuusin browser oo maxalli ah inta UmmahSalah furan yahay—ma aha ogeysiisyo push fog.', addBtn: 'Ku Dar', adhanSound: 'Gariir Aamusan (Masaajidka)', customRemPh: 'tusaale Taraawiix / Darsi Quraan',
+        highlightVerse: "Muuji Aayadda", verseHighlighted: "La muujiyey", bookmarkChapter: "Kaydi Suuradda", bookmarkVerse: "Kaydi Aayadda", chapterLabel: "Suurad", verseLabel: "Aayad", quranBookmarks: "Calaamadaha Qur'aanka", jumpBookmark: "U gudub calaamadda...", noQuranBookmarks: "Weli ma jiraan calaamado. Muuji aayad si aad u kaydiso ama kaydi suuradda hadda.", chapterSaved: "Suuradda waa la kaydiyey", verseSaved: "Aayadda waa la kaydiyey"
       }
     };
 
@@ -3688,6 +4268,8 @@
       setTxt('mosque-clear-btn', tr('clearBtn'));
       setTxt('filter-favorites-btn', tr('favOnly'));
       setTxt('copy-mosque-website-btn', tr('copyUrl'));
+      setTxt('quran-bookmarks-title', tr('quranBookmarks'));
+      renderQuranBookmarksBar();
 
       const testSpan = document.querySelector('#test-adhan-btn span');
       if (testSpan) testSpan.textContent = tr('testAlert');
@@ -3747,6 +4329,14 @@
     // Expose the active player to the floating controller, which lives in a later script block.
     Object.defineProperty(window, '__quranAudio', { configurable: true, get: () => __quranAudio });
 
+    // Centralize audio creation so every reciter/source notifies the floating controller.
+    // Do not infer Quran audio from provider hostnames: EveryAyah URLs are valid Quran audio too.
+    function createQuranAudio(url) {
+      __quranAudio = new Audio(url);
+      window.dispatchEvent(new Event('quran:audio-created'));
+      return __quranAudio;
+    }
+
     function parseTajweedSegments(raw) {
       if (!raw) return [];
       const ruleStyle = {
@@ -3802,6 +4392,7 @@
     ];
 
     let __quranPlaylist = [];
+    let __quranSelectedVerse = null;
     Object.defineProperty(window, '__quranPlaylist', { configurable: true, get: () => __quranPlaylist });
     let __quranPlayingAll = false;
 
@@ -3948,6 +4539,7 @@
       __quranRepeatCount = 0;
       clearAllWordHighlights();
       if (__quranAudio) { try { __quranAudio.pause(); __quranAudio.currentTime = 0; } catch (e) {} }
+      window.dispatchEvent(new Event('quran:stop'));
       const pBtn = document.getElementById('quran-play-all-btn');
       if (pBtn) pBtn.innerHTML = '&#9654; Play Full Surah';
       document.querySelectorAll('.quran-ayah-row').forEach(r => {
@@ -3957,6 +4549,28 @@
       });
     }
 
+    function isQuranVerseBookmark(bookmark) {
+      return !!bookmark && bookmark.type === 'verse' && Number.isInteger(Number(bookmark.ayah));
+    }
+    function getQuranBookmarkKey(bookmark) {
+      if (isQuranVerseBookmark(bookmark)) return `verse:${Number(bookmark.num)}:${Number(bookmark.ayah)}`;
+      return `chapter:${Number(bookmark && bookmark.num)}`;
+    }
+    function setSelectedQuranVerse(surah, ayah) {
+      const next = (surah && ayah) ? { surah: Number(surah), ayah: Number(ayah) } : null;
+      if (next && (!Number.isInteger(next.surah) || next.surah < 1 || next.surah > 114 || !Number.isInteger(next.ayah) || next.ayah < 1)) return;
+      __quranSelectedVerse = next;
+      document.querySelectorAll('.quran-ayah-row[data-verse-key]').forEach(row => {
+        const selected = !!next && row.dataset.verseKey === `${next.surah}:${next.ayah}`;
+        row.classList.toggle('border-2', selected);
+        row.classList.toggle('border-amber-400', selected);
+        row.classList.toggle('bg-amber-50', selected);
+        row.classList.toggle('dark:bg-amber-950/30', selected);
+        const button = row.querySelector('[data-highlight-ayah]');
+        if (button) { button.textContent = selected ? tr('verseHighlighted') : tr('highlightVerse'); button.setAttribute('aria-pressed', selected ? 'true' : 'false'); }
+      });
+      renderQuranBookmarksBar();
+    }
     function renderQuranBookmarksBar() {
       const bar = document.getElementById('quran-bookmarks-bar');
       const sel = document.getElementById('quran-surah-select');
@@ -3966,37 +4580,34 @@
       const ddEl = document.getElementById('quran-bm-dropdown');
       const curNum = String((numInp && numInp.value) || (sel && sel.value) || '1');
       if (!state.quranBookmarks) state.quranBookmarks = [];
+      const selectedVerseIsCurrent = !!__quranSelectedVerse && String(__quranSelectedVerse.surah) === curNum;
+      const selectedKey = selectedVerseIsCurrent ? `verse:${curNum}:${__quranSelectedVerse.ayah}` : `chapter:${curNum}`;
+      const selectedSaved = state.quranBookmarks.some(b => getQuranBookmarkKey(b) === selectedKey);
       if (cntEl) cntEl.textContent = String(state.quranBookmarks.length);
-      if (ddEl) {
-        ddEl.innerHTML = '<option value="">Jump to bookmark...</option>' +
-          state.quranBookmarks.map(b => `<option value="${b.num}">${b.label}</option>`).join('');
-      }
+      if (ddEl) ddEl.innerHTML = `<option value="">${tr('jumpBookmark')}</option>` + state.quranBookmarks.map(b => {
+        const value = isQuranVerseBookmark(b) ? `verse:${Number(b.num)}:${Number(b.ayah)}` : `chapter:${Number(b.num)}`;
+        const label = isQuranVerseBookmark(b) ? `${tr('verseLabel')} · ${b.label || `${b.num}:${b.ayah}`}` : `${tr('chapterLabel')} · ${b.label || `Surah ${b.num}`}`;
+        return `<option value="${value}">${label}</option>`;
+      }).join('');
       if (bmBtn) {
-        const saved = state.quranBookmarks.some(b => String(b.num) === curNum);
-        bmBtn.innerHTML = saved ? '&#9733; Bookmarked' : '&#9734; Bookmark';
-        bmBtn.className = saved
-          ? 'px-3 py-1.5 rounded-xl bg-amber-400 text-stone-950 text-xs font-bold border border-amber-500 transition-colors'
-          : 'px-3 py-1.5 rounded-xl bg-stone-100 hover:bg-stone-200 dark:bg-stone-800 dark:hover:bg-stone-700 text-xs font-semibold border border-stone-300 dark:border-stone-700 transition-colors';
+        const targetLabel = selectedVerseIsCurrent ? `${tr('verseLabel')} ${curNum}:${__quranSelectedVerse.ayah}` : tr('chapterLabel');
+        bmBtn.textContent = selectedSaved ? `★ ${selectedVerseIsCurrent ? tr('verseSaved') : tr('chapterSaved')}` : `☆ ${selectedVerseIsCurrent ? tr('bookmarkVerse') : tr('bookmarkChapter')}`;
+        bmBtn.className = selectedSaved ? 'px-3 py-1.5 rounded-xl bg-amber-400 text-stone-950 text-xs font-bold border border-amber-500 transition-colors' : 'px-3 py-1.5 rounded-xl bg-stone-100 hover:bg-stone-200 dark:bg-stone-800 dark:hover:bg-stone-700 text-xs font-semibold border border-stone-300 dark:border-stone-700 transition-colors';
       }
       if (!bar) return;
-      if (!state.quranBookmarks.length) {
-        bar.innerHTML = '<span class="text-[11px] text-stone-400">No chapters bookmarked yet. Select or type any Surah (1–114) and click "Bookmark".</span>';
-        return;
-      }
-      bar.innerHTML = state.quranBookmarks.map(b => `
-        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-100 dark:bg-amber-900/40 text-amber-900 dark:text-amber-200 text-[11px] font-semibold">
-          <button type="button" data-bm-open="${b.num}" class="hover:underline">${b.label}</button>
-          <button type="button" data-bm-del="${b.num}" class="opacity-65 hover:opacity-100 font-bold">&times;</button>
-        </span>
-      `).join('');
-      bar.querySelectorAll('[data-bm-open]').forEach(b => b.addEventListener('click', () => {
-        if (sel) sel.value = b.dataset.bmOpen;
-        loadQuranSurah(b.dataset.bmOpen);
+      if (!state.quranBookmarks.length) { bar.innerHTML = `<span class="text-[11px] text-stone-400">${tr('noQuranBookmarks')}</span>`; return; }
+      bar.innerHTML = state.quranBookmarks.map((b,index) => {
+        const verse=isQuranVerseBookmark(b), label=verse?(b.label||`${b.num}:${b.ayah}`):(b.label||`Surah ${b.num}`), kind=verse?tr('verseLabel'):tr('chapterLabel');
+        return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-100 dark:bg-amber-900/40 text-amber-900 dark:text-amber-200 text-[11px] font-semibold"><button type="button" data-bm-open-index="${index}" class="hover:underline">${kind}: ${label}</button><button type="button" data-bm-del-index="${index}" aria-label="Remove ${kind.toLowerCase()} bookmark" class="opacity-65 hover:opacity-100 font-bold">&times;</button></span>`;
+      }).join('');
+      bar.querySelectorAll('[data-bm-open-index]').forEach(button => button.addEventListener('click', () => {
+        const bookmark=state.quranBookmarks[Number(button.dataset.bmOpenIndex)]; if(!bookmark)return;
+        if(sel)sel.value=String(bookmark.num); if(numInp)numInp.value=String(bookmark.num);
+        loadQuranSurah(Number(bookmark.num),isQuranVerseBookmark(bookmark)?Number(bookmark.ayah):null);
       }));
-      bar.querySelectorAll('[data-bm-del]').forEach(b => b.addEventListener('click', () => {
-        state.quranBookmarks = state.quranBookmarks.filter(x => String(x.num) !== String(b.dataset.bmDel));
-        saveState();
-        renderQuranBookmarksBar();
+      bar.querySelectorAll('[data-bm-del-index]').forEach(button => button.addEventListener('click', () => {
+        const index=Number(button.dataset.bmDelIndex); if(!Number.isInteger(index)||index<0||index>=state.quranBookmarks.length)return;
+        state.quranBookmarks.splice(index,1); saveState(); renderQuranBookmarksBar();
       }));
     }
 
@@ -4031,7 +4642,7 @@
         }
       });
       if (__quranAudio) { try { __quranAudio.pause(); __quranAudio.currentTime = 0; } catch (e) {} }
-      __quranAudio = new Audio(item.url);
+      createQuranAudio(item.url);
       __quranAudio.playbackRate = parseFloat(state.quranSpeed || 1) || 1;
       attachWordSync(__quranAudio, item.rowEl);
       __quranAudio.onended = () => playSurahFromIndex(idx + 1);
@@ -4062,8 +4673,33 @@
       sel.value = prev;
     }
 
-    async function loadQuranSurah(surahNum) {
+    // Dedicated EveryAyah sources for reciters not exposed as AlQuran Cloud editions.
+    // Keep this mapping in source control and covered by regression tests so routine
+    // app updates cannot silently drop these reciters again.
+    const RECITER_AUDIO_SOURCES = Object.freeze({
+      'everyayah.saad-al-ghamdi': Object.freeze({
+        name: 'Saad al-Ghamdi',
+        directory: 'Ghamadi_40kbps'
+      }),
+      'everyayah.yasir-al-dawsari': Object.freeze({
+        name: 'Yasir al-Dawsari',
+        directory: 'Yasser_Ad-Dussary_128kbps'
+      })
+    });
+
+    function getReciterAyahAudioUrl(reciterId, surahNumber, ayahNumber) {
+      const source = RECITER_AUDIO_SOURCES[reciterId];
+      const surah = Number(surahNumber);
+      const ayah = Number(ayahNumber);
+      if (!source || !Number.isInteger(surah) || surah < 1 || surah > 114 ||
+          !Number.isInteger(ayah) || ayah < 1 || ayah > 286) return '';
+      const file = String(surah).padStart(3, '0') + String(ayah).padStart(3, '0') + '.mp3';
+      return `https://everyayah.com/data/${source.directory}/${file}`;
+    }
+
+    async function loadQuranSurah(surahNum, targetAyah = null) {
       populateAll114Surahs();
+      __quranSelectedVerse = targetAyah ? { surah: Number(surahNum), ayah: Number(targetAyah) } : null;
       window.dispatchEvent(new Event('quran:stop'));
       stopFullSurah();
       renderQuranBookmarksBar();
@@ -4076,9 +4712,11 @@
         const edSel = document.getElementById('quran-edition-select');
         const transEd = (edSel && edSel.value) || QURAN_LANG_EDITIONS[lang] || 'en.sahih';
         const reciterEd = document.getElementById('quran-reciter-select')?.value || 'ar.alafasy';
+        const customReciterSource = RECITER_AUDIO_SOURCES[reciterEd];
+        const apiReciterEd = customReciterSource ? 'ar.alafasy' : reciterEd;
         const useTajweed = document.getElementById('tajweed-toggle')?.checked !== false;
         const arEd = useTajweed ? 'quran-tajweed' : 'quran-uthmani';
-        const cacheKey = `ummahsalah_surah_v2_${surahNum}_${arEd}_${transEd}_${reciterEd}`;
+        const cacheKey = `ummahsalah_surah_v3_${surahNum}_${arEd}_${transEd}_${reciterEd}`;
         let arAyahs = null, enAyahs = null, audAyahs = null;
         try {
           const cached = localStorage.getItem(cacheKey);
@@ -4091,7 +4729,7 @@
         if (!arAyahs) {
           if (transEd === 'da.abdollahian') {
             const [arRes, daRes] = await Promise.all([
-              fetch(`https://api.alquran.cloud/v1/surah/${surahNum}/editions/${arEd},${reciterEd}`),
+              fetch(`https://api.alquran.cloud/v1/surah/${surahNum}/editions/${arEd},${apiReciterEd}`),
               fetch(`https://cdn.jsdelivr.net/gh/fawazahmed0/quran-api@1/editions/dan-hadiabdollahian/${surahNum}.json`)
             ]);
             if (!arRes.ok) throw new Error('API error');
@@ -4105,7 +4743,7 @@
               enAyahs = arAyahs.map(() => ({ text: '' }));
             }
           } else {
-            const res = await fetch(`https://api.alquran.cloud/v1/surah/${surahNum}/editions/${arEd},${transEd},${reciterEd}`);
+            const res = await fetch(`https://api.alquran.cloud/v1/surah/${surahNum}/editions/${arEd},${transEd},${apiReciterEd}`);
             if (!res.ok) throw new Error('API error');
             const json = await res.json();
             arAyahs = json.data[0].ayahs;
@@ -4119,6 +4757,7 @@
         const qcomId = qcomReciterMap[reciterEd] || 7;
         const segMap = {};
         try {
+          if (!customReciterSource) {
           const segRes = await fetch(`https://api.quran.com/api/v4/audio/recitations/${qcomId}/by_chapter/${surahNum}?per_page=300`);
           if (segRes.ok) {
             const segJson = await segRes.json();
@@ -4129,6 +4768,7 @@
               }
             });
           }
+          }
         } catch (e) {}
 
         box.innerHTML = '';
@@ -4136,13 +4776,15 @@
         arAyahs.forEach((a, i) => {
           const verseNum = enAyahs[i]?.numberInSurah || a.numberInSurah || (i + 1);
           const enText = enAyahs[i]?.text || '';
-          const audioUrl = audAyahs[i]?.audio || '';
+          const audioUrl = getReciterAyahAudioUrl(reciterEd, surahNum, verseNum) || audAyahs[i]?.audio || '';
           const row = document.createElement('div');
           row.className = 'quran-ayah-row p-3 rounded-xl bg-stone-50 dark:bg-stone-800/60 border border-stone-200 dark:border-stone-700 space-y-1.5 transition-all';
+          row.dataset.verseKey = `${surahNum}:${verseNum}`;
           row.innerHTML = `
-            <div class="flex items-start justify-between gap-2">
+            <div class="flex items-start justify-between gap-2 flex-wrap">
               <span class="px-2 py-0.5 rounded-md bg-emerald-100 dark:bg-emerald-900/50 text-emerald-800 dark:text-emerald-300 text-[10px] font-bold">${surahNum}:${verseNum}</span>
-              ${audioUrl ? `<button type="button" data-ayah-audio="${audioUrl}" class="play-ayah-btn px-2 py-0.5 rounded-md bg-amber-500/20 hover:bg-amber-500/35 text-amber-800 dark:text-amber-300 text-[10px] font-semibold">&#9654; Play</button>` : ''}
+              <div class="flex items-center gap-1.5"><button type="button" data-highlight-ayah="${surahNum}:${verseNum}" aria-pressed="false" class="px-2 py-0.5 rounded-md bg-amber-100 hover:bg-amber-200 dark:bg-amber-900/40 dark:hover:bg-amber-900/70 text-amber-900 dark:text-amber-200 text-[10px] font-semibold">${tr('highlightVerse')}</button>
+              ${audioUrl ? `<button type="button" data-ayah-audio="${audioUrl}" class="play-ayah-btn px-2 py-0.5 rounded-md bg-amber-500/20 hover:bg-amber-500/35 text-amber-800 dark:text-amber-300 text-[10px] font-semibold">&#9654; Play</button>` : ''}</div>
             </div>
             <p class="quran-ar-text font-calligraphy text-xl leading-loose text-right text-stone-900 dark:text-white" dir="rtl">${wrapQuranWords(a.text)}</p>
             <p class="quran-en-text text-xs text-stone-600 dark:text-stone-300 leading-relaxed">${enText}</p>
@@ -4184,6 +4826,16 @@
             setQControls(false, false);
           });
         }
+        box.querySelectorAll('[data-highlight-ayah]').forEach(button => button.addEventListener('click', () => {
+          const [surah,ayah]=button.dataset.highlightAyah.split(':').map(Number);
+          const alreadySelected=__quranSelectedVerse&&__quranSelectedVerse.surah===surah&&__quranSelectedVerse.ayah===ayah;
+          setSelectedQuranVerse(alreadySelected?null:surah,alreadySelected?null:ayah);
+        }));
+        if (__quranSelectedVerse && __quranSelectedVerse.surah === Number(surahNum)) {
+          setSelectedQuranVerse(__quranSelectedVerse.surah,__quranSelectedVerse.ayah);
+          const selectedRow=box.querySelector(`[data-verse-key="${surahNum}:${__quranSelectedVerse.ayah}"]`);
+          if(selectedRow)selectedRow.scrollIntoView({behavior:'smooth',block:'center'}); else __quranSelectedVerse=null;
+        }
         box.querySelectorAll('.play-ayah-btn').forEach(btn => {
           btn.addEventListener('click', () => {
             if (__quranAudio && __quranAudio.src === btn.dataset.ayahAudio) {
@@ -4204,7 +4856,7 @@
             clearAllWordHighlights();
             const rowEl = btn.closest('.quran-ayah-row');
             const startSingleAyah = () => {
-              __quranAudio = new Audio(btn.dataset.ayahAudio);
+              createQuranAudio(btn.dataset.ayahAudio);
               __quranAudio.playbackRate = parseFloat(state.quranSpeed || 1) || 1;
               attachWordSync(__quranAudio, rowEl);
               btn.innerHTML = '&#9208; Playing';
@@ -4662,34 +5314,86 @@
       }
     }
 
-    const APP_VERSION = '2026.11.26-RP15';
+    const APP_VERSION = '2026.12.06-RP125';
+    const APP_VERSION_STORAGE_KEY = 'ummahsalah_last_seen_app_version';
 
-    function registerUniversalAutoUpdate() {
-      try {
-        if ('serviceWorker' in navigator && window.location.protocol === 'https:') {
-          navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then((reg) => {
-            const checkUpd = () => { try { reg.update(); } catch (e) {} };
-            document.addEventListener('visibilitychange', () => {
-              if (document.visibilityState === 'visible') checkUpd();
-            });
-            setInterval(checkUpd, 5 * 60 * 1000);
-            reg.addEventListener('updatefound', () => {
-              const nw = reg.installing;
-              if (!nw) return;
-              nw.addEventListener('statechange', () => {
-                if (nw.state === 'installed' && navigator.serviceWorker.controller) {
-                  showToast('New Version Published', 'Updating UmmahSalah to the latest version...', 'alert');
-                  setTimeout(() => window.location.reload(), 1200);
-                }
-              });
-            });
-          }).catch(() => {});
-          let refreshing = false;
-          navigator.serviceWorker.addEventListener('controllerchange', () => {
-            if (!refreshing) { refreshing = true; window.location.reload(); }
-          });
-        }
-      } catch (e) {}
+    function showAppUpdateAnnouncement(version) {
+      if (document.getElementById('ummahsalah-update-announcement')) return;
+      const overlay = document.createElement('div');
+      overlay.id = 'ummahsalah-update-announcement';
+      overlay.setAttribute('role', 'presentation');
+      overlay.style.cssText = 'position:fixed;inset:0;z-index:2147483000;background:rgba(2,6,23,.72);display:flex;align-items:center;justify-content:center;padding:20px;';
+      const dialog = document.createElement('section');
+      dialog.setAttribute('role', 'dialog');
+      dialog.setAttribute('aria-modal', 'true');
+      dialog.setAttribute('aria-labelledby', 'ummahsalah-update-title');
+      dialog.style.cssText = 'width:min(100%,420px);background:#fff;color:#0f172a;border-radius:20px;padding:26px;box-shadow:0 24px 80px rgba(0,0,0,.3);font-family:system-ui,-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif;text-align:center;';
+      const title = document.createElement('h2');
+      title.id = 'ummahsalah-update-title';
+      title.textContent = 'UmmahSalah has been updated';
+      title.style.cssText = 'font-size:21px;font-weight:800;margin:0 0 10px;';
+      const message = document.createElement('p');
+      message.textContent = 'You are now using the latest version.';
+      message.style.cssText = 'font-size:15px;line-height:1.5;margin:0 0 12px;color:#334155;';
+      const versionLine = document.createElement('p');
+      versionLine.textContent = 'Updated version: ' + version;
+      versionLine.style.cssText = 'font-size:14px;font-weight:700;margin:0 0 22px;color:#047857;';
+      const close = document.createElement('button');
+      close.type = 'button';
+      close.textContent = 'Continue to UmmahSalah';
+      close.style.cssText = 'width:100%;border:0;border-radius:12px;padding:13px 18px;background:#047857;color:#fff;font-size:15px;font-weight:700;cursor:pointer;';
+      close.addEventListener('click', () => overlay.remove());
+      dialog.append(title, message, versionLine, close);
+      overlay.appendChild(dialog);
+      document.body.appendChild(overlay);
+      close.focus();
+    }
+
+    function installAppUpdateManager() {
+      // Serialize version announcements across every tab in this browser profile.
+      // Web Locks is available in secure PWA contexts and prevents two tabs that
+      // reload together from both displaying the same update announcement.
+      const rememberAndAnnounceVersion = () => {
+        try {
+          const previousVersion = localStorage.getItem(APP_VERSION_STORAGE_KEY);
+          localStorage.setItem(APP_VERSION_STORAGE_KEY, APP_VERSION);
+          if (previousVersion && previousVersion !== APP_VERSION) {
+            const announce = () => showAppUpdateAnnouncement(APP_VERSION);
+            if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', announce, { once: true });
+            else announce();
+          }
+        } catch (e) {}
+      };
+      if (navigator.locks && typeof navigator.locks.request === 'function') {
+        navigator.locks.request('ummahsalah-version-announcement', rememberAndAnnounceVersion)
+          .catch(rememberAndAnnounceVersion);
+      } else {
+        rememberAndAnnounceVersion();
+      }
+
+      if (!('serviceWorker' in navigator) || (location.protocol !== 'https:' && location.hostname !== 'localhost')) return;
+      let reloadingForController = false;
+      const reloadForNewController = () => {
+        if (reloadingForController) return;
+        reloadingForController = true;
+        window.location.reload();
+      };
+      navigator.serviceWorker.addEventListener('controllerchange', reloadForNewController);
+
+      navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then((registration) => {
+        const checkForUpdate = () => {
+          if (document.visibilityState === 'visible' && navigator.onLine !== false) {
+            registration.update().catch(() => {});
+          }
+        };
+        checkForUpdate();
+        document.addEventListener('visibilitychange', checkForUpdate);
+        window.addEventListener('online', checkForUpdate);
+        window.addEventListener('pageshow', (event) => { if (event.persisted) checkForUpdate(); });
+        // Browsers check service workers periodically themselves; this adds a
+        // foreground safety check for long-lived installed PWA/browser sessions.
+        window.setInterval(checkForUpdate, 15 * 60 * 1000);
+      }).catch(() => {});
     }
 
     function init() {
@@ -5251,7 +5955,143 @@
         triggerFileDownload('manifest.json', JSON.stringify(manifest, null, 2), 'application/manifest+json');
       });
       document.getElementById('dl-sw-btn').addEventListener('click', () => {
-        const sw = `const CACHE='ummahsalah-v15-20261126-0705';\nconst CORE=['./','./index.html','./manifest.json','./version.json'];\nself.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(CACHE).then(c=>Promise.all(CORE.map(u=>c.add(new Request(u,{cache:'reload'})).catch(()=>{})))));});\nself.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));});\nself.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;const u=new URL(e.request.url);if(e.request.mode==='navigate'||u.pathname==='/'||u.pathname.endsWith('/index.html')||u.pathname.endsWith('/manifest.json')||u.pathname.endsWith('/version.json')){e.respondWith(fetch(new Request(e.request.url,{cache:'no-store'})).then(r=>{if(r&&r.ok){const cl=r.clone();caches.open(CACHE).then(c=>c.put(e.request,cl));}return r;}).catch(()=>caches.match(e.request).then(m=>m||caches.match('./index.html'))));return;}e.respondWith(fetch(e.request).then(r=>{if(r&&r.ok&&u.origin===location.origin){const cl=r.clone();caches.open(CACHE).then(c=>c.put(e.request,cl));}return r;}).catch(()=>caches.match(e.request)));});`;
+        const sw = String.raw`const CACHE = 'ummahsalah-v125-20261206';
+const REQUIRED_CORE = ['./', './index.html', './manifest.json', './version.json'];
+const OPTIONAL_CORE = ['./icon-512.jpg'];
+const isAppShellCache = (name) => /^ummahsalah-v\d+-\d{8}(?:-\d{4})?$/.test(name);
+
+self.addEventListener('install', (event) => {
+  // Do not replace a working offline app unless the new shell is safely cached.
+  const installPromise = caches.open(CACHE).then(async (cache) => {
+    await cache.addAll(REQUIRED_CORE.map((url) => new Request(url, { cache: 'reload' })));
+    await Promise.all(OPTIONAL_CORE.map((url) =>
+      cache.add(new Request(url, { cache: 'reload' })).catch(() => {})
+    ));
+  });
+  self.skipWaiting();
+  event.waitUntil(installPromise);
+});
+
+self.addEventListener('activate', (event) => {
+  event.waitUntil(
+    caches.keys()
+      .then((names) => Promise.all(
+        names
+          .filter((name) => name !== CACHE && isAppShellCache(name))
+          .map((name) => caches.delete(name))
+      ))
+      .then(() => self.clients.claim())
+  );
+});
+
+// Resolve notification links inside the installed app's scope, including GitHub Pages project sites.
+function notificationTarget(requested) {
+  const scope = new URL(self.registration.scope || '/', self.location.origin);
+  const fallback = new URL('index.html', scope);
+  try {
+    // Older backend payloads used a root-relative index.html path.
+    const value = typeof requested === 'string' ? requested : 'index.html';
+    const legacy = value === '/index.html' || value.startsWith('/index.html?') || value.startsWith('/index.html#');
+    const candidate = new URL(legacy ? value.slice(1) : value, scope);
+    if (candidate.origin === scope.origin && candidate.pathname.startsWith(scope.pathname)) return candidate.href;
+  } catch (error) {}
+  return fallback.href;
+}
+
+// Background push delivery is handled by the browser even when no app page is open.
+// A trusted server must send a compact JSON payload; this worker never schedules prayer times.
+self.addEventListener('push', (event) => {
+  event.waitUntil((async () => {
+    let payload = {};
+    try {
+      if (event.data) {
+        const parsed = event.data.json();
+        payload = parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : {};
+      }
+    } catch (error) {
+      try { payload = { body: event.data ? event.data.text() : '' }; } catch (ignored) {}
+    }
+
+    const title = String(payload.title || 'UmmahSalah Prayer Reminder').slice(0, 100);
+    const body = String(payload.body || 'A prayer reminder is ready.').slice(0, 240);
+    const requestedUrl = typeof payload.url === 'string' ? payload.url : './index.html';
+    const targetUrl = notificationTarget(requestedUrl);
+
+    const tag = typeof payload.tag === 'string'
+      ? payload.tag.slice(0, 120)
+      : 'ummahsalah-prayer-reminder';
+    await self.registration.showNotification(title, {
+      body,
+      tag,
+      renotify: false,
+      icon: './icon-512.jpg',
+      data: { url: targetUrl }
+    });
+  })());
+});
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  event.waitUntil((async () => {
+    const requested = event.notification && event.notification.data
+      ? event.notification.data.url
+      : './index.html';
+    const targetUrl = notificationTarget(requested);
+
+    const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    for (const client of windows) {
+      if (typeof client.focus === 'function' && notificationTarget(client.url) === client.url) {
+        if (client.url !== targetUrl && typeof client.navigate === 'function') {
+          try { await client.navigate(targetUrl); } catch (error) {}
+        }
+        await client.focus();
+        return;
+      }
+    }
+    if (typeof self.clients.openWindow === 'function') {
+      await self.clients.openWindow(targetUrl);
+    }
+  })());
+});
+
+self.addEventListener('fetch', (event) => {
+  if (event.request.method !== 'GET') return;
+  const url = new URL(event.request.url);
+  if (url.origin !== self.location.origin) return;
+
+  const isAppShellRequest =
+    event.request.mode === 'navigate' ||
+    url.pathname === '/' ||
+    url.pathname.endsWith('/index.html') ||
+    url.pathname.endsWith('/manifest.json') ||
+    url.pathname.endsWith('/version.json') ||
+    url.pathname.endsWith('/icon-512.jpg');
+
+  if (!isAppShellRequest) return;
+
+  event.respondWith((async () => {
+    try {
+      const response = await fetch(new Request(event.request.url, { cache: 'no-store' }));
+      if (response && response.ok) {
+        try {
+          const cache = await caches.open(CACHE);
+          await cache.put(event.request, response.clone());
+        } catch (cacheError) {
+          // A cache write failure must not turn a successful network response into an error.
+        }
+      }
+      return response;
+    } catch (networkError) {
+      const exactMatch = await caches.match(event.request);
+      if (exactMatch) return exactMatch;
+      if (event.request.mode === 'navigate') {
+        const appShell = await caches.match('./index.html');
+        if (appShell) return appShell;
+      }
+      return new Response('', { status: 503, statusText: 'Offline' });
+    }
+  })());
+});`;
         triggerFileDownload('sw.js', sw, 'application/javascript');
       });
       const dlAllBtn = document.getElementById('dl-all-btn');
@@ -5260,7 +6100,7 @@
           document.getElementById('dl-html-btn').click();
           setTimeout(() => document.getElementById('dl-manifest-btn').click(), 250);
           setTimeout(() => document.getElementById('dl-sw-btn').click(), 500);
-          setTimeout(() => triggerFileDownload('version.json', JSON.stringify({ app: 'UmmahSalah', version: APP_VERSION, restorePoint: 'RP-15', timestamp: '2026-11-26T07:05:00+01:00' }, null, 2), 'application/json'), 750);
+          setTimeout(() => triggerFileDownload('version.json', JSON.stringify({ app: 'UmmahSalah', version: APP_VERSION, restorePoint: 'RP-125', timestamp: new Date().toISOString() }, null, 2), 'application/json'), 750);
         });
       }
       const dlRpBtn = document.getElementById('dl-rp-btn');
@@ -5459,6 +6299,207 @@
         showToast('Iqamah Saved', `Updated congregation schedule for ${m.name}.`);
       });
 
+      // OpenStreetMap worldwide mosque discovery (explicit, online-only search)
+      const globalSearchInput = document.getElementById('mosque-global-search-input');
+      const globalSearchBtn = document.getElementById('mosque-global-search-btn');
+      const globalSearchStatus = document.getElementById('mosque-global-search-status');
+      const globalSearchResults = document.getElementById('mosque-global-search-results');
+      let globalSearchBusy = false;
+
+      function setGlobalSearchStatus(message, isError = false) {
+        if (!globalSearchStatus) return;
+        globalSearchStatus.textContent = message;
+        globalSearchStatus.className = 'text-xs ' + (isError ? 'text-rose-600 dark:text-rose-400' : 'text-stone-500 dark:text-stone-400');
+      }
+
+      async function lookupMosqueTimezone(lat, lng) {
+        if (!isValidMosqueCoordinates(lat, lng)) {
+          throw new Error('The mosque coordinates are outside valid geographic bounds.');
+        }
+        const url = 'https://timeapi.io/api/timezone/coordinate?latitude=' + encodeURIComponent(lat) + '&longitude=' + encodeURIComponent(lng);
+        let lastError = null;
+        for (let attempt = 0; attempt < 2; attempt++) {
+          try {
+            const response = await fetch(url, {
+              headers: { Accept: 'application/json' },
+              signal: AbortSignal.timeout(10000)
+            });
+            if (!response.ok) throw new Error('Timezone lookup is temporarily unavailable.');
+            const data = await response.json();
+            const zone = data && (data.timeZone || data.timezone || data.timeZoneId);
+            if (!isValidIanaTimezone(zone)) {
+              throw new Error('The timezone service returned a missing or invalid IANA timezone.');
+            }
+            return zone;
+          } catch (error) {
+            lastError = error;
+            if (attempt === 0) await new Promise(resolve => setTimeout(resolve, 300));
+          }
+        }
+        throw new Error(lastError && /invalid IANA timezone/.test(lastError.message)
+          ? lastError.message
+          : 'Timezone lookup is temporarily unavailable after retrying. Please try again.');
+      }
+
+      async function searchWorldwideMosques() {
+        const placeQuery = (globalSearchInput?.value || '').trim();
+        if (placeQuery.length < 2) {
+          setGlobalSearchStatus('Enter a city or area name with at least 2 characters.', true);
+          return;
+        }
+        if (globalSearchBusy) return;
+        globalSearchBusy = true;
+        globalSearchBtn.disabled = true;
+        globalSearchBtn.textContent = 'Searching…';
+        globalSearchResults.replaceChildren();
+        setGlobalSearchStatus('Finding the location and searching OpenStreetMap…');
+
+        try {
+          const geoUrl = 'https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=1&q=' + encodeURIComponent(placeQuery);
+          const geoResponse = await fetch(geoUrl, {
+            headers: { Accept: 'application/json' },
+            signal: AbortSignal.timeout(12000)
+          });
+          if (!geoResponse.ok) throw new Error('Location search is temporarily unavailable. Please try again later.');
+          const geocoded = await geoResponse.json();
+          if (!Array.isArray(geocoded) || !geocoded.length) throw new Error('We could not find that city or area. Try a nearby larger city.');
+          const place = geocoded.find(item => item && isValidMosqueCoordinates(Number(item.lat), Number(item.lon))) || geocoded[0];
+          const lat = Number(place.lat), lon = Number(place.lon);
+          if (!isValidMosqueCoordinates(lat, lon)) throw new Error('The location returned invalid geographic coordinates.');
+
+          const address = place.address || {};
+          const cityName = address.city || address.town || address.village || address.municipality || address.county || place.name || placeQuery;
+          const countryName = address.country || '';
+          const searchBounds = buildMosqueSearchBounds(place, lat, lon);
+          if (!searchBounds) throw new Error('The location returned invalid geographic coordinates.');
+          const bbox = searchBounds.join(',');
+          const overpassQuery = '[out:json][timeout:25];(nwr["amenity"="place_of_worship"]["religion"~"muslim|islam",i](' + bbox + ');nwr["building"="mosque"](' + bbox + '););out center tags;';
+          const overpassEndpoints = [
+            'https://overpass-api.de/api/interpreter',
+            'https://overpass.kumi.systems/api/interpreter',
+            'https://overpass.private.coffee/api/interpreter'
+          ];
+          let overpassData = null;
+          let lastOverpassError = null;
+          for (const endpoint of overpassEndpoints) {
+            try {
+              const response = await fetch(endpoint, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8', Accept: 'application/json' },
+                body: 'data=' + encodeURIComponent(overpassQuery),
+                signal: AbortSignal.timeout(30000)
+              });
+              if (!response.ok) throw new Error('Map-data service returned HTTP ' + response.status);
+              overpassData = await response.json();
+              break;
+            } catch (error) {
+              lastOverpassError = error;
+            }
+          }
+          if (!overpassData) throw new Error('Mosque map data is temporarily unavailable across the map servers. Please try again later.');
+          if (!Array.isArray(overpassData.elements)) throw new Error('The map-data service returned an unexpected response. Please try again.');
+          const seen = new Set();
+          const rawCandidates = (overpassData.elements || []).map(element => {
+            const tags = element.tags || {};
+            const mLat = Number(element.lat ?? element.center?.lat);
+            const mLng = Number(element.lon ?? element.center?.lon);
+            if (!isValidMosqueCoordinates(mLat, mLng)) return null;
+            const key = element.type + '/' + element.id;
+            if (seen.has(key)) return null;
+            seen.add(key);
+            const name = tags.name || tags['name:en'] || tags['name:ar'] || 'Unnamed mosque';
+            const street = [tags['addr:street'], tags['addr:housenumber']].filter(Boolean).join(' ');
+            const locality = tags['addr:city'] || cityName;
+            const addressText = [street, tags['addr:postcode'], locality, countryName].filter(Boolean).join(', ') || place.display_name;
+            return { id: 'osm-' + key.replace('/', '-'), name, city: locality, country: countryName, address: addressText, lat: mLat, lng: mLng, website: tags.website || tags['contact:website'] || '', source: 'OpenStreetMap' };
+          }).filter(Boolean);
+          // Overpass order is not a relevance ranking. Keep named results first,
+          // remove duplicate OSM records for the same nearby mosque, and rank by
+          // distance from the searched place before applying the display limit.
+          const candidates = dedupeMosqueCandidates(rawCandidates, MOSQUES, lat, lon).slice(0, 40);
+
+          if (!candidates.length) {
+            setGlobalSearchStatus('No mapped mosques were found in this area. Try a wider city or nearby region.');
+            return;
+          }
+          window.__ummahsalahOsmCandidates = candidates;
+          candidates.forEach((candidate, index) => {
+            const card = document.createElement('div');
+            card.className = 'rounded-xl border border-stone-200 dark:border-stone-700 bg-stone-50 dark:bg-stone-800/60 p-3 flex items-start justify-between gap-3';
+            const info = document.createElement('div');
+            info.className = 'min-w-0';
+            const title = document.createElement('p');
+            title.className = 'text-xs font-bold text-stone-900 dark:text-white';
+            title.textContent = candidate.name;
+            const detail = document.createElement('p');
+            detail.className = 'text-[11px] text-stone-500 dark:text-stone-400 mt-1';
+            detail.textContent = candidate.address;
+            const coords = document.createElement('p');
+            coords.className = 'text-[10px] text-stone-400 mt-1';
+            coords.textContent = candidate.lat.toFixed(5) + ', ' + candidate.lng.toFixed(5) + ' · OpenStreetMap';
+            info.append(title, detail, coords);
+            const addBtn = document.createElement('button');
+            addBtn.type = 'button';
+            addBtn.className = 'shrink-0 px-2.5 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-[10px] font-bold';
+            addBtn.textContent = 'Add';
+            addBtn.addEventListener('click', async () => {
+              if (addBtn.disabled) return;
+              addBtn.disabled = true;
+              addBtn.textContent = 'Checking…';
+              try {
+                const timezone = await lookupMosqueTimezone(candidate.lat, candidate.lng);
+                const mosque = {
+                  id: candidate.id, name: candidate.name, city: candidate.city,
+                  area: candidate.country || 'International', address: candidate.address,
+                  lat: candidate.lat, lng: candidate.lng, tz: timezone,
+                  website: candidate.website || undefined,
+                  // OpenStreetMap does not verify local Adhan/Iqamah or Jumu'ah schedules.
+                  // Never invent congregation times or offsets for a discovered mosque.
+                  scheduleVerified: false, jumuah: 'Not provided',
+                  offsets: { Fajr: 0, Dhuhr: 0, Asr: 0, Maghrib: 0, Isha: 0 }
+                };
+                if (!Array.isArray(state.customMosques)) state.customMosques = [];
+                if (!MOSQUES.some(existing => existing.id === mosque.id)) {
+                  MOSQUES.unshift(mosque);
+                  state.customMosques.push(mosque);
+                }
+                state.selectedMosqueId = mosque.id;
+                ensureMosqueCityFilterOption(mosque);
+                state.favorites = Array.isArray(state.favorites) ? state.favorites : [];
+                applyMosqueRegionalDefaults(mosque);
+                syncAladhanApi(true);
+                saveState();
+                if (typeof rebuildHeroDropdown === 'function') rebuildHeroDropdown();
+                renderMosques();
+                renderPrayersView();
+                tick();
+                setGlobalSearchStatus(mosque.name + ' was added. Timezone: ' + timezone + '. Adhan times use the local calculation engine; Iqamah and Jumu’ah times are not verified and must be entered from the mosque’s own timetable.');
+                addBtn.textContent = 'Added';
+                showToast('Mosque Added', mosque.name + ' was saved. Its congregation schedule is unverified.');
+              } catch (error) {
+                addBtn.disabled = false;
+                addBtn.textContent = 'Add';
+                setGlobalSearchStatus(error.message || 'Could not add this mosque because its timezone was not verified.', true);
+              }
+            });
+            card.append(info, addBtn);
+            globalSearchResults.appendChild(card);
+          });
+          setGlobalSearchStatus(candidates.length + ' mapped mosque locations found near ' + cityName + (countryName ? ', ' + countryName : '') + '. Check each result before adding it.');
+        } catch (error) {
+          setGlobalSearchStatus(error.message || 'Mosque discovery failed. Please try again.', true);
+        } finally {
+          globalSearchBusy = false;
+          globalSearchBtn.disabled = false;
+          globalSearchBtn.textContent = 'Find Mosques';
+        }
+      }
+
+      if (globalSearchBtn) globalSearchBtn.addEventListener('click', searchWorldwideMosques);
+      if (globalSearchInput) globalSearchInput.addEventListener('keydown', event => {
+        if (event.key === 'Enter') { event.preventDefault(); searchWorldwideMosques(); }
+      });
+
       // Mosque filters
       const searchInput = document.getElementById('mosque-search-input');
       searchInput.addEventListener('input', renderMosques);
@@ -5547,16 +6588,54 @@
         updateAlertBadge();
         showToast('All Events Enabled', 'Notifications enabled for all Hijri 1448–1449 events.');
       });
-      document.getElementById('enable-browser-notif-btn').addEventListener('click', async () => {
+      document.getElementById('enable-background-push-btn').addEventListener('click', async () => {
+        const button = document.getElementById('enable-background-push-btn');
+        button.disabled = true;
         try {
-          if (!('Notification' in window)) {
-            showToast('In-App Alerts Active', 'Browser push notifications are unavailable here; in-app alerts & chimes remain active.');
-            return;
-          }
-          const perm = await Notification.requestPermission();
-          showToast('Notification Permission', perm === 'granted' ? 'Browser notifications enabled.' : 'Using in-app toast & chime alerts.');
+          await enableBackgroundPushAlerts();
+        } catch (error) {
+          showToast('Background Push Not Enabled', error.message || 'Please try again later.');
+        } finally {
+          await updateBackgroundPushStatus();
+        }
+      });
+      document.getElementById('disable-background-push-btn').addEventListener('click', async () => {
+        const button = document.getElementById('disable-background-push-btn');
+        button.disabled = true;
+        try {
+          await disableBackgroundPushAlerts();
+        } catch (error) {
+          showToast('Could Not Disable Push', error.message || 'Please try again later.');
+          await updateBackgroundPushStatus();
+        }
+      });
+      document.getElementById('enable-browser-notif-btn').addEventListener('click', async () => {
+        const permissionState = getBrowserNotificationState();
+        if (permissionState === 'ios-install') {
+          showToast('Browser Alerts', tr('browserNotifIosInstall'));
+          return;
+        }
+        if (permissionState === 'unsupported' || permissionState === 'insecure') {
+          showToast('In-App Alerts Active', tr(permissionState === 'insecure' ? 'browserNotifInsecure' : 'browserNotifUnsupported'));
+          return;
+        }
+        if (permissionState === 'denied') {
+          showToast('Browser Alerts Blocked', tr('browserNotifDenied'));
+          return;
+        }
+        if (permissionState === 'granted') {
+          showToast('Browser Alerts', tr('browserNotifGranted'));
+          return;
+        }
+        try {
+          const permission = await Notification.requestPermission();
+          updateBrowserNotificationStatus();
+          showToast('Notification Permission', permission === 'granted'
+            ? tr('browserNotifGranted')
+            : permission === 'denied' ? tr('browserNotifDenied') : tr('browserNotifDefault'));
         } catch (e) {
-          showToast('In-App Alerts Active', 'Using in-app toast & Adhan chime alerts.');
+          updateBrowserNotificationStatus();
+          showToast('In-App Alerts Active', tr('browserNotifDefault'));
         }
       });
       document.getElementById('custom-reminder-form').addEventListener('submit', (e) => {
@@ -5922,11 +7001,13 @@
           if (scored.length === 1 || top.score >= (second ? second.score + 12 : 0) || wantsSwitch) {
             switchMosqueFromRafiki(top.mosque);
             const ts = getPrayerScheduleForDate(top.mosque, getDenmarkNowParts(top.mosque.tz || 'Europe/Copenhagen').iso);
+            const jumuahSummary = top.mosque.scheduleVerified === false
+              ? tr('scheduleUnverified') : "Jumu'ah: " + ts.jumuah;
             const msgs = {
               en: `With pleasure! I have switched the app to ${top.mosque.name} (${top.mosque.address}).
-Today: Fajr ${minsToHHMM(ts.adhan.Fajr)}, Dhuhr ${minsToHHMM(ts.adhan.Dhuhr)}, Asr ${minsToHHMM(ts.adhan.Asr)}, Maghrib ${minsToHHMM(ts.adhan.Maghrib)}, Isha ${minsToHHMM(ts.adhan.Isha)} | Jumu'ah ${ts.jumuah}.`,
+Today: Fajr ${minsToHHMM(ts.adhan.Fajr)}, Dhuhr ${minsToHHMM(ts.adhan.Dhuhr)}, Asr ${minsToHHMM(ts.adhan.Asr)}, Maghrib ${minsToHHMM(ts.adhan.Maghrib)}, Isha ${minsToHHMM(ts.adhan.Isha)} | ${jumuahSummary}.`,
               da: `Med glæde! Jeg har skiftet appen til ${top.mosque.name} (${top.mosque.address}).
-I dag: Fajr ${minsToHHMM(ts.adhan.Fajr)}, Dhuhr ${minsToHHMM(ts.adhan.Dhuhr)}, Asr ${minsToHHMM(ts.adhan.Asr)}, Maghrib ${minsToHHMM(ts.adhan.Maghrib)}, Isha ${minsToHHMM(ts.adhan.Isha)} | Jumu'ah ${ts.jumuah}.`,
+ I dag: Fajr ${minsToHHMM(ts.adhan.Fajr)}, Dhuhr ${minsToHHMM(ts.adhan.Dhuhr)}, Asr ${minsToHHMM(ts.adhan.Asr)}, Maghrib ${minsToHHMM(ts.adhan.Maghrib)}, Isha ${minsToHHMM(ts.adhan.Isha)} | ${jumuahSummary}.`,
               ar: `بكل سرور! تم تحويل التطبيق إلى ${top.mosque.name} (${top.mosque.address}).
 اليوم: الفجر ${minsToHHMM(ts.adhan.Fajr)}، الظهر ${minsToHHMM(ts.adhan.Dhuhr)}، العصر ${minsToHHMM(ts.adhan.Asr)}، المغرب ${minsToHHMM(ts.adhan.Maghrib)}، العشاء ${minsToHHMM(ts.adhan.Isha)}.`,
               tr: `Memnuniyetle! Uygulamayı ${top.mosque.name} (${top.mosque.address}) camisine geçirdim.
@@ -5981,16 +7062,20 @@ Maanta: Subax ${minsToHHMM(ts.adhan.Fajr)}, Duhur ${minsToHHMM(ts.adhan.Dhuhr)},
 
         if (isJumuahQ) {
           const targetM = scored[0]?.mosque || mosque;
+          if (targetM.scheduleVerified === false) {
+            return { text: `${targetM.name}: ${tr('scheduleUnverified')}.`, choices: [], askFeedback: true };
+          }
           const ts = getPrayerScheduleForDate(targetM, dk.iso);
-          const jIq = ts.jumuahIqamah || minsToHHMM(hhmmToMins(ts.jumuah) + 25);
+          const jIq = ts.jumuahIqamah || null;
+          const iqamahInfo = jIq || tr('scheduleUnverified');
           const msgs = {
-            en: `Certainly! Jumu'ah at ${targetM.name}: Khutbah begins at ${ts.jumuah} and Iqamah / Salah is at ${jIq}.`,
-            da: `Selvfølgelig! Jumu'ah i ${targetM.name}: Khutbah starter kl. ${ts.jumuah} og Iqamah / Bøn er kl. ${jIq}.`,
-            ar: `بكل سرور! صلاة الجمعة في ${targetM.name}: تبدأ الخطبة الساعة ${ts.jumuah} والإقامة الساعة ${jIq}.`,
-            tr: `Elbette! ${targetM.name} Cuma namazı: Hutbe ${ts.jumuah}, Kamet / Namaz ${jIq}.`,
-            ur: `جی ضرور! ${targetM.name} میں جمعہ: خطبہ ${ts.jumuah} بجے اور اقامت / نماز ${jIq} بجے ہے۔`,
-            sw: `Hakika! Ijumaa katika ${targetM.name}: Khutba saa ${ts.jumuah} na Iqamah / Swala saa ${jIq}.`,
-            so: `Hubaal! Jimcaha ${targetM.name}: Khudbaddu waa ${ts.jumuah}, Iqaamada / Salaadduna waa ${jIq}.`
+            en: `Jumu'ah at ${targetM.name}: Khutbah ${ts.jumuah}; Iqamah / Salah ${iqamahInfo}.`,
+            da: `Jumu'ah i ${targetM.name}: khutbah ${ts.jumuah}; iqamah / bøn ${iqamahInfo}.`,
+            ar: `صلاة الجمعة في ${targetM.name}: الخطبة ${ts.jumuah}؛ الإقامة / الصلاة ${iqamahInfo}.`,
+            tr: `${targetM.name} Cuma namazı: hutbe ${ts.jumuah}; kamet / namaz ${iqamahInfo}.`,
+            ur: `${targetM.name} میں جمعہ: خطبہ ${ts.jumuah}؛ اقامت / نماز ${iqamahInfo}۔`,
+            sw: `Ijumaa katika ${targetM.name}: khutba ${ts.jumuah}; iqamah / swala ${iqamahInfo}.`,
+            so: `Jimcaha ${targetM.name}: khudbadda ${ts.jumuah}; iqaamada / salaadda ${iqamahInfo}.`
           };
           return { text: msgs[lang] || msgs.en, choices: [], askFeedback: true };
         }
@@ -6010,7 +7095,9 @@ Maanta: Subax ${minsToHHMM(ts.adhan.Fajr)}, Duhur ${minsToHHMM(ts.adhan.Dhuhr)},
 
         const targetM = scored[0]?.mosque || mosque;
         const ts = getPrayerScheduleForDate(targetM, dk.iso);
-        const summary = `Fajr ${minsToHHMM(ts.adhan.Fajr)} (Iq ${minsToHHMM(ts.iqamah.Fajr)}), Dhuhr ${minsToHHMM(ts.adhan.Dhuhr)} (Iq ${minsToHHMM(ts.iqamah.Dhuhr)}), Asr ${minsToHHMM(ts.adhan.Asr)} (Iq ${minsToHHMM(ts.iqamah.Asr)}), Maghrib ${minsToHHMM(ts.adhan.Maghrib)} (Iq ${minsToHHMM(ts.iqamah.Maghrib)}), Isha ${minsToHHMM(ts.adhan.Isha)} (Iq ${minsToHHMM(ts.iqamah.Isha)})`;
+        const summary = targetM.scheduleVerified !== false
+          ? `Fajr ${minsToHHMM(ts.adhan.Fajr)} (Iq ${minsToHHMM(ts.iqamah.Fajr)}), Dhuhr ${minsToHHMM(ts.adhan.Dhuhr)} (Iq ${minsToHHMM(ts.iqamah.Dhuhr)}), Asr ${minsToHHMM(ts.adhan.Asr)} (Iq ${minsToHHMM(ts.iqamah.Asr)}), Maghrib ${minsToHHMM(ts.adhan.Maghrib)} (Iq ${minsToHHMM(ts.iqamah.Maghrib)}), Isha ${minsToHHMM(ts.adhan.Isha)} (Iq ${minsToHHMM(ts.iqamah.Isha)})`
+          : `Fajr ${minsToHHMM(ts.adhan.Fajr)}, Dhuhr ${minsToHHMM(ts.adhan.Dhuhr)}, Asr ${minsToHHMM(ts.adhan.Asr)}, Maghrib ${minsToHHMM(ts.adhan.Maghrib)}, Isha ${minsToHHMM(ts.adhan.Isha)} (${tr('scheduleUnverified')})`;
         const prefixes = {
           en: `Here are today's 24h prayer times for ${targetM.name} (${targetM.city}):
 ${summary}.
@@ -6228,10 +7315,16 @@ ${summary}.`
 
 
             populateAll114Surahs();
+      const getCurrentQuranSurahNumber = () => {
+        const numericValue = document.getElementById('quran-surah-num')?.value;
+        const selectedValue = document.getElementById('quran-surah-select')?.value;
+        const parsed = parseInt(numericValue || selectedValue || '1', 10);
+        return Number.isFinite(parsed) ? Math.min(114, Math.max(1, parsed)) : 1;
+      };
       const qEdSel = document.getElementById('quran-edition-select');
       if (qEdSel) {
         qEdSel.addEventListener('change', () => {
-          loadQuranSurah(document.getElementById('quran-surah-select').value || 1);
+          loadQuranSurah(getCurrentQuranSurahNumber());
         });
       }
       const qSurahSel = document.getElementById('quran-surah-select');
@@ -6242,7 +7335,7 @@ ${summary}.`
       const tajweedToggle = document.getElementById('tajweed-toggle');
       if (tajweedToggle) {
         tajweedToggle.addEventListener('change', () => {
-          loadQuranSurah(document.getElementById('quran-surah-select').value || 1);
+          loadQuranSurah(getCurrentQuranSurahNumber());
         });
       }
       const qEnlargeBtn = document.getElementById('quran-enlarge-btn');
@@ -6268,7 +7361,7 @@ ${summary}.`
       }
       const qSel = document.getElementById('quran-surah-select');
       if (qSel) {
-        qSel.addEventListener('change', () => loadQuranSurah(qSel.value || 1));
+        qSel.addEventListener('change', () => { const n=document.getElementById('quran-surah-num'); if(n)n.value=qSel.value; loadQuranSurah(qSel.value||1); });
       }
       const qPlayAllBtn = document.getElementById('quran-play-all-btn');
       if (qPlayAllBtn) {
@@ -6290,35 +7383,24 @@ ${summary}.`
       const qNumInp = document.getElementById('quran-surah-num');
       if (qNumInp) qNumInp.addEventListener('input', renderQuranBookmarksBar);
       if (qSel) qSel.addEventListener('change', renderQuranBookmarksBar);
-      if (qBmBtn && qSel) {
-        qBmBtn.addEventListener('click', () => {
-          if (!state.quranBookmarks) state.quranBookmarks = [];
-          const rawNum = parseInt((qNumInp && qNumInp.value) || qSel.value, 10);
-          const num = String(Math.min(114, Math.max(1, isNaN(rawNum) ? 1 : rawNum)));
-          const matchOpt = Array.from(qSel.options).find(o => o.value === num);
-          const label = matchOpt ? matchOpt.text : `Surah ${num}`;
-          const exists = state.quranBookmarks.some(b => String(b.num) === num);
-          if (exists) {
-            state.quranBookmarks = state.quranBookmarks.filter(b => String(b.num) !== num);
-            showToast('Bookmark Removed', label);
-          } else {
-            state.quranBookmarks.push({ num, label });
-            state.quranBookmarks.sort((a, b) => parseInt(a.num, 10) - parseInt(b.num, 10));
-            showToast('Chapter Bookmarked', `Saved ${label} (${state.quranBookmarks.length} total).`);
-          }
-          saveState();
-          renderQuranBookmarksBar();
-        });
-      }
+      if (qBmBtn && qSel) qBmBtn.addEventListener('click', () => {
+        if (!state.quranBookmarks) state.quranBookmarks = [];
+        const rawNum=parseInt((qNumInp&&qNumInp.value)||qSel.value,10), num=String(Math.min(114,Math.max(1,isNaN(rawNum)?1:rawNum)));
+        const matchOpt=Array.from(qSel.options).find(o=>o.value===num), chapterLabel=matchOpt?matchOpt.text:`Surah ${num}`;
+        const verseSelected=!!__quranSelectedVerse&&String(__quranSelectedVerse.surah)===num;
+        const target=verseSelected?{type:'verse',num,ayah:Number(__quranSelectedVerse.ayah),label:`${chapterLabel.replace(/^\d+\.\s*/,'')} · Ayah ${__quranSelectedVerse.ayah}`}:{num,label:chapterLabel};
+        const targetKey=getQuranBookmarkKey(target), exists=state.quranBookmarks.some(b=>getQuranBookmarkKey(b)===targetKey);
+        if(exists){state.quranBookmarks=state.quranBookmarks.filter(b=>getQuranBookmarkKey(b)!==targetKey);showToast('Bookmark Removed',target.label);}
+        else{state.quranBookmarks.push(target);state.quranBookmarks.sort((a,b)=>Number(a.num)-Number(b.num)||Number(a.ayah||0)-Number(b.ayah||0));showToast(verseSelected?tr('verseSaved'):tr('chapterSaved'),`Saved ${target.label} (${state.quranBookmarks.length} total).`);}
+        saveState();renderQuranBookmarksBar();
+      });
       const qBmDd = document.getElementById('quran-bm-dropdown');
       if (qBmDd) {
         qBmDd.addEventListener('change', (e) => {
-          const val = e.target.value;
-          if (!val) return;
-          if (qSel && Array.from(qSel.options).some(o => o.value === val)) qSel.value = val;
-          if (qNumInp) qNumInp.value = val;
-          renderQuranBookmarksBar();
-          loadQuranSurah(parseInt(val, 10));
+          const val=e.target.value;if(!val)return;const parts=val.split(':'),isVerse=parts[0]==='verse'&&parts.length===3;
+          const num=isVerse?parts[1]:(parts[0]==='chapter'?parts[1]:parts[0]),ayah=isVerse?Number(parts[2]):null;
+          if(qSel&&Array.from(qSel.options).some(o=>o.value===num))qSel.value=num;if(qNumInp)qNumInp.value=num;
+          renderQuranBookmarksBar();loadQuranSurah(Number(num),ayah);
         });
       }
       const qBmClear = document.getElementById('quran-bm-clear-btn');
@@ -6327,7 +7409,7 @@ ${summary}.`
           state.quranBookmarks = [];
           saveState();
           renderQuranBookmarksBar();
-          showToast('Bookmarks Cleared', 'All Quran chapter bookmarks cleared.');
+          showToast('Bookmarks Cleared', 'All Quran chapter and verse bookmarks cleared.');
         });
       }
       const qadaResetBtn = document.getElementById('qada-reset-btn');
@@ -6360,15 +7442,9 @@ ${summary}.`
       window.addEventListener('online', updateOnlineBadge);
       window.addEventListener('offline', updateOnlineBadge);
 
-      try {
-        if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
-          navigator.serviceWorker.register('./sw.js').catch(() => {});
-        }
-      } catch (e) {}
-
       const qRecSel = document.getElementById('quran-reciter-select');
       if (qRecSel) {
-        qRecSel.addEventListener('change', () => loadQuranSurah(document.getElementById('quran-surah-select').value || 1));
+        qRecSel.addEventListener('change', () => loadQuranSurah(getCurrentQuranSurahNumber()));
       }
       const hBookSel = document.getElementById('hadith-book-select');
       if (hBookSel) hBookSel.addEventListener('change', () => { __hadithIdx = 0; renderHadithBox(); });
@@ -6418,13 +7494,6 @@ ${summary}.`
         });
       }
 
-      // Register PWA Service Worker when hosted over HTTPS/HTTP
-      try {
-        if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
-          navigator.serviceWorker.register('./sw.js').catch(() => {});
-        }
-      } catch (e) {}
-
       const kahfModal = document.getElementById('kahf-reminder-modal');
       window.__showKahfReminder = function() {
         if (kahfModal) {
@@ -6453,83 +7522,8 @@ ${summary}.`
         testKahfBtn.addEventListener('click', () => window.__showKahfReminder());
       }
 
-      // Auto-Update Engine for Installed PWAs & Browsers (checks on load, app resume & every 30m)
-      try {
-        if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
-          let refreshing = false;
-          navigator.serviceWorker.addEventListener('controllerchange', () => {
-            if (refreshing) return;
-            refreshing = true;
-            showToast('App Updated', 'New UmmahSalah version detected. Refreshing...');
-            setTimeout(() => window.location.reload(), 600);
-          });
-          navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then((reg) => {
-            reg.update();
-            document.addEventListener('visibilitychange', () => {
-              if (document.visibilityState === 'visible') reg.update();
-            });
-            setInterval(() => reg.update(), 30 * 60 * 1000);
-          }).catch(() => {});
-        }
-      } catch (e) {}
-
-      registerUniversalAutoUpdate();
-
-      // =====================================================================
-      // GLOBAL AUTO-UPDATE FOR HOME SCREEN BOOKMARKS & ALL BROWSERS
-      // =====================================================================
-      (function initGlobalAutoUpdate() {
-        try {
-          if (location.protocol !== 'https:' && location.hostname !== 'localhost') return;
-          if ('serviceWorker' in navigator) {
-            navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then((reg) => {
-              reg.update().catch(() => {});
-              document.addEventListener('visibilitychange', () => {
-                if (document.visibilityState === 'visible') reg.update().catch(() => {});
-              });
-              reg.addEventListener('updatefound', () => {
-                const nw = reg.installing;
-                if (!nw) return;
-                nw.addEventListener('statechange', () => {
-                  if (nw.state === 'installed' && navigator.serviceWorker.controller) {
-                    showToast('Updating UmmahSalah', 'New version detected — refreshing...');
-                    setTimeout(() => window.location.reload(), 600);
-                  }
-                });
-              });
-            }).catch(() => {});
-            let refreshing = false;
-            navigator.serviceWorker.addEventListener('controllerchange', () => {
-              if (!refreshing) { refreshing = true; window.location.reload(); }
-            });
-          }
-          async function checkRemoteVersion() {
-            try {
-              const r = await fetch('./version.json?t=' + Date.now(), { cache: 'no-store' });
-              if (!r.ok) return;
-              const v = await r.json();
-              if (v && v.version && v.version !== APP_VERSION) {
-                if ('caches' in window) {
-                  const ks = await caches.keys();
-                  await Promise.all(ks.map(k => caches.delete(k)));
-                }
-                showToast('New Update Available', `Updating to v${v.version}...`);
-                setTimeout(() => window.location.reload(), 600);
-              }
-            } catch (e) {}
-          }
-          checkRemoteVersion();
-          window.addEventListener('pageshow', (e) => { if (e.persisted) checkRemoteVersion(); });
-          if (window.location.search.includes('v=') && !window.location.search.includes(APP_VERSION)) {
-            const u = new URL(window.location.href);
-            u.searchParams.set('v', APP_VERSION);
-            window.history.replaceState({}, '', u.toString());
-          }
-          document.addEventListener('visibilitychange', () => {
-            if (document.visibilityState === 'visible') checkRemoteVersion();
-          });
-        } catch (e) {}
-      })();
+      // One shared updater serves installed PWAs, browser tabs and saved bookmarks.
+      installAppUpdateManager();
 
       const qSpeedSel = document.getElementById('quran-speed-select');
       if (qSpeedSel) {
@@ -6549,6 +7543,25 @@ ${summary}.`
       switchTab(state.activeTab || 'prayers');
       tick();
       requestAnimationFrame(() => tick()); setInterval(tick, 1000);
+      installPrayerAlertResumeHandlers();
+      if (typeof queuePushReminderRefresh === 'function') queuePushReminderRefresh();
+    }
+
+    function installPrayerAlertResumeHandlers() {
+      const resumePrayerTicker = () => {
+        if (document.visibilityState === 'hidden') return;
+        __prayerResumeCatchup = true;
+        try { tick(); } finally { __prayerResumeCatchup = false; }
+      };
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') {
+          resumePrayerTicker();
+          if (typeof queuePushReminderRefresh === 'function') queuePushReminderRefresh();
+        }
+      });
+      window.addEventListener('pageshow', () => { resumePrayerTicker(); if (typeof queuePushReminderRefresh === 'function') queuePushReminderRefresh(); });
+      window.addEventListener('focus', () => { resumePrayerTicker(); if (typeof queuePushReminderRefresh === 'function') queuePushReminderRefresh(); });
+      window.addEventListener('online', () => { resumePrayerTicker(); if (typeof queuePushReminderRefresh === 'function') queuePushReminderRefresh(); });
     }
 
     window.addEventListener('DOMContentLoaded', init);
@@ -6619,7 +7632,7 @@ ${summary}.`
         floatBar.classList.add('opacity-0', 'translate-y-4');
         floatBar.classList.remove('opacity-100', 'translate-y-0');
         setTimeout(() => {
-          if (!hasActiveSession || !isTopControlsOutOfView) floatBar.classList.add('hidden');
+          if (!hasActiveSession) floatBar.classList.add('hidden');
         }, 280);
       }
     }
@@ -6639,7 +7652,7 @@ ${summary}.`
       const activeItem = (window.__quranPlaylist || []).find(item => aud && (item.url === aud.src || aud.src.endsWith(item.url)));
       const activeRow = document.querySelector('.quran-ayah-row.ring-2')
                      || activeItem?.rowEl
-                     || document.querySelector('.quran-word.bg-amber-300\/75')?.closest('.quran-ayah-row');
+                     || document.querySelector('.quran-word[class~="bg-amber-300/75"]')?.closest('.quran-ayah-row');
       const badge = activeRow?.querySelector('span');
       if (badge && badge.textContent.includes(':')) {
         const chapter = parseInt(badge.textContent.split(':')[0], 10);
@@ -6665,24 +7678,34 @@ ${summary}.`
       }
     }
 
-    const origPlay = HTMLMediaElement.prototype.play;
-    HTMLMediaElement.prototype.play = function (...args) {
-      if (!this._qFloatHooked && this.src && (this.src.includes('islamic.network') || this.src.includes('alquran') || this.src.includes('quran'))) {
-        this._qFloatHooked = true;
-        this.addEventListener('play', () => syncPlayState(true));
-        this.addEventListener('pause', () => syncPlayState(false));
-        this.addEventListener('ended', () => {
-          setTimeout(() => {
-            const aud = window.__quranAudio;
-            if (!aud || (aud.ended && aud.paused)) {
-              hasActiveSession = false;
-              updateVisibility();
-            }
-          }, 350);
-        });
-      }
-      return origPlay.apply(this, args);
-    };
+    // Bind to the actual active Quran audio element, regardless of provider hostname.
+    // RP-98 introduced EveryAyah URLs; the former hostname filter silently excluded them.
+    let boundAudio = null;
+    function bindQuranAudio(audio) {
+      if (!audio || audio === boundAudio) return;
+      boundAudio = audio;
+      audio.addEventListener('play', () => syncPlayState(true));
+      audio.addEventListener('pause', () => syncPlayState(false));
+      audio.addEventListener('ended', () => {
+        syncPlayState(false);
+        setTimeout(() => {
+          if (window.__quranAudio === audio && audio.ended && audio.paused) {
+            hasActiveSession = false;
+            updateVisibility();
+          }
+        }, 350);
+      });
+      audio.addEventListener('error', () => {
+        if (window.__quranAudio === audio) {
+          hasActiveSession = false;
+          updateVisibility();
+        }
+      });
+      if (!audio.paused) syncPlayState(true);
+    }
+
+    window.addEventListener('quran:audio-created', () => bindQuranAudio(window.__quranAudio));
+    bindQuranAudio(window.__quranAudio);
 
     playPauseBtn.addEventListener('click', () => {
       const topPause = document.getElementById('quran-pause-btn');

@@ -1,0 +1,10 @@
+2026-12-06 — RP-134 Web Push dispatcher and Cron foundation
+
+- Created branch rp-134-webpush-dispatch-cron from RP-133.
+- Added atomic due-job claim migration using SKIP LOCKED, stale processing recovery and max claim bounds.
+- Added secure Supabase Edge Function dispatcher using @daaku/webpush@0.2.0, server-only VAPID JWK and constant-time dispatch secret check.
+- Added 3-attempt retry behavior, stale/late job expiry and 404/410 subscription removal.
+- Added Vault-backed pg_cron/pg_net SQL setup example with placeholders only.
+- Added Node security tests and Deno type-check in CI.
+- No remote Supabase resources/secrets configured or deployed; no live push tested.
+- CI pending; no merge or deployment.

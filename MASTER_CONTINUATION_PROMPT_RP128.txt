@@ -1,0 +1,27 @@
+UMMAHSALAH — MASTER CONTINUATION PROMPT (AFTER RP-128)
+
+Repository: https://github.com/gebbazz/Ummatisalah
+Latest branch: rp-128-persistent-profile-restart
+PR #38: https://github.com/gebbazz/Ummatisalah/pull/38 (draft/open/unmerged).
+PR #37: RP-127 PWA install/offline tests passed.
+PR #36: RP-126 live Al-Mulk audio passed.
+PR #35: RP-125 Al-Bayyinah audio passed.
+No production deployment.
+
+RP-128 VERIFIED
+- Added Chromium persistent-profile restart test.
+- Created a legacy chapter bookmark, a verse bookmark and a second chapter bookmark through the real Quran UI.
+- Closed Chromium and reopened the same profile in a new browser process while offline.
+- Cached app shell opened and all three bookmarks survived; they remained after reconnecting.
+- Node tests, existing mobile/desktop Quran browser suite, PWA online/offline smoke and persistent-profile restart test all passed.
+- CI: https://github.com/gebbazz/Ummatisalah/actions/runs/47701231440
+- This is desktop Chromium persistent-profile evidence, not physical Android/iOS Home Screen evidence.
+
+NEXT
+1. Update RP-128 documentation to the latest successful CI commit and download/integrity-check the final complete source ZIP.
+2. Next highest-value automation: simulate a new service-worker/app version arriving after a persistent-profile restart, verify one update announcement and preserve chapter/verse bookmarks through handover.
+3. Physical Android Chrome and iOS/iPadOS Safari testing still requires actual devices and HTTPS staging URL. Do not claim passed without evidence.
+4. Keep PRs #38, #37, #36, #35 draft/unmerged. Never merge/deploy without explicit approval.
+
+PERMANENT REQUIREMENTS
+Preserve Quran reading/scrolling, Tajweed, translation separation, verse/chapter bookmarks and highlights, both protected reciters, floating audio player, prayer calculations, mosque discovery, prayer alerts/fallbacks, offline operation and PWA update handover. Never promise closed-app notifications without real push infrastructure. After each milestone, create complete source ZIP, summary, master continuation and chronological prompts. Never merge or deploy without approval.
