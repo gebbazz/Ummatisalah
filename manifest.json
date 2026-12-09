@@ -1,8 +1,8 @@
 {
   "name": "UmmahSalah — Global Mosque Prayer Times & Qiblah",
   "short_name": "UmmahSalah",
-  "version": "2026.12.06-RP125",
-  "start_url": "./index.html?source=bookmark&v=2026.12.06-RP125",
+  "version": "2026.12.09-RP149",
+  "start_url": "./index.html?source=bookmark&v=2026.12.09-RP149",
   "scope": "./",
   "display": "standalone",
   "background_color": "#064e3b",
