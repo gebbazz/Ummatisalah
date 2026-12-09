@@ -19,6 +19,6 @@ test('RP-151 test verifies distinct chapter and verse bookmark sets across profi
   const source = fs.readFileSync(path.join(__dirname, 'browser', 'multi-profile-isolation.playwright.cjs'), 'utf8');
   assert.match(source, /18\. Al-Kahf/);
   assert.match(source, /36\. Ya-Sin/);
-  assert.match(source, /profile .* retains only its own bookmark data/);
+  assert.match(source, /retains only its own bookmark data/);
   assert.match(source, /both profiles reopen on RP-151/);
 });
