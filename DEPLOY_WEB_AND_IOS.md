@@ -46,14 +46,21 @@ A desktop Chromium test is not a substitute for this physical-device check.
 
 A simulated iPhone user-agent in desktop Chromium is not a substitute for this physical-device check.
 
-## 5. Notifications — important current limitation
+## 5. Notifications — background push configured; device delivery verification pending
 
-The current app labels its browser reminders as local reminders while UmmahSalah is open, not remote push alerts. Browser notification permission is requested only after the user explicitly chooses Enable Browser Alerts. The app can dispatch a browser notification through the service worker while its running code handles a prayer alert.
+UmmahSalah retains its local browser-reminder fallback. These local reminders are distinct from remote push notifications and should not be described as reliable closed-app delivery.
 
-**Do not advertise reliable closed-app/background prayer notifications or remote push delivery as an existing capability.** This repository does not establish a deployed push server, subscription storage, push delivery worker, VAPID configuration or end-to-end background delivery. Those require a separate implementation and physical-device verification.
+The RP-146/RP-149 source configures the opt-in background-push client to use the existing Cloudflare Worker API:
 
-Keep the in-app reminder fallback available where browser notifications are unavailable or denied.
+- Worker API: `https://ummahsalah-push-api.gebbaz.workers.dev/api`
+- Public app origin allowed by the Worker: `https://gebbazz.github.io`
+- API routes: `/push-config`, `/push-subscriptions`, and `/schedule-prayer-reminders` (under the `/api` base path).
 
+The project owner verified that the Worker health and push-configuration endpoints returned HTTP 200, the expected GitHub Pages origin was allowed by CORS, and a public VAPID key was present. This verifies backend configuration, not end-to-end delivery.
+
+The client requests notification permission only after the user explicitly chooses to enable background push. **Physical-device subscription, reminder scheduling, delivery while the app is closed, notification tap-through, and unsubscribe cleanup remain unverified.** Do not advertise reliable background prayer notifications until those checks pass on supported Android and iOS devices.
+
+Keep the in-app/local reminder fallback available where remote push is unavailable or denied.
 ## 6. Native app packaging
 
 The current repository and automated tests establish a web/PWA workflow. They do not by themselves prove that a signed iOS `.ipa`, App Store submission, Android `.apk` or Play Store `.aab` is ready.
