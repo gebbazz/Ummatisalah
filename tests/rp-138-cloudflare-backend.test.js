@@ -58,12 +58,15 @@ test('RP-138 scheduled dispatcher is minute-based and conservative under Free CP
   assert.match(worker, /retry_at/);
 });
 
-test('RP-138 Cloudflare configuration has no real account IDs or secrets', () => {
-  assert.match(config, /database_id = "00000000000000000000000000000000"/);
-  assert.match(config, /YOUR_GITHUB_PAGES_ORIGIN/);
-  assert.doesNotMatch(config, /VAPID_PRIVATE_KEY\s*=/);
+test('RP-139 Cloudflare configuration targets the verified resources without embedded credentials', () => {
+  assert.match(config, /^name = "ummahsalah-push-api"$/m);
+  assert.match(config, /^binding = "DB"$/m);
+  assert.match(config, /^database_name = "ummahsalah-push"$/m);
+  assert.match(config, /^database_id = "62b5d908-002b-496c-9bac-23554837b14b"$/m);
+  assert.match(config, /^APP_ORIGIN = "https:\/\/gebbazz\.github\.io"$/m);
+  assert.doesNotMatch(config, /^\s*(VAPID_PRIVATE_KEY|VAPID_PUBLIC_KEY|VAPID_SUBJECT|CLOUDFLARE_API_TOKEN|API_TOKEN|account_id)\s*=/mi);
   assert.equal(pkg.dependencies['@block65/webcrypto-web-push'], '2.0.0');
-  assert.match(docs, /No Cloudflare account, D1 database, Worker, secret or Cron Trigger has been created\/deployed/);
+  assert.match(docs, /never commit/i);
 });
 
 test('RP-138 repairs malformed RP-137 Supabase SQL function guard', () => {

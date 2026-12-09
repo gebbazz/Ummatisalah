@@ -31,7 +31,7 @@ The Worker exposes the same endpoint names expected by the app's provider-neutra
 - `POST /api/schedule-prayer-reminders`
 - `GET /health`
 
-The app's backend base URL is deliberately a placeholder until the owner creates the Cloudflare resources. GitHub Pages stays the frontend host. The existing Supabase Functions source remains in the repository as an alternative/prototype; only one backend should be configured for a given deployment.
+The app's backend base URL remains a placeholder pending approved frontend integration. The existing Worker and D1 database have been provisioned and initial infrastructure checks passed. GitHub Pages stays the frontend host. The existing Supabase Functions source remains in the repository as an alternative/prototype; only one backend should be configured for a given deployment.
 
 ## Local development and setup
 
@@ -66,4 +66,4 @@ The migration and worker are safe to test locally without creating a live Cloudf
 - Web Push delivery depends on the browser vendor push service and device OS. A successful push-service response is not proof the notification was displayed.
 - iOS/iPadOS Web Push requires a qualifying Home Screen web app and supported OS version; test on physical devices.
 - If Cloudflare Free quotas become insufficient, the service should stop safely and report queue backlog; it must not silently enable paid billing.
-- No Cloudflare account, D1 database, Worker, secret or Cron Trigger has been created/deployed by this source change.
+- RP-139: the owner verified the existing Worker, D1 schema, three VAPID secret names, health and CORS endpoints, and one successful cron invocation on December 8–9, 2026. No devices or jobs were registered at inspection; actual delivery, key compatibility and historical errors remain unverified. Do not deploy from this development branch without owner approval. Never commit credentials.
