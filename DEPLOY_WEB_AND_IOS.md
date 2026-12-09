@@ -58,7 +58,7 @@ The RP-146/RP-149 source configures the opt-in background-push client to use the
 
 The project owner verified that the Worker health and push-configuration endpoints returned HTTP 200, the expected GitHub Pages origin was allowed by CORS, and a public VAPID key was present. This verifies backend configuration, not end-to-end delivery.
 
-The client requests notification permission only after the user explicitly chooses to enable background push. **Physical-device subscription, reminder scheduling, delivery while the app is closed, notification tap-through, and unsubscribe cleanup remain unverified.** Do not advertise reliable background prayer notifications until those checks pass on supported Android and iOS devices.
+The client requests notification permission only after the user explicitly chooses to enable background push. **Physical-device subscription, reminder scheduling, delivery while the app is closed, notification tap-through, and unsubscribe cleanup remain unverified.** Do not advertise reliable closed-app/background prayer notifications until those checks pass on supported Android and iOS devices.
 
 Keep the in-app/local reminder fallback available where remote push is unavailable or denied.
 ## 6. Native app packaging
