@@ -315,7 +315,7 @@ test('mixed Quran bookmark list retains legacy chapters and supports individual 
 test('RP-111 cache and app version metadata are aligned while retaining safe cache cleanup',()=>{
   const version=JSON.parse(fs.readFileSync(path.join(__dirname,'..','version.json'),'utf8'));
   const manifest=JSON.parse(fs.readFileSync(path.join(__dirname,'..','manifest.json'),'utf8'));
-  assert.equal(version.version,'2026.12.06-RP125');
+  assert.equal(version.version,'2026.12.09-RP149');
   assert.equal(version.restorePoint,'RP-125');
   assert.equal(version.cache,'ummahsalah-v149-20261209');
   assert.equal(manifest.version,version.version);
@@ -616,7 +616,7 @@ test('RP-111 app metadata, generated worker and canonical cache identifier are a
   const version = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'version.json'), 'utf8'));
   assert.equal(generatedWorker[1], standaloneWorker);
   assert.match(standaloneWorker, /ummahsalah-v149-20261209/);
-  assert.equal(version.version, '2026.12.06-RP125');
+  assert.equal(version.version, '2026.12.09-RP149');
   assert.equal(version.restorePoint, 'RP-125');
   assert.equal(version.cache, 'ummahsalah-v149-20261209');
   assert.equal(manifest.version, version.version);
@@ -791,7 +791,7 @@ test('RP-111 app metadata, cache key and embedded worker remain aligned', () => 
   const version = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'version.json'), 'utf8'));
   assert.equal(generatedWorker[1], standaloneWorker);
   assert.match(standaloneWorker, /ummahsalah-v149-20261209/);
-  assert.equal(version.version, '2026.12.06-RP125');
+  assert.equal(version.version, '2026.12.09-RP149');
   assert.equal(version.restorePoint, 'RP-125');
   assert.equal(version.cache, 'ummahsalah-v149-20261209');
   assert.equal(manifest.version, version.version);
