@@ -9,13 +9,14 @@ const vm = require('node:vm');
 const workerSource = fs.readFileSync(path.join(__dirname, '..', 'sw.js'), 'utf8');
 const appSource = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
 
-function createWorkerHarness({ clients = [] } = {}) {
+function createWorkerHarness({ clients = [], scope = 'https://app.example/' } = {}) {
   const handlers = {};
   const notifications = [];
   const opened = [];
   const self = {
     location: { origin: 'https://app.example' },
     registration: {
+      scope,
       async showNotification(title, options) {
         notifications.push({ title, options });
       }
@@ -131,4 +132,22 @@ test('RP-132 null and array JSON payloads safely use default notification conten
     assert.equal(harness.notifications[0].title, 'UmmahSalah Prayer Reminder');
     assert.equal(harness.notifications[0].options.body, 'A prayer reminder is ready.');
   }
+});
+
+test('RP-140 project-site push resolves legacy root payload within installed scope', async () => {
+  const harness = createWorkerHarness({ scope: 'https://app.example/Ummatisalah/' });
+  let completion;
+  harness.handlers.push({ data: { json: () => ({ url: '/index.html?tab=prayers' }) }, waitUntil(p) { completion = p; } });
+  await completion;
+  assert.equal(harness.notifications[0].options.data.url, 'https://app.example/Ummatisalah/index.html?tab=prayers');
+});
+
+test('RP-140 notification click skips unrelated same-origin windows and blocks out-of-scope destinations', async () => {
+  let focused = false;
+  const harness = createWorkerHarness({ scope: 'https://app.example/Ummatisalah/', clients: [{ url: 'https://app.example/other/', async focus() { focused = true; } }] });
+  let completion;
+  harness.handlers.notificationclick({ notification: { data: { url: '/other/' }, close() {} }, waitUntil(p) { completion = p; } });
+  await completion;
+  assert.equal(focused, false);
+  assert.deepEqual(harness.opened, ['https://app.example/Ummatisalah/index.html']);
 });

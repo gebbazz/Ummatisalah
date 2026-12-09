@@ -27,6 +27,20 @@ self.addEventListener('activate', (event) => {
   );
 });
 
+// Resolve notification links inside the installed app's scope, including GitHub Pages project sites.
+function notificationTarget(requested) {
+  const scope = new URL(self.registration.scope || '/', self.location.origin);
+  const fallback = new URL('index.html', scope);
+  try {
+    // Older backend payloads used a root-relative index.html path.
+    const value = typeof requested === 'string' ? requested : 'index.html';
+    const legacy = value === '/index.html' || value.startsWith('/index.html?') || value.startsWith('/index.html#');
+    const candidate = new URL(legacy ? value.slice(1) : value, scope);
+    if (candidate.origin === scope.origin && candidate.pathname.startsWith(scope.pathname)) return candidate.href;
+  } catch (error) {}
+  return fallback.href;
+}
+
 // Background push delivery is handled by the browser even when no app page is open.
 // A trusted server must send a compact JSON payload; this worker never schedules prayer times.
 self.addEventListener('push', (event) => {
@@ -44,11 +58,7 @@ self.addEventListener('push', (event) => {
     const title = String(payload.title || 'UmmahSalah Prayer Reminder').slice(0, 100);
     const body = String(payload.body || 'A prayer reminder is ready.').slice(0, 240);
     const requestedUrl = typeof payload.url === 'string' ? payload.url : './index.html';
-    let targetUrl = new URL('./index.html', self.location.origin).href;
-    try {
-      const candidate = new URL(requestedUrl, self.location.origin);
-      if (candidate.origin === self.location.origin) targetUrl = candidate.href;
-    } catch (error) {}
+    const targetUrl = notificationTarget(requestedUrl);
 
     const tag = typeof payload.tag === 'string'
       ? payload.tag.slice(0, 120)
@@ -69,15 +79,11 @@ self.addEventListener('notificationclick', (event) => {
     const requested = event.notification && event.notification.data
       ? event.notification.data.url
       : './index.html';
-    let targetUrl = new URL('./index.html', self.location.origin).href;
-    try {
-      const candidate = new URL(requested, self.location.origin);
-      if (candidate.origin === self.location.origin) targetUrl = candidate.href;
-    } catch (error) {}
+    const targetUrl = notificationTarget(requested);
 
     const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
     for (const client of windows) {
-      if (typeof client.focus === 'function') {
+      if (typeof client.focus === 'function' && notificationTarget(client.url) === client.url) {
         if (client.url !== targetUrl && typeof client.navigate === 'function') {
           try { await client.navigate(targetUrl); } catch (error) {}
         }
