@@ -176,7 +176,7 @@ async function main() {
       );
       const announcement = page.locator('#ummahsalah-update-announcement');
       await announcement.waitFor({ state: 'visible', timeout: 15000 });
-      assert.match(await announcement.innerText(), /2026\.12\.06-RP151/);
+      assert.match(await announcement.innerText(), /2026\.12\.09-RP151/);
       const saved = await readProfile(page);
       assert.equal(saved.lastSeen, NEW_VERSION);
       assert.deepEqual(saved.state.quranBookmarks, profiles[i].bookmarks,
