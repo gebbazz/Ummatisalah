@@ -31,7 +31,7 @@ The Worker exposes the same endpoint names expected by the app's provider-neutra
 - `POST /api/schedule-prayer-reminders`
 - `GET /health`
 
-The app's backend base URL remains a placeholder pending approved frontend integration. The existing Worker and D1 database have been provisioned and initial infrastructure checks passed. GitHub Pages stays the frontend host. The existing Supabase Functions source remains in the repository as an alternative/prototype; only one backend should be configured for a given deployment.
+The RP-146 development branch configures the app's backend base URL to the existing Worker endpoint (`https://ummahsalah-push-api.gebbaz.workers.dev/api`). This frontend configuration is not live on GitHub Pages until the owner approves and merges the integration and the site is deployed. The existing Worker and D1 database have been provisioned and initial infrastructure checks passed. GitHub Pages stays the frontend host. The existing Supabase Functions source remains in the repository as an alternative/prototype; only one backend should be configured for a given deployment.
 
 ## Local development and setup
 
