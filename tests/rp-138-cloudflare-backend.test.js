@@ -33,7 +33,11 @@ test('RP-138 Worker provides the three app-compatible push endpoints and health 
   assert.match(worker, /\/api\/push-subscriptions/);
   assert.match(worker, /\/api\/schedule-prayer-reminders/);
   assert.match(worker, /\/health/);
-  assert.match(app, /YOUR_WORKER\.YOUR_SUBDOMAIN\.workers\.dev\/api/);
+  assert.match(app, /https:\/\/ummahsalah-push-api\.gebbaz\.workers\.dev\/api/);
+  assert.doesNotMatch(app, /YOUR_WORKER\.YOUR_SUBDOMAIN\.workers\.dev/);
+  assert.match(app, /callPushBackend\('push-config'/);
+  assert.match(app, /callPushBackend\('push-subscriptions'/);
+  assert.match(app, /callPushBackend\('schedule-prayer-reminders'/);
   assert.match(app, /url\.hostname\.endsWith\('\.workers\.dev'\)/);
   assert.match(app, /url\.pathname === '\/api'/);
 });

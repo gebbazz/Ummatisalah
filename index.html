@@ -3036,8 +3036,10 @@
     // GitHub Pages remains the permanent frontend host. The recommended
     // no-subscription backend prototype is Cloudflare Workers Free + D1.
     // Supabase Functions remain a compatible alternative if configured later.
-    // Set this to the deployed provider's public API base URL only after owner setup.
-    const PUSH_BACKEND_BASE_URL = 'https://YOUR_WORKER.YOUR_SUBDOMAIN.workers.dev/api';
+    // Existing Cloudflare Workers Free + D1 push backend. This branch only
+    // connects the frontend source; GitHub Pages remains unchanged until an
+    // explicitly approved merge and deployment.
+    const PUSH_BACKEND_BASE_URL = 'https://ummahsalah-push-api.gebbaz.workers.dev/api';
     const PUSH_INSTALL_TOKEN_KEY = 'ummahsalah_push_installation_token_v1';
     let __pushRefreshTimer = null;
     let __pushLastScheduleSignature = '';
