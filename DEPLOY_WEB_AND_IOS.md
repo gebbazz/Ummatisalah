@@ -48,7 +48,7 @@ A simulated iPhone user-agent in desktop Chromium is not a substitute for this p
 
 ## 5. Notifications — background push configured; device delivery verification pending
 
-UmmahSalah retains its local browser-reminder fallback. These local reminders are distinct from remote push alerts and should not be described as reliable closed-app delivery.
+UmmahSalah retains its local browser-reminder fallback. These local reminders are not remote push alerts; they are distinct from server-delivered notifications and should not be described as reliable closed-app delivery.
 
 The RP-146/RP-149 source configures the opt-in background-push client to use the existing Cloudflare Worker API:
 
