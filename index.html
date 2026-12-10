@@ -3043,6 +3043,7 @@
     const PUSH_INSTALL_TOKEN_KEY = 'ummahsalah_push_installation_token_v1';
     let __pushRefreshTimer = null;
     let __pushLastScheduleSignature = '';
+    let __pushScheduleStatusMessage = '';
 
     function isPushBackendConfigured() {
       try {
@@ -3200,14 +3201,18 @@
       if (!force && signature === __pushLastScheduleSignature) return;
 
       const reminders = buildNextPrayerPushReminders();
+      __pushScheduleStatusMessage = 'Background push is enabled. Refreshing upcoming prayer reminders…';
+      const pendingStatus = document.getElementById('background-push-status');
+      if (pendingStatus) pendingStatus.textContent = __pushScheduleStatusMessage;
       const result = await callPushBackend('schedule-prayer-reminders', {
         installationToken: token,
         reminders
       }, token);
       __pushLastScheduleSignature = signature;
-      const status = document.getElementById('background-push-status');
-      if (status) status.textContent = 'Background push enabled. ' + (result.scheduled || 0) +
+      __pushScheduleStatusMessage = 'Background push enabled. ' + (result.scheduled || 0) +
         ' upcoming prayer reminders queued for ' + mosque.name + '.';
+      const status = document.getElementById('background-push-status');
+      if (status) status.textContent = __pushScheduleStatusMessage;
     }
 
     function queuePushReminderRefresh() {
@@ -3217,6 +3222,9 @@
         __pushRefreshTimer = null;
         refreshPushReminderScheduleIfSubscribed().catch(error => {
           console.warn('Background prayer schedule refresh failed:', error.message);
+          __pushScheduleStatusMessage = 'Push subscription is active, but reminder scheduling failed: ' + (error.message || 'Unknown error');
+          const status = document.getElementById('background-push-status');
+          if (status) status.textContent = __pushScheduleStatusMessage;
         });
       }, 900);
     }
@@ -3250,7 +3258,7 @@
         const subscription = await registration.pushManager.getSubscription();
         const enabled = !!subscription && Notification.permission === 'granted' && !!getPushInstallationToken();
         status.textContent = enabled
-          ? 'Background push is enabled on this installation.'
+          ? (__pushScheduleStatusMessage || 'Background push is enabled on this installation.')
           : Notification.permission === 'denied'
             ? 'Notifications are blocked in browser settings.'
             : 'Background push is not enabled on this installation.';
@@ -3293,6 +3301,7 @@
         timezone: getSelectedMosque().tz || 'Europe/Copenhagen'
       }, token);
       __pushLastScheduleSignature = '';
+      __pushScheduleStatusMessage = '';
       await refreshPushReminderScheduleIfSubscribed(true);
       await updateBackgroundPushStatus();
       showToast('Background Prayer Push Enabled', 'This installation has been registered for supported background prayer reminders.');
@@ -3311,6 +3320,7 @@
       if (subscription) await subscription.unsubscribe();
       try { localStorage.removeItem(PUSH_INSTALL_TOKEN_KEY); } catch (error) {}
       __pushLastScheduleSignature = '';
+      __pushScheduleStatusMessage = '';
       await updateBackgroundPushStatus();
       showToast('Background Prayer Push Disabled', 'This browser installation will no longer receive scheduled prayer push reminders.');
     }
@@ -3352,6 +3362,7 @@
     function renderNotificationsView() {
       updateBrowserNotificationStatus();
       if (typeof updateBackgroundPushStatus === 'function') updateBackgroundPushStatus();
+      if (typeof queuePushReminderRefresh === 'function') queuePushReminderRefresh();
       const prayerContainer = document.getElementById('prayer-alert-toggles');
       const prayers = ['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha', 'Jumuah'];
       prayerContainer.innerHTML = prayers.map(p => {
