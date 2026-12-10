@@ -66,3 +66,5 @@ jobs:
         run: node tests/browser/update-handover-profile-restart.playwright.cjs
       - name: Run multi-profile update isolation acceptance
         run: node tests/browser/multi-profile-isolation.playwright.cjs
+      - name: Run push opt-in and opt-out lifecycle acceptance
+        run: node tests/browser/push-optin-lifecycle.playwright.cjs
