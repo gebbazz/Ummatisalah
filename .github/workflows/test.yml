@@ -33,13 +33,13 @@ jobs:
         run: npm run types && npx tsc --noEmit && npm run check
       - name: Run all Node.js regression tests
         run: node --test tests/*.test.js
-      - name: Package complete RP-149 release candidate source snapshot
-        run: git archive --format=zip --output=UmmahSalah_RP-149_Source.zip HEAD
-      - name: Upload RP-149 source ZIP
+      - name: Package complete RP-150 release candidate source snapshot
+        run: git archive --format=zip --output=UmmahSalah_RP-150_Source.zip HEAD
+      - name: Upload RP-150 source ZIP
         uses: actions/upload-artifact@v4
         with:
-          name: UmmahSalah-RP149-Source
-          path: UmmahSalah_RP-149_Source.zip
+          name: UmmahSalah-RP150-Source
+          path: UmmahSalah_RP-150_Source.zip
           if-no-files-found: error
           retention-days: 30
 
