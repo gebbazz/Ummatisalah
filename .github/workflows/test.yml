@@ -31,6 +31,8 @@ jobs:
       - name: Type-check and dry-run Cloudflare Worker bundle
         working-directory: cloudflare
         run: npm run types && npx tsc --noEmit && npm run check
+      - name: Run local Cloudflare Worker and D1 integration acceptance
+        run: node tests/rp-151-local-worker-d1.integration.test.cjs
       - name: Run all Node.js regression tests
         run: node --test tests/*.test.js
       - name: Package complete RP-150 release candidate source snapshot
