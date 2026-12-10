@@ -122,7 +122,7 @@ async function main() {
       'd1', 'migrations', 'apply', 'ummahsalah-push',
       '--local',
       '--persist-to', persistPath,
-      '--yes'
+      '--force'
     ]);
 
     child = spawn(WRANGLER, [
