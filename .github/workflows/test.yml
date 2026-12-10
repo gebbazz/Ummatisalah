@@ -35,13 +35,13 @@ jobs:
         run: node tests/rp-151-local-worker-d1.integration.test.cjs
       - name: Run all Node.js regression tests
         run: node --test tests/*.test.js
-      - name: Package complete RP-150 release candidate source snapshot
-        run: git archive --format=zip --output=UmmahSalah_RP-150_Source.zip HEAD
-      - name: Upload RP-150 source ZIP
+      - name: Package complete RP-151 release candidate source snapshot
+        run: git archive --format=zip --output=UmmahSalah_RP-151_Source.zip HEAD
+      - name: Upload RP-151 source ZIP
         uses: actions/upload-artifact@v4
         with:
-          name: UmmahSalah-RP150-Source
-          path: UmmahSalah_RP-150_Source.zip
+          name: UmmahSalah-RP151-Source
+          path: UmmahSalah_RP-151_Source.zip
           if-no-files-found: error
           retention-days: 30
 
