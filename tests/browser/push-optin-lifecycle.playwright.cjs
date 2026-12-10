@@ -102,7 +102,10 @@ async function installPushBrowserStubs(page) {
       configurable: true,
       value: TestNotification
     });
-    window.PushManager = function PushManager() {};
+    Object.defineProperty(window, 'PushManager', {
+      configurable: true,
+      value: function PushManager() {}
+    });
     window.__pushTestState = state;
   });
 }
