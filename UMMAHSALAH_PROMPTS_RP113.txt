@@ -1,0 +1,35 @@
+## 22. RP-111 — Worldwide mosque discovery quality — 4 December 2026
+
+Continued from RP-110 on branch rp-111-global-mosque-discovery-quality. Audited the OpenStreetMap/Nominatim global mosque search and found overly strict timezone validation (requiring a slash) that rejected valid IANA identifiers such as UTC, plus no geographic deduplication across distinct OSM node/way records and no relevance ranking before the 40-result cap. Added coordinate validation (finite latitude [-90,90], longitude [-180,180]) for geocoded locations and OSM candidates. Timezone identifiers are now validated by Intl.DateTimeFormat itself, accepting UTC/Etc names without slash while rejecting invalid zones. Added Unicode NFKC name normalization with Unicode letter/number classes for Arabic and other scripts. Added conservative duplicate filtering for same normalized named mosque within 150m and unnamed records within 30m, including checks against built-in/saved mosques. Results now prefer named records and then rank by distance from the searched place before the 40-result cap. The user still explicitly inspects and adds each result; OpenStreetMap attribution and unverified Iqamah/Jumu'ah messaging remain. Added Node tests for coordinate bounds, valid/invalid zones, Latin/Arabic name normalization, candidate and saved-mosque deduplication, ranking and search source wiring. Added docs/MOSQUE_DISCOVERY_REQUIREMENTS.md and updated README. Advanced app version/cache to 2026.12.04-RP111 / ummahsalah-v111-20261204. CI pending; do not call RP-111 complete until Node/Chromium pass and a full source ZIP is generated. No merge, production deployment or physical-device verification performed.
+
+ 
+## 23. RP-112 — Global mosque discovery resilience — 5 December 2026
+
+Continued from RP-111 on branch rp-112-global-discovery-resilience. Added a bounded timeout to Nominatim geocoding and selected the first coordinate-valid geocoder candidate instead of blindly trusting an invalid first record. Added defensive bounding-box validation with a bounded coordinate-centred fallback when geocoder bounds are missing, malformed, inverted or unusable; prevents malformed Overpass bbox requests and clamps to legal geographic limits. Timezone coordinate lookup now retries one transient failure with a short delay and a 10-second per-attempt timeout, while still requiring Intl.DateTimeFormat validation and never substituting the device timezone. Added regression coverage for malformed/inverted bounds, geographic edge clamping, invalid coordinates, retry success and invalid-zone rejection. Bumped app metadata/cache to 2026.12.05-RP112 / ummahsalah-v112-20261205. GitHub Actions run 47528389013 passed both Node and Chromium jobs on commit 24707bb9325eaa64803f1583e8f0cb5a78716de0; the complete source ZIP was generated. No merge, production deployment or physical-device verification performed.
+
+ 
+CI follow-up — 5 December 2026:
+- First Node CI attempts found retained release assertions still hard-coded to RP-111; corrected version and restore-point assertions to RP-112.
+- Node suite then passed 47/47 and generated the RP-112 source artifact.
+- Chromium then found one stale expected update-dialog version in tests/browser/quran-bookmarks.playwright.cjs; updated it to 2026.12.05-RP112.
+- Final CI passed both Node and Chromium jobs on commit 24707bb9325eaa64803f1583e8f0cb5a78716de0.
+
+Final CI follow-up — 5 December 2026:
+- Run 47528389013 passed both jobs on commit 24707bb9325eaa64803f1583e8f0cb5a78716de0.
+- Node regression suite: 47/47 passed.
+- Chromium passed mobile and desktop Quran bookmark/floating-player regressions, offline recovery/reconnect, and the live two-tab RP-110 to RP-112 worker handover with exactly one announcement.
+- The preceding Chromium attempt showed the test fixture still replaced the RP-111 cache name when creating the simulated RP-110 worker. Updated it to replace the current RP-112 cache name, so the two-tab test now exercises a real worker script change.
+- Complete RP-112 source ZIP generated from the passing commit. No merge, production deployment or physical-device verification performed.
+
+
+## 24. RP-113 — Browser notification permission UX — 5 December 2026
+
+Continued from verified RP-112 on branch rp-113-notification-permission-ux. Added a localized browser-notification status and permission flow across all seven supported languages. The UI distinguishes secure-context/API support, granted, denied and default states; detects iPhone/iPad regular browser tabs and explains the Home Screen installation requirement. Permission is requested only after an explicit user click. Denied or unsupported states retain in-app toast/chime alerts. The interface states that browser notifications are local reminders while UmmahSalah is open, not remote push alerts, and makes no closed-app delivery promise. Added Node tests for unsupported, insecure, iOS browser/standalone and denied states, localization wiring and absence of remote Push API subscription code. Advanced app metadata/cache to 2026.12.05-RP113 / ummahsalah-v113-20261205. GitHub Actions run 47529044553 passed both jobs on commit 4a73d4148668ec96c33e7f76a4489952d93268c2; complete source ZIP generated. No merge, deployment or physical-device verification performed.
+
+
+CI follow-up — 5 December 2026:
+- Initial Node CI found five retained metadata assertions still hard-coded to RP-112; updated escaped regex literals and release assertions to RP-113.
+- Node regression suite then passed 49/49.
+- GitHub Actions run 47529044553 passed both jobs on commit 4a73d4148668ec96c33e7f76a4489952d93268c2.
+- Chromium passed mobile and desktop Quran bookmark/floating-player regressions, offline app-shell recovery/reconnect and live multi-tab update handover.
+- Complete RP-113 source ZIP generated from the passing commit. No merge, production deployment or physical-device verification performed.

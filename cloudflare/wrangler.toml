@@ -1,0 +1,17 @@
+name = "ummahsalah-push-api"
+main = "src/index.ts"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+# GitHub Pages project-site origin (browser Origin excludes the /Ummatisalah path).
+[vars]
+APP_ORIGIN = "https://gebbazz.github.io"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "ummahsalah-push"
+database_id = "62b5d908-002b-496c-9bac-23554837b14b"
+migrations_dir = "migrations"
+
+[triggers]
+crons = ["* * * * *"]

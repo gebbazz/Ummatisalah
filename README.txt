@@ -47,6 +47,78 @@ KEY FEATURES
      Adhkar counter, Private Prayer & Qada tracker, and Random Islamic
      Quiz with topic explanations.
 
+RP-117 QURAN ARABIC / TRANSLATION / AUDIO ISOLATION
+- Added mobile and desktop browser coverage using deterministic AlQuran Cloud response fixtures.
+- Verifies Arabic text and English translation remain separate DOM paragraphs.
+- Verifies word-sync spans and amber playback highlighting remain inside Arabic text only.
+- Starts mocked audio playback and confirms neither Arabic nor translation content is mutated or mixed.
+- App version/cache: 2026.12.05-RP117 / ummahsalah-v117-20261205.
+- Node and Chromium CI must pass before this restore point is considered verified.
+
+RP-116 PRAYER ALERT IN-APP FALLBACK REGRESSION
+- Added Node regression coverage proving the scheduled Fajr reminder still invokes the in-app alert toast when browser notifications are denied or unsupported.
+- Keeps the browser notification API optional; no remote push or guaranteed closed-app delivery is claimed.
+- Preserve all existing permission, Quran, audio, offline and auto-update regression coverage.
+- App version/cache: 2026.12.05-RP116 / ummahsalah-v116-20261205.
+- Node and Chromium CI must pass before this restore point is considered verified.
+
+RP-115 NOTIFICATION DENIAL & UNSUPPORTED FALLBACK
+- Added Chromium regression coverage for denied permission: explain browser settings and do not repeat the permission prompt.
+- Added unsupported Notification API coverage: disable the browser-only control while retaining the in-app reminder explanation and alerts.
+- Preserve existing permission, iOS Home Screen guidance, service-worker dispatch, Quran, offline and auto-update tests.
+- App version/cache: 2026.12.05-RP115 / ummahsalah-v115-20261205.
+- Node and Chromium CI must pass before this restore point is considered verified.
+
+RP-114 BROWSER NOTIFICATION INTEGRATION
+- Added Chromium end-to-end checks for permission default state and explicit user-click request behavior.
+- Added iPhone/iPad browser user-agent coverage for Home Screen installation guidance.
+- With permission granted, verifies a real service-worker notification can be displayed and enumerated.
+- Preserves existing Quran bookmark/audio, offline app-shell, and multi-tab update browser regressions.
+- App version/cache: 2026.12.05-RP114 / ummahsalah-v114-20261205.
+- Node and Chromium CI must pass before this restore point is considered verified.
+
+GLOBAL AUTO-UPDATE — LOCKED PROJECT REQUIREMENT
+
+RP-111 WORLDWIDE MOSQUE DISCOVERY QUALITY
+- Verified by GitHub Actions run 47425534909: all 45 Node tests passed; Chromium mobile/desktop, offline recovery and RP-110-to-RP-111 two-tab update tests passed. Complete source ZIP generated.
+- Global discovery validates latitude/longitude bounds and IANA timezones using Intl.DateTimeFormat, including valid UTC/Etc zones.
+- OSM results are Unicode-name normalized, conservatively deduplicated against each other and saved mosques, and ranked named-first then nearest to the searched place before the 40-result cap.
+- Discovered congregation schedules remain unverified; never invent Iqamah or Jumu’ah times.
+
+RP-110 PRAYER ALERT RESUME RELIABILITY
+- Verified by GitHub Actions run 47423666632: all 42 Node tests passed; Chromium mobile/desktop, offline recovery and RP-109-to-RP-110 two-tab update tests passed. Complete source ZIP generated.
+- The prayer ticker now runs an immediate recovery check when the app becomes visible, returns via pageshow, regains focus, or reconnects online.
+- Resume checks use a bounded five-minute grace period; normal foreground ticks retain the one-minute window. Persisted delivery keys prevent duplicate reminders.
+
+RP-109 PRAYER ALERT SCHEDULING
+- Verified by GitHub Actions run 47415855978: all 39 Node tests passed; Chromium mobile/desktop, offline recovery and RP-108-to-RP-109 two-tab update tests passed. Complete source ZIP generated.
+- The Alert Timing setting now drives mosque-local Adhan reminders at 0, 10 or 15 minutes before prayer; Iqamah mode uses the existing congregation-time alert path.
+- Reminders are checked on the one-second foreground ticker, deduplicated across reloads with saved alert keys, respect each prayer toggle, and handle a tomorrow Fajr reminder that falls before local midnight.
+
+RP-108 TIMEZONE & PRAYER-TIME RELIABILITY
+- Verified by GitHub Actions run 47414597955: all 37 Node tests passed; Chromium mobile/desktop, offline recovery and RP-107-to-RP-108 two-tab update tests passed. Complete source ZIP generated.
+- Bare GMT/UTC offsets are treated as zero instead of inheriting the device's local timezone; fractional offsets and northern/southern DST are regression-tested.
+- Solar prayer calculation cache keys now include the IANA timezone, preventing reuse of a cached result under a different zone for the same date and coordinates.
+
+RP-107 MULTI-TAB UPDATE SYNCHRONIZATION
+- Verified by GitHub Actions run 47412578149: 34/34 Node tests and Chromium mobile, desktop, offline-recovery and two-tab handover tests passed.
+- Tabs sharing the same browser profile serialize the version announcement with the Web Locks API where supported, so simultaneous service-worker handovers display one update dialog rather than duplicates.
+- Every controlled tab reloads once when the new service worker takes control; the shared browser storage keeps Quran bookmarks and settings available across tabs.
+- Slow network and CacheStorage writes are covered by regression tests; a successful network response remains available if cache persistence fails.
+
+RP-106 OFFLINE UPDATE RELIABILITY
+- A new worker must fully cache the required app shell (root, index.html, manifest.json, version.json) before it can activate. If a required file cannot be cached, installation fails and the previous active worker/cache remains available.
+- Optional app icons may fail without blocking the update.
+- Successful network app-shell responses are written to CacheStorage before the fetch handler resolves. If caching fails, the network response is still returned.
+- Offline navigation falls back to the exact cached request or the last known-good index.html. Existing localStorage-backed app settings/bookmarks and separate Quran audio/user caches are preserved.
+----------------------------------------------
+- One canonical service-worker update manager serves installed PWAs, normal browser tabs, and saved bookmarks at the same HTTPS origin.
+- The app checks for updates on launch, when returning to the foreground, after network reconnection, and every 15 minutes while visible.
+- New service workers activate automatically; active clients reload once under the new controller.
+- After the new version loads, a one-time accessible popup announces the exact version and offers a Continue button.
+- Offline devices update when they reconnect and next launch or resume the app; no web app can remotely update a permanently offline or closed device.
+- Preserve this update engine, version announcement, service-worker cache policy and regression tests in every future release. Do not add duplicate service-worker registration/update managers.
+
 HOW TO PUBLISH ONLINE
 ---------------------
 1. Unzip ummahsalah_webhost_pwa.zip into a folder.

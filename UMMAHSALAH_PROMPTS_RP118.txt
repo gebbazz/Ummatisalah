@@ -1,0 +1,12 @@
+2026-12-06 — RP-118 browser notification probe isolation
+
+- Inspected GitHub Actions run 47675512237 for RP-117.
+- Node regression job passed; Chromium failed in granted notification probe with 2 calls instead of expected 1.
+- Determined the test counted the entire page session; the app can legitimately add a reminder notification before the explicit test probe.
+- Changed the test to snapshot the initial count and assert exactly one additional call.
+- Updated CI artifact labels to RP-118.
+- Created draft PR #28 targeting RP-117.
+- GitHub Actions run #168 / 47686811943 passed both Node and Chromium jobs.
+- Browser passed mobile/desktop Quran bookmarks and player controls, notification permission flows, iOS guidance, offline recovery/reconnect and two-tab update handover.
+- Downloaded and integrity-checked the RP-118 CI source artifact.
+- No runtime app code or release metadata changed. No merge or deployment.

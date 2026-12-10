@@ -1,0 +1,12 @@
+2026-12-06 — RP-123 real UmmahSalah app audio integration
+
+- Created isolated branch rp-123-real-app-audio-integration from RP-122.
+- Added Playwright integration test launching actual UmmahSalah app and using the app's reciter selector, Ayah Play button, floating player, pause/resume and stop controls.
+- Quran text/API payloads are deterministic fixtures; actual EveryAyah media requests are allowed through with no media stubs.
+- Initial test exposed a real floating-player race: stale delayed hide timer could add hidden after a playback session began.
+- Fixed the runtime visibility guard to hide only if hasActiveSession is still false.
+- Added regression test for stale timeout after playback start.
+- Live app integration run 47690773908 passed for Saad and Yasir; readyState 4, playback advanced ~0.17s and ~0.16s, pause/resume/stop and floating player passed.
+- Standard Node and Chromium mobile/desktop CI run 47690779008 passed.
+- Created draft PR #33 targeting RP-122.
+- No release metadata/service-worker cache changes, merge or deployment.

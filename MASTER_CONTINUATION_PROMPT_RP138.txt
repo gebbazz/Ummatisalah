@@ -1,0 +1,48 @@
+UMMAHSALAH — MASTER CONTINUATION PROMPT (AFTER RP-138)
+
+Repository: https://github.com/gebbazz/Ummatisalah
+Latest branch: rp-138-free-backend-comparison-cloudflare-prototype
+PR #48 pending CI; keep draft/unmerged.
+PR #47 RP-137 subscription idempotency and queue safety.
+PR #46 RP-136 VAPID provisioning and DST schedule tests.
+PR #45 RP-135 client push opt-in UI.
+PR #44 RP-134 Web Push dispatcher.
+PR #43 RP-133 Supabase Free foundation.
+PR #42 RP-132 service worker push events.
+PR #41 RP-131 release readiness.
+No merges or production deployment.
+
+OWNER PREFERENCES
+- GitHub Pages remains permanent frontend host.
+- Avoid paid monthly subscription/billing at present.
+- Investigate free alternative to Supabase inactivity pause before production.
+
+RP-138 INVESTIGATION
+Cloudflare Workers Free + D1 best candidate found. No 7-day inactivity pause documented.
+Workers Free: 100k requests/day, 10ms CPU per invocation, 5 Cron Triggers/account.
+D1 Free: 5M rows read/day, 100k rows written/day, 5GB total account storage, 500MB max per database.
+Cron supports every minute and runs on UTC.
+Prototype dispatches one job per minute, theoretical 1,440/day before retries/missed invocations. Small beta only, not global-scale. Monitor backlog/CPU and D1 quotas. Cron and push services do not guarantee exact-minute display.
+Supabase Free pauses after low DB activity over seven days; GitHub Actions schedules can be delayed/dropped; Firebase Functions requires Blaze billing plan.
+
+RP-138 IMPLEMENTATION
+- Cloudflare Worker API with push-config, push-subscriptions, schedule-prayer-reminders and health.
+- D1 schema, @block65/webcrypto-web-push 2.0.0, Cron dispatcher, one-at-a-time claim, retries, stale locks, 404/410 cleanup.
+- VAPID key generator, secrets docs, exact CORS origin, hashed installation token, HTTPS push host allowlist, input bounds.
+- Frontend backend URL supports Workers or Supabase endpoints; default Worker URL is placeholder and push remains disabled.
+- Repaired malformed RP-137 SQL migration.
+- CI Node tests + npm install + tsc + Wrangler dry-run.
+- No account, project, D1, Worker, Cron, secrets, push delivery or deployment.
+
+NEXT
+1. Inspect RP-138 CI, fix actual failures.
+2. Package full RP-138 ZIP, verify integrity, update docs/prompts.
+3. If CI passes, offer step-by-step Cloudflare Free setup; do not create resources or deploy without explicit owner approval.
+4. Real Android Chrome and iOS/iPadOS Home Screen PWA push delivery tests.
+5. Keep free quotas monitored. Do not silently enable paid billing.
+
+SECURITY
+Never commit or expose VAPID private key, installation tokens, database credentials or API secrets. No wildcard CORS. Keep D1 inaccessible directly from browser. Keep push payload generic. No precise GPS data. Explicit user permission only. No claims of real push success before physical-device test.
+
+PERMANENT REQUIREMENTS
+Preserve Quran reading, Tajweed, translations, bookmarks/highlights, both reciters, floating player, prayer calculations, mosque discovery, local alerts, optional background push, offline operation and automatic PWA updates. GitHub Pages stays. Never merge/deploy or enable billing without explicit approval. After each milestone, generate complete ZIP, summary, master continuation and chronological prompts.

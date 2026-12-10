@@ -1,0 +1,182 @@
+UMMAHSALAH — MASTER CONTINUATION PROMPT (AFTER RP-115)
+
+Repository: https://github.com/gebbazz/Ummatisalah
+Latest branch: rp-115-notification-fallback-coverage
+Base branch: rp-114-browser-notification-integration
+App version: 2026.12.05-RP115
+Service-worker cache: ummahsalah-v115-20261205
+Production deployment: not performed.
+
+DEPENDENCY CHAIN
+- PR #15 RP-105 -> rp-104-fix-floating-player-selector.
+- PR #16 RP-106 -> rp-105-global-auto-update.
+- PR #17 RP-107 -> rp-106-offline-update-reliability.
+- PR #18 RP-108 -> rp-107-multi-tab-update-sync.
+- PR #19 RP-109 -> rp-108-timezone-prayer-validation.
+- PR #20 RP-110 -> rp-109-prayer-alert-scheduling.
+- RP-111 should be draft PR #21 targeting rp-110-prayer-alert-resume-reliability.
+- All remain open/unmerged. Never merge or deploy without explicit user approval.
+
+PERMANENT GLOBAL AUTO-UPDATE LOCK
+Read docs/LOCKED_GLOBAL_AUTO_UPDATE.md before update-engine work.
+- Exactly one canonical service worker registration with updateViaCache:none.
+- Check on launch, visible, reconnect, persisted pageshow and every 15 minutes while visible.
+- skipWaiting/clients.claim; each controlled page reloads at most once on controllerchange.
+- One accessible one-time exact-version popup with Continue; persist last-seen version.
+- Covers installed PWAs, tabs and bookmarks at same canonical HTTPS origin.
+- Closed/offline/suspended devices update only on reconnect and next launch/resume.
+- Delete only UmmahSalah app-shell caches; never Quran audio/user data.
+- Required shell cache install must complete before new worker activation; failure preserves old worker.
+- Await shell cache writes; valid network response must survive cache-write failure.
+- Offline navigation fallback: exact cached request then cached index.html.
+- Keep version.json, manifest.json, index.html, app-version meta, embedded worker and sw.js aligned.
+- Preserve user settings/bookmarks in localStorage salam_danmark_state_v1 and window.name fallback; SW never touches localStorage/sessionStorage/IndexedDB.
+- RP-107 Web Locks announcement serialization, localStorage fallback, multi-tab handover test, slow network/cache-write tests must remain.
+- Every update-engine change requires registration uniqueness, foreground/reconnect, controller handover, popup, version, offline safety, worker parity and slow-network regression coverage.
+
+PRAYER-TIME / TIMEZONE REQUIREMENTS
+Read docs/PRAYER_TIMEZONE_REQUIREMENTS.md.
+- Bare GMT/UTC from Intl is offset zero, independent of device timezone.
+- Solar calculation cache key includes IANA timezone.
+- Preserve fractional offsets and northern/southern DST.
+- Keep mosque-local date/time separate from device-local date/time.
+- Do not silently use device offset for a valid mosque timezone.
+- Preserve prayer method, Asr method, high-latitude rule, mosque offsets, Adhan adjustments and verified congregation schedules.
+
+PRAYER ALERT SCHEDULING REQUIREMENTS
+Read docs/PRAYER_ALERT_SCHEDULING.md.
+- Alert Timing 0/10/15 active for mosque-local Adhan reminders; Iqamah mode uses existing exact Iqamah path.
+- Respect prayer toggles and persist delivery keys.
+- Normal foreground ticker uses a one-minute window.
+- On visible visibilitychange, pageshow, focus and online, run immediate recovery.
+- Recovery allows bounded five-minute catch-up only; delayed message states actual scheduled Adhan time.
+- Persisted keys prevent duplicates.
+- This remains foreground/local recovery, not remote push. Closed/suspended browsers may not deliver until resumed; do not promise exact-time background delivery.
+- Never use unverified congregation placeholders for Iqamah alerts.
+
+WORLDWIDE MOSQUE DISCOVERY REQUIREMENTS
+Read docs/MOSQUE_DISCOVERY_REQUIREMENTS.md.
+- Validate geocoded and OSM coordinates: finite latitude [-90,90], longitude [-180,180].
+- Validate IANA zones using Intl.DateTimeFormat. Accept valid UTC/Etc names even without slash; reject invalid identifiers.
+- Unicode NFKC name normalization preserves Arabic and other scripts.
+- Deduplicate same normalized named mosque within 150m; unnamed records only within 30m.
+- Check candidates against saved/built-in mosques.
+- Rank named first then distance from searched place; apply 40-result cap after dedupe/ranking.
+- Keep OSM attribution visible and require user to inspect/add candidates.
+- Do not invent Iqamah/Jumu'ah times, offsets or schedule verification.
+
+RP-111 IMPLEMENTATION
+- Version 2026.12.04-RP111; cache ummahsalah-v111-20261204.
+- Strictly validate coordinates and use Intl.DateTimeFormat for timezone validation, allowing valid UTC/Etc identifiers without slash.
+- Normalize mosque names with Unicode NFKC and Unicode letter/number classes.
+- Deduplicate same named mosque within 150m, unnamed records within 30m, and existing built-in/saved mosques; rank named candidates then nearest to search center; cap 40 after dedupe.
+- Preserve explicit user Add action and unverified congregation schedule messaging.
+- Added Node regression tests for coordinates, IANA zones, Arabic/Latin normalization, duplicates and ranking.
+- GitHub Actions run 47425534909 passed both jobs on commit 29ed788e1d6a43b5f59140604c390aa0e09ed936. Node 45/45 passed coordinate/timezone/Unicode/deduplication/ranking tests. Chromium passed mobile/desktop Quran/player, offline recovery and live two-tab RP-110 to RP-111 handover with exactly one popup. Complete source ZIP generated from tested commit.
+
+RP-110 VERIFIED FOUNDATION
+- Immediate prayer ticker recovery on visible visibilitychange, pageshow, focus and online reconnect.
+- Normal tick 60-second window; explicit lifecycle recovery bounded to 300 seconds.
+- Persisted keys prevent duplicates; recovered messages state actual scheduled Adhan time.
+- Run 47424060399 passed Node 42/42 and Chromium mobile/desktop, offline recovery and RP-109 to RP-110 two-tab update.
+- Complete RP-110 source ZIP generated.
+
+RP-109 VERIFIED FOUNDATION
+- Alert Timing 0/10/15 active for mosque-local Adhan reminders; Iqamah mode uses existing exact Iqamah path.
+- Persisted duplicate keys, prayer toggles and tomorrow-Fajr-before-midnight.
+- Run 47416137246 passed Node 39/39 and Chromium mobile/desktop, offline recovery and RP-108 to RP-109 two-tab handover.
+
+RP-108 VERIFIED FOUNDATION
+- UTC bare GMT offset bug fixed; solar cache key includes IANA timezone.
+- Node 37/37 passed fractional offsets, northern/southern DST and cache isolation.
+- Chromium mobile/desktop, offline recovery and live two-tab RP-107 to RP-108 handover passed.
+- Run 47414797728 passed and full RP-108 source ZIP generated.
+
+RP-107 VERIFIED FOUNDATION
+- Web Locks multi-tab announcement serialization; localStorage fallback.
+- Slow network/cache writes awaited; valid network response returned if CacheStorage write fails.
+- Run 47412729550 passed Node 34/34 and Chromium mobile/desktop, offline recovery and two-tab handover.
+
+QURAN / APP REQUIREMENTS
+- Preserve monolithic static app/PWA and all existing features.
+- Quran bookmarks/highlighting, seven translations, reciter controls and floating player.
+- Saad al-Ghamdi EveryAyah Ghamadi_40kbps.
+- Yasir al-Dawsari EveryAyah Yasser_Ad-Dussary_128kbps.
+- Prayer view, mosque discovery, favorites, mosque timetable, qiblah, adhkar and user state remain intact.
+- Live mosque sync requires existing Masjidi API key and Supabase server configuration; do not invent or expose credentials.
+
+NEXT TASKS
+1. Validate RP-111 Node and Chromium tests; fix failures and regenerate complete source ZIP from final passing commit.
+2. Review global mosque search relevance, timezone lookup resilience and duplicate filtering edge cases.
+3. Review notification permission UX and platform-specific installed-PWA limitations without implying remote push.
+4. Manual checks: Android Chrome, iOS Safari Home Screen, desktop Chrome/Edge/Firefox.
+
+STANDING USER REQUIREMENTS
+- Work directly on GitHub with branches, commits and draft PRs.
+- Generate incremented complete source ZIP after each milestone.
+- Update master continuation prompt, chronological prompt history and portable summary.
+- Preserve all four permanent requirement documents and all tests in every branch and ZIP.
+- Never merge PRs or deploy production without explicit approval.
+
+ 
+RP-112 VERIFIED FOUNDATION
+- GitHub Actions run 47528535425 passed both jobs on commit 9b04d06727b8c973406c17b4c3f2b9f4b0d38385; Node 47/47 and Chromium mobile/desktop, offline recovery and two-tab update passed.
+- Full source ZIP generated and verified.
+
+RP-113 IMPLEMENTATION AND VALIDATION
+- Branch: rp-112-global-discovery-resilience, based on RP-111.
+- Add a bounded 12-second timeout to Nominatim geocoding.
+- Prefer the first coordinate-valid geocoder record.
+- Validate Nominatim bounding boxes and use a clamped coordinate-centred fallback if missing, malformed, inverted or unusable.
+- Retry one transient coordinate-timezone lookup failure with a 10-second timeout per attempt; validate returned IANA zone with Intl.DateTimeFormat. Never silently substitute the device timezone.
+- Add regression tests for bbox fallback/clamping and timezone retry/invalid-zone behavior.
+- Version/cache: 2026.12.05-RP112 / ummahsalah-v112-20261205.
+- Node suite has 47 tests; CI run 47528007086 passed Node and generated artifact, but Chromium exposed a stale RP-111 version assertion in the browser test. That assertion is now updated to RP-112; final CI on the latest head must pass both jobs before calling RP-112 complete.
+- A full RP-112 source ZIP artifact was generated from commit a489d1ead793d1420a464b5ef6d20832bb53d696; regenerate from the final passing head after the browser-test correction.
+- PR #22 targets rp-111-global-mosque-discovery-quality. Keep all PRs open/unmerged; no deployment without explicit user approval.
+
+
+RP-113 — BROWSER NOTIFICATION PERMISSION UX
+- Branch rp-113-notification-permission-ux based on rp-112-global-discovery-resilience.
+- Add explicit capability states for insecure context, unsupported Notification API, denied, default and granted permissions.
+- Detect iPhone/iPad regular-browser context and explain that the installed Home Screen app is required before enabling notifications.
+- Request Notification permission only in response to the user's click.
+- Localize permission/status guidance in all seven supported languages.
+- Keep in-app toast/chime alerts available as fallback.
+- State clearly that these are local reminders while UmmahSalah is open, not remote push; do not promise closed/suspended-app delivery.
+- Add ServiceWorkerRegistration.showNotification delivery for installed-PWA compatibility, with Notification constructor fallback.
+- GitHub Actions run 47529044553 passed both jobs on commit 4a73d4148668ec96c33e7f76a4489952d93268c2. Node suite passed 49/49; Chromium passed mobile/desktop Quran bookmarks/player, offline recovery and two-tab updater regression.
+- Complete RP-113 source ZIP generated from the passing commit. No physical-device verification, merge or production deployment performed.
+- PR #23 targets rp-112-global-discovery-resilience and remains open/draft.
+- Never merge or deploy without explicit user approval.
+
+
+RP-114 — REAL BROWSER NOTIFICATION INTEGRATION (VERIFIED)
+- Branch: rp-114-browser-notification-integration, based on rp-113-notification-permission-ux.
+- Added Chromium integration coverage for the default permission state and confirms Notification.requestPermission is not called on app load.
+- Confirms permission is requested only after the user clicks Enable Browser Alerts.
+- Simulates an iPhone Safari user agent and checks Home Screen installation guidance.
+- Grants notification permission in Chromium and verifies ServiceWorkerRegistration.showNotification plus getNotifications.
+- Retains existing mobile/desktop Quran verse/chapter bookmarks, Saad/Yasir floating audio controls, offline recovery/reconnect and multi-tab service-worker handover tests.
+- Version/cache: 2026.12.05-RP114 / ummahsalah-v114-20261205.
+- Final GitHub Actions run 47564847011 passed both jobs on the latest documentation-complete source commit d86042c1be7da34f379a4ef4aa815a778530b964.
+- Node regression suite: 50/50 passed.
+- Chromium passed mobile/desktop Quran bookmarks and Saad/Yasir floating-player tests; user-initiated permission request; iPhone Home Screen guidance; controlled service-worker notification dispatch; offline recovery/reconnect; and two-tab RP-114 update handover with one announcement.
+- Final complete RP-114 source ZIP artifact 15951209400 generated from commit d86042c1be7da34f379a4ef4aa815a778530b964, downloaded and integrity-checked. Headless Chromium denies OS-level notification display; service-worker dispatch was tested with a controlled stub, not an actual OS notification surface.
+- No physical iOS/Android verification, PR merge or production deployment.
+- PR #24 should target rp-113-notification-permission-ux. No merge or production deployment without explicit approval.
+
+
+RP-115 — NOTIFICATION DENIAL & UNSUPPORTED FALLBACK COVERAGE
+- Branch: rp-115-notification-fallback-coverage, based on rp-114-browser-notification-integration.
+- Add Chromium browser regression for denied permission: show browser-settings guidance and do not call Notification.requestPermission again after user click.
+- Add unsupported Notification API regression: explain unsupported state and disable only the browser notification control while retaining in-app reminders.
+- Preserve in-app toast/chime fallback, iOS Home Screen guidance and granted-permission service-worker dispatch coverage.
+- Keep Quran bookmarks, Saad/Yasir audio controls, offline recovery and multi-tab automatic update tests.
+- Version/cache: 2026.12.05-RP115 / ummahsalah-v115-20261205.
+- Final GitHub Actions run 47565582100 passed both jobs on source commit 08069f2b587b314dc6ef072608391c1ee96e0972.
+- Node regression suite: 51/51 passed.
+- Chromium passed mobile/desktop Quran bookmarks and Saad/Yasir floating-player tests; user-initiated permission request; iPhone Home Screen guidance; granted service-worker dispatch; denied-permission no-repeat behavior; unsupported API fallback; offline recovery/reconnect; and two-tab RP-115 update handover.
+- Final RP-115 source artifact 15951527497 generated from commit 08069f2b587b314dc6ef072608391c1ee96e0972, downloaded and ZIP integrity checked. Inner source ZIP SHA-256: 39dbf6b7ddc2af645666ce0218e7848695a767fc4f965e94c67c49e803511bedb.
+- No physical device notification verification, merge or production deployment.
+- PR #25 should target rp-114-browser-notification-integration. No merge or production deployment without explicit approval.

@@ -1,0 +1,28 @@
+UMMAHSALAH — MASTER CONTINUATION PROMPT (AFTER RP-129)
+
+Repository: https://github.com/gebbazz/Ummatisalah
+Latest branch: rp-129-update-handover-profile-restart
+PR #39: https://github.com/gebbazz/Ummatisalah/pull/39 (draft/open/unmerged).
+PR #38: RP-128 persistent profile restart passed.
+PR #37: RP-127 PWA install/offline tests passed.
+PR #36: RP-126 live Al-Mulk audio passed.
+PR #35: RP-125 Al-Bayyinah audio passed.
+No production deployment.
+
+RP-129 VERIFIED
+- Simulated RP-125 -> RP-129 service-worker update in the same persistent Chromium profile after a browser restart.
+- Update announcement displayed; new app-shell cache installed; old cache retired after successful activation.
+- Chapter and verse bookmarks remained intact through update handover.
+- Closed/reopened the profile offline; updated app shell and all bookmarks remained available.
+- Node suite, existing mobile/desktop Quran browser suite, PWA install/offline/recovery, RP-128 persistent-profile restart and RP-129 update handover all passed.
+- CI: https://github.com/gebbazz/Ummatisalah/actions/runs/47701693855
+- This is desktop Chromium simulation, not physical Android/iOS Home Screen evidence.
+
+NEXT
+1. Update RP-129 documentation to the latest successful CI commit and download/integrity-check the final complete source ZIP.
+2. Next highest-value automation: run the update handover test across two persistent browser profiles to verify profile-scoped version announcements and no cross-profile state leakage, while retaining current same-profile guarantees.
+3. Physical Android Chrome and iOS/iPadOS Safari testing still requires actual devices and HTTPS staging URL. Do not claim passed without evidence.
+4. Keep PRs #39 through #35 draft/unmerged. Never merge/deploy without explicit approval.
+
+PERMANENT REQUIREMENTS
+Preserve Quran reading/scrolling, Tajweed, translation separation, verse/chapter bookmarks and highlights, both protected reciters, floating audio player, prayer calculations, mosque discovery, prayer alerts/fallbacks, offline operation and PWA update handover. Never promise closed-app notifications without real push infrastructure. After each milestone, create complete source ZIP, summary, master continuation and chronological prompts. Never merge or deploy without approval.

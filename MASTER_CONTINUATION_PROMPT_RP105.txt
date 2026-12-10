@@ -1,0 +1,56 @@
+UMMAHSALAH — MASTER CONTINUATION PROMPT (AFTER RP-105)
+
+Repository: https://github.com/gebbazz/Ummatisalah
+Latest branch: rp-105-global-auto-update
+Base: rp-104-fix-floating-player-selector
+App version: 2026.12.04-RP105
+Service-worker cache: ummahsalah-v105-20261204
+Production deployment: not performed.
+
+CRITICAL PERMANENT LOCK — GLOBAL AUTOMATIC UPDATES
+Read and preserve docs/LOCKED_GLOBAL_AUTO_UPDATE.md in every future milestone. This is a non-negotiable project requirement.
+- One canonical service worker registration with updateViaCache: none.
+- Automatic update checks on app launch, foreground/visibility, online reconnect, persisted pageshow and every 15 minutes while visible.
+- New SW calls skipWaiting; activation claims existing clients.
+- Each open client reloads at most once on controllerchange.
+- After updated app loads, show one accessible popup with exact new version and Continue button. Persist last seen version so popup is not repeated on every launch.
+- Applies to installed PWAs, normal browser tabs and bookmarks opening the same canonical HTTPS origin.
+- Offline/closed devices receive update after reconnect and next launch/resume; do not promise remote update while offline/closed.
+- Preserve only app-shell cache retirement; never delete unrelated CacheStorage, user data or Quran audio.
+- Keep index.html embedded worker source, sw.js, version.json and manifest.json aligned.
+- Never add duplicate service-worker registration or competing update managers.
+- Every future release retains lock documentation and regression tests, including Chromium popup test. Changes require tests for registration uniqueness, update triggers, controller handover, popup/version persistence, offline cache safety and embedded-worker parity.
+- Global availability only occurs after updated source is deployed to the canonical live hosting origin. Do not claim deployment until verified.
+
+RP-105 IMPLEMENTATION
+- Replaced three overlapping update mechanisms with installAppUpdateManager().
+- Uses updateViaCache: none; launch, visibility, online, pageshow and 15-minute checks.
+- Service worker skipWaiting/clients.claim; reload once on controllerchange.
+- Stores previous app version in localStorage and displays an accessible one-time updated-version dialog after the new build loads.
+- Version 2026.12.04-RP105, cache ummahsalah-v105-20261204.
+- Added test coverage and docs/LOCKED_GLOBAL_AUTO_UPDATE.md.
+- Offline and closed devices update when they reconnect and next launch/resume.
+- RP-105 run 47398885636 passed both Node and Chromium jobs. Node regression: 24/24 passed. Chromium verifies the one-time version popup and existing Quran bookmark/audio flows on mobile and desktop. Full RP-105 source ZIP generated as CI artifact.
+
+RP-104 VERIFIED FOUNDATION
+- Floating player selector fixed.
+- CI run 47392965840 passed service-worker-tests and quran-browser-regression.
+- Browser test covers bookmarks, highlight, reload persistence and Saad/Yasir player interactions on mobile and desktop. Audio bytes remain mocked.
+
+LOCKED QURAN SOURCES
+- Saad al-Ghamdi: EveryAyah Ghamadi_40kbps
+- Yasir al-Dawsari: EveryAyah Yasser_Ad-Dussary_128kbps
+
+NEXT TASKS
+1. Verify RP-105 Node and Chromium CI and obtain source ZIP.
+2. Add Playwright service-worker update lifecycle/version dialog tests.
+3. Test CacheStorage/offline/PWA data preservation.
+4. Manual verification Android Chrome, iOS Safari Home Screen, desktop browsers.
+5. Continue prayer view, mosque discovery and timezone validation.
+
+STANDING USER REQUIREMENTS
+- Work directly on GitHub with branches, commits and draft PRs.
+- After each milestone generate incremented complete source ZIP.
+- Update master continuation prompt, chronological prompt history and portable summary.
+- Preserve the existing monolithic static architecture and all functioning features.
+- Never merge or deploy production without explicit user approval.
