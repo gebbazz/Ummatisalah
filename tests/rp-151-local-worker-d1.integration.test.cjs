@@ -9,7 +9,7 @@ const path = require('node:path');
 const { promisify } = require('node:util');
 
 const execFileAsync = promisify(execFile);
-const ROOT = path.resolve(__dirname, '../..');
+const ROOT = path.resolve(__dirname, '..');
 const CLOUDFLARE = path.join(ROOT, 'cloudflare');
 const WRANGLER = path.join(CLOUDFLARE, 'node_modules', '.bin', 'wrangler');
 const CONFIG = path.join(CLOUDFLARE, 'wrangler.toml');
