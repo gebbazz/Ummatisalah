@@ -58,14 +58,13 @@ test('RP-131 does not claim native binaries or physical-device checks are comple
   assert.match(readiness, /Physical Android and iOS\/iPadOS testing is outstanding/);
   assert.match(readiness, /Native store packages\/signing and store submission are not established/);
 });
-test('RP-149 release version is synchronized across app, manifest, service worker and version metadata', () => {
-  assert.equal(version.version, '2026.12.09-RP149');
-  assert.equal(version.restorePoint, 'RP-149');
-  assert.equal(version.cache, 'ummahsalah-v149-20261209');
+test('RP-154 release version is synchronized across app, manifest, service worker and version metadata', () => {
+  assert.equal(version.version, '2026.12.11-RP154');
+  assert.equal(version.restorePoint, 'RP-154');
+  assert.equal(version.cache, 'ummahsalah-v154-20261211');
   assert.equal(manifest.version, version.version);
   assert.ok(manifest.start_url.includes(version.version));
-  assert.match(app, /<meta name="app-version" content="2026\.12\.09-RP149"\s*\/>/);
-  assert.match(app, /const APP_VERSION = '2026\.12\.09-RP149'/);
-  assert.match(worker, /const CACHE = 'ummahsalah-v149-20261209'/);
+  assert.match(app, /<meta name="app-version" content="2026\.12\.11-RP154"\s*\/>/);
+  assert.match(app, /const APP_VERSION = '2026\.12\.11-RP154'/);
+  assert.match(worker, /const CACHE = 'ummahsalah-v154-20261211'/);
 });
-

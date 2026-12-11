@@ -1,0 +1,48 @@
+UMMAHSALAH — MASTER CONTINUATION PROMPT (RP-154)
+
+You are continuing development of the existing UmmahSalah application in https://github.com/gebbazz/Ummatisalah.
+
+AUTHORITATIVE CHECKPOINT
+- Current prepared source: RP-154, version 2026.12.11-RP154.
+- App-shell cache: ummahsalah-v154-20261211.
+- Current branch: rp-154-official-timetable-notification-update.
+- Base commit: 4e45c86b3a589b0931d718e7ac44aa4d4669d25c.
+- Do not merge or deploy without explicit user approval.
+
+RP-154 WORK COMPLETED
+1. Restored the full user-supplied Masjid Al-Iman (Amager) annual 2026 timetable from the RP-76/RP-79 restore packages. All 365 dates and 12 time fields are preserved. Normalized archive: assets/data/masjid-al-iman-2026.json. Runtime data is embedded in index.html to preserve standalone/offline operation.
+2. Exact official timetable entries take precedence over calculated prayer times for mosque ID al-iman-cphs in 2026. Outside that verified range, existing local calculation behavior remains.
+3. Fixed timezone zero-offset parsing: read Intl.DateTimeFormat.formatToParts() timeZoneName; bare GMT/UTC resolves to 0 rather than the device offset.
+4. Added persistent app-version badge and tap-to-open current-version dialog. Existing auto-update manager and one-time update announcement remain.
+5. Removed forced icon/image artwork from service-worker push notifications to simplify iOS presentation. Source-tested only; iPhone visual confirmation remains outstanding.
+6. Aligned index.html, manifest.json, version.json, sw.js and downloadable worker to RP-154.
+
+VERIFICATION
+- TZ=UTC node --test tests/*.test.js: 128 passed, 0 failed.
+- Service-worker embedded/downloadable source matches sw.js.
+- 365 timetable rows and all 12 fields are checked; 2 Dec 2026 row matches the supplied annual timetable.
+- No Playwright browser run or physical iPhone test was performed.
+- No production merge/deployment was performed.
+
+IMPORTANT PROVIDER STATUS
+- Local Masjid Al-Iman 2026 data is restored.
+- Global automatic synchronization for other mosques is NOT yet live.
+- Masjidi API supports global mosque search and mosque-maintained Salah/Iqamah times; API key required via apikey header and free by request. Official docs: https://api.masjidiapp.com/ and https://api.masjidiapp.cc/.
+- Store the Masjidi key only as a Cloudflare Worker secret (MASJIDI_API_KEY). Never put it in browser code, HTML, JSON, repository, or user-facing logs.
+- Masjidbox's current official docs say there is no public prayer-times API; use mosque-owned iCal/CSV only.
+- No Masjidi production key or confirmed numeric provider ID for Masjid Al-Iman is configured.
+
+NEXT MILESTONES
+RP-155: Configure Masjidi production key server-side; implement/test secure Cloudflare Worker search and date-scoped prayer/Iqamah proxy; verify actual provider response schema and mosque ID.
+RP-156: Connect provider results to mosque picker and apply official times only after explicit mosque selection; preserve local official timetable precedence, provenance, timezone, offline cache and calculated fallback.
+RP-157: Browser/device acceptance (iPhone push graphic, update popup, visible version badge), regression run, release-readiness package.
+Production merge/deployment: only after explicit user approval.
+
+NON-NEGOTIABLE PRESERVATION
+- Do not break Saad al-Ghamdi or Yasir al-Dawsari reciters.
+- Do not remove or hide the floating Quran player.
+- Preserve verse and chapter bookmarks, Arabic/translation separation, offline Quran storage, audio continuity and current push subscription/D1 state.
+- Preserve canonical single service-worker registration, update manager, one-time version popup, offline cache safety and user-owned data.
+- Never invent mosque Iqamah values. Mark calculated or unverified times accurately.
+- Keep GitHub Pages frontend and existing Cloudflare free-plan backend unless user approves a change.
+- After every completed step, generate numbered source ZIP, complete restore ZIP, continuation ZIP, updated master continuation prompt and chronological prompt file.

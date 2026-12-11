@@ -442,3 +442,21 @@ RP-119 standard CI validation update: GitHub Actions run #171 / 47687391224 pass
 
 
 RP-119 follow-up CI: after the handover/readiness documents were updated, GitHub Actions run #174 / 47687565372 passed both Node and Chromium jobs on commit eb3c6611bcec5790b3e416037f57b104f4ee3c78. Complete source artifact 16002894455 was downloaded and ZIP integrity checked. The manual live audio workflow remains undispatched.
+
+## RP-154 — Official timetable restoration, version visibility and notification presentation (2026-12-11)
+
+**User request:** Implement the recommended local-mosque prayer-time synchronization and app update/version popup improvements, simplify the notification graphic, and test the changes without breaking existing features.
+
+**Work completed:**
+- Restored the user-supplied Masjid Al-Iman (Amager) 2026 annual timetable from the earlier RP-76/RP-79 restore packages. All 365 dates and 12 Adhan/Iqamah/Sunrise fields are retained in `assets/data/masjid-al-iman-2026.json` and embedded in `index.html` for standalone/offline operation.
+- Added verified official timetable precedence for mosque ID `al-iman-cphs` for the 2026 date range. Existing calculated fallback remains for dates without a verified row and other mosques.
+- Fixed bare GMT/UTC offset parsing using `Intl.DateTimeFormat.formatToParts()`.
+- Added a persistent version badge and click-to-view current-version dialog; preserved the automatic update manager and one-time changed-version popup.
+- Removed forced icon/image artwork from background push notifications to simplify iOS rendering.
+- Aligned app, manifest, version, service worker and embedded worker to `2026.12.11-RP154` / `ummahsalah-v154-20261211`.
+
+**Verification:** 128 Node tests passed, 0 failed. Timetable row count, all 12 fields, timezone zero-offset behavior, version metadata, notification options and service-worker parity are covered. Physical iPhone lock-screen appearance and Playwright browser automation remain unverified. No production merge or deployment was performed.
+
+**Provider dependency:** Local Al-Iman timetable is restored. Global synchronization for other mosques still requires a Masjidi production API key stored server-side and a confirmed provider mosque ID. Masjidbox currently states that it has no public prayer-times API; mosque-provided iCal/CSV exports are the supported alternative.
+
+**Next milestones:** RP-155 secure Cloudflare/Masjidi proxy and key setup; RP-156 provider search and source-aware official times with safe fallback; RP-157 browser/device acceptance and release readiness. Production deployment remains approval-gated.
