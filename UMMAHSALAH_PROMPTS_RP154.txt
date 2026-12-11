@@ -1,0 +1,28 @@
+UMMAHSALAH PROMPT CHRONOLOGY — RP-154
+Date: 2026-12-11
+
+RP-154 request:
+"Implement the recommended improvements, especially global prayer-time synchronization with local mosques and an app update popup/version display. Test that they work. Preserve existing features and do not deploy without approval."
+
+RP-154 implementation:
+- Recovered the original 2026 Masjid Al-Iman annual timetable from earlier RP-76/RP-79 restore packages and restored it to the current app.
+- Kept 365 daily rows and all 12 supplied fields. Embedded runtime data into index.html for offline/standalone behavior and retained a normalized JSON archive.
+- Added official schedule precedence for the Al-Iman mosque ID for 2026; other dates/mosques keep the existing calculation fallback.
+- Fixed bare GMT/UTC timezone offset handling via Intl.DateTimeFormat.formatToParts().
+- Added a persistent version badge in the header and a click-to-view version information dialog while retaining the automatic update popup.
+- Removed the forced large icon and rich image options from push notifications to simplify the iOS notification appearance.
+- Updated app version and cache metadata to 2026.12.11-RP154 / ummahsalah-v154-20261211.
+
+RP-154 tests:
+- 128 Node tests passed, 0 failed.
+- Includes all 365 timetable rows and 12 fields, timezone regression, version metadata, notification options and service-worker parity.
+- Physical iPhone lock-screen visual test and Playwright browser tests remain pending.
+
+Global provider dependency:
+- Masjidi's public API supports global mosque discovery and mosque-maintained prayer/Iqamah data, but requires a production API key (free by request) stored server-side. No key or verified Masjid Al-Iman provider ID is configured.
+- Masjidbox currently states that it does not offer a public prayer-times API; iCal and CSV/Excel exports are supported alternatives.
+
+Next chronological prompts:
+- RP-155: secure Cloudflare Worker Masjidi proxy and key setup.
+- RP-156: connect verified provider search and official schedule data to the app, with local timetable precedence and fallback.
+- RP-157: device/browser acceptance, release-readiness checks and approval gate.

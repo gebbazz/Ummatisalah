@@ -1,4 +1,4 @@
-const CACHE = 'ummahsalah-v149-20261209';
+const CACHE = 'ummahsalah-v154-20261211';
 const REQUIRED_CORE = ['./', './index.html', './manifest.json', './version.json'];
 const OPTIONAL_CORE = ['./icon-512.jpg'];
 const isAppShellCache = (name) => /^ummahsalah-v\d+-\d{8}(?:-\d{4})?$/.test(name);
@@ -67,7 +67,6 @@ self.addEventListener('push', (event) => {
       body,
       tag,
       renotify: false,
-      icon: './icon-512.jpg',
       data: { url: targetUrl }
     });
   })());
