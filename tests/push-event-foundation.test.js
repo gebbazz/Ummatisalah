@@ -52,6 +52,8 @@ test('RP-132 service worker displays a validated same-origin background push not
   assert.equal(harness.notifications[0].options.data.url, 'https://app.example/index.html?tab=prayers');
   assert.equal(harness.notifications[0].options.tag, 'prayer-fajr-2026-12-06');
   assert.equal(harness.notifications[0].options.renotify, false);
+  assert.equal(Object.hasOwn(harness.notifications[0].options, 'icon'), false, 'let iOS use the installed web-app icon instead of an oversized notification graphic');
+  assert.equal(Object.hasOwn(harness.notifications[0].options, 'image'), false, 'do not attach unsupported rich notification artwork');
 });
 
 test('RP-132 push payload cannot direct notification clicks to an external origin', async () => {

@@ -4,6 +4,16 @@ UMMAHSALAH — GLOBAL ISLAMIC PRAYER TIMES, QIBLAH, QURAN & HABITS APP
 
 ABOUT UMMAHSALAH
 ----------------
+RP-154 OFFICIAL MOSQUE TIMETABLE, VERSION DISPLAY & NOTIFICATION PRESENTATION
+- Restored the user-supplied Masjid Al-Iman (Amager) annual 2026 timetable with all 365 dates and separate Adhan/Iqamah values. Exact verified entries take precedence over calculated times for this mosque during 2026; the normalized archive is assets/data/masjid-al-iman-2026.json.
+- The timetable is embedded in index.html so the normal three-file PWA shell remains standalone and offline-capable.
+- Added a persistent current-version badge in the header. Tapping it opens version information; the automatic update popup remains for changed releases.
+- Fixed bare GMT/UTC offset parsing so zero-offset zones do not inherit the device timezone.
+- Removed forced large notification icon/image artwork to simplify push notification presentation on iOS. Physical-device visual confirmation remains pending.
+- App version/cache: 2026.12.11-RP154 / ummahsalah-v154-20261211.
+- Automated Node suite: 128 passed, 0 failed. No production deployment or merge was performed.
+- Global synchronization for other mosques remains a separate provider milestone. Masjidi requires a free production API key stored server-side; Masjidbox currently has no public prayer-times API.
+
 UmmahSalah is a fast, 100% offline-capable, zero-API-cost Islamic
 companion web application built for Denmark, the UK, East Africa, and
 Muslim communities worldwide.
