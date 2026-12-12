@@ -5,11 +5,11 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 
-test('RP-150 update handover test simulates a new worker in the same persistent profile', () => {
+test('RP-155 update handover test simulates a new worker in the same persistent profile', () => {
   const source = fs.readFileSync(path.join(__dirname, 'browser', 'update-handover-profile-restart.playwright.cjs'), 'utf8');
   assert.match(source, /registration\.update\(\)/);
   assert.match(source, /NEW_VERSION/);
-  assert.match(source, /ummahsalah-v150-20261209/);
+  assert.match(source, /ummahsalah-v155-20261211/);
   assert.match(source, /UmmahSalah has been updated/);
   assert.match(source, /all Quran bookmarks survive service-worker update handover/);
   assert.match(source, /old app-shell cache is retired after successful activation/);
