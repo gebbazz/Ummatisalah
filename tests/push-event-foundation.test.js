@@ -117,11 +117,11 @@ test('RP-132 notification click opens the app when no app window exists', async 
 test('RP-157 public deployment modal removes source exports while the canonical push worker remains available', () => {
   assert.doesNotMatch(appSource, /id="dl-(?:html|manifest|sw|rp|all)-btn"/);
   assert.doesNotMatch(appSource, /function triggerFileDownload/);
-  assert.doesNotMatch(appSource, /app\\.netlify\\.com\\/drop/);
-  assert.match(appSource, /navigator\\.serviceWorker\\.register\\('\\.\\/sw\\.js'/);
+  assert.doesNotMatch(appSource, /app\.netlify\.com\/drop/);
+  assert.match(appSource, /navigator\.serviceWorker\.register\('\.\/sw\.js'/);
   assert.match(appSource, /Add to Home Screen/);
-  assert.match(workerSource, /self\\.addEventListener\\('push'/);
-  assert.match(workerSource, /self\\.addEventListener\\('notificationclick'/);
+  assert.match(workerSource, /self\.addEventListener\('push'/);
+  assert.match(workerSource, /self\.addEventListener\('notificationclick'/);
 });
 
 test('RP-132 null and array JSON payloads safely use default notification content', async () => {
