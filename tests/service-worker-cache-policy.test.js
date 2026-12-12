@@ -105,14 +105,14 @@ test('Rafiki does not report unverified Jumuah or derived Iqamah times', () => {
   assert.doesNotMatch(appSource, /jumuahIqamah \|\| minsToHHMM\([^)]*\+ 25\)/);
 });
 
-test('downloadable service worker stays on the current safe cache policy', () => {
-  const generatedWorker = appSource.match(/const sw = String\.raw`([\s\S]*?)`;/);
-  assert.ok(generatedWorker, 'downloadable service-worker source is present');
-  assert.match(generatedWorker[1], /ummahsalah-v149-20261209/);
-  assert.match(generatedWorker[1], /isAppShellCache/);
-  assert.match(generatedWorker[1], /status: 503/);
-  assert.equal(generatedWorker[1], serviceWorkerSource.trimEnd());
-  assert.doesNotMatch(generatedWorker[1], /ummahsalah-v97-20261203/);
+test('RP-157 removes public source exports while the canonical service worker retains its safe cache policy', () => {
+  assert.doesNotMatch(appSource, /id="dl-(?:html|manifest|sw|rp|all)-btn"/);
+  assert.doesNotMatch(appSource, /function triggerFileDownload/);
+  assert.doesNotMatch(appSource, /app\.netlify\.com\/drop/);
+  assert.match(serviceWorkerSource, /const CACHE = 'ummahsalah-v149-20261209'/);
+  assert.match(serviceWorkerSource, /isAppShellCache/);
+  assert.match(serviceWorkerSource, /status: 503/);
+  assert.doesNotMatch(serviceWorkerSource, /ummahsalah-v97-20261203/);
 });
 
 
@@ -321,8 +321,9 @@ test('RP-111 cache and app version metadata are aligned while retaining safe cac
   assert.equal(manifest.version,version.version);
   assert.match(serviceWorkerSource,/const CACHE = 'ummahsalah-v149-20261209'/);
   assert.match(serviceWorkerSource,/\.filter\(\(name\) => name !== CACHE && isAppShellCache\(name\)\)/);
-  assert.match(appSource,/const sw = String\.raw`const CACHE = 'ummahsalah-v149-20261209'/);
-  assert.match(appSource,/restorePoint: 'RP-149'/);
+  assert.match(appSource,/navigator\.serviceWorker\.register\('\.\/sw\.js'/);
+  assert.doesNotMatch(appSource,/const sw = String\.raw/);
+  assert.doesNotMatch(appSource,/restorePoint: 'RP-149'/);
 });
 
 test('Quran verse selection toggles the selected Ayah highlight independently',()=>{
@@ -386,7 +387,8 @@ test('RP-111 service worker activates updates and keeps cache cleanup scoped to 
   assert.match(serviceWorkerSource,/self\.clients\.claim\(\)/);
   assert.match(serviceWorkerSource,/ummahsalah-v149-20261209/);
   assert.match(serviceWorkerSource,/\.filter\(\(name\) => name !== CACHE && isAppShellCache\(name\)\)/);
-  assert.match(appSource,/const sw = String\.raw`const CACHE = 'ummahsalah-v149-20261209'/);
+  assert.match(appSource,/navigator\.serviceWorker\.register\('\.\/sw\.js'/);
+  assert.doesNotMatch(appSource,/const sw = String\.raw/);
 });
 
 
@@ -483,16 +485,13 @@ test('RP-111 update lifecycle still leaves Quran audio and user-owned caches out
   assert.ok(!harness.deleted.includes('user-data-cache'));
 });
 
-test('RP-111 standalone and downloadable service workers remain behaviorally aligned', () => {
-  const embedded = appSource.match(/const sw = String\.raw`([\s\S]*?)`;/);
-  assert.ok(embedded, 'downloadable service-worker source exists');
-  assert.match(embedded[1], /REQUIRED_CORE/);
-  assert.match(embedded[1], /await cache\.addAll\(REQUIRED_CORE/);
-  assert.match(embedded[1], /await cache\.put\(event\.request, response\.clone\(\)\)/);
-  assert.match(embedded[1], /ummahsalah-v149-20261209/);
+test('RP-157 canonical service worker remains behaviorally tested without a public download generator', () => {
+  assert.doesNotMatch(appSource, /const sw = String\.raw/);
+  assert.doesNotMatch(appSource, /id="dl-(?:html|manifest|sw|rp|all)-btn"/);
+  assert.match(serviceWorkerSource, /REQUIRED_CORE/);
   assert.match(serviceWorkerSource, /await cache\.addAll\(REQUIRED_CORE/);
   assert.match(serviceWorkerSource, /await cache\.put\(event\.request, response\.clone\(\)\)/);
-  assert.equal(embedded[1], serviceWorkerSource.trimEnd(), 'downloadable worker source exactly matches deployed sw.js');
+  assert.match(serviceWorkerSource, /ummahsalah-v149-20261209/);
 });
 
 
@@ -603,18 +602,11 @@ test('RP-111 solar prayer cache is isolated by IANA timezone for the same coordi
   assert.equal(Object.keys(context.__solarCache).length, 2, 'the solar cache must keep distinct timezone entries');
 });
 
-test('RP-111 app metadata, generated worker and canonical cache identifier are aligned', () => {
-  const tick = String.fromCharCode(96);
-  const marker = 'const sw = String.raw' + tick;
-  const embeddedStart = appSource.indexOf(marker);
-  const embeddedEnd = embeddedStart >= 0 ? appSource.indexOf(tick + ';', embeddedStart + marker.length) : -1;
-  const generatedWorker = embeddedStart >= 0 && embeddedEnd > embeddedStart
-    ? [null, appSource.slice(embeddedStart + marker.length, embeddedEnd)] : null;
-  assert.ok(generatedWorker, 'embedded downloadable service worker is present');
+test('RP-111 app metadata, canonical worker and cache identifier are aligned', () => {
   const standaloneWorker = fs.readFileSync(path.join(__dirname, '..', 'sw.js'), 'utf8').trimEnd();
   const manifest = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'manifest.json'), 'utf8'));
   const version = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'version.json'), 'utf8'));
-  assert.equal(generatedWorker[1], standaloneWorker);
+  assert.equal(standaloneWorker, serviceWorkerSource.trimEnd());
   assert.match(standaloneWorker, /ummahsalah-v149-20261209/);
   assert.equal(version.version, '2026.12.09-RP149');
   assert.equal(version.restorePoint, 'RP-149');
@@ -622,6 +614,8 @@ test('RP-111 app metadata, generated worker and canonical cache identifier are a
   assert.equal(manifest.version, version.version);
   assert.match(manifest.start_url, /v=2026\.12\.09-RP149/);
   assert.match(appSource, /2026\.12\.09-RP149/);
+  assert.match(appSource, /navigator\.serviceWorker\.register\('\.\/sw\.js'/);
+  assert.doesNotMatch(appSource, /const sw = String\.raw/);
 });
 
 
@@ -778,18 +772,11 @@ test('RP-111 visibility, pageshow, focus and online events trigger one bounded r
   assert.ok(ticks.every(options => options.resume === true));
 });
 
-test('RP-111 app metadata, cache key and embedded worker remain aligned', () => {
-  const tick = String.fromCharCode(96);
-  const marker = 'const sw = String.raw' + tick;
-  const embeddedStart = appSource.indexOf(marker);
-  const embeddedEnd = embeddedStart >= 0 ? appSource.indexOf(tick + ';', embeddedStart + marker.length) : -1;
-  const generatedWorker = embeddedStart >= 0 && embeddedEnd > embeddedStart
-    ? [null, appSource.slice(embeddedStart + marker.length, embeddedEnd)] : null;
-  assert.ok(generatedWorker, 'embedded downloadable service worker is present');
+test('RP-111 app metadata, cache key and canonical worker remain aligned', () => {
   const standaloneWorker = fs.readFileSync(path.join(__dirname, '..', 'sw.js'), 'utf8').trimEnd();
   const manifest = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'manifest.json'), 'utf8'));
   const version = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'version.json'), 'utf8'));
-  assert.equal(generatedWorker[1], standaloneWorker);
+  assert.equal(standaloneWorker, serviceWorkerSource.trimEnd());
   assert.match(standaloneWorker, /ummahsalah-v149-20261209/);
   assert.equal(version.version, '2026.12.09-RP149');
   assert.equal(version.restorePoint, 'RP-149');
@@ -797,6 +784,8 @@ test('RP-111 app metadata, cache key and embedded worker remain aligned', () => 
   assert.equal(manifest.version, version.version);
   assert.match(manifest.start_url, /v=2026\.12\.09-RP149/);
   assert.match(appSource, /2026\.12\.09-RP149/);
+  assert.match(appSource, /navigator\.serviceWorker\.register\('\.\/sw\.js'/);
+  assert.doesNotMatch(appSource, /const sw = String\.raw/);
 });
 
 
