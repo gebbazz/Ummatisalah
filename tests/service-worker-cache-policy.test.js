@@ -109,10 +109,10 @@ test('RP-157 removes public source exports while the canonical service worker re
   assert.doesNotMatch(appSource, /id="dl-(?:html|manifest|sw|rp|all)-btn"/);
   assert.doesNotMatch(appSource, /function triggerFileDownload/);
   assert.doesNotMatch(appSource, /app\.netlify\.com\/drop/);
-  assert.match(workerSource, /const CACHE = 'ummahsalah-v149-20261209'/);
-  assert.match(workerSource, /isAppShellCache/);
-  assert.match(workerSource, /status: 503/);
-  assert.doesNotMatch(workerSource, /ummahsalah-v97-20261203/);
+  assert.match(serviceWorkerSource, /const CACHE = 'ummahsalah-v149-20261209'/);
+  assert.match(serviceWorkerSource, /isAppShellCache/);
+  assert.match(serviceWorkerSource, /status: 503/);
+  assert.doesNotMatch(serviceWorkerSource, /ummahsalah-v97-20261203/);
 });
 
 
@@ -319,8 +319,8 @@ test('RP-111 cache and app version metadata are aligned while retaining safe cac
   assert.equal(version.restorePoint,'RP-149');
   assert.equal(version.cache,'ummahsalah-v149-20261209');
   assert.equal(manifest.version,version.version);
-  assert.match(workerSource,/const CACHE = 'ummahsalah-v149-20261209'/);
-  assert.match(workerSource,/\.filter\(\(name\) => name !== CACHE && isAppShellCache\(name\)\)/);
+  assert.match(serviceWorkerSource,/const CACHE = 'ummahsalah-v149-20261209'/);
+  assert.match(serviceWorkerSource,/\.filter\(\(name\) => name !== CACHE && isAppShellCache\(name\)\)/);
   assert.match(appSource,/navigator\.serviceWorker\.register\('\.\/sw\.js'/);
   assert.doesNotMatch(appSource,/const sw = String\.raw/);
   assert.doesNotMatch(appSource,/restorePoint: 'RP-149'/);
@@ -383,10 +383,10 @@ test('RP-111 global updater is shared by browser tabs, bookmarks and installed P
 });
 
 test('RP-111 service worker activates updates and keeps cache cleanup scoped to app-shell caches',()=>{
-  assert.match(workerSource,/self\.skipWaiting\(\)/);
-  assert.match(workerSource,/self\.clients\.claim\(\)/);
-  assert.match(workerSource,/ummahsalah-v149-20261209/);
-  assert.match(workerSource,/\.filter\(\(name\) => name !== CACHE && isAppShellCache\(name\)\)/);
+  assert.match(serviceWorkerSource,/self\.skipWaiting\(\)/);
+  assert.match(serviceWorkerSource,/self\.clients\.claim\(\)/);
+  assert.match(serviceWorkerSource,/ummahsalah-v149-20261209/);
+  assert.match(serviceWorkerSource,/\.filter\(\(name\) => name !== CACHE && isAppShellCache\(name\)\)/);
   assert.match(appSource,/navigator\.serviceWorker\.register\('\.\/sw\.js'/);
   assert.doesNotMatch(appSource,/const sw = String\.raw/);
 });
@@ -488,10 +488,10 @@ test('RP-111 update lifecycle still leaves Quran audio and user-owned caches out
 test('RP-157 canonical service worker remains behaviorally tested without a public download generator', () => {
   assert.doesNotMatch(appSource, /const sw = String\.raw/);
   assert.doesNotMatch(appSource, /id="dl-(?:html|manifest|sw|rp|all)-btn"/);
-  assert.match(workerSource, /REQUIRED_CORE/);
-  assert.match(workerSource, /await cache\.addAll\(REQUIRED_CORE/);
-  assert.match(workerSource, /await cache\.put\(event\.request, response\.clone\(\)\)/);
-  assert.match(workerSource, /ummahsalah-v149-20261209/);
+  assert.match(serviceWorkerSource, /REQUIRED_CORE/);
+  assert.match(serviceWorkerSource, /await cache\.addAll\(REQUIRED_CORE/);
+  assert.match(serviceWorkerSource, /await cache\.put\(event\.request, response\.clone\(\)\)/);
+  assert.match(serviceWorkerSource, /ummahsalah-v149-20261209/);
 });
 
 
@@ -606,7 +606,7 @@ test('RP-111 app metadata, canonical worker and cache identifier are aligned', (
   const standaloneWorker = fs.readFileSync(path.join(__dirname, '..', 'sw.js'), 'utf8').trimEnd();
   const manifest = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'manifest.json'), 'utf8'));
   const version = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'version.json'), 'utf8'));
-  assert.equal(standaloneWorker, workerSource.trimEnd());
+  assert.equal(standaloneWorker, serviceWorkerSource.trimEnd());
   assert.match(standaloneWorker, /ummahsalah-v149-20261209/);
   assert.equal(version.version, '2026.12.09-RP149');
   assert.equal(version.restorePoint, 'RP-149');
@@ -776,7 +776,7 @@ test('RP-111 app metadata, cache key and canonical worker remain aligned', () =>
   const standaloneWorker = fs.readFileSync(path.join(__dirname, '..', 'sw.js'), 'utf8').trimEnd();
   const manifest = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'manifest.json'), 'utf8'));
   const version = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'version.json'), 'utf8'));
-  assert.equal(standaloneWorker, workerSource.trimEnd());
+  assert.equal(standaloneWorker, serviceWorkerSource.trimEnd());
   assert.match(standaloneWorker, /ummahsalah-v149-20261209/);
   assert.equal(version.version, '2026.12.09-RP149');
   assert.equal(version.restorePoint, 'RP-149');
