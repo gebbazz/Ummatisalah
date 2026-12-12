@@ -61,32 +61,16 @@
       <div class="flex items-start justify-between gap-3">
         <div>
           <span class="px-2.5 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-900/50 text-emerald-800 dark:text-emerald-300 text-[11px] font-bold uppercase">Mobile &amp; Web Deployment</span>
-          <h3 class="text-xl font-bold mt-1">Install on iOS &amp; Android + Publish Online</h3>
+          <h3 class="text-xl font-bold mt-1">Install UmmahSalah on iOS &amp; Android</h3>
         </div>
         <button id="close-mobile-publish-modal" class="p-1.5 rounded-lg hover:bg-stone-100 dark:hover:bg-stone-800 text-stone-500 text-xl leading-none">&times;</button>
       </div>
 
-      <!-- Download Files -->
-      <div class="p-4 rounded-xl bg-stone-50 dark:bg-stone-800/70 border border-stone-200 dark:border-stone-700 space-y-3">
-        <h4 class="text-sm font-bold">1. Download App &amp; Mobile PWA Files</h4>
-        <p class="text-xs text-stone-600 dark:text-stone-400">Download the self-contained app as <code>index.html</code> along with the PWA manifest and service worker for iOS &amp; Android home-screen installation.</p>
-        <div class="flex flex-wrap gap-2">
-          <button id="dl-html-btn" class="px-3.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold transition-colors">Download index.html</button>
-          <button id="dl-manifest-btn" class="px-3.5 py-2 rounded-xl bg-stone-200 hover:bg-stone-300 dark:bg-stone-700 dark:hover:bg-stone-600 text-xs font-semibold transition-colors">Download manifest.json</button>
-          <button id="dl-sw-btn" class="px-3.5 py-2 rounded-xl bg-stone-200 hover:bg-stone-300 dark:bg-stone-700 dark:hover:bg-stone-600 text-xs font-semibold transition-colors">Download sw.js</button>
-          <button id="dl-rp-btn" type="button" class="px-3.5 py-2 rounded-xl bg-stone-800 hover:bg-stone-900 text-white text-xs font-semibold transition-colors" title="Download a numbered & dated restore point snapshot (.txt)">Save Restore Point (.txt)</button>
-          <button id="dl-all-btn" type="button" class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-stone-950 text-xs font-bold transition-colors">Download All 3 Files</button>
-        </div>
-      </div>
-
-      <!-- Publish Online -->
-      <div class="p-4 rounded-xl bg-stone-50 dark:bg-stone-800/70 border border-stone-200 dark:border-stone-700 space-y-2">
-        <h4 class="text-sm font-bold">2. Publish Online for Free (Under 2 Minutes)</h4>
-        <ol class="text-xs text-stone-600 dark:text-stone-400 space-y-1.5 list-decimal list-inside">
-          <li>Put <code>index.html</code>, <code>manifest.json</code>, and <code>sw.js</code> in a folder named <code>ummahsalah</code>.</li>
-          <li><strong>Fastest (Netlify Drop):</strong> Go to <strong>app.netlify.com/drop</strong> and drag-and-drop your folder to get a live <code>https://</code> link immediately.</li>
-          <li><strong>GitHub Pages:</strong> Create a GitHub repo, upload the 3 files, go to <em>Settings &rarr; Pages</em>, and select the <code>main</code> branch.</li>
-        </ol>
+      <!-- Official installation notice: source export and third-party publishing removed -->
+      <div class="p-4 rounded-xl bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800/60 space-y-2">
+        <h4 class="text-sm font-bold text-emerald-900 dark:text-emerald-200">Official UmmahSalah installation</h4>
+        <p class="text-xs text-stone-700 dark:text-stone-300">UmmahSalah is maintained through its official release process. To use or install the app, open the official website and follow the device instructions below. Source-code exports and third-party publishing instructions are not provided here.</p>
+        <p class="text-xs text-stone-600 dark:text-stone-400">For your safety, use the official UmmahSalah website rather than an unofficial copy or mirror.</p>
       </div>
 
       <!-- iOS & Android -->
@@ -5933,199 +5917,7 @@ if (congregationVerified) for (const k of order) {
         mpModal.classList.add('hidden');
         mpModal.classList.remove('flex');
       });
-      function triggerFileDownload(filename, content, mime) {
-        const blob = new Blob([content], { type: mime });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = filename;
-        a.click();
-        URL.revokeObjectURL(url);
-        showToast('Download Started', `Saved ${filename}.`);
-      }
-      document.getElementById('dl-html-btn').addEventListener('click', () => {
-        triggerFileDownload('index.html', '<!DOCTYPE html>\n' + document.documentElement.outerHTML, 'text/html;charset=utf-8');
-      });
-      document.getElementById('dl-manifest-btn').addEventListener('click', () => {
-        const manifest = {
-          name: 'UmmahSalah — Global Mosque Prayer Times & Qiblah',
-          short_name: 'UmmahSalah',
-          version: APP_VERSION,
-          start_url: `./index.html?source=bookmark&v=${APP_VERSION}`,
-          scope: './',
-          display: 'standalone',
-          background_color: '#064e3b',
-          theme_color: '#064e3b',
-          icons: [{
-            src: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='96' fill='%23064e3b'/%3E%3Cpath d='M346 294a120 120 0 11-160-160 96 96 0 00160 160z' fill='%23fcd34d'/%3E%3C/svg%3E",
-            sizes: '512x512',
-            type: 'image/svg+xml',
-            purpose: 'any maskable'
-          }]
-        };
-        triggerFileDownload('manifest.json', JSON.stringify(manifest, null, 2), 'application/manifest+json');
-      });
-      document.getElementById('dl-sw-btn').addEventListener('click', () => {
-        const sw = String.raw`const CACHE = 'ummahsalah-v149-20261209';
-const REQUIRED_CORE = ['./', './index.html', './manifest.json', './version.json'];
-const OPTIONAL_CORE = ['./icon-512.jpg'];
-const isAppShellCache = (name) => /^ummahsalah-v\d+-\d{8}(?:-\d{4})?$/.test(name);
-
-self.addEventListener('install', (event) => {
-  // Do not replace a working offline app unless the new shell is safely cached.
-  const installPromise = caches.open(CACHE).then(async (cache) => {
-    await cache.addAll(REQUIRED_CORE.map((url) => new Request(url, { cache: 'reload' })));
-    await Promise.all(OPTIONAL_CORE.map((url) =>
-      cache.add(new Request(url, { cache: 'reload' })).catch(() => {})
-    ));
-  });
-  self.skipWaiting();
-  event.waitUntil(installPromise);
-});
-
-self.addEventListener('activate', (event) => {
-  event.waitUntil(
-    caches.keys()
-      .then((names) => Promise.all(
-        names
-          .filter((name) => name !== CACHE && isAppShellCache(name))
-          .map((name) => caches.delete(name))
-      ))
-      .then(() => self.clients.claim())
-  );
-});
-
-// Resolve notification links inside the installed app's scope, including GitHub Pages project sites.
-function notificationTarget(requested) {
-  const scope = new URL(self.registration.scope || '/', self.location.origin);
-  const fallback = new URL('index.html', scope);
-  try {
-    // Older backend payloads used a root-relative index.html path.
-    const value = typeof requested === 'string' ? requested : 'index.html';
-    const legacy = value === '/index.html' || value.startsWith('/index.html?') || value.startsWith('/index.html#');
-    const candidate = new URL(legacy ? value.slice(1) : value, scope);
-    if (candidate.origin === scope.origin && candidate.pathname.startsWith(scope.pathname)) return candidate.href;
-  } catch (error) {}
-  return fallback.href;
-}
-
-// Background push delivery is handled by the browser even when no app page is open.
-// A trusted server must send a compact JSON payload; this worker never schedules prayer times.
-self.addEventListener('push', (event) => {
-  event.waitUntil((async () => {
-    let payload = {};
-    try {
-      if (event.data) {
-        const parsed = event.data.json();
-        payload = parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : {};
-      }
-    } catch (error) {
-      try { payload = { body: event.data ? event.data.text() : '' }; } catch (ignored) {}
-    }
-
-    const title = String(payload.title || 'UmmahSalah Prayer Reminder').slice(0, 100);
-    const body = String(payload.body || 'A prayer reminder is ready.').slice(0, 240);
-    const requestedUrl = typeof payload.url === 'string' ? payload.url : './index.html';
-    const targetUrl = notificationTarget(requestedUrl);
-
-    const tag = typeof payload.tag === 'string'
-      ? payload.tag.slice(0, 120)
-      : 'ummahsalah-prayer-reminder';
-    await self.registration.showNotification(title, {
-      body,
-      tag,
-      renotify: false,
-      icon: './icon-512.jpg',
-      data: { url: targetUrl }
-    });
-  })());
-});
-
-self.addEventListener('notificationclick', (event) => {
-  event.notification.close();
-  event.waitUntil((async () => {
-    const requested = event.notification && event.notification.data
-      ? event.notification.data.url
-      : './index.html';
-    const targetUrl = notificationTarget(requested);
-
-    const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
-    for (const client of windows) {
-      if (typeof client.focus === 'function' && notificationTarget(client.url) === client.url) {
-        if (client.url !== targetUrl && typeof client.navigate === 'function') {
-          try { await client.navigate(targetUrl); } catch (error) {}
-        }
-        await client.focus();
-        return;
-      }
-    }
-    if (typeof self.clients.openWindow === 'function') {
-      await self.clients.openWindow(targetUrl);
-    }
-  })());
-});
-
-self.addEventListener('fetch', (event) => {
-  if (event.request.method !== 'GET') return;
-  const url = new URL(event.request.url);
-  if (url.origin !== self.location.origin) return;
-
-  const isAppShellRequest =
-    event.request.mode === 'navigate' ||
-    url.pathname === '/' ||
-    url.pathname.endsWith('/index.html') ||
-    url.pathname.endsWith('/manifest.json') ||
-    url.pathname.endsWith('/version.json') ||
-    url.pathname.endsWith('/icon-512.jpg');
-
-  if (!isAppShellRequest) return;
-
-  event.respondWith((async () => {
-    try {
-      const response = await fetch(new Request(event.request.url, { cache: 'no-store' }));
-      if (response && response.ok) {
-        try {
-          const cache = await caches.open(CACHE);
-          await cache.put(event.request, response.clone());
-        } catch (cacheError) {
-          // A cache write failure must not turn a successful network response into an error.
-        }
-      }
-      return response;
-    } catch (networkError) {
-      const exactMatch = await caches.match(event.request);
-      if (exactMatch) return exactMatch;
-      if (event.request.mode === 'navigate') {
-        const appShell = await caches.match('./index.html');
-        if (appShell) return appShell;
-      }
-      return new Response('', { status: 503, statusText: 'Offline' });
-    }
-  })());
-});`;
-        triggerFileDownload('sw.js', sw, 'application/javascript');
-      });
-      const dlAllBtn = document.getElementById('dl-all-btn');
-      if (dlAllBtn) {
-        dlAllBtn.addEventListener('click', () => {
-          document.getElementById('dl-html-btn').click();
-          setTimeout(() => document.getElementById('dl-manifest-btn').click(), 250);
-          setTimeout(() => document.getElementById('dl-sw-btn').click(), 500);
-          setTimeout(() => triggerFileDownload('version.json', JSON.stringify({ app: 'UmmahSalah', version: APP_VERSION, restorePoint: 'RP-149', timestamp: new Date().toISOString() }, null, 2), 'application/json'), 750);
-        });
-      }
-      const dlRpBtn = document.getElementById('dl-rp-btn');
-      if (dlRpBtn) {
-        dlRpBtn.addEventListener('click', () => {
-          const nextNum = (state.rpCounter || 6) + 1;
-          state.rpCounter = nextNum;
-          saveState();
-          const now = new Date();
-          const pad = (n) => String(n).padStart(2, '0');
-          const stamp = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}_${pad(now.getHours())}${pad(now.getMinutes())}`;
-          triggerFileDownload(`UmmahSalah_RP-${nextNum}_${stamp}_Snapshot.html`, '<!DOCTYPE html>\n' + document.documentElement.outerHTML, 'text/html;charset=utf-8');
-        });
-      }
+      // Public source-export and restore-point download handlers were removed.
 
       // Populate city filter categorized by Country
       const citySelect = document.getElementById('mosque-city-filter');
