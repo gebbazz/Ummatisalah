@@ -175,7 +175,7 @@ async function main() {
     const announcement = page.locator('#ummahsalah-update-announcement');
     await announcement.waitFor({ state: 'visible', timeout: 15000 });
     assert.match(await announcement.innerText(), /UmmahSalah has been updated/);
-    assert.match(await announcement.innerText(), /2026\.12\.09-RP155/);
+    assert.match(await announcement.innerText(), /2026\.12\.11-RP155/);
 
     const afterUpdate = await page.evaluate(async () => ({
       state: JSON.parse(localStorage.getItem('salam_danmark_state_v1') || '{}'),
