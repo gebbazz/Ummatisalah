@@ -10,9 +10,9 @@ Date: 2026-12-13
 7. Keep cache integration read-only until Masjidi supplies real documentation and an authorized response. Do not invent API mappings or provider permissions.
 8. Advance app, manifest, version.json and service-worker cache to RP-162. Update existing version/update regression fixtures.
 9. Add Node source/integration tests and browser acceptance for official-first behavior, verified/unverified cache, stale-online rejection and stale-offline fallback.
-10. Final validation: GitHub Actions run #320 (ID 49147397143) passed. Node regression 156/156; full Chromium browser regression passed. Worker checks, Wrangler dry-run and local Worker/D1 integration passed.
+10. Final validation: GitHub Actions run #321 (ID 49147664138) passed. Node regression 156/156; full Chromium browser regression passed. Worker checks, Wrangler dry-run and local Worker/D1 integration passed.
 11. Leave PR #60 in draft and unmerged. No production deployment. Next milestone RP-163 is documented Masjidi integration after its API documentation/proposal arrives, followed by physical iPhone/Android acceptance.
 
-Final commit: 5494b7abb5d89376f5c9e7efffbf624cafb85a59
+Final commit: 7572f8104ddbcbbb91c35210c80fb5c285f23e3c
 PR: https://github.com/gebbazz/Ummatisalah/pull/60
-CI: https://github.com/gebbazz/Ummatisalah/actions/runs/49147397143
+CI: https://github.com/gebbazz/Ummatisalah/actions/runs/49147664138

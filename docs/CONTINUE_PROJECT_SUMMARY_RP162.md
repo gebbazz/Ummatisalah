@@ -4,7 +4,7 @@
 - Repository: https://github.com/gebbazz/Ummatisalah
 - RP-160 PR #58: draft/unmerged, based on main.
 - RP-161 PR #59: draft/unmerged, based on RP-160.
-- RP-162 PR #60: open draft, based on RP-161; final head `5494b7abb5d89376f5c9e7efffbf624cafb85a59`.
+- RP-162 PR #60: open draft, based on RP-161; final head `7572f8104ddbcbbb91c35210c80fb5c285f23e3c`.
 - No merge or production deployment.
 
 ## RP-162 implementation
@@ -28,14 +28,14 @@
 ## Tests added
 - `tests/rp-162-schedule-ui-integration.test.js`
 - `tests/browser/schedule-cache-ui.playwright.cjs`
-- Final GitHub Actions run #320 (ID `49147397143`, attempt 1) passed on commit `5494b7abb5d89376f5c9e7efffbf624cafb85a59`. Both jobs passed; Node regression `156 passed, 0 failed`; Chromium browser regression passed, including all five schedule-cache scenarios and existing Quran/PWA/profile/push tests.
+- Final GitHub Actions run #321 (ID `49147664138`, attempt 1) passed on commit `7572f8104ddbcbbb91c35210c80fb5c285f23e3c`. Both jobs passed; Node regression `156 passed, 0 failed`; Chromium browser regression passed, including all five schedule-cache scenarios and existing Quran/PWA/profile/push tests.
 
 ## Validation
 - Worker checks and Wrangler dry-run: passed.
 - Local Worker/D1 integration: passed.
 - Node regression: 156/156 passed.
 - Chromium browser regression: passed.
-- Source artifact: `UmmahSalah-RP162-Source` (GitHub artifact from run #320).
+- Source artifact: `UmmahSalah-RP162-Source` (GitHub artifact from run #321).
 - No physical device test, merge or deployment.
 
 ## Next

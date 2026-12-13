@@ -472,4 +472,7 @@ Added a schedule-source status row to the prayer timetable. The embedded officia
 
 
 ### RP-162 final validation (2026-12-13)
-GitHub Actions run #320 (ID 49147397143, attempt 1) passed on commit 5494b7abb5d89376f5c9e7efffbf624cafb85a59. Worker type-check/dry-run and local Worker/D1 integration passed; Node regression completed with 156/156 tests passing; the complete Chromium browser regression passed, including the RP-162 schedule-cache UI, Al-Iman official timetable priority, stale/fresh cache paths, PWA/offline, Quran bookmark persistence, RP-161-to-RP-162 update handover, multi-profile isolation and push opt-in/opt-out. PR #60 remains draft and unmerged; no deployment or production data changes were made.
+GitHub Actions run #321 (ID 49147664138, attempt 1) passed on commit 7572f8104ddbcbbb91c35210c80fb5c285f23e3c. Worker type-check/dry-run and local Worker/D1 integration passed; Node regression completed with 156/156 tests passing; the complete Chromium browser regression passed, including the RP-162 schedule-cache UI, Al-Iman official timetable priority, stale/fresh cache paths, PWA/offline, Quran bookmark persistence, RP-161-to-RP-162 update handover, multi-profile isolation and push opt-in/opt-out. PR #60 remains draft and unmerged; no deployment or production data changes were made.
+
+
+RP-162 documentation handover was committed as 7572f8104ddbcbbb91c35210c80fb5c285f23e3c; GitHub Actions run #321 (ID 49147664138) passed both required jobs on that final branch head.
