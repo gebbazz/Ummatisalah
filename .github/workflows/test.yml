@@ -34,14 +34,14 @@ jobs:
       - name: Run local Cloudflare Worker and D1 integration acceptance
         run: node tests/rp-151-local-worker-d1.integration.test.cjs
       - name: Run all Node.js regression tests
-        run: node --test tests/*.test.js
-      - name: Package complete RP-160 release candidate source snapshot
-        run: git archive --format=zip --output=UmmahSalah_RP-160_Source.zip HEAD
-      - name: Upload RP-160 source ZIP
+        run: node --test tests/*.test.js tests/*.test.cjs
+      - name: Package complete RP-161 release candidate source snapshot
+        run: git archive --format=zip --output=UmmahSalah_RP-161_Source.zip HEAD
+      - name: Upload RP-161 source ZIP
         uses: actions/upload-artifact@v4
         with:
-          name: UmmahSalah-RP160-Source
-          path: UmmahSalah_RP-160_Source.zip
+          name: UmmahSalah-RP161-Source
+          path: UmmahSalah_RP-161_Source.zip
           if-no-files-found: error
           retention-days: 30
 

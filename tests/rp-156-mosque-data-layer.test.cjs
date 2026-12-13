@@ -21,14 +21,14 @@ const record = (overrides = {}) => ({
   ...overrides
 });
 
-test('RP-159 data layer is loaded before the app and cached for offline use', () => {
+test('RP-161 data layer is loaded before the app and cached for offline use', () => {
   assert.match(app, /<script src="\.\/assets\/js\/mosque-data-layer\.js"><\/script>/);
   assert.match(worker, /\.\/assets\/js\/mosque-data-layer\.js/);
-  assert.equal(version.restorePoint, 'RP-159');
+  assert.equal(version.restorePoint, 'RP-161');
   assert.equal(manifest.version, version.version);
 });
 
-test('RP-159 normalizes provider records with stable namespaced IDs and no default verification', () => {
+test('RP-161 normalizes provider records with stable namespaced IDs and no default verification', () => {
   const mosque = data.normalizeMosqueRecord(record(), 'masjidi');
   assert.equal(mosque.id, 'masjidi:m-100');
   assert.equal(mosque.directoryStatus, 'unverified');
@@ -36,14 +36,14 @@ test('RP-159 normalizes provider records with stable namespaced IDs and no defau
   assert.equal(mosque.consent.status, 'not-granted');
 });
 
-test('RP-159 rejects malformed coordinates, missing identity and invalid timezone values', () => {
+test('RP-161 rejects malformed coordinates, missing identity and invalid timezone values', () => {
   assert.equal(data.normalizeMosqueRecord(record({ lat: 999 }), 'masjidi'), null);
   assert.equal(data.normalizeMosqueRecord(record({ name: '' }), 'masjidi'), null);
   const mosque = data.normalizeMosqueRecord(record({ timezone: 'Not/A_Timezone' }), 'masjidi');
   assert.equal(mosque.timezone, null);
 });
 
-test('RP-159 only marks directory and schedule verified with explicit scoped evidence', () => {
+test('RP-161 only marks directory and schedule verified with explicit scoped evidence', () => {
   const evidence = {
     directory: { status: 'verified', scope: 'directory', verifiedBy: 'Mosque admin', verifiedAt: '2026-12-11' },
     schedule: { status: 'verified', scope: 'schedule', verifiedBy: 'Mosque admin', verifiedAt: '2026-12-11' }
@@ -54,7 +54,7 @@ test('RP-159 only marks directory and schedule verified with explicit scoped evi
   assert.equal(data.normalizeMosqueRecord(record(), 'masjidi', { directory: evidence.schedule }).directoryStatus, 'unverified');
 });
 
-test('RP-159 never allows unverified provider data to overwrite an official local schedule', () => {
+test('RP-161 never allows unverified provider data to overwrite an official local schedule', () => {
   const official = { id: 'masjidi:m-100', directorySource: 'local-official', scheduleSource: 'local-official', scheduleVerified: true, prayerTimes: { fajr: '05:00' } };
   const provider = data.normalizeMosqueRecord(record(), 'masjidi');
   const merged = data.mergeMosqueRecords([official], provider)[0];
@@ -62,7 +62,7 @@ test('RP-159 never allows unverified provider data to overwrite an official loca
   assert.deepEqual(merged.prayerTimes, { fajr: '05:00' });
 });
 
-test('RP-159 publishing requires mosque-specific consent, scope and an identified authorizer', () => {
+test('RP-161 publishing requires mosque-specific consent, scope and an identified authorizer', () => {
   assert.equal(data.canPublishMosqueData('m-100', null, 'publish-schedule'), false);
   assert.equal(data.canPublishMosqueData('m-100', {
     status: 'granted', mosqueId: 'm-100', scopes: ['publish-schedule'],
@@ -74,7 +74,7 @@ test('RP-159 publishing requires mosque-specific consent, scope and an identifie
   }, 'publish-schedule'), false);
 });
 
-test('RP-159 community events remain drafts until mosque-specific approval is supplied', () => {
+test('RP-161 community events remain drafts until mosque-specific approval is supplied', () => {
   const event = { id: 'evt-1', title: 'Community Iftar', category: 'iftar', date: '2027-03-10', startTime: '18:30', mosqueId: 'm-100', venue: 'Main hall' };
   assert.equal(data.normalizeCommunityEvent(event).publicationStatus, 'draft');
   const approved = data.normalizeCommunityEvent(event, { approval: {
@@ -85,7 +85,7 @@ test('RP-159 community events remain drafts until mosque-specific approval is su
   assert.equal(data.normalizeCommunityEvent({ ...event, category: 'unknown' }), null);
 });
 
-test('RP-159 app labels official timetable separately from calculated schedules and tags OSM/manual entries unverified', () => {
+test('RP-161 app labels official timetable separately from calculated schedules and tags OSM/manual entries unverified', () => {
   assert.match(app, /Official mosque timetable/);
   assert.match(app, /Prayer times calculated · confirm local congregation times/);
   assert.match(app, /directoryProvider: 'user-submitted', directoryStatus: 'unverified'/);

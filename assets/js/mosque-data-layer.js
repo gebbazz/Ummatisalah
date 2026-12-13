@@ -38,7 +38,8 @@
       !!text(evidence.verifiedBy, 120) && validIsoDate(evidence.verifiedAt);
   }
   function normalizePrayerTimes(times) {
-    if (!times || typeof times !== 'object' || Array.isArray(times)) return null;
+    if (!times || typeof times !== 'object' || Array.isArray(times) ||
+        Object.keys(times).some(key => !PRAYERS.includes(key) && key !== 'jumuah')) return null;
     const result = {};
     for (const prayer of PRAYERS) {
       if (times[prayer] !== undefined) {
@@ -47,6 +48,218 @@
       }
     }
     return Object.keys(result).length ? result : null;
+  }
+
+
+  const SCHEDULE_SOURCE_TYPES = Object.freeze([
+    'local-official', 'mosque-authorized', 'provider', 'user-entered', 'calculated'
+  ]);
+  const SCHEDULE_TRUST = Object.freeze({
+    'local-official': 100,
+    'mosque-authorized': 90,
+    provider: 70,
+    'user-entered': 40,
+    calculated: 10
+  });
+  const SCHEDULE_CACHE_PREFIX = 'ummahsalah:schedule:v1:';
+  const SCHEDULE_CACHE_MAX_AGE_MS = 24 * 60 * 60 * 1000;
+
+  function validIsoTimestamp(value) {
+    if (typeof value !== 'string' || value.length > 40 || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?(?:Z|[+-]\d{2}:\d{2})$/.test(value)) return false;
+    return Number.isFinite(Date.parse(value));
+  }
+
+  function normalizePrayerSlots(times) {
+    if (!times || typeof times !== 'object' || Array.isArray(times)) return null;
+    const result = {};
+    for (const prayer of PRAYERS) {
+      const slot = times[prayer];
+      if (slot === undefined || slot === null) continue;
+      if (!slot || typeof slot !== 'object' || Array.isArray(slot) ||
+          Object.keys(slot).some(key => key !== 'adhan' && key !== 'iqamah')) return null;
+      const normalized = {};
+      for (const field of ['adhan', 'iqamah']) {
+        if (slot[field] !== undefined && slot[field] !== null && slot[field] !== '') {
+          if (!validTime(slot[field])) return null;
+          normalized[field] = slot[field];
+        }
+      }
+      if (prayer === 'sunrise' && normalized.iqamah) return null;
+      if (Object.keys(normalized).length) result[prayer] = Object.freeze(normalized);
+    }
+    if (times.jumuah !== undefined && times.jumuah !== null) {
+      const slot = times.jumuah;
+      if (!slot || typeof slot !== 'object' || Array.isArray(slot) ||
+          Object.keys(slot).some(key => key !== 'khutbah' && key !== 'iqamah')) return null;
+      const normalized = {};
+      for (const field of ['khutbah', 'iqamah']) {
+        if (slot[field] !== undefined && slot[field] !== null && slot[field] !== '') {
+          if (!validTime(slot[field])) return null;
+          normalized[field] = slot[field];
+        }
+      }
+      if (Object.keys(normalized).length) result.jumuah = Object.freeze(normalized);
+    }
+    return Object.keys(result).length ? Object.freeze(result) : null;
+  }
+
+  function normalizeScheduleSnapshot(input) {
+    if (!input || typeof input !== 'object' || Array.isArray(input)) return null;
+    const mosqueId = text(input.mosqueId, 180);
+    const date = validIsoDate(input.date) ? input.date : null;
+    const timezone = validTimezone(input.timezone) ? input.timezone : null;
+    const times = normalizePrayerSlots(input.times);
+    const rawSource = input.provenance;
+    if (!mosqueId || !date || !timezone || !times || !rawSource ||
+        typeof rawSource !== 'object' || Array.isArray(rawSource) ||
+        !SCHEDULE_SOURCE_TYPES.includes(rawSource.sourceType)) return null;
+
+    const sourceId = text(rawSource.sourceId, 160);
+    const sourceLabel = text(rawSource.sourceLabel, 200);
+    if (!sourceId || !sourceLabel) return null;
+    const verified = rawSource.verified === true &&
+      !!text(rawSource.verifiedBy, 120) && validIsoDate(rawSource.verifiedAt);
+    const validFrom = rawSource.validFrom == null ? null : (validIsoDate(rawSource.validFrom) ? rawSource.validFrom : false);
+    const validThrough = rawSource.validThrough == null ? null : (validIsoDate(rawSource.validThrough) ? rawSource.validThrough : false);
+    if (validFrom === false || validThrough === false ||
+        (validFrom && validThrough && validFrom > validThrough)) return null;
+    if ((validFrom && date < validFrom) || (validThrough && date > validThrough)) return null;
+    const sourceUrl = text(rawSource.sourceUrl, 500);
+    if (sourceUrl) {
+      try {
+        const parsed = new URL(sourceUrl);
+        if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') return null;
+      } catch (_) { return null; }
+    }
+    const retrievedAt = validIsoTimestamp(rawSource.retrievedAt) ? rawSource.retrievedAt : null;
+    return Object.freeze({
+      schemaVersion: 1,
+      mosqueId,
+      date,
+      timezone,
+      times,
+      provenance: Object.freeze({
+        sourceType: rawSource.sourceType,
+        sourceId,
+        sourceLabel,
+        sourceUrl: sourceUrl || null,
+        verified,
+        verifiedBy: verified ? text(rawSource.verifiedBy, 120) : null,
+        verifiedAt: verified ? rawSource.verifiedAt : null,
+        retrievedAt,
+        validFrom: validFrom || null,
+        validThrough: validThrough || null
+      })
+    });
+  }
+
+  function scheduleCacheKey(mosqueId, date) {
+    const id = text(mosqueId, 180);
+    if (!id || !validIsoDate(date)) return null;
+    return SCHEDULE_CACHE_PREFIX + encodeURIComponent(id) + ':' + date;
+  }
+
+  function cacheTimestamp(value) {
+    if (value instanceof Date && Number.isFinite(value.getTime())) return value.toISOString();
+    if (validIsoTimestamp(value)) return value;
+    return new Date().toISOString();
+  }
+
+  function saveScheduleSnapshot(storage, input, savedAt) {
+    if (!storage || typeof storage.setItem !== 'function') return { ok: false, reason: 'storage-unavailable' };
+    const snapshot = normalizeScheduleSnapshot(input);
+    if (!snapshot) return { ok: false, reason: 'invalid-snapshot' };
+    const key = scheduleCacheKey(snapshot.mosqueId, snapshot.date);
+    const cachedAt = cacheTimestamp(savedAt);
+    try {
+      storage.setItem(key, JSON.stringify({ schemaVersion: 1, savedAt: cachedAt, snapshot }));
+      return { ok: true, key, savedAt: cachedAt, snapshot };
+    } catch (_) {
+      return { ok: false, reason: 'storage-write-failed' };
+    }
+  }
+
+  function loadScheduleSnapshot(storage, mosqueId, date, options) {
+    const key = scheduleCacheKey(mosqueId, date);
+    if (!key || !storage || typeof storage.getItem !== 'function') return null;
+    try {
+      const raw = storage.getItem(key);
+      if (!raw) return null;
+      const cached = JSON.parse(raw);
+      if (!cached || cached.schemaVersion !== 1) return null;
+      const snapshot = normalizeScheduleSnapshot(cached.snapshot);
+      if (!snapshot || snapshot.mosqueId !== mosqueId || snapshot.date !== date) return null;
+      const now = options && options.now instanceof Date ? options.now.getTime() :
+        (options && typeof options.now === 'number' ? options.now : Date.now());
+      const maxAge = options && Number.isFinite(options.maxAgeMs) && options.maxAgeMs >= 0
+        ? options.maxAgeMs : SCHEDULE_CACHE_MAX_AGE_MS;
+      const savedTime = validIsoTimestamp(cached.savedAt) ? Date.parse(cached.savedAt) : NaN;
+      const ageMs = Number.isFinite(savedTime) ? Math.max(0, now - savedTime) : null;
+      return Object.freeze({
+        snapshot,
+        savedAt: validIsoTimestamp(cached.savedAt) ? cached.savedAt : null,
+        ageMs,
+        freshness: ageMs !== null && ageMs <= maxAge ? 'fresh' : 'stale'
+      });
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function scheduleTrustScore(snapshot) {
+    if (!snapshot || !snapshot.provenance) return -1;
+    const sourceType = snapshot.provenance.sourceType;
+    const base = SCHEDULE_TRUST[sourceType];
+    if (base === undefined) return -1;
+    return base + (snapshot.provenance.verified ? 20 : 0);
+  }
+
+  function mergeScheduleSnapshots(existing, incoming) {
+    const current = normalizeScheduleSnapshot(existing);
+    const next = normalizeScheduleSnapshot(incoming);
+    if (!current) return next;
+    if (!next || current.mosqueId !== next.mosqueId || current.date !== next.date ||
+        current.timezone !== next.timezone) return current;
+    const currentScore = scheduleTrustScore(current);
+    const nextScore = scheduleTrustScore(next);
+    if (nextScore > currentScore) return next;
+    if (nextScore < currentScore) return current;
+    const currentRetrieved = current.provenance.retrievedAt ? Date.parse(current.provenance.retrievedAt) : 0;
+    const nextRetrieved = next.provenance.retrievedAt ? Date.parse(next.provenance.retrievedAt) : 0;
+    return nextRetrieved > currentRetrieved ? next : current;
+  }
+
+  function selectBestScheduleSnapshot(candidates, options) {
+    if (!Array.isArray(candidates)) return null;
+    const settings = options || {};
+    const mosqueId = text(settings.mosqueId, 180);
+    const date = validIsoDate(settings.date) ? settings.date : null;
+    const timezone = settings.timezone == null ? null : (validTimezone(settings.timezone) ? settings.timezone : false);
+    if (!mosqueId || !date || timezone === false) return null;
+    const now = settings.now instanceof Date ? settings.now.getTime() :
+      (typeof settings.now === 'number' ? settings.now : Date.now());
+    const maxAge = Number.isFinite(settings.maxAgeMs) && settings.maxAgeMs >= 0
+      ? settings.maxAgeMs : SCHEDULE_CACHE_MAX_AGE_MS;
+    const eligible = candidates.map(normalizeScheduleSnapshot).filter(snapshot =>
+      snapshot && snapshot.mosqueId === mosqueId && snapshot.date === date &&
+      (!timezone || snapshot.timezone === timezone)
+    );
+    if (!eligible.length) return null;
+    eligible.sort((a, b) => {
+      const trust = scheduleTrustScore(b) - scheduleTrustScore(a);
+      if (trust) return trust;
+      const aTime = a.provenance.retrievedAt ? Date.parse(a.provenance.retrievedAt) : 0;
+      const bTime = b.provenance.retrievedAt ? Date.parse(b.provenance.retrievedAt) : 0;
+      return bTime - aTime;
+    });
+    const snapshot = eligible[0];
+    const retrieved = snapshot.provenance.retrievedAt ? Date.parse(snapshot.provenance.retrievedAt) : NaN;
+    const ageMs = Number.isFinite(retrieved) ? Math.max(0, now - retrieved) : null;
+    return Object.freeze({
+      snapshot,
+      freshness: ageMs !== null && ageMs <= maxAge ? 'fresh' : 'stale',
+      ageMs
+    });
   }
 
   function normalizeMosqueRecord(record, providerId, evidence) {
@@ -127,10 +340,14 @@
     const incomingVerified = incoming.directoryStatus === 'verified';
     if (currentOfficial && !incomingVerified) return result;
     const merged = { ...current, ...incoming };
-    if (current.scheduleVerified === true && incoming.scheduleStatus !== 'verified') {
+    const currentScheduleIsOfficial = current.scheduleSource === 'local-official';
+    const currentScheduleIsVerified = current.scheduleVerified === true || current.scheduleStatus === 'verified';
+    if (currentScheduleIsOfficial || (currentScheduleIsVerified && incoming.scheduleStatus !== 'verified')) {
       merged.prayerTimes = current.prayerTimes;
       merged.scheduleStatus = current.scheduleStatus || 'verified';
       merged.scheduleEvidence = current.scheduleEvidence || null;
+      if (current.scheduleSource) merged.scheduleSource = current.scheduleSource;
+      if (current.scheduleVerified === true) merged.scheduleVerified = true;
     }
     result[index] = merged;
     return result;
@@ -144,6 +361,12 @@
     normalizeCommunityEvent,
     canPublishMosqueData,
     mergeMosqueRecords,
+    normalizeScheduleSnapshot,
+    scheduleCacheKey,
+    saveScheduleSnapshot,
+    loadScheduleSnapshot,
+    mergeScheduleSnapshots,
+    selectBestScheduleSnapshot,
     validIsoDate,
     validTime
   });
