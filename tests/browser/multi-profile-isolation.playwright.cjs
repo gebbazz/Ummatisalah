@@ -8,8 +8,8 @@ const path = require('node:path');
 const { chromium } = require('playwright');
 
 const ROOT = path.resolve(__dirname, '../..');
-const OLD_VERSION = '2026.12.13-RP159';
-const NEW_VERSION = '2026.12.13-RP160';
+const OLD_VERSION = '2026.12.13-RP160';
+const NEW_VERSION = '2026.12.13-RP161';
 
 function startServer() {
   const overrides = new Map();
@@ -93,6 +93,27 @@ async function main() {
   const sourceWorker = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
   const sourceManifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'manifest.json'), 'utf8'));
   const sourceVersion = JSON.parse(fs.readFileSync(path.join(ROOT, 'version.json'), 'utf8'));
+  const oldIndex = sourceIndex
+    .replaceAll(NEW_VERSION, OLD_VERSION)
+    .replaceAll('RP-161', 'RP-160')
+    .replaceAll('RP161', 'RP160')
+    .replaceAll('ummahsalah-v161-20261213', 'ummahsalah-v160-20261213');
+  const oldWorker = sourceWorker.replaceAll('ummahsalah-v161-20261213', 'ummahsalah-v160-20261213');
+  const oldManifest = {
+    ...sourceManifest,
+    version: OLD_VERSION,
+    start_url: './index.html?source=bookmark&v=' + OLD_VERSION
+  };
+  const oldVersion = {
+    ...sourceVersion,
+    version: OLD_VERSION,
+    restorePoint: 'RP-160',
+    cache: 'ummahsalah-v160-20261213'
+  };
+  server.setOverride('/index.html', oldIndex);
+  server.setOverride('/sw.js', oldWorker);
+  server.setOverride('/manifest.json', JSON.stringify(oldManifest));
+  server.setOverride('/version.json', JSON.stringify(oldVersion));
 
   const profiles = [
     {
@@ -114,7 +135,7 @@ async function main() {
   ];
 
   try {
-    // Establish two completely separate persistent browser profiles on RP-159.
+    // Establish two completely separate persistent browser profiles on RP-160.
     for (const profile of profiles) {
       const context = await chromium.launchPersistentContext(profile.path, {
         headless: true,
@@ -140,24 +161,11 @@ async function main() {
     }
     console.log('PASS profile isolation: two independent persistent profiles have distinct Quran bookmark data');
 
-    // Publish RP-160 on the local test server, then update each profile separately.
-    const newIndex = sourceIndex
-      .replaceAll(OLD_VERSION, NEW_VERSION)
-      .replaceAll('RP-159', 'RP-160')
-      .replaceAll('RP159', 'RP160')
-      .replaceAll('ummahsalah-v159-20261213', 'ummahsalah-v160-20261213');
-    const newWorker = sourceWorker.replaceAll('ummahsalah-v159-20261213', 'ummahsalah-v160-20261213');
-    const newManifest = {
-      ...sourceManifest,
-      version: NEW_VERSION,
-      start_url: './index.html?source=bookmark&v=' + NEW_VERSION
-    };
-    const newVersion = {
-      ...sourceVersion,
-      version: NEW_VERSION,
-      restorePoint: 'RP-160',
-      cache: 'ummahsalah-v160-20261213'
-    };
+    // Publish RP-161 on the local test server, then update each profile separately.
+    const newIndex = sourceIndex;
+    const newWorker = sourceWorker;
+    const newManifest = sourceManifest;
+    const newVersion = sourceVersion;
     server.setOverride('/index.html', newIndex);
     server.setOverride('/sw.js', newWorker);
     server.setOverride('/manifest.json', JSON.stringify(newManifest));
@@ -176,16 +184,16 @@ async function main() {
       );
       const announcement = page.locator('#ummahsalah-update-announcement');
       await announcement.waitFor({ state: 'visible', timeout: 15000 });
-      assert.match(await announcement.innerText(), /2026\.12\.13-RP160/);
+      assert.match(await announcement.innerText(), /2026\.12\.13-RP161/);
       const saved = await readProfile(page);
       assert.equal(saved.lastSeen, NEW_VERSION);
       assert.deepEqual(saved.state.quranBookmarks, profiles[i].bookmarks,
         'profile ' + profiles[i].id + ' retains only its own bookmark data');
-      assert.ok(saved.caches.includes('ummahsalah-v160-20261213'));
-      assert.ok(!saved.caches.includes('ummahsalah-v159-20261213'));
+      assert.ok(saved.caches.includes('ummahsalah-v161-20261213'));
+      assert.ok(!saved.caches.includes('ummahsalah-v160-20261213'));
       await announcement.getByRole('button', { name: 'Continue to UmmahSalah' }).click();
     }
-    console.log('PASS independent updates: both profiles receive RP-160 and retain their own bookmarks without cross-profile leakage');
+    console.log('PASS independent updates: both profiles receive RP-161 and retain their own bookmarks without cross-profile leakage');
 
     // Close both profiles, reopen each offline, and re-check version and data isolation.
     for (const context of contexts) await context.close();
@@ -214,7 +222,7 @@ async function main() {
       assert.deepEqual(saved.state.quranBookmarks, profile.bookmarks);
       assert.deepEqual(pageErrors, []);
     }
-    console.log('PASS offline restart: both profiles reopen on RP-160 with their own bookmarks intact and no data crossover');
+    console.log('PASS offline restart: both profiles reopen on RP-161 with their own bookmarks intact and no data crossover');
   } finally {
     for (const context of contexts) await context.close();
     await new Promise(resolve => server.close(resolve));
