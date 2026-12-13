@@ -15,6 +15,7 @@ test('RP-160 uses a keyed HMAC of Cloudflare client IP and never reads forwarded
   assert.ok(worker.includes('const bucketKey = await hmacSha256(`${bucket}:${clientIp}`, env.VAPID_PRIVATE_KEY);'));
   assert.doesNotMatch(worker, /headers\.get\(["']X-Forwarded-For["']\)/i);
   assert.match(worker, /RATE_LIMIT_IDENTITY_UNAVAILABLE/);
+  assert.match(worker, /if \(!clientIp \|\| clientIp\.length > 64 \|\| !env\.VAPID_PRIVATE_KEY\)/);
 });
 
 test('RP-160 uses an atomic D1 upsert with fixed windows and fails closed on D1 errors', () => {
