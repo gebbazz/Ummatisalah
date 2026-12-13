@@ -37,9 +37,9 @@ Expose schedule provenance and cache freshness in the prayer interface while pre
 RP-163 should inspect Masjidi's promised documentation and cooperation proposal. Only after confirming endpoint permissions, exact schema and one authorized real response should the provider cache write adapter be added.
 
 
-## Final validation — GitHub Actions run #321
-- Run ID: `49147664138`, attempt 1.
-- Commit: `7572f8104ddbcbbb91c35210c80fb5c285f23e3c`.
+## Final validation — GitHub Actions run #322
+- Run ID: `49147886768`, attempt 1.
+- Commit: `9509908cda1a34897af09cb0d0da51ff056c4eae`.
 - Worker type-check/dry-run: passed.
 - Local Worker/D1 integration: passed.
 - Node regression: **156 passed, 0 failed**.

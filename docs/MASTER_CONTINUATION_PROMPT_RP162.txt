@@ -14,7 +14,7 @@ OWNER RULES
 CURRENT BRANCH / PR CHAIN
 - RP-160 API security: PR #58, branch rp-160-api-rate-limit-security, draft and unmerged, based on main.
 - RP-161 schedule resilience: PR #59, branch rp-161-prayer-data-resilience, draft and unmerged, based on RP-160.
-- RP-162 schedule UI/cache integration: PR #60, branch rp-162-schedule-ui-cache-integration, open draft based on RP-161. Final head: 7572f8104ddbcbbb91c35210c80fb5c285f23e3c.
+- RP-162 schedule UI/cache integration: PR #60, branch rp-162-schedule-ui-cache-integration, open draft based on RP-161. Final head: 9509908cda1a34897af09cb0d0da51ff056c4eae.
 - Keep this stacked sequence intact. Production main and Pages/Worker deployments remain unchanged until explicit approval.
 
 RP-161 BASELINE
@@ -48,7 +48,7 @@ RP-162 TESTING
   3. Unverified cached schedule display and Iqamah handling.
   4. Stale cache rejected online.
   5. Stale cache used only as a labelled offline fallback.
-- Final GitHub Actions validation passed: run #321 (ID 49147664138), attempt 1, commit 7572f8104ddbcbbb91c35210c80fb5c285f23e3c. Both jobs passed; Node regression: 156/156; Chromium browser regression: passed, including schedule cache, update handover, multi-profile isolation and push lifecycle.
+- Final GitHub Actions validation passed: run #322 (ID 49147886768), attempt 1, commit 9509908cda1a34897af09cb0d0da51ff056c4eae. Both jobs passed; Node regression: 156/156; Chromium browser regression: passed, including schedule cache, update handover, multi-profile isolation and push lifecycle.
 - No physical iPhone/Android test is claimed by browser automation.
 
 MASJIDI EXTERNAL DEPENDENCY
