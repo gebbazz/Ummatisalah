@@ -109,7 +109,7 @@ test('RP-157 removes public source exports while the canonical service worker re
   assert.doesNotMatch(appSource, /id=\"dl-(?:html|manifest|sw|rp|all)-btn\"/);
   assert.doesNotMatch(appSource, /function triggerFileDownload/);
   assert.doesNotMatch(appSource, /app\.netlify\.com\/drop/);
-  assert.match(serviceWorkerSource, /const CACHE = 'ummahsalah-v159-20261213'/);
+  assert.match(serviceWorkerSource, /const CACHE = 'ummahsalah-v161-20261213'/);
   assert.match(serviceWorkerSource, /isAppShellCache/);
   assert.match(serviceWorkerSource, /status: 503/);
   assert.doesNotMatch(serviceWorkerSource, /ummahsalah-v97-20261203/);
@@ -315,11 +315,11 @@ test('mixed Quran bookmark list retains legacy chapters and supports individual 
 test('RP-111 cache and app version metadata are aligned while retaining safe cache cleanup',()=>{
   const version=JSON.parse(fs.readFileSync(path.join(__dirname,'..','version.json'),'utf8'));
   const manifest=JSON.parse(fs.readFileSync(path.join(__dirname,'..','manifest.json'),'utf8'));
-  assert.equal(version.version,'2026.12.13-RP159');
-  assert.equal(version.restorePoint,'RP-159');
-  assert.equal(version.cache,'ummahsalah-v159-20261213');
+  assert.equal(version.version,'2026.12.13-RP161');
+  assert.equal(version.restorePoint,'RP-161');
+  assert.equal(version.cache,'ummahsalah-v161-20261213');
   assert.equal(manifest.version,version.version);
-  assert.match(serviceWorkerSource,/const CACHE = 'ummahsalah-v159-20261213'/);
+  assert.match(serviceWorkerSource,/const CACHE = 'ummahsalah-v161-20261213'/);
   assert.match(serviceWorkerSource,/\.filter\(\(name\) => name !== CACHE && isAppShellCache\(name\)\)/);
   assert.match(appSource,/navigator\.serviceWorker\.register\('\.\/sw\.js'/);
   assert.doesNotMatch(appSource,/const sw = String\.raw/);
@@ -384,7 +384,7 @@ test('RP-111 global updater is shared by browser tabs, bookmarks and installed P
 test('RP-111 service worker activates updates and keeps cache cleanup scoped to app-shell caches',()=>{
   assert.match(serviceWorkerSource,/self\.skipWaiting\(\)/);
   assert.match(serviceWorkerSource,/self\.clients\.claim\(\)/);
-  assert.match(serviceWorkerSource,/ummahsalah-v159-20261213/);
+  assert.match(serviceWorkerSource,/ummahsalah-v161-20261213/);
   assert.match(serviceWorkerSource,/\.filter\(\(name\) => name !== CACHE && isAppShellCache\(name\)\)/);
   assert.match(appSource,/navigator\.serviceWorker\.register\('\.\/sw\.js'/);
   assert.doesNotMatch(appSource,/const sw = String\.raw/);
@@ -438,7 +438,7 @@ test('RP-111 install waits for the required app shell before allowing the new wo
   harness.handlers.install({ waitUntil(promise) { installPromise = promise; } });
   assert.equal(harness.skippedWaiting, true);
   await installPromise;
-  assert.deepEqual(harness.openedCaches, ['ummahsalah-v159-20261213']);
+  assert.deepEqual(harness.openedCaches, ['ummahsalah-v161-20261213']);
   for (const path of ['./', './index.html', './manifest.json', './version.json']) {
     assert.ok(harness.stored.has(new URL(path, 'https://app.example').href), 'required shell asset cached: ' + path);
   }
@@ -490,7 +490,7 @@ test('RP-157 canonical service worker remains behaviorally tested without a publ
   assert.match(serviceWorkerSource, /REQUIRED_CORE/);
   assert.match(serviceWorkerSource, /await cache\.addAll\(REQUIRED_CORE/);
   assert.match(serviceWorkerSource, /await cache\.put\(event\.request, response\.clone\(\)\)/);
-  assert.match(serviceWorkerSource, /ummahsalah-v159-20261213/);
+  assert.match(serviceWorkerSource, /ummahsalah-v161-20261213/);
 });
 
 
@@ -601,14 +601,14 @@ test('RP-111 solar prayer cache is isolated by IANA timezone for the same coordi
   assert.equal(Object.keys(context.__solarCache).length, 2, 'the solar cache must keep distinct timezone entries');
 });
 
-test('RP-159 app metadata and canonical cache identifier are aligned', () => {
+test('RP-161 app metadata and canonical cache identifier are aligned', () => {
   const standaloneWorker = fs.readFileSync(path.join(__dirname, '..', 'sw.js'), 'utf8').trimEnd();
   const manifest = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'manifest.json'), 'utf8'));
   const version = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'version.json'), 'utf8'));
-  assert.match(standaloneWorker, /ummahsalah-v159-20261213/);
-  assert.equal(version.version, '2026.12.13-RP159');
-  assert.equal(version.restorePoint, 'RP-159');
-  assert.equal(version.cache, 'ummahsalah-v159-20261213');
+  assert.match(standaloneWorker, /ummahsalah-v161-20261213/);
+  assert.equal(version.version, '2026.12.13-RP161');
+  assert.equal(version.restorePoint, 'RP-161');
+  assert.equal(version.cache, 'ummahsalah-v161-20261213');
   assert.equal(manifest.version, version.version);
   assert.match(manifest.start_url, /v=2026\.12\.13-RP159/);
   assert.match(appSource, /2026\.12\.13-RP159/);
@@ -770,14 +770,14 @@ test('RP-111 visibility, pageshow, focus and online events trigger one bounded r
   assert.ok(ticks.every(options => options.resume === true));
 });
 
-test('RP-159 app metadata, cache key and canonical worker remain aligned', () => {
+test('RP-161 app metadata, cache key and canonical worker remain aligned', () => {
   const standaloneWorker = fs.readFileSync(path.join(__dirname, '..', 'sw.js'), 'utf8').trimEnd();
   const manifest = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'manifest.json'), 'utf8'));
   const version = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'version.json'), 'utf8'));
-  assert.match(standaloneWorker, /ummahsalah-v159-20261213/);
-  assert.equal(version.version, '2026.12.13-RP159');
-  assert.equal(version.restorePoint, 'RP-159');
-  assert.equal(version.cache, 'ummahsalah-v159-20261213');
+  assert.match(standaloneWorker, /ummahsalah-v161-20261213/);
+  assert.equal(version.version, '2026.12.13-RP161');
+  assert.equal(version.restorePoint, 'RP-161');
+  assert.equal(version.cache, 'ummahsalah-v161-20261213');
   assert.equal(manifest.version, version.version);
   assert.match(manifest.start_url, /v=2026\.12\.13-RP159/);
   assert.match(appSource, /2026\.12\.13-RP159/);

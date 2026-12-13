@@ -59,12 +59,12 @@ test('RP-131 does not claim native binaries or physical-device checks are comple
   assert.match(readiness, /Native store packages\/signing and store submission are not established/);
 });
 test('RP-155 release version is synchronized across app, manifest, service worker and version metadata', () => {
-  assert.equal(version.version, '2026.12.13-RP159');
-  assert.equal(version.restorePoint, 'RP-159');
-  assert.equal(version.cache, 'ummahsalah-v159-20261213');
+  assert.equal(version.version, '2026.12.13-RP161');
+  assert.equal(version.restorePoint, 'RP-161');
+  assert.equal(version.cache, 'ummahsalah-v161-20261213');
   assert.equal(manifest.version, version.version);
   assert.ok(manifest.start_url.includes(version.version));
   assert.match(app, /<meta name="app-version" content="2026\.12\.13-RP159"\s*\/>/);
   assert.match(app, /const APP_VERSION = '2026\.12\.13-RP159'/);
-  assert.match(worker, /const CACHE = 'ummahsalah-v159-20261213'/);
+  assert.match(worker, /const CACHE = 'ummahsalah-v161-20261213'/);
 });
