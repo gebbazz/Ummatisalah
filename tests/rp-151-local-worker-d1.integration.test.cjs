@@ -93,11 +93,12 @@ async function waitForWorker(child, baseUrl, output) {
   throw new Error('Local Worker did not become ready: ' + String(lastError) + '\n' + output());
 }
 
-async function request(baseUrl, pathname, { method = 'GET', origin = APP_ORIGIN, body, headers = {} } = {}) {
+async function request(baseUrl, pathname, { method = 'GET', origin = APP_ORIGIN, body, headers = {}, clientIp = '198.51.100.23' } = {}) {
   const response = await fetch(baseUrl + pathname, {
     method,
     headers: {
       ...(origin ? { Origin: origin } : {}),
+      ...(clientIp !== null ? { 'CF-Connecting-IP': clientIp } : {}),
       ...(body ? { 'Content-Type': 'application/json' } : {}),
       ...headers
     },
@@ -155,6 +156,35 @@ async function main() {
 
     const blocked = await request(baseUrl, '/api/push-config', { origin: 'https://example.invalid' });
     assert.equal(blocked.status, 403, 'unapproved browser origin is rejected');
+
+
+    let firstSearch;
+    let lastSearch;
+    for (let i = 0; i < 21; i += 1) {
+      const result = await request(baseUrl, '/api/masjids?searchKey=Masjid%20Al-Iman', {
+        clientIp: '198.51.100.23'
+      });
+      if (i === 0) firstSearch = result;
+      if (i === 20) lastSearch = result;
+    }
+    assert.equal(firstSearch.status, 503, 'first provider request reaches the explicit unconfigured-key response');
+    assert.equal(firstSearch.body.code, 'MASJIDI_NOT_CONFIGURED');
+    assert.equal(lastSearch.status, 429, 'the twenty-first mosque search in one minute is rate limited');
+    assert.equal(lastSearch.body.code, 'RATE_LIMIT_EXCEEDED');
+    assert.equal(lastSearch.headers.get('x-ratelimit-limit'), '20');
+    assert.ok(Number(lastSearch.headers.get('retry-after')) >= 1, 'rate-limit response tells the client when to retry');
+
+    const rateStats = await runWrangler([
+      'd1', 'execute', 'ummahsalah-push', '--local', '--persist-to', persistPath,
+      '--command',
+      "SELECT COUNT(*) AS buckets, MIN(LENGTH(bucket_key)) AS min_length, MAX(LENGTH(bucket_key)) AS max_length, SUM(CASE WHEN bucket_key GLOB '*[^0-9a-f]*' THEN 1 ELSE 0 END) AS non_hex FROM api_rate_limits",
+      '--json'
+    ]);
+    const rateRows = parseJsonOutput(rateStats.stdout + rateStats.stderr).flatMap(item => item.results || []);
+    assert.equal(Number(rateRows[0].buckets), 1, 'the test client is represented by one rate-limit bucket');
+    assert.equal(Number(rateRows[0].min_length), 64, 'the stored client identity is a 64-character digest');
+    assert.equal(Number(rateRows[0].max_length), 64, 'all rate-limit keys use a fixed-length digest');
+    assert.equal(Number(rateRows[0].non_hex || 0), 0, 'rate-limit keys contain only hexadecimal digest characters');
 
     const config = await request(baseUrl, '/api/push-config');
     assert.equal(config.status, 200);

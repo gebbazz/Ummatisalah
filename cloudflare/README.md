@@ -30,6 +30,8 @@ The Worker exposes the same endpoint names expected by the app's provider-neutra
 - `POST /api/push-subscriptions`
 - `POST /api/schedule-prayer-reminders`
 - `GET /health`
+- `GET /api/masjids?searchKey=...` or `?lat=...&long=...&dist=...` (Masjidi directory proxy)
+- `GET /api/masjids/{numericId}/times/day/{YYYY-MM-DD}` (one-day Salah + Iqamah proxy)
 
 The RP-146 development branch configures the app's backend base URL to the existing Worker endpoint (`https://ummahsalah-push-api.gebbaz.workers.dev/api`). This frontend configuration is not live on GitHub Pages until the owner approves and merges the integration and the site is deployed. The existing Worker and D1 database have been provisioned and initial infrastructure checks passed. GitHub Pages stays the frontend host. The existing Supabase Functions source remains in the repository as an alternative/prototype; only one backend should be configured for a given deployment.
 
@@ -67,3 +69,44 @@ The migration and worker are safe to test locally without creating a live Cloudf
 - iOS/iPadOS Web Push requires a qualifying Home Screen web app and supported OS version; test on physical devices.
 - If Cloudflare Free quotas become insufficient, the service should stop safely and report queue backlog; it must not silently enable paid billing.
 - RP-139: the owner verified the existing Worker, D1 schema, three VAPID secret names, health and CORS endpoints, and one successful cron invocation on December 8–9, 2026. No devices or jobs were registered at inspection; actual delivery, key compatibility and historical errors remain unverified. Do not deploy from this development branch without owner approval. Never commit credentials.
+
+
+## Masjidi global mosque data proxy (RP-155)
+
+The Worker also exposes read-only Masjidi routes. The Masjidi API key is optional during development, but **must be configured as a Worker secret before these routes can return provider data**:
+
+```sh
+npx wrangler secret put MASJIDI_API_KEY
+```
+
+Run the command from this `cloudflare` directory and paste the production key only into Wrangler's interactive prompt. Never add it to `wrangler.toml`, `.dev.vars` committed to source, frontend code, HTML, JSON, GitHub Actions logs, or chat messages.
+
+Routes:
+- `GET /api/masjids?searchKey=Masjid%20Al-Iman`
+- `GET /api/masjids?lat=55.67&long=12.60&dist=15`
+- `GET /api/masjids/{masjid_id}/times/day/2026-12-11`
+
+The proxy validates inputs, applies a timeout and response-size limit, and returns the provider's JSON without imposing an unverified schema. The frontend integration and field mapping are deliberately deferred until a real response and mosque record have been checked. The Masjidi API documents the `apikey` header and these endpoint patterns at https://api.masjidiapp.com/.
+
+No production secret has been set by this repository change. Do not deploy the Worker until the owner explicitly approves.
+
+
+## RP-160 API abuse protection
+
+All public API routes except `GET /health` are protected by a fixed-window, per-client rate limit stored atomically in D1:
+
+| Route group | Limit |
+|---|---:|
+| Masjid directory search | 20 requests / minute |
+| Masjid day timetable | 30 requests / minute |
+| Push configuration | 60 requests / minute |
+| Push subscription changes | 20 requests / minute |
+| Prayer reminder scheduling | 30 requests / minute |
+
+Cloudflare's edge-provided `CF-Connecting-IP` is used as the client identity. The Worker does not trust `X-Forwarded-For`. The address is never written to D1: a keyed HMAC derived from the existing Worker-only VAPID private secret is stored instead. HMAC buckets expire after two minutes and are cleaned by the scheduled Worker. Rotating the VAPID private key resets active rate-limit buckets.
+
+Rate limiting fails closed with HTTP 503 if the client identity, HMAC secret or D1 counter is unavailable. Requests over the route limit receive HTTP 429 with `Retry-After`. The limits are initial conservative defaults and should be reviewed against real traffic and the Masjidi provider's own quotas.
+
+**CORS is not authentication.** The exact-origin check is retained as a browser policy, but non-browser clients can forge an Origin header. Public read-only mosque endpoints therefore rely on edge rate limits and provider credentials held only in Worker secrets. Do not expose provider write/update endpoints through this proxy.
+
+The D1 migration `0002_api_rate_limits.sql` must be applied before deploying this Worker revision.
