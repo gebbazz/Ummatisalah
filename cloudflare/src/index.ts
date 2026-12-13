@@ -34,6 +34,14 @@ const ALLOWED_PRAYERS = new Set([
 ]);
 const MAX_REMINDERS = 48;
 const MAX_HORIZON_MS = 8 * 24 * 60 * 60 * 1000;
+const API_RATE_LIMIT_WINDOW_MS = 60_000;
+const API_RATE_LIMITS = {
+  masjidSearch: 20,
+  masjidTimes: 30,
+  pushConfig: 60,
+  pushSubscriptions: 20,
+  scheduleReminders: 30,
+} as const;
 const ALLOWED_PUSH_HOSTS = new Set([
   "fcm.googleapis.com",
   "updates.push.services.mozilla.com",
@@ -93,6 +101,74 @@ function validAuthSecret(value: unknown): value is string {
 async function sha256(value: string): Promise<string> {
   const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value));
   return Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, "0")).join("");
+}
+
+
+async function hmacSha256(value: string, secret: string): Promise<string> {
+  const key = await crypto.subtle.importKey(
+    "raw",
+    new TextEncoder().encode(secret),
+    { name: "HMAC", hash: "SHA-256" },
+    false,
+    ["sign"],
+  );
+  const signature = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(value));
+  return Array.from(new Uint8Array(signature), byte => byte.toString(16).padStart(2, "0")).join("");
+}
+
+async function enforceRateLimit(
+  request: Request,
+  env: Env,
+  bucket: string,
+  limit: number,
+): Promise<Response | null> {
+  // Cloudflare supplies CF-Connecting-IP at the edge. Do not trust caller-supplied
+  // forwarding headers. Store only a keyed HMAC, never the raw client address.
+  const clientIp = request.headers.get("CF-Connecting-IP") || "";
+  if (!clientIp || clientIp.length > 64 || !env.VAPID_PRIVATE_KEY) {
+    return json(request, env, {
+      error: "API protection is temporarily unavailable.",
+      code: "RATE_LIMIT_IDENTITY_UNAVAILABLE",
+    }, 503);
+  }
+
+  try {
+    const bucketKey = await hmacSha256(`${bucket}:${clientIp}`, env.VAPID_PRIVATE_KEY);
+    const now = Date.now();
+    const windowStart = Math.floor(now / API_RATE_LIMIT_WINDOW_MS) * API_RATE_LIMIT_WINDOW_MS;
+    const row = await env.DB.prepare(
+      `INSERT INTO api_rate_limits (bucket_key, window_start, request_count, expires_at)
+       VALUES (?, ?, 1, ?)
+       ON CONFLICT(bucket_key) DO UPDATE SET
+         request_count = CASE
+           WHEN api_rate_limits.window_start = excluded.window_start
+             THEN api_rate_limits.request_count + 1
+           ELSE 1
+         END,
+         window_start = excluded.window_start,
+         expires_at = excluded.expires_at
+       RETURNING request_count`,
+    ).bind(bucketKey, windowStart, windowStart + 2 * API_RATE_LIMIT_WINDOW_MS)
+      .first<{ request_count: number }>();
+
+    if (!row) throw new Error("Rate-limit counter did not return a row.");
+    if (Number(row.request_count) <= limit) return null;
+
+    const response = json(request, env, {
+      error: "Too many requests. Please wait before trying again.",
+      code: "RATE_LIMIT_EXCEEDED",
+    }, 429);
+    response.headers.set("Retry-After", String(Math.max(1, Math.ceil((windowStart + API_RATE_LIMIT_WINDOW_MS - now) / 1000))));
+    response.headers.set("X-RateLimit-Limit", String(limit));
+    response.headers.set("X-RateLimit-Remaining", "0");
+    return response;
+  } catch {
+    // Fail closed: if D1 cannot enforce the limit, do not expose a provider or write route.
+    return json(request, env, {
+      error: "API protection is temporarily unavailable.",
+      code: "RATE_LIMIT_UNAVAILABLE",
+    }, 503);
+  }
 }
 
 async function readJson(request: Request): Promise<Record<string, unknown> | null> {
@@ -195,6 +271,8 @@ async function masjidiFetch(
 
 async function handleMasjidSearch(request: Request, env: Env): Promise<Response> {
   if (request.method !== "GET") return json(request, env, { error: "Method not allowed" }, 405);
+  const limited = await enforceRateLimit(request, env, "masjid-search", API_RATE_LIMITS.masjidSearch);
+  if (limited) return limited;
   const incoming = new URL(request.url);
   const query = new URLSearchParams();
   const searchKey = (incoming.searchParams.get("searchKey") || "").trim();
@@ -230,6 +308,8 @@ async function handleMasjidSearch(request: Request, env: Env): Promise<Response>
 
 async function handleMasjidDay(request: Request, env: Env, masjidId: string, date: string): Promise<Response> {
   if (request.method !== "GET") return json(request, env, { error: "Method not allowed" }, 405);
+  const limited = await enforceRateLimit(request, env, "masjid-times", API_RATE_LIMITS.masjidTimes);
+  if (limited) return limited;
   if (!validMasjidId(masjidId) || !validIsoDate(date)) {
     return json(request, env, { error: "Invalid mosque ID or date. Use a numeric ID and YYYY-MM-DD." }, 400);
   }
@@ -439,15 +519,27 @@ export default {
       return handleMasjidDay(request, env, masjidDayMatch[1], masjidDayMatch[2]);
     }
     if (url.pathname === "/api/push-config" && request.method === "GET") {
+      const limited = await enforceRateLimit(request, env, "push-config", API_RATE_LIMITS.pushConfig);
+      if (limited) return limited;
       if (!env.VAPID_PUBLIC_KEY) return json(request, env, { error: "Push is not configured" }, 503);
       return json(request, env, { vapidPublicKey: env.VAPID_PUBLIC_KEY });
     }
-    if (url.pathname === "/api/push-subscriptions") return handleSubscription(request, env);
-    if (url.pathname === "/api/schedule-prayer-reminders") return handleSchedule(request, env);
+    if (url.pathname === "/api/push-subscriptions") {
+      const limited = await enforceRateLimit(request, env, "push-subscriptions", API_RATE_LIMITS.pushSubscriptions);
+      if (limited) return limited;
+      return handleSubscription(request, env);
+    }
+    if (url.pathname === "/api/schedule-prayer-reminders") {
+      const limited = await enforceRateLimit(request, env, "schedule-reminders", API_RATE_LIMITS.scheduleReminders);
+      if (limited) return limited;
+      return handleSchedule(request, env);
+    }
     return json(request, env, { error: "Not found" }, 404);
   },
 
   async scheduled(_controller: ScheduledController, env: Env): Promise<void> {
+    // Expire short-lived HMAC buckets; no raw client IP address is stored.
+    await env.DB.prepare("DELETE FROM api_rate_limits WHERE expires_at <= ?").bind(Date.now()).run();
     // One dispatch per minute is deliberately conservative for the Free
     // 10 ms CPU budget. Monitor backlog before increasing this batch size.
     await dispatchOne(env);

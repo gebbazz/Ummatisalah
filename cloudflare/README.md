@@ -89,3 +89,24 @@ Routes:
 The proxy validates inputs, applies a timeout and response-size limit, and returns the provider's JSON without imposing an unverified schema. The frontend integration and field mapping are deliberately deferred until a real response and mosque record have been checked. The Masjidi API documents the `apikey` header and these endpoint patterns at https://api.masjidiapp.com/.
 
 No production secret has been set by this repository change. Do not deploy the Worker until the owner explicitly approves.
+
+
+## RP-160 API abuse protection
+
+All public API routes except `GET /health` are protected by a fixed-window, per-client rate limit stored atomically in D1:
+
+| Route group | Limit |
+|---|---:|
+| Masjid directory search | 20 requests / minute |
+| Masjid day timetable | 30 requests / minute |
+| Push configuration | 60 requests / minute |
+| Push subscription changes | 20 requests / minute |
+| Prayer reminder scheduling | 30 requests / minute |
+
+Cloudflare's edge-provided `CF-Connecting-IP` is used as the client identity. The Worker does not trust `X-Forwarded-For`. The address is never written to D1: a keyed HMAC derived from the existing Worker-only VAPID private secret is stored instead. HMAC buckets expire after two minutes and are cleaned by the scheduled Worker. Rotating the VAPID private key resets active rate-limit buckets.
+
+Rate limiting fails closed with HTTP 503 if the client identity, HMAC secret or D1 counter is unavailable. Requests over the route limit receive HTTP 429 with `Retry-After`. The limits are initial conservative defaults and should be reviewed against real traffic and the Masjidi provider's own quotas.
+
+**CORS is not authentication.** The exact-origin check is retained as a browser policy, but non-browser clients can forge an Origin header. Public read-only mosque endpoints therefore rely on edge rate limits and provider credentials held only in Worker secrets. Do not expose provider write/update endpoints through this proxy.
+
+The D1 migration `0002_api_rate_limits.sql` must be applied before deploying this Worker revision.

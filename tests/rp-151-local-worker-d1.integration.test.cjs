@@ -93,11 +93,12 @@ async function waitForWorker(child, baseUrl, output) {
   throw new Error('Local Worker did not become ready: ' + String(lastError) + '\n' + output());
 }
 
-async function request(baseUrl, pathname, { method = 'GET', origin = APP_ORIGIN, body, headers = {} } = {}) {
+async function request(baseUrl, pathname, { method = 'GET', origin = APP_ORIGIN, body, headers = {}, clientIp = '198.51.100.23' } = {}) {
   const response = await fetch(baseUrl + pathname, {
     method,
     headers: {
       ...(origin ? { Origin: origin } : {}),
+      ...(clientIp !== null ? { 'CF-Connecting-IP': clientIp } : {}),
       ...(body ? { 'Content-Type': 'application/json' } : {}),
       ...headers
     },
@@ -155,6 +156,43 @@ async function main() {
 
     const blocked = await request(baseUrl, '/api/push-config', { origin: 'https://example.invalid' });
     assert.equal(blocked.status, 403, 'unapproved browser origin is rejected');
+
+
+    const missingRateIdentity = await request(baseUrl, '/api/masjids?searchKey=Masjid%20Al-Iman', { clientIp: '' });
+    assert.equal(missingRateIdentity.status, 503, 'provider routes fail closed when Cloudflare client identity is unavailable');
+    assert.equal(missingRateIdentity.body.code, 'RATE_LIMIT_IDENTITY_UNAVAILABLE');
+
+    let firstSearch;
+    let lastSearch;
+    for (let i = 0; i < 21; i += 1) {
+      const result = await request(baseUrl, '/api/masjids?searchKey=Masjid%20Al-Iman', {
+        clientIp: '198.51.100.23'
+      });
+      if (i === 0) firstSearch = result;
+      if (i === 20) lastSearch = result;
+    }
+    assert.equal(firstSearch.status, 503, 'first provider request reaches the explicit unconfigured-key response');
+    assert.equal(firstSearch.body.code, 'MASJIDI_NOT_CONFIGURED');
+    assert.equal(lastSearch.status, 429, 'the twenty-first mosque search in one minute is rate limited');
+    assert.equal(lastSearch.body.code, 'RATE_LIMIT_EXCEEDED');
+    assert.equal(lastSearch.headers.get('x-ratelimit-limit'), '20');
+    assert.ok(Number(lastSearch.headers.get('retry-after')) >= 1, 'rate-limit response tells the client when to retry');
+
+    const otherClientSearch = await request(baseUrl, '/api/masjids?searchKey=Masjid%20Al-Iman', {
+      clientIp: '198.51.100.24'
+    });
+    assert.equal(otherClientSearch.status, 503, 'a separate client IP has an independent rate-limit bucket');
+    assert.equal(otherClientSearch.body.code, 'MASJIDI_NOT_CONFIGURED');
+
+    const rateStats = await runWrangler([
+      'd1', 'execute', 'ummahsalah-push', '--local', '--persist-to', persistPath,
+      '--command',
+      "SELECT COUNT(*) AS buckets, SUM(CASE WHEN bucket_key LIKE '%198.51.100.23%' THEN 1 ELSE 0 END) AS raw_ip_matches FROM api_rate_limits",
+      '--json'
+    ]);
+    const rateRows = parseJsonOutput(rateStats.stdout + rateStats.stderr).flatMap(item => item.results || []);
+    assert.equal(Number(rateRows[0].buckets), 2, 'rate-limit buckets are separated by client IP');
+    assert.equal(Number(rateRows[0].raw_ip_matches || 0), 0, 'raw client IP addresses are not stored in D1');
 
     const config = await request(baseUrl, '/api/push-config');
     assert.equal(config.status, 200);
