@@ -177,12 +177,14 @@ async function main() {
     const rateStats = await runWrangler([
       'd1', 'execute', 'ummahsalah-push', '--local', '--persist-to', persistPath,
       '--command',
-      "SELECT COUNT(*) AS buckets, SUM(CASE WHEN bucket_key LIKE '%198.51.100.23%' THEN 1 ELSE 0 END) AS raw_ip_matches FROM api_rate_limits",
+      "SELECT COUNT(*) AS buckets, MIN(LENGTH(bucket_key)) AS min_length, MAX(LENGTH(bucket_key)) AS max_length, SUM(CASE WHEN bucket_key GLOB '*[^0-9a-f]*' THEN 1 ELSE 0 END) AS non_hex FROM api_rate_limits",
       '--json'
     ]);
     const rateRows = parseJsonOutput(rateStats.stdout + rateStats.stderr).flatMap(item => item.results || []);
     assert.equal(Number(rateRows[0].buckets), 1, 'the test client is represented by one rate-limit bucket');
-    assert.equal(Number(rateRows[0].raw_ip_matches || 0), 0, 'raw client IP addresses are not stored in D1');
+    assert.equal(Number(rateRows[0].min_length), 64, 'the stored client identity is a 64-character digest');
+    assert.equal(Number(rateRows[0].max_length), 64, 'all rate-limit keys use a fixed-length digest');
+    assert.equal(Number(rateRows[0].non_hex || 0), 0, 'rate-limit keys contain only hexadecimal digest characters');
 
     const config = await request(baseUrl, '/api/push-config');
     assert.equal(config.status, 200);
