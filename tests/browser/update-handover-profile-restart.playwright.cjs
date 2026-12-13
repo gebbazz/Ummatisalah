@@ -8,8 +8,8 @@ const path = require('node:path');
 const { chromium } = require('playwright');
 
 const ROOT = path.resolve(__dirname, '../..');
-const OLD_VERSION = '2026.12.13-RP159';
-const NEW_VERSION = '2026.12.13-RP160';
+const OLD_VERSION = '2026.12.13-RP160';
+const NEW_VERSION = '2026.12.13-RP161';
 
 function startServer() {
   const overrides = new Map();
@@ -91,6 +91,23 @@ async function main() {
   const sourceWorker = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
   const sourceManifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'manifest.json'), 'utf8'));
   const sourceVersion = JSON.parse(fs.readFileSync(path.join(ROOT, 'version.json'), 'utf8'));
+  const oldIndex = sourceIndex
+    .replaceAll(NEW_VERSION, OLD_VERSION)
+    .replaceAll('RP-161', 'RP-160')
+    .replaceAll('RP161', 'RP160')
+    .replaceAll('ummahsalah-v161-20261213', 'ummahsalah-v160-20261213');
+  const oldWorker = sourceWorker.replaceAll('ummahsalah-v161-20261213', 'ummahsalah-v160-20261213');
+  const oldManifest = {
+    ...sourceManifest,
+    version: OLD_VERSION,
+    start_url: './index.html?source=bookmark&v=' + OLD_VERSION
+  };
+  const oldVersion = {
+    ...sourceVersion,
+    version: OLD_VERSION,
+    restorePoint: 'RP-160',
+    cache: 'ummahsalah-v160-20261213'
+  };
 
   try {
     // Install and use the old release in a persistent browser profile.
@@ -113,6 +130,10 @@ async function main() {
         ]
       }));
     }, OLD_VERSION);
+    server.setOverride('/index.html', oldIndex);
+    server.setOverride('/sw.js', oldWorker);
+    server.setOverride('/manifest.json', JSON.stringify(oldManifest));
+    server.setOverride('/version.json', JSON.stringify(oldVersion));
     await page.goto(origin + '/index.html', { waitUntil: 'domcontentloaded' });
     await waitForController(page);
     const initialMeta = await page.locator('meta[name="app-version"]').getAttribute('content');
@@ -121,26 +142,13 @@ async function main() {
     assert.equal(initialState.quranBookmarks.length, 3);
     await context.close();
     context = null;
-    console.log('PASS RP-159 persistent profile established with three saved Quran bookmarks');
+    console.log('PASS RP-160 persistent profile established with three saved Quran bookmarks');
 
     // Publish a simulated new release to the local test server only.
-    const newIndex = sourceIndex
-      .replaceAll(OLD_VERSION, NEW_VERSION)
-      .replaceAll('RP-159', 'RP-160')
-      .replaceAll('RP159', 'RP160')
-      .replaceAll('ummahsalah-v159-20261213', 'ummahsalah-v160-20261213');
-    const newWorker = sourceWorker.replaceAll('ummahsalah-v159-20261213', 'ummahsalah-v160-20261213');
-    const newManifest = {
-      ...sourceManifest,
-      version: NEW_VERSION,
-      start_url: './index.html?source=bookmark&v=' + NEW_VERSION
-    };
-    const newVersion = {
-      ...sourceVersion,
-      version: NEW_VERSION,
-      restorePoint: 'RP-160',
-      cache: 'ummahsalah-v160-20261213'
-    };
+    const newIndex = sourceIndex;
+    const newWorker = sourceWorker;
+    const newManifest = sourceManifest;
+    const newVersion = sourceVersion;
 
     // Reopen the same profile on the old version, then publish the new worker.
     context = await chromium.launchPersistentContext(profile, {
@@ -186,12 +194,12 @@ async function main() {
     assert.equal(afterUpdate.lastSeen, NEW_VERSION);
     assert.equal(afterUpdate.state.quranBookmarks.length, 3, 'all Quran bookmarks survive service-worker update handover');
     assert.ok(afterUpdate.state.quranBookmarks.some(item => item.type === 'verse' && Number(item.num) === 1 && Number(item.ayah) === 1));
-    assert.ok(afterUpdate.caches.includes('ummahsalah-v160-20261213'), 'new app-shell cache is installed');
-    assert.ok(!afterUpdate.caches.includes('ummahsalah-v159-20261213'), 'old app-shell cache is retired after successful activation');
+    assert.ok(afterUpdate.caches.includes('ummahsalah-v161-20261213'), 'new app-shell cache is installed');
+    assert.ok(!afterUpdate.caches.includes('ummahsalah-v160-20261213'), 'old app-shell cache is retired after successful activation');
     assert.match(afterUpdate.worker, /\/sw\.js$/);
     await announcement.getByRole('button', { name: 'Continue to UmmahSalah' }).click();
     assert.deepEqual(pageErrors, []);
-    console.log('PASS update handover: RP-160 announced, new worker/cache active, all chapter and verse bookmarks preserved');
+    console.log('PASS update handover: RP-161 announced, new worker/cache active, all chapter and verse bookmarks preserved');
 
     await context.close();
     context = null;
@@ -216,7 +224,7 @@ async function main() {
     assert.equal(offlineState.quranBookmarks.length, 3);
     assert.ok(offlineState.quranBookmarks.some(item => item.type === 'verse' && Number(item.ayah) === 1));
     assert.deepEqual(pageErrors, []);
-    console.log('PASS RP-160 offline relaunch: updated app shell and all Quran bookmarks persist after profile restart');
+    console.log('PASS RP-161 offline relaunch: updated app shell and all Quran bookmarks persist after profile restart');
   } finally {
     if (context) await context.close();
     await new Promise(resolve => server.close(resolve));
