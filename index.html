@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="UmmahSalah" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="theme-color" content="#064e3b" />
-  <meta name="app-version" content="2026.12.13-RP161" />
+  <meta name="app-version" content="2026.12.13-RP162" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/jpeg" href="./icon-512.jpg" />
   <link rel="apple-touch-icon" sizes="180x180" href="./icon-512.jpg" />
@@ -650,7 +650,7 @@
               <span class="hidden sm:inline font-calligraphy text-sm text-amber-700 dark:text-amber-300" dir="rtl">السلام عليكم</span>
             </div>
             <p class="text-[11px] sm:text-xs text-stone-500 dark:text-stone-400 truncate" id="header-date-line">Loading local time...</p>
-            <button id="app-version-badge" type="button" class="mt-0.5 inline-flex items-center rounded-full border border-emerald-200 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950/40 px-2 py-0.5 text-[9px] sm:text-[10px] font-semibold text-emerald-800 dark:text-emerald-300" aria-label="Show UmmahSalah version and update information" title="Show current app version">Version 2026.12.13-RP161</button>
+            <button id="app-version-badge" type="button" class="mt-0.5 inline-flex items-center rounded-full border border-emerald-200 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950/40 px-2 py-0.5 text-[9px] sm:text-[10px] font-semibold text-emerald-800 dark:text-emerald-300" aria-label="Show UmmahSalah version and update information" title="Show current app version">Version 2026.12.13-RP162</button>
           </div>
         </div>
 
@@ -1028,6 +1028,10 @@
             <div>
               <h3 data-i18n="timetableTitle" class="text-lg font-bold">7-Day Adhan & Iqamah Timetable</h3>
               <p class="text-xs text-stone-500 dark:text-stone-400" id="timetable-subtitle">--</p>
+              <div id="schedule-source-meta" class="mt-2 flex flex-wrap items-center gap-2" aria-live="polite">
+                <span id="schedule-source-badge" class="inline-flex items-center rounded-full border px-2 py-0.5 text-[10px] font-semibold">Checking schedule source…</span>
+                <span id="schedule-source-detail" class="text-[10px] text-stone-500 dark:text-stone-400"></span>
+              </div>
             </div>
           </div>
           <div class="overflow-x-auto">
@@ -2249,6 +2253,115 @@
     const OFFICIAL_MOSQUE_TIMETABLES = window.__UMMAHSALAH_OFFICIAL_TIMETABLES__ || {};
     const MOSQUE_DATA_LAYER = window.UmmahSalahMosqueData || null;
 
+    function readCachedPrayerSchedule(mosque, isoDate) {
+      if (!MOSQUE_DATA_LAYER || typeof MOSQUE_DATA_LAYER.loadScheduleSnapshot !== 'function') return null;
+      let cached = null;
+      try {
+        cached = MOSQUE_DATA_LAYER.loadScheduleSnapshot(window.localStorage, mosque.id, isoDate);
+      } catch (_) {
+        return null;
+      }
+      if (!cached || !cached.snapshot || !cached.snapshot.provenance) return null;
+      const snapshot = cached.snapshot;
+      const expectedTimezone = mosque.tz || 'Europe/Copenhagen';
+      if (snapshot.timezone !== expectedTimezone) return null;
+      if (!['local-official', 'mosque-authorized', 'provider'].includes(snapshot.provenance.sourceType)) return null;
+
+      const fields = {
+        Fajr: 'fajr', Sunrise: 'sunrise', Dhuhr: 'dhuhr',
+        Asr: 'asr', Maghrib: 'maghrib', Isha: 'isha'
+      };
+      const adhan = {};
+      const iqamah = {};
+      for (const [prayer, field] of Object.entries(fields)) {
+        const slot = snapshot.times && snapshot.times[field];
+        if (!slot || !MOSQUE_DATA_LAYER.validTime(slot.adhan)) return null;
+        adhan[prayer] = hhmmToMins(slot.adhan);
+        iqamah[prayer] = prayer === 'Sunrise' || !MOSQUE_DATA_LAYER.validTime(slot.iqamah)
+          ? null : hhmmToMins(slot.iqamah);
+      }
+
+      const source = snapshot.provenance;
+      const verified = source.verified === true;
+      const jumuah = snapshot.times.jumuah || {};
+      const schedule = {
+        source: `${source.sourceLabel} · ${snapshot.timezone}`,
+        provenance: {
+          kind: 'cached-schedule-snapshot',
+          status: verified ? 'verified' : 'unverified',
+          provider: source.sourceType,
+          verifiedSource: source.sourceLabel
+        },
+        adhan,
+        iqamah,
+        jumuah: MOSQUE_DATA_LAYER.validTime(jumuah.khutbah) ? jumuah.khutbah : null,
+        jumuahIqamah: MOSQUE_DATA_LAYER.validTime(jumuah.iqamah) ? jumuah.iqamah : null,
+        scheduleMeta: {
+          kind: 'cached-snapshot',
+          sourceType: source.sourceType,
+          sourceLabel: source.sourceLabel,
+          verified,
+          verifiedBy: source.verifiedBy || null,
+          verifiedAt: source.verifiedAt || null,
+          freshness: cached.freshness,
+          savedAt: cached.savedAt || null
+        }
+      };
+      return { schedule, freshness: cached.freshness };
+    }
+
+    function formatScheduleSavedAt(value) {
+      if (!value || !Number.isFinite(Date.parse(value))) return 'unknown time';
+      try {
+        return new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(value));
+      } catch (_) {
+        return value;
+      }
+    }
+
+    function renderScheduleSourceStatus(schedule) {
+      const badge = document.getElementById('schedule-source-badge');
+      const detail = document.getElementById('schedule-source-detail');
+      if (!badge || !detail) return;
+      const meta = schedule.scheduleMeta || {};
+      let label = 'Schedule source unavailable';
+      let description = schedule.source || '';
+      let style = 'border-stone-300 bg-stone-100 text-stone-700 dark:border-stone-700 dark:bg-stone-800 dark:text-stone-200';
+
+      if (meta.kind === 'embedded-official') {
+        label = 'Official timetable · available offline';
+        description = `Source: ${meta.sourceLabel}. This timetable is embedded in the app.`;
+        style = 'border-emerald-300 bg-emerald-50 text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-200';
+      } else if (meta.kind === 'cached-snapshot') {
+        const savedAt = formatScheduleSavedAt(meta.savedAt);
+        if (meta.freshness === 'stale') {
+          label = 'Stale saved schedule · offline fallback';
+          description = `Source: ${meta.sourceLabel}. Last saved ${savedAt}. Confirm these older times with the mosque.`;
+          style = 'border-amber-300 bg-amber-50 text-amber-900 dark:border-amber-800 dark:bg-amber-950/50 dark:text-amber-200';
+        } else if (meta.verified) {
+          label = 'Verified mosque schedule · saved locally';
+          description = `Source: ${meta.sourceLabel}. Verified by ${meta.verifiedBy} on ${meta.verifiedAt}; saved ${savedAt}.`;
+          style = 'border-emerald-300 bg-emerald-50 text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-200';
+        } else {
+          label = 'Unverified saved mosque schedule';
+          description = `Source: ${meta.sourceLabel}. Saved ${savedAt}; verify with the mosque before relying on Iqamah times.`;
+          style = 'border-amber-300 bg-amber-50 text-amber-900 dark:border-amber-800 dark:bg-amber-950/50 dark:text-amber-200';
+        }
+      } else if (meta.kind === 'calculated') {
+        label = meta.cacheNotice
+          ? (meta.sourceType === 'calculation-api' ? 'Calculation service · older saved data not used' : 'Local calculation · older saved data not used')
+          : (meta.sourceType === 'calculation-api' ? 'Calculation service · not mosque-verified' : 'Calculated locally · not mosque-verified');
+        description = meta.cacheNotice
+          ? `Saved source ${meta.cacheNotice.sourceLabel} is older than 24 hours; its times were not used while online. ${schedule.source || ''}`
+          : (schedule.source || 'Prayer times are calculated from the selected method and mosque location.');
+        style = 'border-slate-300 bg-slate-50 text-slate-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200';
+      }
+
+      badge.className = 'inline-flex items-center rounded-full border px-2 py-0.5 text-[10px] font-semibold ' + style;
+      badge.textContent = label;
+      detail.textContent = description;
+    }
+
     function getPrayerScheduleForDate(mosque, isoDate) {
       const officialSource = OFFICIAL_MOSQUE_TIMETABLES[mosque.id];
       const officialDay = officialSource && officialSource.dates && officialSource.dates[isoDate];
@@ -2257,6 +2370,11 @@
         return {
           source: `${officialSource.source} · ${officialSource.timezone || mosque.tz || 'Europe/Copenhagen'}`,
           provenance: { kind: 'official-local-timetable', status: 'verified', provider: 'local-official', verifiedSource: officialSource.source },
+          scheduleMeta: {
+            kind: 'embedded-official',
+            sourceLabel: officialSource.source,
+            freshness: 'built-in'
+          },
           adhan: {
             Fajr: hhmmToMins(officialDay.fajr),
             Sunrise: hhmmToMins(officialDay.sunrise),
@@ -2277,6 +2395,19 @@
           jumuahIqamah: mosque.jumuahIqamah || null
         };
       }
+
+      // A current official local timetable always wins above. A saved provider or
+      // mosque-authorized snapshot is used only when fresh, or as an explicitly
+      // labelled fallback while the browser is offline.
+      const cachedSchedule = readCachedPrayerSchedule(mosque, isoDate);
+      const isOffline = typeof navigator !== 'undefined' && navigator.onLine === false;
+      if (cachedSchedule && (cachedSchedule.freshness === 'fresh' || isOffline)) {
+        return cachedSchedule.schedule;
+      }
+      const staleCacheNotice = cachedSchedule && cachedSchedule.freshness === 'stale'
+        ? { sourceLabel: cachedSchedule.schedule.scheduleMeta.sourceLabel, savedAt: cachedSchedule.schedule.scheduleMeta.savedAt }
+        : null;
+
       const cacheKey = `${mosque.id}|${isoDate}|${state.calcMethod}|${state.asrMethod}|${state.highLatRule || 'OneSeventh'}`;
       const base = apiTimesCache[cacheKey] || computePrayerTimes(isoDate, mosque.lat, mosque.lng, state.calcMethod, state.asrMethod, mosque.tz || 'Europe/Copenhagen');
       const off = getMosqueOffsets(mosque);
@@ -2290,11 +2421,17 @@
       const adjAsr = base.Asr + (adj.Asr || 0);
       const adjMaghrib = base.Maghrib + (adj.Maghrib || 0);
       const adjIsha = base.Isha + (adj.Isha || 0);
+      const calculationSource = (apiTimesCache[cacheKey] ? 'Aladhan Live API' : `Local Solar Math (${state.calcMethod}${state.calcMethodAuto ? ' · Auto' : ''})`) +
+        (Math.abs(mosque.lat) >= 48 ? ` · HL:${state.highLatRule || 'OneSeventh'}` : '') +
+        ` · UTC${utcOff >= 0 ? '+' : ''}${utcOff}${dstOn ? ' DST' : ''}`;
       return {
         provenance: { kind: apiTimesCache[cacheKey] ? 'calculation-api' : 'local-calculation', status: 'calculated', provider: apiTimesCache[cacheKey] ? 'aladhan-calculation' : 'local-solar-math' },
-        source: (apiTimesCache[cacheKey] ? 'Aladhan Live API' : `Local Solar Math (${state.calcMethod}${state.calcMethodAuto ? ' · Auto' : ''})`) +
-          (Math.abs(mosque.lat) >= 48 ? ` · HL:${state.highLatRule || 'OneSeventh'}` : '') +
-          ` · UTC${utcOff >= 0 ? '+' : ''}${utcOff}${dstOn ? ' DST' : ''}`,
+        scheduleMeta: {
+          kind: 'calculated',
+          sourceType: apiTimesCache[cacheKey] ? 'calculation-api' : 'calculated',
+          cacheNotice: staleCacheNotice
+        },
+        source: calculationSource,
         adhan: {
           Fajr: adjFajr,
           Sunrise: base.Sunrise,
@@ -2669,6 +2806,7 @@
       const dk = getDenmarkNowParts();
       const iso = state.selectedDate || dk.iso;
       const sched = getPrayerScheduleForDate(mosque, iso);
+      renderScheduleSourceStatus(sched);
 
       const dd = document.getElementById('hero-mosque-dropdown');
       if (dd && dd.value !== mosque.id) dd.value = mosque.id;
@@ -2693,11 +2831,13 @@
       }
       document.getElementById('hero-api-status').textContent = sched.source;
       document.getElementById('mosque-detail-city').textContent = `${mosque.city} (${mosque.area})`;
-      const congregationVerified = mosque.scheduleVerified !== false;
+      const congregationVerified = sched.scheduleMeta && sched.scheduleMeta.kind === 'cached-snapshot'
+        ? sched.scheduleMeta.verified === true
+        : mosque.scheduleVerified !== false;
       document.getElementById('timetable-subtitle').textContent =
         `${mosque.name} · ${mosque.city}` + (congregationVerified ? '' : ' · ' + tr('scheduleUnverified'));
       const jMins = congregationVerified ? hhmmToMins(sched.jumuah) : null;
-      document.getElementById('jumuah-khutbah-time').textContent = congregationVerified ? sched.jumuah : tr('scheduleUnverified');
+      document.getElementById('jumuah-khutbah-time').textContent = congregationVerified ? (sched.jumuah || '—') : tr('scheduleUnverified');
       document.getElementById('jumuah-iqamah-time').textContent = congregationVerified
         ? (sched.jumuahIqamah || tr('scheduleUnverified'))
         : tr('scheduleUnverified');
@@ -2761,6 +2901,9 @@
       for (let i = 0; i < 7; i++) {
         const dIso = addDaysIso(iso, i);
         const dSched = getPrayerScheduleForDate(mosque, dIso);
+        const dayCongregationVerified = dSched.scheduleMeta && dSched.scheduleMeta.kind === 'cached-snapshot'
+          ? dSched.scheduleMeta.verified === true
+          : mosque.scheduleVerified !== false;
         const h = gregorianToHijri(dIso);
         const [yy, mm, dd] = dIso.split('-').map(Number);
         const dateLabel = `${dd} ${GREG_MONTHS[mm - 1].slice(0, 3)}`;
@@ -2771,12 +2914,12 @@
             <div class="font-semibold text-stone-900 dark:text-stone-100">${dateLabel}</div>
             <div class="text-[11px] text-stone-500 dark:text-stone-400">${h.day} ${h.monthName}</div>
           </td>
-          <td class="py-2.5 px-2"><div>${minsToHHMM(dSched.adhan.Fajr)}</div><div class="text-[10px] text-emerald-700 dark:text-emerald-400">${congregationVerified ? minsToHHMM(dSched.iqamah.Fajr) : '—'}</div></td>
+          <td class="py-2.5 px-2"><div>${minsToHHMM(dSched.adhan.Fajr)}</div><div class="text-[10px] text-emerald-700 dark:text-emerald-400">${dayCongregationVerified ? minsToHHMM(dSched.iqamah.Fajr) : '—'}</div></td>
           <td class="py-2.5 px-2 text-stone-500">${minsToHHMM(dSched.adhan.Sunrise)}</td>
-          <td class="py-2.5 px-2"><div>${minsToHHMM(dSched.adhan.Dhuhr)}</div><div class="text-[10px] text-emerald-700 dark:text-emerald-400">${congregationVerified ? minsToHHMM(dSched.iqamah.Dhuhr) : '—'}</div></td>
-          <td class="py-2.5 px-2"><div>${minsToHHMM(dSched.adhan.Asr)}</div><div class="text-[10px] text-emerald-700 dark:text-emerald-400">${congregationVerified ? minsToHHMM(dSched.iqamah.Asr) : '—'}</div></td>
-          <td class="py-2.5 px-2"><div>${minsToHHMM(dSched.adhan.Maghrib)}</div><div class="text-[10px] text-emerald-700 dark:text-emerald-400">${congregationVerified ? minsToHHMM(dSched.iqamah.Maghrib) : '—'}</div></td>
-          <td class="py-2.5 pl-2"><div>${minsToHHMM(dSched.adhan.Isha)}</div><div class="text-[10px] text-emerald-700 dark:text-emerald-400">${congregationVerified ? minsToHHMM(dSched.iqamah.Isha) : '—'}</div></td>
+          <td class="py-2.5 px-2"><div>${minsToHHMM(dSched.adhan.Dhuhr)}</div><div class="text-[10px] text-emerald-700 dark:text-emerald-400">${dayCongregationVerified ? minsToHHMM(dSched.iqamah.Dhuhr) : '—'}</div></td>
+          <td class="py-2.5 px-2"><div>${minsToHHMM(dSched.adhan.Asr)}</div><div class="text-[10px] text-emerald-700 dark:text-emerald-400">${dayCongregationVerified ? minsToHHMM(dSched.iqamah.Asr) : '—'}</div></td>
+          <td class="py-2.5 px-2"><div>${minsToHHMM(dSched.adhan.Maghrib)}</div><div class="text-[10px] text-emerald-700 dark:text-emerald-400">${dayCongregationVerified ? minsToHHMM(dSched.iqamah.Maghrib) : '—'}</div></td>
+          <td class="py-2.5 pl-2"><div>${minsToHHMM(dSched.adhan.Isha)}</div><div class="text-[10px] text-emerald-700 dark:text-emerald-400">${dayCongregationVerified ? minsToHHMM(dSched.iqamah.Isha) : '—'}</div></td>
         `;
         tbody.appendChild(tr);
       }
@@ -5353,7 +5496,7 @@ if (congregationVerified) for (const k of order) {
       }
     }
 
-    const APP_VERSION = '2026.12.13-RP161';
+    const APP_VERSION = '2026.12.13-RP162';
     const APP_VERSION_STORAGE_KEY = 'ummahsalah_last_seen_app_version';
 
     function showAppUpdateAnnouncement(version, isUpdate = true) {

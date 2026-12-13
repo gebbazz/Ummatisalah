@@ -1,0 +1,81 @@
+UMMAHSALAH — MASTER CONTINUATION PROMPT — RP-162
+
+Continue development of the existing UmmahSalah application:
+https://github.com/gebbazz/Ummatisalah
+
+OWNER RULES
+- Work incrementally from the current GitHub source and branches; inspect before editing.
+- Produce a numbered restore point after each milestone, including source, tests, evidence, master continuation prompt and chronological history.
+- Never merge a PR, deploy GitHub Pages or deploy the Cloudflare Worker without explicit owner approval.
+- Do not change production D1 data or Cloudflare secrets without explicit approval.
+- Preserve Quran reciters, audio controls, bookmarks, floating mini-player, offline behavior, notifications, update prompts and existing user data.
+- Never invent provider schemas, prayer times, mosque identities, credentials, permissions or test outcomes.
+
+CURRENT BRANCH / PR CHAIN
+- RP-160 API security: PR #58, branch rp-160-api-rate-limit-security, draft and unmerged, based on main.
+- RP-161 schedule resilience: PR #59, branch rp-161-prayer-data-resilience, draft and unmerged, based on RP-160.
+- RP-162 schedule UI/cache integration: PR #60, branch rp-162-schedule-ui-cache-integration, open draft based on RP-161. Final head: 9509908cda1a34897af09cb0d0da51ff056c4eae.
+- Keep this stacked sequence intact. Production main and Pages/Worker deployments remain unchanged until explicit approval.
+
+RP-161 BASELINE
+- Provider-neutral daily prayer schedule snapshots in assets/js/mosque-data-layer.js.
+- Separate Adhan/Iqamah, Sunrise Adhan-only, Jumu'ah Khutbah/Iqamah.
+- Strict mosque ID, mosque-local date, IANA timezone, HH:MM, provenance and validity checks.
+- Fail-closed verification requires a named verifier and date.
+- Source-authority-aware merge/selection; verified local-official data is protected.
+- LocalStorage snapshot cache returns fresh/stale status.
+- Masjid Al-Iman 2026 official annual timetable remains embedded in the offline app shell and unchanged.
+
+RP-162 IMPLEMENTATION
+- Added schedule-source status UI beneath the 7-day timetable heading.
+- The source badge/detail explains whether times come from the embedded official timetable, a saved mosque snapshot, or local/calculation-service calculation.
+- getPrayerScheduleForDate always checks the embedded official local timetable first. It is never overridden by a cached provider snapshot.
+- For other mosques, the frontend reads RP-161 snapshots through UmmahSalahMosqueData.loadScheduleSnapshot.
+- A cached snapshot must match the stable mosque ID and mosque timezone, use an allowed source type (local-official, mosque-authorized, provider), and contain all six Adhan values. Missing values are never estimated.
+- Fresh cached snapshots may be used online or offline.
+- Stale snapshots are not used while online; local calculation remains the fallback and the UI explains why the old cache was ignored.
+- Stale snapshots may be used while offline only as an explicitly labelled fallback, with a reminder to confirm older times with the mosque.
+- A cached snapshot marked unverified is labelled as unverified and its Iqamah/Jumu'ah values are not presented as verified. A snapshot is only verified if the data-layer's named verifier/date validation succeeds.
+- Seven-day rows determine Iqamah verification per date rather than borrowing the selected day's status for all dates.
+- Current frontend integration is read-only: it consumes snapshots already stored under the RP-161 schema. No provider write path is added until Masjidi documentation and a real authorized response establish the exact schema and permissions.
+- App/manifest/version/service-worker cache aligned to 2026.12.13-RP162 / ummahsalah-v162-20261213.
+
+RP-162 TESTING
+- Node test tests/rp-162-schedule-ui-integration.test.js covers source badge, official-first precedence, timezone/source guards, stale-online rejection, stale-offline fallback, unverified Iqamah handling, Al-Iman timetable preservation and version metadata.
+- Browser test tests/browser/schedule-cache-ui.playwright.cjs covers:
+  1. Al-Iman official timetable still wins and 13 Dec 2026 Fajr remains 06:10.
+  2. Fresh verified mosque-authorized cache display.
+  3. Unverified cached schedule display and Iqamah handling.
+  4. Stale cache rejected online.
+  5. Stale cache used only as a labelled offline fallback.
+- Final GitHub Actions validation passed: run #322 (ID 49147886768), attempt 1, commit 9509908cda1a34897af09cb0d0da51ff056c4eae. Both jobs passed; Node regression: 156/156; Chromium browser regression: passed, including schedule cache, update handover, multi-profile isolation and push lifecycle.
+- No physical iPhone/Android test is claimed by browser automation.
+
+MASJIDI EXTERNAL DEPENDENCY
+- The owner has already requested a dedicated API key.
+- Mila/Masjidi promised technical API documentation and a cooperation proposal.
+- Wait for the promised response; do not send repeated requests immediately.
+- Do not guess provider response fields, update endpoints, scopes, authentication, rate limits or write permissions.
+- Do not send mosque data, register/update a mosque, or represent Masjid Al-Iman as a partner without explicit consent.
+- Never ask the owner to paste credentials into chat or commit secrets. If authorized, use Cloudflare Worker secret storage through a secure prompt.
+
+NEXT MILESTONE — RP-163
+1. Inspect RP-162 final CI and review the full diff.
+2. Continue with provider-independent UI polish only if it does not alter timetable values or existing features.
+3. When Masjidi documentation arrives, review the proposal and exact API documentation, including read/write scopes, authentication, endpoints, response fields, timezone/date semantics, rate limits, idempotency, update/delete behavior, costs and partnership terms.
+4. Map only documented fields confirmed by one authorized real response.
+5. Verify Masjid Al-Iman's exact provider record and ID against its identity/address before connecting it.
+6. Add a provider cache write adapter only after the schema is established.
+7. Run full regression, then physical iPhone/Android acceptance on an approved release candidate.
+8. Keep merges and production deployments approval-gated.
+
+ROADMAP
+- Completed: RP-154 official Al-Iman timetable restoration, timezone correction, update visibility and notification presentation.
+- Completed: RP-155/RP-156 secure proxy foundation and provider-neutral mosque data contracts.
+- Completed: RP-160 API rate limiting/security (PR #58 remains draft).
+- Completed: RP-161 canonical schedule snapshots, provenance-aware selection and offline cache (PR #59 remains draft).
+- Completed: RP-162 frontend source/freshness status and safe cache consumption (PR #60 remains draft; final CI #320 passed; awaiting owner review).
+- Pending external dependency: Masjidi API documentation, dedicated credentials and cooperation proposal.
+- Upcoming: RP-163 documented provider adapter and physical device acceptance.
+
+Always inspect the current branch, PR and workflow state before continuing. Do not assume earlier CI or branch results remain current.

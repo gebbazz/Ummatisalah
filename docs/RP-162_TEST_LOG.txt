@@ -1,0 +1,42 @@
+UMMAHSALAH — RP-162 TEST LOG
+Date: 2026-12-13
+Repository: https://github.com/gebbazz/Ummatisalah
+PR: #60 (draft, unmerged)
+Branch: rp-162-schedule-ui-cache-integration
+Commit: 9509908cda1a34897af09cb0d0da51ff056c4eae
+
+FINAL GITHUB ACTIONS
+Workflow run: #321
+Run ID: 49147886768
+Attempt: 1
+Result: SUCCESS
+URL: https://github.com/gebbazz/Ummatisalah/actions/runs/49147886768
+
+JOB 1 — service-worker-tests
+- Supabase Edge Function checks: passed.
+- Focused push lifecycle/backend tests: passed.
+- Cloudflare Worker dependency install: passed.
+- Worker TypeScript type-check and Wrangler dry-run: passed.
+- Local Cloudflare Worker/D1 integration acceptance: passed.
+- Full Node regression: 156 tests, 156 passed, 0 failed.
+- RP-162 source ZIP packaged and uploaded as artifact.
+
+JOB 2 — quran-browser-regression
+- Quran bookmarks and audio controls (mobile/desktop): passed.
+- RP-162 schedule source/cache UI acceptance: passed.
+- Official Al-Iman timetable remains first priority; 13 Dec 2026 Fajr remains 06:10: passed.
+- Fresh verified mosque-authorized cache: passed.
+- Unverified cached schedule warning and Iqamah handling: passed.
+- Stale cache ignored while online: passed.
+- Stale cache used only as labelled offline fallback: passed.
+- PWA installability and offline navigation/recovery: passed.
+- Persistent-profile bookmark restart: passed.
+- RP-161 to RP-162 version update handover: passed.
+- Multi-profile update isolation: passed.
+- Push opt-in/opt-out lifecycle: passed.
+
+BOUNDARIES
+- Physical iPhone/Android acceptance was not performed.
+- No Masjidi live API integration or provider write adapter.
+- No production Worker secret, production D1 or mosque timetable changes.
+- PR #60 remains draft; no merge or deployment.

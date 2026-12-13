@@ -125,7 +125,7 @@ async function main() {
     let page = context.pages()[0] || await context.newPage();
     await configureRoutes(page);
     await page.addInitScript(() => {
-      localStorage.setItem('ummahsalah_last_seen_app_version', '2026.12.13-RP161');
+      localStorage.setItem('ummahsalah_last_seen_app_version', '2026.12.13-RP162');
       localStorage.setItem('salam_danmark_state_v1', JSON.stringify({
         activeTab: 'prayers',
         lang: 'en',

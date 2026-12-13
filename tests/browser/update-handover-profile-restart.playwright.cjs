@@ -8,8 +8,8 @@ const path = require('node:path');
 const { chromium } = require('playwright');
 
 const ROOT = path.resolve(__dirname, '../..');
-const OLD_VERSION = '2026.12.13-RP160';
-const NEW_VERSION = '2026.12.13-RP161';
+const OLD_VERSION = '2026.12.13-RP161';
+const NEW_VERSION = '2026.12.13-RP162';
 
 function startServer() {
   const overrides = new Map();
@@ -93,10 +93,10 @@ async function main() {
   const sourceVersion = JSON.parse(fs.readFileSync(path.join(ROOT, 'version.json'), 'utf8'));
   const oldIndex = sourceIndex
     .replaceAll(NEW_VERSION, OLD_VERSION)
-    .replaceAll('RP-161', 'RP-160')
-    .replaceAll('RP161', 'RP160')
-    .replaceAll('ummahsalah-v161-20261213', 'ummahsalah-v160-20261213');
-  const oldWorker = sourceWorker.replaceAll('ummahsalah-v161-20261213', 'ummahsalah-v160-20261213');
+    .replaceAll('RP-162', 'RP-161')
+    .replaceAll('RP162', 'RP161')
+    .replaceAll('ummahsalah-v162-20261213', 'ummahsalah-v161-20261213');
+  const oldWorker = sourceWorker.replaceAll('ummahsalah-v162-20261213', 'ummahsalah-v161-20261213');
   const oldManifest = {
     ...sourceManifest,
     version: OLD_VERSION,
@@ -105,8 +105,8 @@ async function main() {
   const oldVersion = {
     ...sourceVersion,
     version: OLD_VERSION,
-    restorePoint: 'RP-160',
-    cache: 'ummahsalah-v160-20261213'
+    restorePoint: 'RP-161',
+    cache: 'ummahsalah-v161-20261213'
   };
 
   try {
@@ -142,7 +142,7 @@ async function main() {
     assert.equal(initialState.quranBookmarks.length, 3);
     await context.close();
     context = null;
-    console.log('PASS RP-160 persistent profile established with three saved Quran bookmarks');
+    console.log('PASS RP-161 persistent profile established with three saved Quran bookmarks');
 
     // Publish a simulated new release to the local test server only.
     const newIndex = sourceIndex;
@@ -183,7 +183,7 @@ async function main() {
     const announcement = page.locator('#ummahsalah-update-announcement');
     await announcement.waitFor({ state: 'visible', timeout: 15000 });
     assert.match(await announcement.innerText(), /UmmahSalah has been updated/);
-    assert.match(await announcement.innerText(), /2026\.12\.13-RP161/);
+    assert.match(await announcement.innerText(), /2026\.12\.13-RP162/);
 
     const afterUpdate = await page.evaluate(async () => ({
       state: JSON.parse(localStorage.getItem('salam_danmark_state_v1') || '{}'),
@@ -194,12 +194,12 @@ async function main() {
     assert.equal(afterUpdate.lastSeen, NEW_VERSION);
     assert.equal(afterUpdate.state.quranBookmarks.length, 3, 'all Quran bookmarks survive service-worker update handover');
     assert.ok(afterUpdate.state.quranBookmarks.some(item => item.type === 'verse' && Number(item.num) === 1 && Number(item.ayah) === 1));
-    assert.ok(afterUpdate.caches.includes('ummahsalah-v161-20261213'), 'new app-shell cache is installed');
-    assert.ok(!afterUpdate.caches.includes('ummahsalah-v160-20261213'), 'old app-shell cache is retired after successful activation');
+    assert.ok(afterUpdate.caches.includes('ummahsalah-v162-20261213'), 'new app-shell cache is installed');
+    assert.ok(!afterUpdate.caches.includes('ummahsalah-v161-20261213'), 'old app-shell cache is retired after successful activation');
     assert.match(afterUpdate.worker, /\/sw\.js$/);
     await announcement.getByRole('button', { name: 'Continue to UmmahSalah' }).click();
     assert.deepEqual(pageErrors, []);
-    console.log('PASS update handover: RP-161 announced, new worker/cache active, all chapter and verse bookmarks preserved');
+    console.log('PASS update handover: RP-162 announced, new worker/cache active, all chapter and verse bookmarks preserved');
 
     await context.close();
     context = null;
@@ -224,7 +224,7 @@ async function main() {
     assert.equal(offlineState.quranBookmarks.length, 3);
     assert.ok(offlineState.quranBookmarks.some(item => item.type === 'verse' && Number(item.ayah) === 1));
     assert.deepEqual(pageErrors, []);
-    console.log('PASS RP-161 offline relaunch: updated app shell and all Quran bookmarks persist after profile restart');
+    console.log('PASS RP-162 offline relaunch: updated app shell and all Quran bookmarks persist after profile restart');
   } finally {
     if (context) await context.close();
     await new Promise(resolve => server.close(resolve));
