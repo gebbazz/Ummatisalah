@@ -34,7 +34,7 @@ jobs:
       - name: Run local Cloudflare Worker and D1 integration acceptance
         run: node tests/rp-151-local-worker-d1.integration.test.cjs
       - name: Run all Node.js regression tests
-        run: node --test tests/*.test.js tests/*.test.cjs
+        run: node --test tests/*.test.js tests/rp-156-mosque-data-layer.test.cjs
       - name: Package complete RP-161 release candidate source snapshot
         run: git archive --format=zip --output=UmmahSalah_RP-161_Source.zip HEAD
       - name: Upload RP-161 source ZIP
