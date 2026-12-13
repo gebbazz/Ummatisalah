@@ -22,7 +22,7 @@ test('RP-161 versioned app metadata stays aligned across manifest, version file 
   const manifest = JSON.parse(fs.readFileSync(path.join(root, 'manifest.json'), 'utf8'));
   const version = JSON.parse(fs.readFileSync(path.join(root, 'version.json'), 'utf8'));
   const worker = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
-  assert.match(app, /const APP_VERSION = '2026\.12\.13-RP159'/);
+  assert.match(app, /const APP_VERSION = '2026\.12\.13-RP161'/);
   assert.equal(manifest.version, version.version);
   assert.equal(version.cache, 'ummahsalah-v161-20261213');
   assert.match(worker, /ummahsalah-v161-20261213/);

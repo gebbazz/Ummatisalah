@@ -163,7 +163,7 @@ async function main() {
       const updateDialog = page.locator('#ummahsalah-update-announcement');
       await updateDialog.waitFor({ state: 'visible', timeout: 10000 });
       assert.match(await updateDialog.innerText(), /UmmahSalah has been updated/);
-      assert.match(await updateDialog.innerText(), /2026\.12\.13-RP159/);
+      assert.match(await updateDialog.innerText(), /2026\.12\.13-RP161/);
       await updateDialog.getByRole('button', { name: 'Continue to UmmahSalah' }).click();
       await page.reload({ waitUntil: 'domcontentloaded' });
       await page.waitForTimeout(300);
@@ -494,13 +494,13 @@ async function main() {
     await configureRoutes(tabB);
 
     const currentWorker = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
-    const rp110Worker = currentWorker.replaceAll('ummahsalah-v159-20261213', 'ummahsalah-v110-20261204');
+    const rp110Worker = currentWorker.replaceAll('ummahsalah-v161-20261213', 'ummahsalah-v110-20261204');
     const currentIndex = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
     const rp110Index = currentIndex
       .replaceAll('2026.12.13-RP161', '2026.12.04-RP110')
       .replaceAll('RP-161', 'RP-110')
       .replaceAll('RP111', 'RP110')
-      .replaceAll('ummahsalah-v159-20261213', 'ummahsalah-v110-20261204');
+      .replaceAll('ummahsalah-v161-20261213', 'ummahsalah-v110-20261204');
     const currentManifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'manifest.json'), 'utf8'));
     const rp110Manifest = { ...currentManifest, version: '2026.12.04-RP110', start_url: './index.html?source=bookmark&v=2026.12.04-RP110' };
     const currentVersion = JSON.parse(fs.readFileSync(path.join(ROOT, 'version.json'), 'utf8'));
