@@ -33,7 +33,7 @@ test('RP-127 service worker registers on secure contexts and localhost developme
 
 test('RP-127 offline shell fallback and app cache cleanup stay same-origin and scoped', () => {
   assert.match(worker, /if \(url\.origin !== self\.location\.origin\) return;/);
-  assert.match(worker, /const REQUIRED_CORE = \['\.\/', '\.\/index\.html', '\.\/manifest\.json', '\.\/version\.json'\]/);
+  assert.match(worker, /const REQUIRED_CORE = \['\.\/', '\.\/index\.html', '\.\/manifest\.json', '\.\/version\.json', '\.\/assets\/js\/mosque-data-layer\.js'\]/);
   assert.match(worker, /await cache\.addAll\(REQUIRED_CORE/);
   assert.match(worker, /if \(event\.request\.mode === 'navigate'\)[\s\S]*?caches\.match\('\.\/index\.html'\)/);
   assert.match(worker, /isAppShellCache/);

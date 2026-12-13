@@ -4,6 +4,29 @@ UMMAHSALAH — GLOBAL ISLAMIC PRAYER TIMES, QIBLAH, QURAN & HABITS APP
 
 ABOUT UMMAHSALAH
 ----------------
+RP-159 CONSOLIDATED PROVIDER DATA & OWNER-CONTROLLED RELEASE
+- Added provider-neutral mosque/event data contracts while Masjidi update API documentation and a dedicated key are pending.
+- Directory verification and prayer-schedule verification are separate; provider records are unverified unless explicit scoped evidence is supplied.
+- Unverified provider data cannot overwrite existing local-official records or verified schedules.
+- External publishing requires mosque-specific consent with an explicit scope and named authorizer. Community events remain drafts until mosque-specific approval.
+- OSM-discovered and manually entered mosques are explicitly marked unverified; no Iqamah/Jumu’ah times are fabricated.
+- Mosque cards distinguish the official local Al-Iman timetable from calculated prayer times.
+- Data-layer script is precached for offline use; standalone sw.js is the only canonical service worker.
+- The in-app installation modal no longer exposes source-code exports or third-party publishing instructions.
+- CONTRIBUTING.md documents owner approval for repository changes, releases, deployments and secrets.
+- App version/cache: 2026.12.13-RP159 / ummahsalah-v159-20261213.
+- No Masjid Al-Iman onboarding, external data submission, merge or production deployment was performed.
+
+RP-154 OFFICIAL MOSQUE TIMETABLE, VERSION DISPLAY & NOTIFICATION PRESENTATION
+- Restored the user-supplied Masjid Al-Iman (Amager) annual 2026 timetable with all 365 dates and separate Adhan/Iqamah values. Exact verified entries take precedence over calculated times for this mosque during 2026; the normalized archive is assets/data/masjid-al-iman-2026.json.
+- The timetable is embedded in index.html so the normal three-file PWA shell remains standalone and offline-capable.
+- Added a persistent current-version badge in the header. Tapping it opens version information; the automatic update popup remains for changed releases.
+- Fixed bare GMT/UTC offset parsing so zero-offset zones do not inherit the device timezone.
+- Removed forced large notification icon/image artwork to simplify push notification presentation on iOS. Physical-device visual confirmation remains pending.
+- App version/cache: 2026.12.11-RP154 / ummahsalah-v154-20261211.
+- Automated Node suite: 128 passed, 0 failed. No production deployment or merge was performed.
+- Global synchronization for other mosques remains a separate provider milestone. Masjidi requires a free production API key stored server-side; Masjidbox currently has no public prayer-times API.
+
 UmmahSalah is a fast, 100% offline-capable, zero-API-cost Islamic
 companion web application built for Denmark, the UK, East Africa, and
 Muslim communities worldwide.
@@ -119,12 +142,14 @@ RP-106 OFFLINE UPDATE RELIABILITY
 - Offline devices update when they reconnect and next launch or resume the app; no web app can remotely update a permanently offline or closed device.
 - Preserve this update engine, version announcement, service-worker cache policy and regression tests in every future release. Do not add duplicate service-worker registration/update managers.
 
-HOW TO PUBLISH ONLINE
----------------------
-1. Unzip ummahsalah_webhost_pwa.zip into a folder.
-2. Upload index.html, manifest.json, sw.js, icon-512.jpg, and README.txt
-   to Netlify Drop (https://app.netlify.com/drop), GitHub Pages,
-   Cloudflare Pages, or any cPanel public_html folder.
+OFFICIAL PROJECT & RELEASE POLICY
+---------------------------------
+- The official app is hosted at https://gebbazz.github.io/Ummatisalah/.
+- Repository changes must be proposed through a dedicated development branch and pull request.
+- Only the project owner may approve merges, official releases, production deployments, hosting changes or secret changes.
+- Keep API keys and private credentials in provider-side secret storage; never place them in browser code or repository files.
+- Do not publish mosque schedules, Iqamah times or community events externally without explicit mosque-specific consent.
+- Public source visibility does not authorize contributors to represent a fork or modified copy as the official application.
 
 HOW TO INSTALL ON MOBILE
 ------------------------

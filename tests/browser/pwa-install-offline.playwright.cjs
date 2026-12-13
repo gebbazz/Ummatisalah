@@ -62,7 +62,7 @@ async function main() {
     });
     await page.addInitScript(() => {
       window.tailwind = window.tailwind || {};
-      localStorage.setItem('ummahsalah_last_seen_app_version', '2026.12.06-RP125');
+      localStorage.setItem('ummahsalah_last_seen_app_version', '2026.12.13-RP159');
     });
 
     await page.goto(origin + '/index.html', { waitUntil: 'domcontentloaded' });

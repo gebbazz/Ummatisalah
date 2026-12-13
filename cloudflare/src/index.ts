@@ -10,6 +10,7 @@ interface Env {
   VAPID_PUBLIC_KEY: string;
   VAPID_PRIVATE_KEY: string;
   VAPID_SUBJECT: string;
+  MASJIDI_API_KEY?: string;
 }
 
 interface ReminderInput {
@@ -117,6 +118,126 @@ function validTimezone(value: unknown): value is string {
   } catch {
     return false;
   }
+}
+
+
+const MASJIDI_BASE_URL = "https://api.masjidiapp.cc/v2";
+const MASJIDI_MAX_RESPONSE_BYTES = 512_000;
+const MASJIDI_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+
+function validMasjidId(value: string): boolean {
+  return /^\d{1,10}$/.test(value) && Number(value) > 0;
+}
+
+function validIsoDate(value: string): boolean {
+  if (!MASJIDI_DATE_RE.test(value)) return false;
+  const parsed = new Date(`${value}T00:00:00Z`);
+  return Number.isFinite(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value;
+}
+
+async function masjidiFetch(
+  request: Request,
+  env: Env,
+  upstreamPath: string,
+  query?: URLSearchParams,
+): Promise<Response> {
+  if (!env.MASJIDI_API_KEY) {
+    return json(request, env, {
+      error: "Mosque directory synchronization is not configured yet.",
+      code: "MASJIDI_NOT_CONFIGURED",
+    }, 503);
+  }
+
+  const url = new URL(`${MASJIDI_BASE_URL}${upstreamPath}`);
+  if (query) query.forEach((value, key) => url.searchParams.set(key, value));
+
+  try {
+    const upstream = await fetch(url.toString(), {
+      method: "GET",
+      headers: {
+        Accept: "application/json",
+        apikey: env.MASJIDI_API_KEY,
+      },
+      signal: AbortSignal.timeout(8_000),
+    });
+    if (!upstream.ok) {
+      // Do not forward provider response bodies; they may contain diagnostic data.
+      const status = upstream.status === 404 ? 404 :
+        upstream.status === 429 ? 503 :
+        upstream.status >= 500 ? 502 : 502;
+      return json(request, env, {
+        error: status === 404 ? "Mosque record was not found." : "Mosque data provider is temporarily unavailable.",
+        code: status === 404 ? "MASJID_NOT_FOUND" : "MASJIDI_UPSTREAM_ERROR",
+      }, status);
+    }
+
+    const raw = await upstream.text();
+    if (new TextEncoder().encode(raw).byteLength > MASJIDI_MAX_RESPONSE_BYTES) {
+      return json(request, env, { error: "Provider response exceeded the permitted size.", code: "MASJIDI_RESPONSE_TOO_LARGE" }, 502);
+    }
+    let payload: unknown;
+    try {
+      payload = JSON.parse(raw);
+    } catch {
+      return json(request, env, { error: "Provider returned an invalid response.", code: "MASJIDI_INVALID_RESPONSE" }, 502);
+    }
+    if (!payload || typeof payload !== "object") {
+      return json(request, env, { error: "Provider returned an unexpected response.", code: "MASJIDI_INVALID_RESPONSE" }, 502);
+    }
+    const headers = corsHeaders(request, env);
+    headers.set("Cache-Control", "public, max-age=120, stale-while-revalidate=300");
+    headers.set("X-UmmahSalah-Data-Source", "masjidi");
+    return new Response(JSON.stringify(payload), { status: 200, headers });
+  } catch {
+    return json(request, env, { error: "Mosque data provider could not be reached.", code: "MASJIDI_NETWORK_ERROR" }, 502);
+  }
+}
+
+async function handleMasjidSearch(request: Request, env: Env): Promise<Response> {
+  if (request.method !== "GET") return json(request, env, { error: "Method not allowed" }, 405);
+  const incoming = new URL(request.url);
+  const query = new URLSearchParams();
+  const searchKey = (incoming.searchParams.get("searchKey") || "").trim();
+  const masjidName = (incoming.searchParams.get("masjidname") || "").trim();
+  const lat = incoming.searchParams.get("lat");
+  const long = incoming.searchParams.get("long");
+  const dist = incoming.searchParams.get("dist");
+
+  if (searchKey || masjidName) {
+    const term = searchKey || masjidName;
+    if (term.length < 2 || term.length > 100) {
+      return json(request, env, { error: "Search term must contain 2 to 100 characters." }, 400);
+    }
+    query.set(searchKey ? "searchKey" : "masjidname", term);
+  } else if (lat !== null || long !== null || dist !== null) {
+    const latitude = Number(lat);
+    const longitude = Number(long);
+    const distance = dist === null ? 15 : Number(dist);
+    if (lat === null || long === null || !Number.isFinite(latitude) ||
+        !Number.isFinite(longitude) || latitude < -90 || latitude > 90 ||
+        longitude < -180 || longitude > 180 || !Number.isFinite(distance) ||
+        distance <= 0 || distance > 100) {
+      return json(request, env, { error: "Provide valid latitude, longitude and a radius up to 100 miles." }, 400);
+    }
+    query.set("lat", String(latitude));
+    query.set("long", String(longitude));
+    query.set("dist", String(distance));
+  } else {
+    return json(request, env, { error: "Provide a mosque name or geographic coordinates." }, 400);
+  }
+  return masjidiFetch(request, env, "/masjids", query);
+}
+
+async function handleMasjidDay(request: Request, env: Env, masjidId: string, date: string): Promise<Response> {
+  if (request.method !== "GET") return json(request, env, { error: "Method not allowed" }, 405);
+  if (!validMasjidId(masjidId) || !validIsoDate(date)) {
+    return json(request, env, { error: "Invalid mosque ID or date. Use a numeric ID and YYYY-MM-DD." }, 400);
+  }
+  return masjidiFetch(
+    request,
+    env,
+    `/masjids/${masjidId}/salahandiqamatimes/day/${date}`,
+  );
 }
 
 async function handleSubscription(request: Request, env: Env): Promise<Response> {
@@ -310,6 +431,13 @@ export default {
 
     if (!originAllowed(request, env)) return json(request, env, { error: "Origin not allowed" }, 403);
 
+    if (url.pathname === "/api/masjids" && request.method === "GET") {
+      return handleMasjidSearch(request, env);
+    }
+    const masjidDayMatch = url.pathname.match(/^\/api\/masjids\/([^/]+)\/times\/day\/([^/]+)$/);
+    if (masjidDayMatch) {
+      return handleMasjidDay(request, env, masjidDayMatch[1], masjidDayMatch[2]);
+    }
     if (url.pathname === "/api/push-config" && request.method === "GET") {
       if (!env.VAPID_PUBLIC_KEY) return json(request, env, { error: "Push is not configured" }, 503);
       return json(request, env, { vapidPublicKey: env.VAPID_PUBLIC_KEY });
