@@ -50,6 +50,7 @@ test('RP-162 rejects stale cached schedules while online and clearly labels offl
 
 test('RP-162 hides Iqamah from cached schedules that lack explicit verification evidence', () => {
   assert.match(app, /sched\.scheduleMeta\.kind === 'cached-snapshot'[\s\S]*?sched\.scheduleMeta\.verified === true/);
+  assert.match(app, /const dayCongregationVerified = dSched\.scheduleMeta[\s\S]*?dSched\.scheduleMeta\.verified === true/);
 });
 
 test('RP-162 leaves the user-supplied Masjid Al-Iman 13 December 2026 timetable values unchanged', () => {

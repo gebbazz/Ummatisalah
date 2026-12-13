@@ -142,7 +142,7 @@ async function main() {
     assert.equal(initialState.quranBookmarks.length, 3);
     await context.close();
     context = null;
-    console.log('PASS RP-160 persistent profile established with three saved Quran bookmarks');
+    console.log('PASS RP-161 persistent profile established with three saved Quran bookmarks');
 
     // Publish a simulated new release to the local test server only.
     const newIndex = sourceIndex;
@@ -183,7 +183,7 @@ async function main() {
     const announcement = page.locator('#ummahsalah-update-announcement');
     await announcement.waitFor({ state: 'visible', timeout: 15000 });
     assert.match(await announcement.innerText(), /UmmahSalah has been updated/);
-    assert.match(await announcement.innerText(), /2026\.12\.13-RP161/);
+    assert.match(await announcement.innerText(), /2026\.12\.13-RP162/);
 
     const afterUpdate = await page.evaluate(async () => ({
       state: JSON.parse(localStorage.getItem('salam_danmark_state_v1') || '{}'),
@@ -199,7 +199,7 @@ async function main() {
     assert.match(afterUpdate.worker, /\/sw\.js$/);
     await announcement.getByRole('button', { name: 'Continue to UmmahSalah' }).click();
     assert.deepEqual(pageErrors, []);
-    console.log('PASS update handover: RP-161 announced, new worker/cache active, all chapter and verse bookmarks preserved');
+    console.log('PASS update handover: RP-162 announced, new worker/cache active, all chapter and verse bookmarks preserved');
 
     await context.close();
     context = null;
@@ -224,7 +224,7 @@ async function main() {
     assert.equal(offlineState.quranBookmarks.length, 3);
     assert.ok(offlineState.quranBookmarks.some(item => item.type === 'verse' && Number(item.ayah) === 1));
     assert.deepEqual(pageErrors, []);
-    console.log('PASS RP-161 offline relaunch: updated app shell and all Quran bookmarks persist after profile restart');
+    console.log('PASS RP-162 offline relaunch: updated app shell and all Quran bookmarks persist after profile restart');
   } finally {
     if (context) await context.close();
     await new Promise(resolve => server.close(resolve));

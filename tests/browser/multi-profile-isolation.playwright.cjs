@@ -161,7 +161,7 @@ async function main() {
     }
     console.log('PASS profile isolation: two independent persistent profiles have distinct Quran bookmark data');
 
-    // Publish RP-161 on the local test server, then update each profile separately.
+    // Publish RP-162 on the local test server, then update each profile separately.
     const newIndex = sourceIndex;
     const newWorker = sourceWorker;
     const newManifest = sourceManifest;
@@ -184,7 +184,7 @@ async function main() {
       );
       const announcement = page.locator('#ummahsalah-update-announcement');
       await announcement.waitFor({ state: 'visible', timeout: 15000 });
-      assert.match(await announcement.innerText(), /2026\.12\.13-RP161/);
+      assert.match(await announcement.innerText(), /2026\.12\.13-RP162/);
       const saved = await readProfile(page);
       assert.equal(saved.lastSeen, NEW_VERSION);
       assert.deepEqual(saved.state.quranBookmarks, profiles[i].bookmarks,
@@ -193,7 +193,7 @@ async function main() {
       assert.ok(!saved.caches.includes('ummahsalah-v160-20261213'));
       await announcement.getByRole('button', { name: 'Continue to UmmahSalah' }).click();
     }
-    console.log('PASS independent updates: both profiles receive RP-161 and retain their own bookmarks without cross-profile leakage');
+    console.log('PASS independent updates: both profiles receive RP-162 and retain their own bookmarks without cross-profile leakage');
 
     // Close both profiles, reopen each offline, and re-check version and data isolation.
     for (const context of contexts) await context.close();
@@ -222,7 +222,7 @@ async function main() {
       assert.deepEqual(saved.state.quranBookmarks, profile.bookmarks);
       assert.deepEqual(pageErrors, []);
     }
-    console.log('PASS offline restart: both profiles reopen on RP-161 with their own bookmarks intact and no data crossover');
+    console.log('PASS offline restart: both profiles reopen on RP-162 with their own bookmarks intact and no data crossover');
   } finally {
     for (const context of contexts) await context.close();
     await new Promise(resolve => server.close(resolve));

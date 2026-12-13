@@ -2349,7 +2349,7 @@
         }
       } else if (meta.kind === 'calculated') {
         label = meta.cacheNotice
-          ? 'Local calculation · older saved data not used'
+          ? (meta.sourceType === 'calculation-api' ? 'Calculation service · older saved data not used' : 'Local calculation · older saved data not used')
           : (meta.sourceType === 'calculation-api' ? 'Calculation service · not mosque-verified' : 'Calculated locally · not mosque-verified');
         description = meta.cacheNotice
           ? `Saved source ${meta.cacheNotice.sourceLabel} is older than 24 hours; its times were not used while online. ${schedule.source || ''}`
