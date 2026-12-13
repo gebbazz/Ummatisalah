@@ -35,3 +35,14 @@ Expose schedule provenance and cache freshness in the prayer interface while pre
 
 ## Next
 RP-163 should inspect Masjidi's promised documentation and cooperation proposal. Only after confirming endpoint permissions, exact schema and one authorized real response should the provider cache write adapter be added.
+
+
+## Final validation — GitHub Actions run #320
+- Run ID: `49147397143`, attempt 1.
+- Commit: `5494b7abb5d89376f5c9e7efffbf624cafb85a59`.
+- Worker type-check/dry-run: passed.
+- Local Worker/D1 integration: passed.
+- Node regression: **156 passed, 0 failed**.
+- Chromium browser regression: passed, including the new schedule-cache UI acceptance, official Al-Iman priority, verified/unverified cache handling, stale online/offline behavior, PWA, persistent-profile update handover, multi-profile isolation and push opt-in/opt-out.
+- Both required GitHub Actions jobs concluded successfully.
+- Physical iPhone/Android acceptance remains outstanding and is not claimed.

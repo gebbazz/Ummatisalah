@@ -4,7 +4,7 @@
 - Repository: https://github.com/gebbazz/Ummatisalah
 - RP-160 PR #58: draft/unmerged, based on main.
 - RP-161 PR #59: draft/unmerged, based on RP-160.
-- RP-162 branch: `rp-162-schedule-ui-cache-integration`, based on RP-161; draft PR #60 will target RP-161.
+- RP-162 PR #60: open draft, based on RP-161; final head `5494b7abb5d89376f5c9e7efffbf624cafb85a59`.
 - No merge or production deployment.
 
 ## RP-162 implementation
@@ -28,7 +28,15 @@
 ## Tests added
 - `tests/rp-162-schedule-ui-integration.test.js`
 - `tests/browser/schedule-cache-ui.playwright.cjs`
-- Full GitHub Actions validation is required before marking RP-162 complete. Record actual run ID, SHA, test count and browser result.
+- Final GitHub Actions run #320 (ID `49147397143`, attempt 1) passed on commit `5494b7abb5d89376f5c9e7efffbf624cafb85a59`. Both jobs passed; Node regression `156 passed, 0 failed`; Chromium browser regression passed, including all five schedule-cache scenarios and existing Quran/PWA/profile/push tests.
+
+## Validation
+- Worker checks and Wrangler dry-run: passed.
+- Local Worker/D1 integration: passed.
+- Node regression: 156/156 passed.
+- Chromium browser regression: passed.
+- Source artifact: `UmmahSalah-RP162-Source` (GitHub artifact from run #320).
+- No physical device test, merge or deployment.
 
 ## Next
 RP-163: inspect Masjidi's promised API documentation and cooperation proposal, then implement only confirmed mappings and authorized scopes. Continue to keep merge and deployment approval-gated.

@@ -1,0 +1,18 @@
+UMMAHSALAH — RP-162 CHRONOLOGICAL DEVELOPMENT RECORD
+Date: 2026-12-13
+
+1. Continue from the RP-161 checkpoint and inspect the live PR/branch/workflow state before editing. Preserve the user's approval gate: no merge, GitHub Pages deployment, Cloudflare Worker deployment, production D1 mutation or secret change.
+2. Build RP-162 as a separate branch stacked on RP-161. Keep the embedded official Masjid Al-Iman 2026 timetable ahead of any cached provider data.
+3. Add a source/freshness status row under the 7-day prayer timetable. Show the distinction between embedded official timetable, verified cached mosque schedule, unverified cached schedule, local calculation and calculation-service data.
+4. Connect the frontend to the RP-161 canonical schedule cache. Validate mosque ID, timezone, source type and required Adhan values. Do not estimate missing values.
+5. Use fresh snapshots online/offline; ignore stale snapshots while online and keep local calculation as fallback. Permit stale snapshots offline only with an explicit warning and mosque confirmation reminder.
+6. Hide Iqamah/Jumu'ah values from cached snapshots that do not carry valid verification evidence. Determine verification separately for each day in the 7-day table.
+7. Keep cache integration read-only until Masjidi supplies real documentation and an authorized response. Do not invent API mappings or provider permissions.
+8. Advance app, manifest, version.json and service-worker cache to RP-162. Update existing version/update regression fixtures.
+9. Add Node source/integration tests and browser acceptance for official-first behavior, verified/unverified cache, stale-online rejection and stale-offline fallback.
+10. Final validation: GitHub Actions run #320 (ID 49147397143) passed. Node regression 156/156; full Chromium browser regression passed. Worker checks, Wrangler dry-run and local Worker/D1 integration passed.
+11. Leave PR #60 in draft and unmerged. No production deployment. Next milestone RP-163 is documented Masjidi integration after its API documentation/proposal arrives, followed by physical iPhone/Android acceptance.
+
+Final commit: 5494b7abb5d89376f5c9e7efffbf624cafb85a59
+PR: https://github.com/gebbazz/Ummatisalah/pull/60
+CI: https://github.com/gebbazz/Ummatisalah/actions/runs/49147397143
