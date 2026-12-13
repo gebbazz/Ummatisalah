@@ -189,8 +189,8 @@ async function main() {
       assert.equal(saved.lastSeen, NEW_VERSION);
       assert.deepEqual(saved.state.quranBookmarks, profiles[i].bookmarks,
         'profile ' + profiles[i].id + ' retains only its own bookmark data');
-      assert.ok(saved.caches.includes('ummahsalah-v161-20261213'));
-      assert.ok(!saved.caches.includes('ummahsalah-v160-20261213'));
+      assert.ok(saved.caches.includes('ummahsalah-v162-20261213'));
+      assert.ok(!saved.caches.includes('ummahsalah-v161-20261213'));
       await announcement.getByRole('button', { name: 'Continue to UmmahSalah' }).click();
     }
     console.log('PASS independent updates: both profiles receive RP-162 and retain their own bookmarks without cross-profile leakage');

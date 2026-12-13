@@ -194,8 +194,8 @@ async function main() {
     assert.equal(afterUpdate.lastSeen, NEW_VERSION);
     assert.equal(afterUpdate.state.quranBookmarks.length, 3, 'all Quran bookmarks survive service-worker update handover');
     assert.ok(afterUpdate.state.quranBookmarks.some(item => item.type === 'verse' && Number(item.num) === 1 && Number(item.ayah) === 1));
-    assert.ok(afterUpdate.caches.includes('ummahsalah-v161-20261213'), 'new app-shell cache is installed');
-    assert.ok(!afterUpdate.caches.includes('ummahsalah-v160-20261213'), 'old app-shell cache is retired after successful activation');
+    assert.ok(afterUpdate.caches.includes('ummahsalah-v162-20261213'), 'new app-shell cache is installed');
+    assert.ok(!afterUpdate.caches.includes('ummahsalah-v161-20261213'), 'old app-shell cache is retired after successful activation');
     assert.match(afterUpdate.worker, /\/sw\.js$/);
     await announcement.getByRole('button', { name: 'Continue to UmmahSalah' }).click();
     assert.deepEqual(pageErrors, []);
