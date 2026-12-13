@@ -80,6 +80,9 @@ test('RP-161 rejects malformed dates, time values, timezone identifiers and ambi
     times: { fajr: { adhan: '05:00', estimatedIqamah: '05:15' } }
   })), null);
   assert.equal(data.normalizeScheduleSnapshot(makeSnapshot({
+    times: { fajr: { adhan: '05:00' }, fakePrayer: { adhan: '06:00' } }
+  })), null);
+  assert.equal(data.normalizeScheduleSnapshot(makeSnapshot({
     times: { fajr: { adhan: '05:00' } },
     provenance: { sourceType: 'masjidi', sourceId: 'x', sourceLabel: 'unknown schema' }
   })), null);

@@ -38,8 +38,7 @@
       !!text(evidence.verifiedBy, 120) && validIsoDate(evidence.verifiedAt);
   }
   function normalizePrayerTimes(times) {
-    if (!times || typeof times !== 'object' || Array.isArray(times) ||
-        Object.keys(times).some(key => !PRAYERS.includes(key) && key !== 'jumuah')) return null;
+    if (!times || typeof times !== 'object' || Array.isArray(times)) return null;
     const result = {};
     for (const prayer of PRAYERS) {
       if (times[prayer] !== undefined) {
@@ -70,7 +69,8 @@
   }
 
   function normalizePrayerSlots(times) {
-    if (!times || typeof times !== 'object' || Array.isArray(times)) return null;
+    if (!times || typeof times !== 'object' || Array.isArray(times) ||
+        Object.keys(times).some(key => !PRAYERS.includes(key) && key !== 'jumuah')) return null;
     const result = {};
     for (const prayer of PRAYERS) {
       const slot = times[prayer];
