@@ -30,6 +30,8 @@ The Worker exposes the same endpoint names expected by the app's provider-neutra
 - `POST /api/push-subscriptions`
 - `POST /api/schedule-prayer-reminders`
 - `GET /health`
+- `GET /api/masjids?searchKey=...` or `?lat=...&long=...&dist=...` (Masjidi directory proxy)
+- `GET /api/masjids/{numericId}/times/day/{YYYY-MM-DD}` (one-day Salah + Iqamah proxy)
 
 The RP-146 development branch configures the app's backend base URL to the existing Worker endpoint (`https://ummahsalah-push-api.gebbaz.workers.dev/api`). This frontend configuration is not live on GitHub Pages until the owner approves and merges the integration and the site is deployed. The existing Worker and D1 database have been provisioned and initial infrastructure checks passed. GitHub Pages stays the frontend host. The existing Supabase Functions source remains in the repository as an alternative/prototype; only one backend should be configured for a given deployment.
 
@@ -67,3 +69,23 @@ The migration and worker are safe to test locally without creating a live Cloudf
 - iOS/iPadOS Web Push requires a qualifying Home Screen web app and supported OS version; test on physical devices.
 - If Cloudflare Free quotas become insufficient, the service should stop safely and report queue backlog; it must not silently enable paid billing.
 - RP-139: the owner verified the existing Worker, D1 schema, three VAPID secret names, health and CORS endpoints, and one successful cron invocation on December 8–9, 2026. No devices or jobs were registered at inspection; actual delivery, key compatibility and historical errors remain unverified. Do not deploy from this development branch without owner approval. Never commit credentials.
+
+
+## Masjidi global mosque data proxy (RP-155)
+
+The Worker also exposes read-only Masjidi routes. The Masjidi API key is optional during development, but **must be configured as a Worker secret before these routes can return provider data**:
+
+```sh
+npx wrangler secret put MASJIDI_API_KEY
+```
+
+Run the command from this `cloudflare` directory and paste the production key only into Wrangler's interactive prompt. Never add it to `wrangler.toml`, `.dev.vars` committed to source, frontend code, HTML, JSON, GitHub Actions logs, or chat messages.
+
+Routes:
+- `GET /api/masjids?searchKey=Masjid%20Al-Iman`
+- `GET /api/masjids?lat=55.67&long=12.60&dist=15`
+- `GET /api/masjids/{masjid_id}/times/day/2026-12-11`
+
+The proxy validates inputs, applies a timeout and response-size limit, and returns the provider's JSON without imposing an unverified schema. The frontend integration and field mapping are deliberately deferred until a real response and mosque record have been checked. The Masjidi API documents the `apikey` header and these endpoint patterns at https://api.masjidiapp.com/.
+
+No production secret has been set by this repository change. Do not deploy the Worker until the owner explicitly approves.

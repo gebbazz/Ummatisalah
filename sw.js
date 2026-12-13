@@ -1,5 +1,5 @@
-const CACHE = 'ummahsalah-v154-20261211';
-const REQUIRED_CORE = ['./', './index.html', './manifest.json', './version.json'];
+const CACHE = 'ummahsalah-v159-20261213';
+const REQUIRED_CORE = ['./', './index.html', './manifest.json', './version.json', './assets/js/mosque-data-layer.js'];
 const OPTIONAL_CORE = ['./icon-512.jpg'];
 const isAppShellCache = (name) => /^ummahsalah-v\d+-\d{8}(?:-\d{4})?$/.test(name);
 
@@ -107,6 +107,7 @@ self.addEventListener('fetch', (event) => {
     url.pathname.endsWith('/index.html') ||
     url.pathname.endsWith('/manifest.json') ||
     url.pathname.endsWith('/version.json') ||
+    url.pathname.endsWith('/assets/js/mosque-data-layer.js') ||
     url.pathname.endsWith('/icon-512.jpg');
 
   if (!isAppShellRequest) return;

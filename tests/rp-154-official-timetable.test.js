@@ -12,7 +12,7 @@ const worker = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
 const timetable = JSON.parse(fs.readFileSync(path.join(root, 'assets/data/masjid-al-iman-2026.json'), 'utf8'));
 const executableData = app;
 
-test('RP-154 restores all 365 original Masjid Al-Iman annual timetable dates and all Adhan/Iqamah fields', () => {
+test('RP-155 restores all 365 original Masjid Al-Iman annual timetable dates and all Adhan/Iqamah fields', () => {
   assert.equal(timetable.mosqueId, 'al-iman-cphs');
   assert.equal(timetable.timezone, 'Europe/Copenhagen');
   assert.equal(timetable.year, 2026);
@@ -29,7 +29,7 @@ test('RP-154 restores all 365 original Masjid Al-Iman annual timetable dates and
   });
 });
 
-test('RP-154 loads the timetable before app startup and gives verified local data precedence over calculations', () => {
+test('RP-155 loads the timetable before app startup and gives verified local data precedence over calculations', () => {
   assert.match(app, /window\.__UMMAHSALAH_OFFICIAL_TIMETABLES__ = \{/);
   assert.match(executableData, /window\.__UMMAHSALAH_OFFICIAL_TIMETABLES__/);
   assert.match(app, /const OFFICIAL_MOSQUE_TIMETABLES = window\.__UMMAHSALAH_OFFICIAL_TIMETABLES__ \|\| \{\}/);
@@ -47,11 +47,10 @@ test('RP-154 loads the timetable before app startup and gives verified local dat
   assert.deepEqual(JSON.parse(JSON.stringify(liveDays['2026-12-02'])), timetable.days['2026-12-02']);
 });
 
-test('RP-154 keeps the annual timetable available offline in the required app shell', () => {
-  assert.match(worker, /const REQUIRED_CORE = \[.*'\.\/index\.html'.*\]/);
+test('RP-159 keeps the annual timetable and provider data layer available offline in the required app shell', () => {
+  assert.match(worker, /const REQUIRED_CORE = \[.*'\.\/index\.html'.*'\.\/assets\/js\/mosque-data-layer\.js'.*\]/);
   assert.match(worker, /event\.request\.mode === 'navigate'/);
   assert.match(app, /window\.__UMMAHSALAH_OFFICIAL_TIMETABLES__ = \{/);
-  const embedded = app.match(/const sw = String\.raw`([\s\S]*?)`;/);
-  assert.ok(embedded);
-  assert.equal(embedded[1], worker.trimEnd());
+  assert.match(app, /<script src=\"\.\/assets\/js\/mosque-data-layer\.js\"><\/script>/);
+  assert.doesNotMatch(app, /const sw = String\.raw/);
 });

@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="UmmahSalah" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="theme-color" content="#064e3b" />
-  <meta name="app-version" content="2026.12.11-RP154" />
+  <meta name="app-version" content="2026.12.13-RP159" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/jpeg" href="./icon-512.jpg" />
   <link rel="apple-touch-icon" sizes="180x180" href="./icon-512.jpg" />
@@ -59,38 +59,22 @@
     </form>
   </div>
 
-  <!-- Mobile (iOS / Android) & Publish Online Modal -->
+  <!-- Mobile (iOS / Android) Installation Modal -->
   <div id="mobile-publish-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 backdrop-blur-sm p-4">
     <div class="bg-white dark:bg-stone-900 rounded-2xl border border-stone-200 dark:border-stone-800 max-w-2xl w-full max-h-[90vh] overflow-y-auto p-6 shadow-2xl space-y-5">
       <div class="flex items-start justify-between gap-3">
         <div>
           <span class="px-2.5 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-900/50 text-emerald-800 dark:text-emerald-300 text-[11px] font-bold uppercase">Mobile &amp; Web Deployment</span>
-          <h3 class="text-xl font-bold mt-1">Install on iOS &amp; Android + Publish Online</h3>
+          <h3 class="text-xl font-bold mt-1">Install UmmahSalah on iOS &amp; Android</h3>
         </div>
         <button id="close-mobile-publish-modal" class="p-1.5 rounded-lg hover:bg-stone-100 dark:hover:bg-stone-800 text-stone-500 text-xl leading-none">&times;</button>
       </div>
 
-      <!-- Download Files -->
-      <div class="p-4 rounded-xl bg-stone-50 dark:bg-stone-800/70 border border-stone-200 dark:border-stone-700 space-y-3">
-        <h4 class="text-sm font-bold">1. Download App &amp; Mobile PWA Files</h4>
-        <p class="text-xs text-stone-600 dark:text-stone-400">Download the self-contained app as <code>index.html</code> along with the PWA manifest and service worker for iOS &amp; Android home-screen installation.</p>
-        <div class="flex flex-wrap gap-2">
-          <button id="dl-html-btn" class="px-3.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold transition-colors">Download index.html</button>
-          <button id="dl-manifest-btn" class="px-3.5 py-2 rounded-xl bg-stone-200 hover:bg-stone-300 dark:bg-stone-700 dark:hover:bg-stone-600 text-xs font-semibold transition-colors">Download manifest.json</button>
-          <button id="dl-sw-btn" class="px-3.5 py-2 rounded-xl bg-stone-200 hover:bg-stone-300 dark:bg-stone-700 dark:hover:bg-stone-600 text-xs font-semibold transition-colors">Download sw.js</button>
-          <button id="dl-rp-btn" type="button" class="px-3.5 py-2 rounded-xl bg-stone-800 hover:bg-stone-900 text-white text-xs font-semibold transition-colors" title="Download a numbered & dated restore point snapshot (.txt)">Save Restore Point (.txt)</button>
-          <button id="dl-all-btn" type="button" class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-stone-950 text-xs font-bold transition-colors">Download All 3 Files</button>
-        </div>
-      </div>
-
-      <!-- Publish Online -->
-      <div class="p-4 rounded-xl bg-stone-50 dark:bg-stone-800/70 border border-stone-200 dark:border-stone-700 space-y-2">
-        <h4 class="text-sm font-bold">2. Publish Online for Free (Under 2 Minutes)</h4>
-        <ol class="text-xs text-stone-600 dark:text-stone-400 space-y-1.5 list-decimal list-inside">
-          <li>Put <code>index.html</code>, <code>manifest.json</code>, and <code>sw.js</code> in a folder named <code>ummahsalah</code>.</li>
-          <li><strong>Fastest (Netlify Drop):</strong> Go to <strong>app.netlify.com/drop</strong> and drag-and-drop your folder to get a live <code>https://</code> link immediately.</li>
-          <li><strong>GitHub Pages:</strong> Create a GitHub repo, upload the 3 files, go to <em>Settings &rarr; Pages</em>, and select the <code>main</code> branch.</li>
-        </ol>
+      <!-- Official installation notice: source export and third-party publishing removed -->
+      <div class="p-4 rounded-xl bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800/60 space-y-2">
+        <h4 class="text-sm font-bold text-emerald-900 dark:text-emerald-200">Official UmmahSalah installation</h4>
+        <p class="text-xs text-stone-700 dark:text-stone-300">UmmahSalah is maintained through its official release process. To use or install the app, open the official website and follow the device instructions below. Source-code exports and third-party publishing instructions are not provided here.</p>
+        <p class="text-xs text-stone-600 dark:text-stone-400">For your safety, use the official UmmahSalah website rather than an unofficial copy or mirror.</p>
       </div>
 
       <!-- iOS & Android -->
@@ -666,7 +650,7 @@
               <span class="hidden sm:inline font-calligraphy text-sm text-amber-700 dark:text-amber-300" dir="rtl">السلام عليكم</span>
             </div>
             <p class="text-[11px] sm:text-xs text-stone-500 dark:text-stone-400 truncate" id="header-date-line">Loading local time...</p>
-            <button id="app-version-badge" type="button" class="mt-0.5 inline-flex items-center rounded-full border border-emerald-200 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950/40 px-2 py-0.5 text-[9px] sm:text-[10px] font-semibold text-emerald-800 dark:text-emerald-300" aria-label="Show UmmahSalah version and update information" title="Show current app version">Version 2026.12.11-RP154</button>
+            <button id="app-version-badge" type="button" class="mt-0.5 inline-flex items-center rounded-full border border-emerald-200 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950/40 px-2 py-0.5 text-[9px] sm:text-[10px] font-semibold text-emerald-800 dark:text-emerald-300" aria-label="Show UmmahSalah version and update information" title="Show current app version">Version 2026.12.13-RP159</button>
           </div>
         </div>
 
@@ -997,7 +981,8 @@
         </div>
 
         <div class="flex flex-wrap items-center gap-2">
-          <select id="adhan-voice-select" aria-label="Adhan Audio Selection" class="px-2.5 py-2 rounded-xl border border-stone-300 dark:border-stone-700 bg-stone-50 dark:bg-stone-800 text-xs font-semibold">            <option value="makkah">Adhan: Makkah (Wikimedia / Stream)</option>
+          <select id="adhan-voice-select" aria-label="Adhan Audio Selection" class="px-2.5 py-2 rounded-xl border border-stone-300 dark:border-stone-700 bg-stone-50 dark:bg-stone-800 text-xs font-semibold">
+            <option value="makkah">Adhan: Makkah (Wikimedia / Stream)</option>
             <option value="madinah">Adhan: Madinah</option>
             <option value="hijaz">Adhan: Built-in Hijaz Fallback</option>
           </select>
@@ -1684,6 +1669,8 @@
     </div>
   </div>
 
+  <script src="./assets/js/mosque-data-layer.js"></script>
+
   <script>
     // =========================================================================
     // 1. VERIFIED DENMARK MOSQUES DATASET
@@ -1996,7 +1983,8 @@
         const iso = `${parts.year}-${parts.month}-${parts.day}`;
         return {
           year: parseInt(parts.year, 10),
-          month: parseInt(parts.month, 10),          day: parseInt(parts.day, 10),
+          month: parseInt(parts.month, 10),
+          day: parseInt(parts.day, 10),
           hour: parseInt(parts.hour, 10) % 24,
           minute: parseInt(parts.minute, 10),
           second: parseInt(parts.second, 10),
@@ -2259,6 +2247,7 @@
     }
 
     const OFFICIAL_MOSQUE_TIMETABLES = window.__UMMAHSALAH_OFFICIAL_TIMETABLES__ || {};
+    const MOSQUE_DATA_LAYER = window.UmmahSalahMosqueData || null;
 
     function getPrayerScheduleForDate(mosque, isoDate) {
       const officialSource = OFFICIAL_MOSQUE_TIMETABLES[mosque.id];
@@ -2267,6 +2256,7 @@
         const asrStart = state.asrMethod === 'Hanafi' ? officialDay.asrMithl2 : officialDay.asrMithl1;
         return {
           source: `${officialSource.source} · ${officialSource.timezone || mosque.tz || 'Europe/Copenhagen'}`,
+          provenance: { kind: 'official-local-timetable', status: 'verified', provider: 'local-official', verifiedSource: officialSource.source },
           adhan: {
             Fajr: hhmmToMins(officialDay.fajr),
             Sunrise: hhmmToMins(officialDay.sunrise),
@@ -2301,6 +2291,7 @@
       const adjMaghrib = base.Maghrib + (adj.Maghrib || 0);
       const adjIsha = base.Isha + (adj.Isha || 0);
       return {
+        provenance: { kind: apiTimesCache[cacheKey] ? 'calculation-api' : 'local-calculation', status: 'calculated', provider: apiTimesCache[cacheKey] ? 'aladhan-calculation' : 'local-solar-math' },
         source: (apiTimesCache[cacheKey] ? 'Aladhan Live API' : `Local Solar Math (${state.calcMethod}${state.calcMethodAuto ? ' · Auto' : ''})`) +
           (Math.abs(mosque.lat) >= 48 ? ` · HL:${state.highLatRule || 'OneSeventh'}` : '') +
           ` · UTC${utcOff >= 0 ? '+' : ''}${utcOff}${dstOn ? ' DST' : ''}`,
@@ -2884,6 +2875,7 @@
             </div>
             <h3 class="font-bold text-sm sm:text-base mt-2 text-stone-900 dark:text-white">${escapeHTML(m.name)}</h3>
             <a href="${escapeHTML(getGoogleMapsUrl(m))}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-xs text-stone-500 dark:text-stone-400 hover:text-emerald-700 dark:hover:text-emerald-400 underline decoration-stone-300 dark:decoration-stone-700 underline-offset-2 mt-0.5 transition-colors" title="Open in Google Maps"><span>&#x1F4CD;</span><span>${escapeHTML(m.address)}</span><span>&#8599;</span></a>
+            <p class="text-[10px] mt-1 ${sched.provenance && sched.provenance.status === 'verified' ? 'text-emerald-700 dark:text-emerald-400' : 'text-amber-700 dark:text-amber-400'}">${sched.provenance && sched.provenance.status === 'verified' ? 'Official mosque timetable' : 'Prayer times calculated · confirm local congregation times'}</p>
           </div>
           <div class="grid grid-cols-5 gap-1 text-center text-[11px] bg-stone-50 dark:bg-stone-800/60 p-2 rounded-xl tabular-nums">
             <div><div class="text-stone-400">Fajr</div><div class="font-bold">${minsToHHMM(sched.adhan.Fajr)}</div></div>
@@ -2995,7 +2987,8 @@
           cell.className = `text-left p-1.5 sm:p-2 rounded-xl border transition-all min-h-[62px] sm:min-h-[72px] flex flex-col justify-between ${
             isSel
               ? 'border-emerald-600 bg-emerald-50 dark:bg-emerald-950/50 ring-2 ring-emerald-600/20'
-              : 'border-stone-200 dark:border-stone-800 hover:bg-stone-50 dark:hover:bg-stone-800/60'          }`;
+              : 'border-stone-200 dark:border-stone-800 hover:bg-stone-50 dark:hover:bg-stone-800/60'
+          }`;
           const primaryNum = isGreg ? item.gregDay : item.hijri.day;
           const secondaryLabel = isGreg ? `${item.hijri.day} ${item.hijri.monthName.slice(0, 3)}` : `${item.gregDay} ${GREG_MONTHS[item.gregMonth].slice(0, 3)}`;
           cell.innerHTML = `
@@ -3994,7 +3987,8 @@ if (congregationVerified) for (const k of order) {
           listEl.innerHTML = '<div class="p-4 text-xs text-stone-500 text-center">No favorite mosques saved yet. Click "+ Save Current" to add one.</div>';
           return;
         }
-        listEl.innerHTML = favMosques.map(m => {          const isCur = m.id === state.selectedMosqueId;
+        listEl.innerHTML = favMosques.map(m => {
+          const isCur = m.id === state.selectedMosqueId;
           return `
             <div class="px-3.5 py-2.5 flex items-center justify-between gap-2 hover:bg-stone-50 dark:hover:bg-stone-800/60">
               <button data-fav-pick="${m.id}" type="button" class="text-left min-w-0 flex-1">
@@ -4993,7 +4987,8 @@ if (congregationVerified) for (const k of order) {
       const cnt = document.getElementById('hadith-counter-label');
       if (box && item) {
         box.innerHTML = `
-          <div class="text-[11px] font-bold text-emerald-700 dark:text-emerald-400">${item.ref} · ${item.narrator}</div>          <p class="font-calligraphy text-lg sm:text-xl leading-loose text-right text-stone-900 dark:text-white" dir="rtl">${item.ar}</p>
+          <div class="text-[11px] font-bold text-emerald-700 dark:text-emerald-400">${item.ref} · ${item.narrator}</div>
+          <p class="font-calligraphy text-lg sm:text-xl leading-loose text-right text-stone-900 dark:text-white" dir="rtl">${item.ar}</p>
           <p class="text-xs sm:text-sm text-stone-700 dark:text-stone-300 leading-relaxed">${item.en}</p>
         `;
       }
@@ -5358,7 +5353,7 @@ if (congregationVerified) for (const k of order) {
       }
     }
 
-    const APP_VERSION = '2026.12.11-RP154';
+    const APP_VERSION = '2026.12.13-RP159';
     const APP_VERSION_STORAGE_KEY = 'ummahsalah_last_seen_app_version';
 
     function showAppUpdateAnnouncement(version, isUpdate = true) {
@@ -5532,7 +5527,7 @@ if (congregationVerified) for (const k of order) {
           const ln = parseFloat(document.getElementById('new-m-lng').value);
           if (!nm || !ct || isNaN(la) || isNaN(ln)) return;
           const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || 'Europe/Copenhagen';
-          const newM = { id: 'custom-' + Date.now(), name: nm, city: ct, area: ar, tz, address: ad, lat: la, lng: ln, jumuah: jm, offsets: { Fajr: 20, Dhuhr: 15, Asr: 15, Maghrib: 5, Isha: 15 } };
+          const newM = { id: 'custom-' + Date.now(), name: nm, city: ct, area: ar, tz, address: ad, lat: la, lng: ln, jumuah: jm, dataProvenance: { directoryProvider: 'user-submitted', directoryStatus: 'unverified', scheduleStatus: 'unverified', consentStatus: 'not-granted' }, scheduleVerified: false, offsets: { Fajr: 20, Dhuhr: 15, Asr: 15, Maghrib: 5, Isha: 15 } };
           if (!Array.isArray(state.customMosques)) state.customMosques = [];
           state.customMosques.unshift(newM);
           MOSQUES.unshift(newM);
@@ -5966,198 +5961,6 @@ if (congregationVerified) for (const k of order) {
         mpModal.classList.add('hidden');
         mpModal.classList.remove('flex');
       });
-      function triggerFileDownload(filename, content, mime) {
-        const blob = new Blob([content], { type: mime });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = filename;
-        a.click();
-        URL.revokeObjectURL(url);
-        showToast('Download Started', `Saved ${filename}.`);
-      }
-      document.getElementById('dl-html-btn').addEventListener('click', () => {
-        triggerFileDownload('index.html', '<!DOCTYPE html>\n' + document.documentElement.outerHTML, 'text/html;charset=utf-8');
-      });
-      document.getElementById('dl-manifest-btn').addEventListener('click', () => {
-        const manifest = {
-          name: 'UmmahSalah — Global Mosque Prayer Times & Qiblah',
-          short_name: 'UmmahSalah',
-          version: APP_VERSION,
-          start_url: `./index.html?source=bookmark&v=${APP_VERSION}`,
-          scope: './',
-          display: 'standalone',
-          background_color: '#064e3b',
-          theme_color: '#064e3b',
-          icons: [{
-            src: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='96' fill='%23064e3b'/%3E%3Cpath d='M346 294a120 120 0 11-160-160 96 96 0 00160 160z' fill='%23fcd34d'/%3E%3C/svg%3E",
-            sizes: '512x512',
-            type: 'image/svg+xml',            purpose: 'any maskable'
-          }]
-        };
-        triggerFileDownload('manifest.json', JSON.stringify(manifest, null, 2), 'application/manifest+json');
-      });
-      document.getElementById('dl-sw-btn').addEventListener('click', () => {
-        const sw = String.raw`const CACHE = 'ummahsalah-v154-20261211';
-const REQUIRED_CORE = ['./', './index.html', './manifest.json', './version.json'];
-const OPTIONAL_CORE = ['./icon-512.jpg'];
-const isAppShellCache = (name) => /^ummahsalah-v\d+-\d{8}(?:-\d{4})?$/.test(name);
-
-self.addEventListener('install', (event) => {
-  // Do not replace a working offline app unless the new shell is safely cached.
-  const installPromise = caches.open(CACHE).then(async (cache) => {
-    await cache.addAll(REQUIRED_CORE.map((url) => new Request(url, { cache: 'reload' })));
-    await Promise.all(OPTIONAL_CORE.map((url) =>
-      cache.add(new Request(url, { cache: 'reload' })).catch(() => {})
-    ));
-  });
-  self.skipWaiting();
-  event.waitUntil(installPromise);
-});
-
-self.addEventListener('activate', (event) => {
-  event.waitUntil(
-    caches.keys()
-      .then((names) => Promise.all(
-        names
-          .filter((name) => name !== CACHE && isAppShellCache(name))
-          .map((name) => caches.delete(name))
-      ))
-      .then(() => self.clients.claim())
-  );
-});
-
-// Resolve notification links inside the installed app's scope, including GitHub Pages project sites.
-function notificationTarget(requested) {
-  const scope = new URL(self.registration.scope || '/', self.location.origin);
-  const fallback = new URL('index.html', scope);
-  try {
-    // Older backend payloads used a root-relative index.html path.
-    const value = typeof requested === 'string' ? requested : 'index.html';
-    const legacy = value === '/index.html' || value.startsWith('/index.html?') || value.startsWith('/index.html#');
-    const candidate = new URL(legacy ? value.slice(1) : value, scope);
-    if (candidate.origin === scope.origin && candidate.pathname.startsWith(scope.pathname)) return candidate.href;
-  } catch (error) {}
-  return fallback.href;
-}
-
-// Background push delivery is handled by the browser even when no app page is open.
-// A trusted server must send a compact JSON payload; this worker never schedules prayer times.
-self.addEventListener('push', (event) => {
-  event.waitUntil((async () => {
-    let payload = {};
-    try {
-      if (event.data) {
-        const parsed = event.data.json();
-        payload = parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : {};
-      }
-    } catch (error) {
-      try { payload = { body: event.data ? event.data.text() : '' }; } catch (ignored) {}
-    }
-
-    const title = String(payload.title || 'UmmahSalah Prayer Reminder').slice(0, 100);
-    const body = String(payload.body || 'A prayer reminder is ready.').slice(0, 240);
-    const requestedUrl = typeof payload.url === 'string' ? payload.url : './index.html';
-    const targetUrl = notificationTarget(requestedUrl);
-
-    const tag = typeof payload.tag === 'string'
-      ? payload.tag.slice(0, 120)
-      : 'ummahsalah-prayer-reminder';
-    await self.registration.showNotification(title, {
-      body,
-      tag,
-      renotify: false,
-      data: { url: targetUrl }
-    });
-  })());
-});
-
-self.addEventListener('notificationclick', (event) => {
-  event.notification.close();
-  event.waitUntil((async () => {
-    const requested = event.notification && event.notification.data
-      ? event.notification.data.url
-      : './index.html';
-    const targetUrl = notificationTarget(requested);
-
-    const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
-    for (const client of windows) {
-      if (typeof client.focus === 'function' && notificationTarget(client.url) === client.url) {
-        if (client.url !== targetUrl && typeof client.navigate === 'function') {
-          try { await client.navigate(targetUrl); } catch (error) {}
-        }
-        await client.focus();
-        return;
-      }
-    }
-    if (typeof self.clients.openWindow === 'function') {
-      await self.clients.openWindow(targetUrl);
-    }
-  })());
-});
-
-self.addEventListener('fetch', (event) => {
-  if (event.request.method !== 'GET') return;
-  const url = new URL(event.request.url);
-  if (url.origin !== self.location.origin) return;
-
-  const isAppShellRequest =
-    event.request.mode === 'navigate' ||
-    url.pathname === '/' ||
-    url.pathname.endsWith('/index.html') ||
-    url.pathname.endsWith('/manifest.json') ||
-    url.pathname.endsWith('/version.json') ||
-    url.pathname.endsWith('/icon-512.jpg');
-
-  if (!isAppShellRequest) return;
-
-  event.respondWith((async () => {
-    try {
-      const response = await fetch(new Request(event.request.url, { cache: 'no-store' }));
-      if (response && response.ok) {
-        try {
-          const cache = await caches.open(CACHE);
-          await cache.put(event.request, response.clone());
-        } catch (cacheError) {
-          // A cache write failure must not turn a successful network response into an error.
-        }
-      }
-      return response;
-    } catch (networkError) {
-      const exactMatch = await caches.match(event.request);
-      if (exactMatch) return exactMatch;
-      if (event.request.mode === 'navigate') {
-        const appShell = await caches.match('./index.html');
-        if (appShell) return appShell;
-      }
-      return new Response('', { status: 503, statusText: 'Offline' });
-    }
-  })());
-});`;
-        triggerFileDownload('sw.js', sw, 'application/javascript');
-      });
-      const dlAllBtn = document.getElementById('dl-all-btn');
-      if (dlAllBtn) {
-        dlAllBtn.addEventListener('click', () => {
-          document.getElementById('dl-html-btn').click();
-          setTimeout(() => document.getElementById('dl-manifest-btn').click(), 250);
-          setTimeout(() => document.getElementById('dl-sw-btn').click(), 500);
-          setTimeout(() => triggerFileDownload('version.json', JSON.stringify({ app: 'UmmahSalah', version: APP_VERSION, restorePoint: 'RP-154', timestamp: new Date().toISOString() }, null, 2), 'application/json'), 750);
-        });
-      }
-      const dlRpBtn = document.getElementById('dl-rp-btn');
-      if (dlRpBtn) {
-        dlRpBtn.addEventListener('click', () => {
-          const nextNum = (state.rpCounter || 6) + 1;
-          state.rpCounter = nextNum;
-          saveState();
-          const now = new Date();
-          const pad = (n) => String(n).padStart(2, '0');
-          const stamp = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}_${pad(now.getHours())}${pad(now.getMinutes())}`;
-          triggerFileDownload(`UmmahSalah_RP-${nextNum}_${stamp}_Snapshot.html`, '<!DOCTYPE html>\n' + document.documentElement.outerHTML, 'text/html;charset=utf-8');
-        });
-      }
-
       // Populate city filter categorized by Country
       const citySelect = document.getElementById('mosque-city-filter');
       const byCountry = {};
@@ -6490,11 +6293,17 @@ self.addEventListener('fetch', (event) => {
               addBtn.textContent = 'Checking…';
               try {
                 const timezone = await lookupMosqueTimezone(candidate.lat, candidate.lng);
+                const mappedRecord = MOSQUE_DATA_LAYER && MOSQUE_DATA_LAYER.normalizeMosqueRecord({
+                  id: candidate.id, name: candidate.name, city: candidate.city,
+                  address: candidate.address, country: candidate.country,
+                  lat: candidate.lat, lng: candidate.lng, timezone
+                }, 'openstreetmap');
                 const mosque = {
                   id: candidate.id, name: candidate.name, city: candidate.city,
                   area: candidate.country || 'International', address: candidate.address,
                   lat: candidate.lat, lng: candidate.lng, tz: timezone,
                   website: candidate.website || undefined,
+                  dataProvenance: mappedRecord ? { directoryProvider: mappedRecord.provider, directoryStatus: mappedRecord.directoryStatus, scheduleStatus: mappedRecord.scheduleStatus, consentStatus: mappedRecord.consent.status } : { directoryProvider: 'openstreetmap', directoryStatus: 'unverified', scheduleStatus: 'unverified', consentStatus: 'not-granted' },
                   // OpenStreetMap does not verify local Adhan/Iqamah or Jumu'ah schedules.
                   // Never invent congregation times or offsets for a discovered mosque.
                   scheduleVerified: false, jumuah: 'Not provided',
@@ -6991,7 +6800,8 @@ self.addEventListener('fetch', (event) => {
         }
         if (/sun|projection|arc|solar|shuruq|sunrise/.test(q)) {
           return {
-            text: `Sun Projection on Clock Face: The horizon arc inside the analog dial plots Fajr, Shuruq (${minsToHHMM(sched.adhan.Sunrise)}), Dhuhr, Asr, Maghrib (${minsToHHMM(sched.adhan.Maghrib)}), and Isha, with a live moving sun/moon orb showing your exact solar progress.`,            choices: [], askFeedback: true
+            text: `Sun Projection on Clock Face: The horizon arc inside the analog dial plots Fajr, Shuruq (${minsToHHMM(sched.adhan.Sunrise)}), Dhuhr, Asr, Maghrib (${minsToHHMM(sched.adhan.Maghrib)}), and Isha, with a live moving sun/moon orb showing your exact solar progress.`,
+            choices: [], askFeedback: true
           };
         }
         if (/wheel|adjust|iqamah|customize|buzz|vibrat|sound|adhan.*play/.test(q)) {
