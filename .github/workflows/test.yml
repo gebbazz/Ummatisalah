@@ -35,13 +35,13 @@ jobs:
         run: node tests/rp-151-local-worker-d1.integration.test.cjs
       - name: Run all Node.js regression tests
         run: node --test tests/*.test.js tests/rp-156-mosque-data-layer.test.cjs
-      - name: Package complete RP-161 release candidate source snapshot
-        run: git archive --format=zip --output=UmmahSalah_RP-161_Source.zip HEAD
-      - name: Upload RP-161 source ZIP
+      - name: Package complete RP-162 release candidate source snapshot
+        run: git archive --format=zip --output=UmmahSalah_RP-162_Source.zip HEAD
+      - name: Upload RP-162 source ZIP
         uses: actions/upload-artifact@v4
         with:
-          name: UmmahSalah-RP161-Source
-          path: UmmahSalah_RP-161_Source.zip
+          name: UmmahSalah-RP162-Source
+          path: UmmahSalah_RP-162_Source.zip
           if-no-files-found: error
           retention-days: 30
 
@@ -60,6 +60,8 @@ jobs:
         run: npx playwright install --with-deps chromium
       - name: Run Quran bookmark browser regression (mobile and desktop)
         run: node tests/browser/quran-bookmarks.playwright.cjs
+      - name: Run prayer schedule source and cache UI acceptance
+        run: node tests/browser/schedule-cache-ui.playwright.cjs
       - name: Run PWA installability and offline navigation smoke
         run: node tests/browser/pwa-install-offline.playwright.cjs
       - name: Run persistent-profile restart and offline bookmark acceptance

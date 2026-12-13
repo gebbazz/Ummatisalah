@@ -24,7 +24,7 @@ const record = (overrides = {}) => ({
 test('RP-161 data layer is loaded before the app and cached for offline use', () => {
   assert.match(app, /<script src="\.\/assets\/js\/mosque-data-layer\.js"><\/script>/);
   assert.match(worker, /\.\/assets\/js\/mosque-data-layer\.js/);
-  assert.equal(version.restorePoint, 'RP-161');
+  assert.equal(version.restorePoint, 'RP-162');
   assert.equal(manifest.version, version.version);
 });
 

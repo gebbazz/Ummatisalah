@@ -8,8 +8,8 @@ const path = require('node:path');
 const { chromium } = require('playwright');
 
 const ROOT = path.resolve(__dirname, '../..');
-const OLD_VERSION = '2026.12.13-RP160';
-const NEW_VERSION = '2026.12.13-RP161';
+const OLD_VERSION = '2026.12.13-RP161';
+const NEW_VERSION = '2026.12.13-RP162';
 
 function startServer() {
   const overrides = new Map();
@@ -93,10 +93,10 @@ async function main() {
   const sourceVersion = JSON.parse(fs.readFileSync(path.join(ROOT, 'version.json'), 'utf8'));
   const oldIndex = sourceIndex
     .replaceAll(NEW_VERSION, OLD_VERSION)
-    .replaceAll('RP-161', 'RP-160')
-    .replaceAll('RP161', 'RP160')
-    .replaceAll('ummahsalah-v161-20261213', 'ummahsalah-v160-20261213');
-  const oldWorker = sourceWorker.replaceAll('ummahsalah-v161-20261213', 'ummahsalah-v160-20261213');
+    .replaceAll('RP-162', 'RP-161')
+    .replaceAll('RP162', 'RP161')
+    .replaceAll('ummahsalah-v162-20261213', 'ummahsalah-v161-20261213');
+  const oldWorker = sourceWorker.replaceAll('ummahsalah-v162-20261213', 'ummahsalah-v161-20261213');
   const oldManifest = {
     ...sourceManifest,
     version: OLD_VERSION,
@@ -105,8 +105,8 @@ async function main() {
   const oldVersion = {
     ...sourceVersion,
     version: OLD_VERSION,
-    restorePoint: 'RP-160',
-    cache: 'ummahsalah-v160-20261213'
+    restorePoint: 'RP-161',
+    cache: 'ummahsalah-v161-20261213'
   };
 
   try {
