@@ -41,7 +41,7 @@ test('RP-160 protects all public API routes with route-specific limits and leave
 });
 
 test('RP-160 documents that CORS is not authentication and IP values are HMAC pseudonyms', () => {
-  assert.match(readme, /Origin header is not authentication/i);
+  assert.match(readme, /CORS is not authentication/i);
   assert.match(readme, /HMAC/i);
   assert.match(readme, /rate limit/i);
 });
