@@ -491,3 +491,14 @@ RP-162 documentation handover was committed as 9509908cda1a34897af09cb0d0da51ff0
 - Added a root-overflow assertion to the diagnostic browser test. No app CSS/markup, version/cache key, Worker, D1 or credentials changed.
 - PR #62 remains draft/unmerged. No production deployment.
 - Next: RP-168L broader release-readiness and physical-device reproduction if the user still sees the issue.
+
+
+## RP-169A — Masjidi API contract analysis (2026-12-14)
+
+- Reviewed official Masjidi API documentation at https://api.masjidiapp.cc/.
+- Confirmed documented base URL https://api.masjidiapp.cc/v2, REST/JSON, required apikey header, numeric masjid IDs and YYYY-MM-DD date format.
+- Confirmed directory search, mosque profile/settings, salah settings, iqamah configuration and daily/monthly/yearly prayer/Iqamah endpoints.
+- Inspected complete RP-168K GitHub candidate: RP-155 already provides secure Worker-side GET-only proxy routes for directory search and daily combined timetable. The optional MASJIDI_API_KEY is a Worker secret binding and is not set in repository config. Proxy has timeout, size limit, JSON/input validation, D1 rate limits and generic error handling.
+- RP-156 already provides canonical provider-neutral schedule normalization, provenance, timezone validation and local-official precedence.
+- No actual response schemas were captured; no field mapping is guessed. No live API call, demo key use, API key setup, secret change, Worker/D1 mutation, deployment or merge.
+- Next RP-169B: obtain dedicated key and written read-only usage confirmation; confirm quotas/caching/timezone/schema; capture authorized response in isolated staging; verify Masjid Al-Iman record before mapping.

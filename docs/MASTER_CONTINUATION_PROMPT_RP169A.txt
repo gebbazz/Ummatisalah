@@ -1,0 +1,46 @@
+# MASTER CONTINUATION PROMPT — UMMAHSALAH RP-169A
+
+Continue from RP-169A. Repository: https://github.com/gebbazz/Ummatisalah
+
+## Current GitHub chain
+- PR #61 RP-168J: open, draft, unmerged; CI run #325 passed.
+- PR #62 RP-168K: open, draft, unmerged; CI run #327 passed.
+- RP-169A documentation branch: `rp-169a-masjidi-api-contract-analysis`, based on RP-168K commit `76e96ff214f404e6441f44fb0aa7bb6caaeab6b9`.
+- No PR merge or deployment is authorized.
+
+## Masjidi documentation
+- Official docs: https://api.masjidiapp.cc/
+- Base URL: https://api.masjidiapp.cc/v2
+- REST/JSON; required `apikey` header; numeric masjid IDs.
+- Directory: GET /masjids; searchKey/masjidname or lat/long/dist.
+- Profile/settings: GET /masjids/{id}, /masjidsettings, /salahsettings, /iqamaconfig, /iqamaconfig/simple.
+- Daily combined schedule: GET /masjids/{id}/salahandiqamatimes/day/{YYYY-MM-DD}.
+- Monthly/yearly combined schedule and calendar PDF/PNG routes are documented.
+- Salah is Adhan time; Iqamah is mosque-maintained congregation time.
+- Docs state API keys are free on request. The shared demo key is for exploration/rate-limited only and was not used.
+
+## Existing implementation
+- RP-155 already created Worker-side optional MASJIDI_API_KEY secret binding.
+- Existing GET /api/masjids and GET /api/masjids/{id}/times/day/{date} proxy routes exist.
+- Proxy performs GET-only requests, uses the apikey header, has timeout, response-size, JSON and input validation, D1-backed rate limits, and generic error handling.
+- RP-156 already provides provider-neutral canonical schedule normalization, timezone/provenance validation, explicit verification and local-official precedence.
+- No live key is configured; no live provider request or actual response schema capture has been performed.
+- The API docs' response property schemas were not available in the extracted documentation text. Do not invent response keys or map fields until a real authorized payload is captured.
+
+## Next step RP-169B
+1. Ask Masjidi for a dedicated API key for UmmahSalah and written confirmation of permitted read-only production use.
+2. Confirm per-key quotas, caching requirements, attribution, timezone semantics and whether the OpenAPI document can be downloaded.
+3. Owner configures key as Worker secret only after explicit approval; never paste key into chat/source/client bundle or commit.
+4. Use isolated staging/local Worker first; do not alter production Worker or D1.
+5. Capture an authorized real JSON response for directory search and one-day schedule.
+6. Verify the exact Masjid Al-Iman record by address/city/coordinates and mosque confirmation.
+7. Only then create a response fixture and adapter mapping to RP-156 canonical contract.
+8. Preserve local official timetable precedence, provenance, cache fallback and offline operation.
+
+## Strict boundaries
+- Read-only only. Do not invent or call any write/update/delete operation.
+- Do not use the public demo key for production or commit it.
+- Do not assume CORS, rate quotas, SLA or response field names.
+- No production secret change, Worker/D1 mutation, Pages deploy or PR merge without explicit owner approval.
+- Keep PR #61/#62 draft and unmerged.
+- Continue incrementing restore-point ZIPs, master continuation prompt and chronology after each checkpoint.
