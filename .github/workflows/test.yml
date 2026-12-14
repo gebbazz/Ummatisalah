@@ -64,6 +64,16 @@ jobs:
         run: node tests/browser/schedule-cache-ui.playwright.cjs
       - name: Run notification layout responsive acceptance
         run: node tests/browser/rp168j-notification-layout.playwright.cjs
+      - name: Diagnose page-level horizontal overflow
+        run: node tests/browser/rp168k-page-overflow-diagnostic.playwright.cjs
+      - name: Upload RP-168K viewport diagnostic evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: RP-168K-Mobile-Overflow-Diagnostic
+          path: rp168k-artifacts/
+          if-no-files-found: warn
+          retention-days: 30
       - name: Run PWA installability and offline navigation smoke
         run: node tests/browser/pwa-install-offline.playwright.cjs
       - name: Run persistent-profile restart and offline bookmark acceptance

@@ -1,0 +1,40 @@
+# MASTER CONTINUATION PROMPT — UMMAHSALAH RP-168K
+
+Continue from the validated RP-168K diagnostic checkpoint.
+
+## Repository and PR chain
+- Repository: https://github.com/gebbazz/Ummatisalah
+- RP-168J PR #61: https://github.com/gebbazz/Ummatisalah/pull/61 — draft, unmerged.
+- RP-168K PR #62: https://github.com/gebbazz/Ummatisalah/pull/62 — draft, unmerged.
+- RP-168K branch: `rp-168k-mobile-overflow-diagnostic`.
+- Diagnostic commit: `966caff0c107bc461f8102c55db30474d6b92c56`; the follow-up commit adds the root-overflow regression assertion and final diagnostic report.
+- RP-168K GitHub Actions run #326 passed both jobs:
+  https://github.com/gebbazz/Ummatisalah/actions/runs/49394618939
+
+## RP-168K verified results
+The complete RP-168J source was tested in Chromium at 1440, 1024, 768, 430, 414, 390, 375, 360 and 320 CSS pixels.
+At every viewport, document scrollWidth equalled document clientWidth and body scrollWidth equalled viewport width. Root horizontal overflow was zero.
+No uncontained visible out-of-bounds elements and no browser page errors were recorded.
+Mobile out-of-bounds descendants were inside intended horizontally scrollable containers: navigation tabs and the seven-day timetable.
+The earlier RP-168I measurement (471px document width at 390px viewport) is not reproducible on the complete RP-168J source. The precise historical cause remains unknown because the RP-168I archive was incomplete and the exact earlier environment cannot be replayed.
+
+## Changes in RP-168K
+- Added full-page viewport diagnostic across nine widths.
+- Added JSON report and screenshots, uploaded as artifact `RP-168K-Mobile-Overflow-Diagnostic`.
+- Added a regression assertion: browser test fails if root document overflow exceeds 1px.
+- No application CSS or markup changes were made because the measured defect was not reproduced.
+
+## Owner protection rules
+- Never merge PRs or deploy to GitHub Pages/production without explicit approval.
+- Do not modify production Worker, D1, secrets, credentials or live user data.
+- Do not use blanket `overflow-x:hidden` to mask a layout problem.
+- Preserve the RP-168J notification layout correction.
+- Keep Masjidi provider integration gated on official API documentation and cooperation terms.
+- Continue creating incrementing restore-point ZIPs, master continuation prompts and chronological prompt history.
+
+## Next milestone — RP-168L
+1. Review RP-168J and RP-168K draft PRs and their CI evidence.
+2. Run broader release-readiness and source integrity checks on the complete candidate chain.
+3. If physical-device horizontal overflow is still observed, request/inspect an exact screenshot and device/browser viewport rather than guessing.
+4. Keep all PRs draft/unmerged until explicit approval.
+5. Continue awaiting Masjidi's promised documentation/proposal; do not invent endpoints or write permissions.
