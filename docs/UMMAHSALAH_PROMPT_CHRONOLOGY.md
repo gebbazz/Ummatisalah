@@ -476,3 +476,18 @@ GitHub Actions run #322 (ID 49147886768, attempt 1) passed on commit 9509908cda1
 
 
 RP-162 documentation handover was committed as 9509908cda1a34897af09cb0d0da51ff056c4eae; GitHub Actions run #322 (ID 49147886768) passed both required jobs on that final branch head.
+
+
+## RP-168K — Mobile horizontal-overflow diagnostic (2026-12-14)
+
+- Added a page-wide Chromium diagnostic to PR #62, based on the complete RP-168J source.
+- Tested 1440, 1024, 768, 430, 414, 390, 375, 360 and 320 CSS-pixel viewports.
+- At every viewport, document scroll width and body scroll width equalled the viewport; root overflow was 0px.
+- No uncontained visible out-of-bounds elements or browser page errors were found.
+- The mobile navigation and seven-day timetable have descendants extending beyond their visible boxes, but they are correctly contained by their intentional horizontal-scroll wrappers; neither increases document width.
+- Earlier RP-168I measurement of 471px document width at 390px viewport could not be reproduced on the complete RP-168J source. The historical cause remains unknown because the RP-168I archive was incomplete and the exact previous environment is unavailable.
+- GitHub Actions run #326 passed both jobs: https://github.com/gebbazz/Ummatisalah/actions/runs/49394618939
+- Diagnostic artifact: `RP-168K-Mobile-Overflow-Diagnostic`, containing JSON and nine viewport screenshots.
+- Added a root-overflow assertion to the diagnostic browser test. No app CSS/markup, version/cache key, Worker, D1 or credentials changed.
+- PR #62 remains draft/unmerged. No production deployment.
+- Next: RP-168L broader release-readiness and physical-device reproduction if the user still sees the issue.

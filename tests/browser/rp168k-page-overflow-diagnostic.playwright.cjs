@@ -71,6 +71,8 @@ const assert = require('node:assert/strict');
     }
     report.pageErrors = pageErrors;
     fs.writeFileSync(path.join(output, 'overflow-report.json'), JSON.stringify(report, null, 2));
+    const overflowing = report.widths.filter(item => item.rootOverflow > 1);
+    if (overflowing.length) throw new Error('Page-level horizontal overflow detected: ' + overflowing.map(item => item.viewport + 'px viewport => ' + item.documentScrollWidth + 'px document').join('; '));
     if (pageErrors.length) throw new Error('Page errors occurred: ' + pageErrors.join(' | '));
   } finally {
     await browser.close();
