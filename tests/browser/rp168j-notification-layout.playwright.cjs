@@ -1,12 +1,37 @@
 const { chromium } = require('playwright');
+const http = require('node:http');
+const fs = require('node:fs');
 const path = require('node:path');
 const assert = require('node:assert/strict');
+
+const root = process.cwd();
+const server = http.createServer((req, res) => {
+  const pathname = decodeURIComponent(new URL(req.url, 'http://127.0.0.1').pathname);
+  const target = path.resolve(root, '.' + pathname);
+  if (target !== root && !target.startsWith(root + path.sep)) {
+    res.writeHead(403).end('Forbidden');
+    return;
+  }
+  const file = path.join(target, path.basename(target) === '' ? 'index.html' : '');
+  const actual = fs.existsSync(target) && fs.statSync(target).isDirectory() ? path.join(target, 'index.html') : target;
+  if (!fs.existsSync(actual) || !fs.statSync(actual).isFile()) {
+    res.writeHead(404).end('Not found');
+    return;
+  }
+  const ext = path.extname(actual);
+  const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml' };
+  res.writeHead(200, { 'content-type': types[ext] || 'application/octet-stream' });
+  fs.createReadStream(actual).pipe(res);
+});
+
 (async () => {
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  const address = server.address();
   const browser = await chromium.launch({ headless: true });
   const page = await browser.newPage();
   page.on('pageerror', error => console.error('PAGE ERROR:', error.message));
   try {
-    await page.goto('file://' + path.resolve('index.html'), { waitUntil: 'domcontentloaded' });
+    await page.goto('http://127.0.0.1:' + address.port + '/index.html', { waitUntil: 'domcontentloaded' });
     await page.waitForTimeout(2500);
     const section = page.locator('#view-notifications');
     if (!(await section.count())) throw new Error('Notifications tab not found');
@@ -20,6 +45,7 @@ const assert = require('node:assert/strict');
         return {
           sectionWidth: el.clientWidth,
           sectionScrollWidth: el.scrollWidth,
+          documentWidth: document.documentElement.scrollWidth,
           gridColumns: getComputedStyle(grid).gridTemplateColumns.split(' ').length,
           cards: cards.map(card => ({
             width: card.clientWidth,
@@ -41,5 +67,6 @@ const assert = require('node:assert/strict');
     }
   } finally {
     await browser.close();
+    await new Promise(resolve => server.close(resolve));
   }
 })().catch(error => { console.error(error); process.exit(1); });
