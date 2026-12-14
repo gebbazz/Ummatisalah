@@ -62,6 +62,8 @@ jobs:
         run: node tests/browser/quran-bookmarks.playwright.cjs
       - name: Run prayer schedule source and cache UI acceptance
         run: node tests/browser/schedule-cache-ui.playwright.cjs
+      - name: Run notification layout responsive acceptance
+        run: node tests/browser/rp168j-notification-layout.playwright.cjs
       - name: Run PWA installability and offline navigation smoke
         run: node tests/browser/pwa-install-offline.playwright.cjs
       - name: Run persistent-profile restart and offline bookmark acceptance
