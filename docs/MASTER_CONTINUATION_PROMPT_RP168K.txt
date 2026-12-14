@@ -1,0 +1,38 @@
+# MASTER CONTINUATION PROMPT — UMMAHSALAH RP-168K
+
+Continue from the validated RP-168J checkpoint and this RP-168K diagnostic branch.
+
+## Repository and branch
+- Repository: https://github.com/gebbazz/Ummatisalah
+- RP-168J PR #61 remains draft/unmerged.
+- RP-168K branch: `rp-168k-mobile-overflow-diagnostic`
+- Base commit: `0f6bb2ebe8bf30f9459038215ef420abed2d0d1f`
+- RP-168K PR #62 is a draft diagnostic candidate.
+
+## Validated baseline
+- RP-168J PR #61: https://github.com/gebbazz/Ummatisalah/pull/61
+- RP-168J CI run #325 passed both jobs.
+- Complete source baseline: 268 files, including canonical version.json, icon and Supabase migrations.
+- Node regression: 158 passed, 0 failed.
+- Notification layout correction and its responsive acceptance passed.
+
+## RP-168K objective
+Investigate the remaining page-level horizontal overflow. An earlier RP-168I measurement reported document scrollWidth 471px at a 390px viewport. This is not yet attributed to a particular element.
+
+The diagnostic browser script measures viewports 1440, 1024, 768, 430, 414, 390, 375, 360 and 320px. It records visible out-of-bounds elements, clipping ancestors, root/body scroll widths and screenshots. GitHub Actions uploads the evidence artifact.
+
+## Rules
+- Do not hide overflow globally to silence the measurement.
+- Do not modify unrelated elements before evidence identifies the cause.
+- Preserve RP-168J notification fix.
+- Do not change app version, manifest version, service-worker cache key, Worker, D1, secrets or production data.
+- Never merge or deploy without explicit owner approval.
+- Masjidi integration remains gated on official docs and cooperation terms.
+
+## Next actions after CI
+1. Download the RP-168K diagnostic artifact.
+2. Compare 390px and 375px reports with the desktop baseline.
+3. Identify the first uncontained element extending beyond the viewport and inspect its ancestor layout.
+4. Propose the smallest targeted CSS/markup correction.
+5. Add a failing regression test before applying the fix, then verify all widths.
+6. Preserve complete-source restore points, master continuation and chronological prompt history.
