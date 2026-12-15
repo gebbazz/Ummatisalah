@@ -50,7 +50,7 @@ async function get(label, path) {
   } finally { clearTimeout(timer); }
 }
 const q = new URLSearchParams();
-if (args['search-key']) q.set('searchKey', args['search-key']);
+if (args['search-key']) q.set('masjidname', args['search-key']);
 if (args.lat) { q.set('lat', args.lat); q.set('long', args.long); if (args.dist) q.set('dist', args.dist); }
 await get('directory-search', '/masjids?' + q.toString());
 if (args['masjid-id']) {
