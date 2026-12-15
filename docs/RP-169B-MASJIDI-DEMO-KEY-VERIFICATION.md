@@ -68,3 +68,7 @@ The user ran the original harness with `searchKey=Masjid Al-Iman`; the API retur
 The visible matches were in Oakland (CA), Victoria (BC), Fort Lauderdale (FL), Singapore, Helsinki, Bronx (NY), and Alor Setar (Malaysia). None is the target mosque. The actual target is Masjid Al-Iman (Amager), Copenhagen, Denmark, app-local identifier `al-iman-cphs`. Do not select any of the seven records. The user's official 2026 timetable remains authoritative. The script was corrected on this branch to send `masjidname` instead of `searchKey`.
 
 Next: use documented geographic directory search around Amager/Copenhagen and inspect any additional paging/filter parameters documented by Masjidi. Verify address/city/country/coordinates before using a numeric provider ID. If no exact Copenhagen record exists, record that no match was found; do not substitute a same-name mosque.
+
+
+## Geographic directory test — 2026-12-15
+The user ran the corrected harness with latitude 55.661505, longitude 12.602041 and distance 5 miles. The Masjidi directory returned HTTP 200 and a 25,104-byte JSON capture at the user's Mac path `/Users/gebbazz/artifacts/masjidi-rp169b`. The response records have not yet been inspected in this conversation, so no Copenhagen mosque match or provider ID is confirmed. Next inspect the saved `directory-search.json` for city/country/address/coordinates/title and identify any Copenhagen/Amager/Denmark result; do not infer a match from HTTP 200 alone.
