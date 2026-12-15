@@ -1,0 +1,50 @@
+# MASTER CONTINUATION PROMPT — UMMAHSALAH RP-170
+
+Repository: https://github.com/gebbazz/Ummatisalah
+Current design branch: rp-170-mosque-admin-verification-design
+Parent: rp-169b-masjidi-demo-key-verification
+
+Continue the UmmahSalah project without disturbing production. Do not merge PRs or deploy without explicit owner approval. Continue producing restore-point ZIPs, master continuation prompts and chronological prompt addenda at milestones.
+
+## Current state
+- Masjidi shared public demo key was tested by the user from their Mac.
+- GET /v2/masjids with masjidname returned HTTP 200; searchKey returned HTTP 400.
+- Geographic query near Copenhagen returned 20 records; six Copenhagen-area records were inspected. None is verified as the target Masjid Al-Iman.
+- Searches for Al-Iman and Masjid Al-Iman returned global records without a Copenhagen match; Olandsgade and Ølandsgade returned empty bodies (HTTP status not captured).
+- Target Masjid Al-Iman remains unmatched. Do not substitute Islamisk Kultur Center Amager or another mosque. Preserve the official 2026 timetable and existing local precedence.
+- Masjidi support has been emailed to ask whether the target exists under another name and request its provider ID. Await response.
+- A separate technical clarification email is proposed for Iftar, Taraweeh, Eid, downloadable calendars and global coverage.
+
+## RP-170 design
+Read and follow docs/RP-170-MOSQUE-ADMIN-VERIFICATION-DESIGN.md. It is a design specification only, not implemented functionality.
+
+Core product decision: UmmahSalah must be provider-neutral. Masjidi is one source, not a prerequisite for mosque listing. Support provider schedules, independently mosque-submitted verified schedules, other permitted providers and clearly labelled calculated prayer-time fallback. Never calculate Iqamah. Keep Adhan and Iqamah distinct.
+
+Mosque onboarding should be self-service with automated evidence collection/checks and risk-based human exception review:
+- claim existing listing or request new listing;
+- duplicate detection;
+- email verification proves inbox control only, not mosque authority;
+- stronger evidence via independently associated official-domain/website control, trusted provider/partner attestation where permitted;
+- manual exception review for mosques without digital presence or disputed claims;
+- scoped mosque roles, MFA, audit log, dispute/appeal, revocation;
+- schedule submission, validation, preview, approval, versioning and rollback;
+- Ramadan calendar, Iftar time, communal Iftar event, Taraweeh and Eid as distinct data types.
+
+No application code, database, authentication, Worker, D1, secrets, production settings, deployment or PR merge was changed for RP-170. Current work is a design-only draft branch and must be reviewed before implementation.
+
+## Next steps
+1. Open draft PR for RP-170 design and keep unmerged.
+2. Inspect existing application authentication, data model, Worker/D1 schema and current admin roles before proposing implementation; do not assume features exist.
+3. Identify privacy jurisdiction, retention rules, authentication ownership and trusted platform reviewers.
+4. Confirm Masjidi's API support for structured Iftar/Taraweeh/Eid/events and PDF/PNG monthly/annual calendars, and clarify global country coverage/licensing.
+5. Define a small pilot with consenting independent and provider-listed mosques; staging only.
+6. Implement in phases only after design review and explicit approval.
+
+## Roadmap
+- RP-169A: Masjidi API contract analysis — documented.
+- RP-169B: demo-key and directory testing — ongoing; exact Copenhagen target not found.
+- RP-170: self-service mosque administration/verification — design drafted, not implemented.
+- RP-171: Ramadan/community and downloadable calendars — requirements validation pending.
+- RP-172: maintenance lifecycle — previously prepared; review separately.
+- RP-173: automated maintenance and monitoring — planned.
+- Production modifications/deployment/merge — explicit approval required.
