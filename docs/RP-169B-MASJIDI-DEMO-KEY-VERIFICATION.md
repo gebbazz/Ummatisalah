@@ -72,3 +72,13 @@ Next: use documented geographic directory search around Amager/Copenhagen and in
 
 ## Geographic directory test — 2026-12-15
 The user ran the corrected harness with latitude 55.661505, longitude 12.602041 and distance 5 miles. The Masjidi directory returned HTTP 200 and a 25,104-byte JSON capture at the user's Mac path `/Users/gebbazz/artifacts/masjidi-rp169b`. The response records have not yet been inspected in this conversation, so no Copenhagen mosque match or provider ID is confirmed. Next inspect the saved `directory-search.json` for city/country/address/coordinates/title and identify any Copenhagen/Amager/Denmark result; do not infer a match from HTTP 200 alone.
+
+
+## Target-name/address searches — 2026-12-15
+The user ran four searches against GET /v2/masjids using masjidname values: `Al-Iman`, `Masjid Al-Iman`, `Olandsgade`, and `Ølandsgade`.
+- `Al-Iman` and `Masjid Al-Iman` returned essentially the broad global same-name result set, including records outside Denmark. No Copenhagen/Amager match appeared.
+- `Olandsgade` and `Ølandsgade` returned empty response bodies (curl was run with -sS and without -i, so HTTP status was not captured; do not infer whether these were 200-empty or an error).
+- Combined with the earlier 5-mile geographic search, no exact Masjid Al-Iman record has been identified. The six Copenhagen-area records are distinct named organisations; the Amager result is Islamisk Kultur Center Amager at Kretavej 23, not confirmed as the target.
+- Do not use any of those provider IDs as a substitute. Keep UmmahSalah's local official Masjid Al-Iman timetable and existing source precedence unchanged.
+
+Next: ask Masjidi support whether the target mosque is present under an alternate name/legacy record, and whether they can confirm its provider numeric ID. Provide only the target's verified official name/address/website as supplied by the owner; do not guess an address. In parallel, optionally inspect the API's documented geographic results around the exact owner-confirmed location. No timetable endpoint should be called for a non-matching ID.
