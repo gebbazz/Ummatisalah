@@ -1,0 +1,62 @@
+# RP-169B — Masjidi shared demo-key verification
+
+Status: provider supplied a shared, public, rate-limited demo key. Smoke-test harness prepared and syntax-checked. Live HTTP response capture is pending execution from a network-enabled environment.
+
+Official docs: https://api.masjidiapp.cc/
+API base: https://api.masjidiapp.cc/v2
+Branch: rp-169b-masjidi-demo-key-verification
+
+## Provider confirmation
+Masjidi says the test key is in the public documentation and prefilled in its interactive API explorer. It is rate-limited and intended for exploration. A separate dedicated free key can be arranged for actual integration/launch. The demo key is not an UmmahSalah production credential.
+
+## Confirmed documentation facts
+- REST/JSON; every request includes the apikey header.
+- Numeric masjid IDs.
+- Directory search supports searchKey/masjidname or lat/long/dist; dist is in miles.
+- Read endpoints include mosque profile, masjid settings, salah settings, iqamah configuration and combined salah/iqamah schedules.
+- Daily route: /masjids/{masjidid}/salahandiqamatimes/day/{YYYY-MM-DD}.
+- Salah is Adhan time; Iqamah is mosque-maintained congregation time.
+
+Narrative docs do not establish exact JSON property names, nested shape, nullability, timezone representation, pagination or error schema. Do not guess these.
+
+## Existing UmmahSalah foundation
+RP-155 already provides Worker-side GET-only proxy routes for directory search and daily combined schedule, optional Worker secret MASJIDI_API_KEY, server-side apikey injection, timeout/size/JSON/input validation, D1-backed rate limiting and generic upstream errors. RP-156 already provides canonical schedule normalization, timezone/provenance validation and local-official timetable precedence. Do not rebuild this foundation.
+
+## Harness
+File: scripts/masjidi-readonly-smoke-test.mjs
+Requires Node 18+. The script sends GET only, reads MASJIDI_TEST_API_KEY from the environment, never prints it, uses an 8-second timeout and saves JSON captures locally.
+
+macOS/Linux:
+export MASJIDI_TEST_API_KEY='public-demo-key'
+node scripts/masjidi-readonly-smoke-test.mjs --search-key 'Masjid Al-Iman'
+
+Windows PowerShell:
+$env:MASJIDI_TEST_API_KEY = 'public-demo-key'
+node scripts/masjidi-readonly-smoke-test.mjs --search-key 'Masjid Al-Iman'
+
+After manually verifying the returned mosque record by locality, address and coordinates:
+node scripts/masjidi-readonly-smoke-test.mjs --search-key 'Masjid Al-Iman' --masjid-id 12345 --date 2026-12-15
+
+Replace 12345 with the actual numeric ID returned by the directory. Do not treat it as a real ID. The script then retrieves profile, masjid settings, salah settings, iqamah config, simplified iqamah config and the selected day's combined schedule. Captures are written to ./artifacts/masjidi-rp169b/. Review contact/personal data before sharing; do not commit raw captures by default.
+
+## Execution limitation
+The available documentation reader can inspect the public docs, but this execution environment cannot resolve/reach api.masjidiapp.cc for an authenticated HTTP request with a custom apikey header. Therefore no live authentication result, HTTP status, actual response schema, rate limit or mosque match is claimed. The script passed Node syntax validation only. Run it locally or in a network-enabled CI environment, then inspect captures before mapping.
+
+## Boundaries
+- Demo key is exploration only; do not use it for production.
+- Dedicated UmmahSalah key remains a separate provider request.
+- Never place a private key in chat, source, frontend code, GitHub or CI logs.
+- GET only; no write operations.
+- No production Worker secret changes, D1 changes, deployment, subscription changes or PR merge without explicit owner approval.
+- Preserve Masjid Al-Iman's official timetable until provider identity/data are verified and accepted.
+
+## Next
+1. Run directory search.
+2. Verify candidate mosque identity by address/locality/coordinates.
+3. Capture profile/settings/iqamah/daily schedule JSON.
+4. Confirm timezone, date semantics and missing Iqamah handling.
+5. Create reviewed fixtures and map observed fields into RP-156 canonical schedule.
+6. Test through existing proxy in isolated staging.
+7. Request dedicated key and traffic arrangements before launch.
+
+Roadmap: RP-169A docs/proxy analysis documented in PR #63; RP-169B harness prepared/live capture pending; RP-169C fixtures and adapter blocked on payloads; RP-169D Masjid Al-Iman validation blocked on verified record; RP-170 device acceptance approval-gated; RP-173 maintenance automation implementation pending.
