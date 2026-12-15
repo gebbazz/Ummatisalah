@@ -1,0 +1,15 @@
+# MASTER CONTINUATION PROMPT — UMMAHSALAH RP-169B
+
+Continue from the RP-169B draft branch rp-169b-masjidi-demo-key-verification in https://github.com/gebbazz/Ummatisalah.
+
+Masjidi has confirmed that the shared demo key is available in its public docs, prefilled in the interactive explorer, rate-limited and intended for exploration. A dedicated free key is a separate step for actual integration/launch. Do not confuse the shared demo key with a dedicated production credential.
+
+Official docs: https://api.masjidiapp.cc/ ; base URL https://api.masjidiapp.cc/v2 ; required apikey header; numeric mosque IDs; date format YYYY-MM-DD. The docs describe GET /masjids, mosque profile/settings, salah settings, iqamah configuration and daily combined schedule routes.
+
+RP-155 already has a Worker-side GET-only proxy and optional MASJIDI_API_KEY secret binding. RP-156 already has canonical schedule normalization, timezone/provenance checks and local-official precedence. Do not rebuild these.
+
+The RP-169B branch adds a Node 18+ read-only smoke-test script. It requires MASJIDI_TEST_API_KEY in the environment, sends GET only, never prints the key and writes response captures locally. The script passed node --check. No live request was possible in the current execution environment because outbound DNS/HTTPS to api.masjidiapp.cc was unavailable. Do not claim live verification.
+
+Next: run the script from a network-enabled local environment, inspect the directory response, manually verify mosque identity by locality/address/coordinates, then capture profile/settings/iqamah/daily schedule responses. Inspect actual JSON property names, types, nullability, timezone/date semantics and errors. Only then create reviewed fixtures and map observed fields into the existing RP-156 canonical schedule contract. Test the existing proxy in isolated staging.
+
+Strict controls: read-only only; never commit keys or raw captures by default; no production secret change, D1 mutation, Worker/Pages deployment, live subscription change, PR merge or production timetable replacement without explicit owner approval. Preserve Masjid Al-Iman official timetable precedence. Keep PRs draft/unmerged. Continue producing restore ZIPs, master continuation prompts and chronology updates at each milestone.
