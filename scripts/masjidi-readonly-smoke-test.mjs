@@ -19,7 +19,7 @@ if (!KEY) {
 }
 if (!args['search-key'] && !(args.lat && args.long)) throw new Error('Supply --search-key or both --lat and --long.');
 if (!!args.lat !== !!args.long) throw new Error('--lat and --long must be supplied together.');
-if (args['masjid-id'] && (!/^\\d+$/.test(args['masjid-id']) || !/^\\d{4}-\\d{2}-\\d{2}$/.test(args.date || ''))) {
+if (args['masjid-id'] && (!/^\d+$/.test(args['masjid-id']) || !/^\d{4}-\d{2}-\d{2}$/.test(args.date || ''))) {
   throw new Error('--masjid-id requires a numeric ID and --date YYYY-MM-DD.');
 }
 const out = resolve(args.out || './artifacts/masjidi-rp169b');
