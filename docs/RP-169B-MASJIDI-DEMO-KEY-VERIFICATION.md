@@ -60,3 +60,11 @@ The available documentation reader can inspect the public docs, but this executi
 7. Request dedicated key and traffic arrangements before launch.
 
 Roadmap: RP-169A docs/proxy analysis documented in PR #63; RP-169B harness prepared/live capture pending; RP-169C fixtures and adapter blocked on payloads; RP-169D Masjid Al-Iman validation blocked on verified record; RP-170 device acceptance approval-gated; RP-173 maintenance automation implementation pending.
+
+
+## First live test — 2026-12-15
+The user ran the original harness with `searchKey=Masjid Al-Iman`; the API returned HTTP 400 with an empty body. A direct GET using `apikey: 123-test-key` and query parameter `masjidname=Masjid Al-Iman` returned HTTP 200 and seven visible matching records. This confirms the demo-key request reached a successful directory response with the `masjidname` parameter; it does not yet identify the correct Copenhagen mosque.
+
+The visible matches were in Oakland (CA), Victoria (BC), Fort Lauderdale (FL), Singapore, Helsinki, Bronx (NY), and Alor Setar (Malaysia). None is the target mosque. The actual target is Masjid Al-Iman (Amager), Copenhagen, Denmark, app-local identifier `al-iman-cphs`. Do not select any of the seven records. The user's official 2026 timetable remains authoritative. The script was corrected on this branch to send `masjidname` instead of `searchKey`.
+
+Next: use documented geographic directory search around Amager/Copenhagen and inspect any additional paging/filter parameters documented by Masjidi. Verify address/city/country/coordinates before using a numeric provider ID. If no exact Copenhagen record exists, record that no match was found; do not substitute a same-name mosque.
