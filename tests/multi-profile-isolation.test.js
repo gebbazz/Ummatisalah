@@ -15,7 +15,7 @@ test('RP-172 update handover runs in two separate persistent browser profiles', 
   assert.match(source, /no data crossover/);
 });
 
-test('RP-162 test verifies distinct chapter and verse bookmark sets across profiles', () => {
+test('RP-172 test verifies distinct chapter and verse bookmark sets across profiles', () => {
   const source = fs.readFileSync(path.join(__dirname, 'browser', 'multi-profile-isolation.playwright.cjs'), 'utf8');
   assert.match(source, /18\. Al-Kahf/);
   assert.match(source, /36\. Ya-Sin/);
