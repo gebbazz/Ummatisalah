@@ -160,24 +160,24 @@ async function main() {
       // RP192 WebKit desktop rendered the cached shell but its ready promise
       // timed out; an active registration + matching controller is the state
       // we need, not a second readiness promise settlement on this navigation.
+      // Return the exact successful observation. RP194 failed when a second
+      // registration lookup disagreed with the preceding successful poll.
+      // Do not weaken the active/controller checks; avoid splitting one
+      // assertion across two separate browser observations.
+      let handle;
       try {
-        await page.waitForFunction(async expectedScript => {
+        handle = await page.waitForFunction(async expectedScript => {
           const registration = await navigator.serviceWorker.getRegistration(location.href);
-          return !!registration?.active && registration.active.state === 'activated' &&
-            registration.active.scriptURL === expectedScript &&
-            navigator.serviceWorker.controller?.scriptURL === expectedScript;
+          const workerReady = !!registration?.active && registration.active.state === 'activated' &&
+            registration.active.scriptURL === expectedScript;
+          const controller = navigator.serviceWorker.controller?.scriptURL === expectedScript;
+          return workerReady && controller ? { workerReady, controller, title: document.title } : false;
         }, registration.scriptURL, { timeout: 20000, polling: 250 });
       } catch (error) {
         throw new Error('Offline worker readiness deadline exceeded: ' + String(error));
       }
-      const offline = await page.evaluate(async expectedScript => {
-        const registration = await navigator.serviceWorker.getRegistration(location.href);
-        return {
-          controller: navigator.serviceWorker.controller?.scriptURL === expectedScript,
-          workerReady: registration?.active?.state === 'activated' && registration.active.scriptURL === expectedScript,
-          title: document.title
-        };
-      }, registration.scriptURL);
+      const offline = await handle.jsonValue();
+      await handle.dispose();
       assert.equal(offline.controller, true);
       assert.equal(offline.workerReady, true);
       assert.match(offline.title, /UmmahSalah/i);

@@ -88,3 +88,11 @@ test('RP-193 outage and recovery require exact active registration plus matching
   assert.match(fixture, /navigator\.serviceWorker\.controller\?\.scriptURL === expectedScript/);
   assert.match(fixture, /Offline worker readiness deadline exceeded/);
 });
+
+test('RP-195 active registration and matching controller are asserted from the same successful poll observation', () => {
+  const fixture = fs.readFileSync(path.join(__dirname, 'browser', 'pwa-install-offline.playwright.cjs'), 'utf8');
+  assert.match(fixture, /return workerReady && controller \? \{ workerReady, controller, title: document\.title \} : false/);
+  assert.match(fixture, /const offline = await handle\.jsonValue\(\)/);
+  assert.match(fixture, /assert\.equal\(offline\.controller, true\)/);
+  assert.match(fixture, /assert\.equal\(offline\.workerReady, true\)/);
+});

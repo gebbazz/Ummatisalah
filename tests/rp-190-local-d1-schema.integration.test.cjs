@@ -99,8 +99,21 @@ INSERT INTO mosque_timetable_revision VALUES('synthetic-revision','synthetic-ser
   assert.deepEqual(await query("SELECT COUNT(*) AS total FROM mosque_release_fixture_gate_rp194"),[{total:0}]);
   await execute(['--command',"INSERT INTO mosque_release_attestation_fixture_rp194 SELECT 'synthetic-release','synthetic-attestation','00000000-0000-4000-8000-000000000001','receipt-revision','synthetic-case','provenance','" + 'c'.repeat(64) + "','release-authorizer',released_at,'2098-01-01' FROM mosque_delivery_release_fixture WHERE release_id='synthetic-release'"]);
   assert.deepEqual(await query("SELECT COUNT(*) AS total FROM mosque_release_fixture_gate_rp194"),[{total:1}]);
+  // Read exactly the gated snapshot query shape used by RP195. This SQL-only
+  // fixture intentionally uses placeholder timetable contents; the adapter's
+  // normalized digest and projection tests use valid synthetic timetables.
+  const snapshotQuery="SELECT * FROM mosque_release_fixture_gate_rp194 WHERE mosque_id='00000000-0000-4000-8000-000000000001' AND release_from<='2026-12-18' AND release_through>='2026-12-18' LIMIT 2";
+  const snapshot=await query(snapshotQuery);
+  assert.equal(snapshot.length,1);
+  assert.equal(snapshot[0].release_id,'synthetic-release');
+  assert.equal(snapshot[0].revision_id,'receipt-revision');
+  assert.equal(snapshot[0].source_from,'2026-12-18');
+  assert.equal(snapshot[0].revision_digest,'c'.repeat(64));
+
   await execute(['--command',"INSERT INTO mosque_review_evidence_revocation_rp193 VALUES('synthetic-case','2000-01-04')"]);
   assert.deepEqual(await query("SELECT COUNT(*) AS total FROM mosque_release_fixture_gate_rp194"),[{total:0}]);
+  assert.deepEqual(await query(snapshotQuery),[]);
+  console.log('PASS local D1 strict snapshot returns no row after evidence revocation');
   console.log('PASS local D1 release fixture requires provenance and attestation and quarantines revoked evidence');
 
   assert.deepEqual(await query("SELECT COUNT(*) AS total FROM mosque_review_case_rp193"),[{total:0}]);

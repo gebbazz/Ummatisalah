@@ -63,7 +63,17 @@ export function readCanonicalDay(db,mosqueId,date){
       WHERE mosque_id=? AND release_from<=? AND release_through>=? ORDER BY release_id`).all(mosqueId,date,date);
     if(rows.length===0)return deny('no-authoritative-release');
     if(rows.length!==1)return deny('conflicting-releases');
-    const r=rows[0];
+    return projectCanonicalDayFromFixtureRow(rows[0],mosqueId,date);
+  }catch{return deny('unavailable');}
+}
+
+// Pure projection of one already-selected trusted fixture row. This is NOT a
+// release authority. The strict RP195 reader calls it only after one gated
+// snapshot. Keep the legacy RP186 read isolated, never use as fallback.
+export function projectCanonicalDayFromFixtureRow(r,mosqueId,date){
+  if(!r||typeof mosqueId!=='string'||!UUID.test(mosqueId)||!Number.isFinite(dateMs(date))||
+    r.mosque_id!==mosqueId||typeof r.revision_id!=='string'||!UUID.test(r.revision_id))return deny('invalid-release');
+  try{
     if(!UUID.test(r.release_id)||!Number.isInteger(r.revision_no)||r.revision_no<1||
        !Number.isFinite(dateMs(r.release_from))||!Number.isFinite(dateMs(r.release_through))||r.release_from>r.release_through||
        r.timezone!==r.canonical_timezone||!utcTimestamp(r.released_at)||!utcTimestamp(r.expires_at))return deny('invalid-release');
