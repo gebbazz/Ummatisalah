@@ -65,9 +65,9 @@ test('RP-162 leaves the user-supplied Masjid Al-Iman 13 December 2026 timetable 
   assert.equal(day.isha, '17:42');
 });
 
-test('RP-162 release metadata stays synchronized', () => {
-  assert.equal(version.version, '2026.12.13-RP162');
-  assert.equal(version.restorePoint, 'RP-162');
-  assert.equal(version.cache, 'ummahsalah-v162-20261213');
+test('RP-172 release metadata stays synchronized', () => {
+  assert.equal(version.version, '2026.12.16-RP172');
+  assert.equal(version.restorePoint, 'RP-172');
+  assert.equal(version.cache, 'ummahsalah-v172-20261216');
   assert.match(app, /<meta name="app-version" content="2026\.12\.13-RP162"/);
 });
