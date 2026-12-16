@@ -234,3 +234,111 @@ test('RP-195 in-process strict handler is read-only, rejects client overrides an
  response=await handle(new Request(url));assert.equal(response.status,422);assert.equal(response.headers.get('cache-control'),'no-store');
  assert.equal(Object.hasOwn(await response.json(),'display'),false);
 });
+
+const MARKER_KEYS=['mosqueId','date','timezone','releaseId','revisionId','revisionNo','releaseExpiresAt','revisionDigest'];
+const marker=snapshot=>Object.fromEntries(MARKER_KEYS.map(k=>[k,snapshot.canonical[k]]));
+function localTomorrow(){
+ const parts=Object.fromEntries(new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Copenhagen',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date(Date.now()+86400000)).map(p=>[p.type,p.value]));
+ return [parts.year,parts.month,parts.day].join('-');
+}
+async function revalidationFixture(t,date=localTomorrow()){
+ const f=await strictFixture(t,date);
+ const {createSyntheticCandidateRevalidation,evaluateSyntheticCandidateWindow}=await import('../cloudflare/design/rp-196-candidate-revalidation.mjs');
+ let checks=0;
+ const guard=createSyntheticCandidateRevalidation({mode:'synthetic-local-reference',db:{prepare(sql){
+  assert.match(sql,/^SELECT \* FROM mosque_release_fixture_gate_rp194/);checks++;return f.binding.prepare(sql);
+ }}});
+ f.review();f.provenance();const release=f.release();f.attest(release);
+ const snapshot=await f.read(A,date);assert.equal(snapshot.ok,true);
+ const candidate=snapshot.unsentPushCandidates.find(c=>c.prayer==='fajr'&&c.kind==='adhan');
+ assert.ok(candidate);
+ return {...f,date,guard,releaseSeed:release,snapshot,candidate,checks:()=>checks,createSyntheticCandidateRevalidation,evaluateSyntheticCandidateWindow};
+}
+test('RP-196 exact candidate revalidates against one current strict snapshot, stable event key but no queue/send authorization',async t=>{
+ const {guard,candidate,checks}=await revalidationFixture(t);
+ const one=await guard.revalidateCandidate('queue',candidate);
+ assert.equal(one.ok,true);assert.equal(one.queueAuthorized,false);assert.equal(one.dispatchAuthorized,false);assert.equal(one.publicationAuthorized,false);
+ const two=await guard.revalidateCandidate('queue',candidate);
+ assert.equal(two.eventKey,one.eventKey);assert.match(one.eventKey,/^[a-f0-9]{64}$/);assert.equal(checks(),2);
+ assert.equal(one.releaseId,candidate.releaseId);assert.equal(one.revisionDigest,candidate.revisionDigest);
+ assert.equal(Object.hasOwn(one,'utcInstant'),false);
+});
+test('RP-196 changed event/time/digest, client override and missing Iqamah cannot become notification candidates',async t=>{
+ const {guard,candidate,checks}=await revalidationFixture(t);
+ for(const v of [{...candidate,localTime:'06:02'},{...candidate,revisionDigest:'0'.repeat(64)},{...candidate,utcInstant:candidate.date+'T05:02:00.000Z'},
+   {...candidate,prayer:'dhuhr',kind:'iqamah'},{...candidate,releaseId:randomUUID()}]){
+  const result=await guard.revalidateCandidate('queue',v);assert.equal(result.ok,false);assert.equal(result.dispatchAuthorized,false);
+ }
+ const before=checks();
+ assert.equal((await guard.revalidateCandidate('queue',{...candidate,verified:true})).code,'invalid-request');
+ assert.equal((await guard.revalidateCandidate('dispatch',candidate)).code,'invalid-request');
+ assert.equal(checks(),before);
+});
+test('RP-196 provenance withdrawal withholds both previously prepared candidates and held snapshot',async t=>{
+ const {guard,candidate,snapshot,run,checks}=await revalidationFixture(t);
+ assert.equal((await guard.revalidateCandidate('queue',candidate)).ok,true);
+ run('INSERT INTO mosque_release_provenance_revocation_rp194 VALUES(?,?,?)','provenance','synthetic withdrawal','2000-01-04');
+ assert.equal((await guard.revalidateCandidate('queue',candidate)).code,'no-eligible-fixture');
+ const held=await guard.assessHeldSnapshot(marker(snapshot),'online');
+ assert.equal(held.disposition,'discard-and-withhold');assert.equal(held.useCachedTimings,false);
+ assert.equal(checks(),3);
+ assert.equal((await guard.revalidateCandidate('pre-dispatch',candidate)).ok,false);
+});
+test('RP-196 replacement explicit release with identical timetable digest is not the same event authorization',async t=>{
+ const {guard,candidate,snapshot,releaseSeed,run,release,attest,read,date}=await revalidationFixture(t);
+ run('INSERT INTO mosque_delivery_release_revocation VALUES(?,?,?)',releaseSeed.releaseId,'synthetic replacement','2000-01-03');
+ const next=release();attest(next);
+ assert.equal((await guard.revalidateCandidate('queue',candidate)).code,'stale-or-mismatched-candidate');
+ assert.equal((await guard.assessHeldSnapshot(marker(snapshot),'online')).code,'stale-snapshot');
+ const fresh=await read(A,date),newCandidate=fresh.unsentPushCandidates.find(x=>x.prayer==='fajr'&&x.kind==='adhan');
+ assert.equal(newCandidate.revisionDigest,candidate.revisionDigest);assert.notEqual(newCandidate.releaseId,candidate.releaseId);
+ assert.equal((await guard.revalidateCandidate('queue',newCandidate)).ok,true);
+});
+test('RP-196 offline held snapshot never authorizes cached timings, online exact match requests fresh no-store read',async t=>{
+ const {guard,snapshot,checks}=await revalidationFixture(t);
+ const m=marker(snapshot);
+ const offline=await guard.assessHeldSnapshot(m,'offline');
+ assert.equal(offline.code,'online-verification-required');assert.equal(offline.useCachedTimings,false);assert.equal(checks(),0);
+ const online=await guard.assessHeldSnapshot(m,'online');
+ assert.equal(online.ok,true);assert.equal(online.disposition,'refresh-from-strict-source');assert.equal(online.useCachedTimings,false);assert.equal(checks(),1);
+ assert.equal(Object.hasOwn(online,'canonical'),false);
+ assert.equal((await guard.assessHeldSnapshot({...m,releaseExpiresAt:'2000-01-01T00:00:00Z'},'online')).code,'expired-fixture');
+ assert.equal(checks(),1);
+ assert.equal((await guard.assessHeldSnapshot({...m,prayers:snapshot.canonical.prayers},'online')).code,'invalid-request');
+});
+test('RP-196 fixed synthetic queue/pre-dispatch horizons and exact expiry/future boundaries',async t=>{
+ const {evaluateSyntheticCandidateWindow,guard,candidate}=await revalidationFixture(t);
+ const utcInstant='2096-12-18T05:00:00.000Z',releaseExpiresAt='2096-12-18T06:00:00.000Z';
+ const event=Date.parse(utcInstant);
+ const testWindow=(stage,now,expires=releaseExpiresAt)=>evaluateSyntheticCandidateWindow({stage,now,utcInstant,releaseExpiresAt:expires});
+ assert.equal(testWindow('queue',event-48*3600000),'within-reference-window');
+ assert.equal(testWindow('queue',event-48*3600000-1),'outside-reference-window');
+ assert.equal(testWindow('pre-dispatch',event-120000),'within-reference-window');
+ assert.equal(testWindow('pre-dispatch',event-120001),'outside-reference-window');
+ assert.equal(testWindow('pre-dispatch',event),'event-no-longer-future');
+ assert.equal(testWindow('queue',event-1,utcInstant),'expired-or-outside-authority');
+ assert.equal((await guard.revalidateCandidate('pre-dispatch',candidate)).code,'outside-reference-window');
+});
+test('RP-196 DB outage, overlapping eligible releases and protected local authority deny candidates without fallback',async t=>{
+ const {guard,candidate,release,attest,run,createSyntheticCandidateRevalidation}=await revalidationFixture(t);
+ const next=release();attest(next);
+ assert.equal((await guard.revalidateCandidate('queue',candidate)).code,'conflicting-fixtures');
+ run('INSERT INTO mosque_delivery_protected_identity VALUES(?,?)',A,'synthetic local authority');
+ assert.equal((await guard.revalidateCandidate('queue',candidate)).code,'no-eligible-fixture');
+ assert.throws(()=>createSyntheticCandidateRevalidation({mode:'production',db:{prepare(){}}}));
+ const broken=createSyntheticCandidateRevalidation({mode:'synthetic-local-reference',db:{prepare(){throw Error('private store failure')}}});
+ assert.deepEqual(await broken.revalidateCandidate('queue',candidate),{ok:false,code:'unavailable',queueAuthorized:false,dispatchAuthorized:false,publicationAuthorized:false});
+});
+
+test('RP-196 exact previously valid candidate is withdrawn after independent attestation revocation, then review evidence revocation',async t=>{
+ const {guard,candidate,releaseSeed,run,release,attest,read,date}=await revalidationFixture(t);
+ assert.equal((await guard.revalidateCandidate('queue',candidate)).ok,true);
+ run('INSERT INTO mosque_release_attestation_revocation_rp194 VALUES(?,?)',releaseSeed.releaseId,'2000-01-04');
+ assert.equal((await guard.revalidateCandidate('queue',candidate)).code,'no-eligible-fixture');
+ const next=release();attest(next);
+ const fresh=await read(A,date),current=fresh.unsentPushCandidates.find(x=>x.prayer==='fajr'&&x.kind==='adhan');
+ assert.equal((await guard.revalidateCandidate('queue',current)).ok,true);
+ run('INSERT INTO mosque_review_evidence_revocation_rp193 VALUES(?,?)','case','2000-01-04');
+ assert.equal((await guard.revalidateCandidate('queue',current)).code,'no-eligible-fixture');
+ assert.equal((await guard.assessHeldSnapshot(marker(fresh),'online')).disposition,'discard-and-withhold');
+});
