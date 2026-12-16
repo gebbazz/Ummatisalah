@@ -3,7 +3,7 @@
 Repository: https://github.com/gebbazz/Ummatisalah
 Branch: rp-172-cross-device-sync-and-layout-fix
 Parent: rp-170-mosque-admin-verification-design
-Draft PR: to be recorded after creation.
+Draft PR: https://github.com/gebbazz/Ummatisalah/pull/67
 
 ## Owner's latest decisions
 1. Defer Iftar and Taraweeh entirely for now. Do not implement, market or notify these features in the current phase. Revisit only with explicit approval.
