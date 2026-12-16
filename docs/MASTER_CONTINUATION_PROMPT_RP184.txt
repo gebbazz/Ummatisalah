@@ -1,0 +1,50 @@
+# UMMAHSALAH MASTER CONTINUATION PROMPT — RP-184
+
+Repository: https://github.com/gebbazz/Ummatisalah
+Branch: `rp-172-cross-device-sync-and-layout-fix`
+Draft PR #67: https://github.com/gebbazz/Ummatisalah/pull/67
+Candidate app version: `2026.12.16-RP172`
+Latest successful validation before this audit: https://github.com/gebbazz/Ummatisalah/actions/runs/49889901934
+
+## Owner priorities
+- Defer Iftar and Taraweeh completely.
+- Prioritise verified local mosque Adhan and Iqamah synchronization.
+- Do not claim global provider directory coverage equals verified timetable coverage.
+- Preserve the target Masjid Al-Iman embedded local timetable until a replacement is identity-matched and accepted.
+- No merge/deployment or production Worker/D1/secrets/live mosque changes without explicit approval.
+
+## RP-181 audit findings
+- Cloudflare Worker has GET-only Masjidi proxy routes for directory search and daily Salah/Iqamah schedule, with server-side optional `MASJIDI_API_KEY`, rate limiting, timeout, size/JSON validation and generic errors.
+- `index.html` does not call the Masjidi proxy routes yet.
+- `assets/js/mosque-data-layer.js` has provider-neutral contracts, but frontend does not call `saveScheduleSnapshot`; the provider sync path is incomplete.
+- No secure mosque-admin authentication/verification/submission/approval endpoints were found in the Worker router.
+- Current client-side `canPublishMosqueData` and evidence checks validate object shape only; they do not authenticate an administrator or validate independent evidence.
+- Record merging uses exact namespaced IDs; no canonical cross-provider mosque identity mapping exists.
+- Fresh unverified cached provider data may supply active Adhan values, although its Iqamah is hidden. This should be tightened to match the owner's verified-local-schedule requirement.
+- Masjidi's global directory includes limited Iqamah coverage. The exact target Masjid Al-Iman (Amager) provider ID is still not confirmed; do not use a same-name mosque.
+- Dedicated provider key and exact target daily schedule payload remain blockers.
+
+## Next steps
+1. Obtain dedicated Masjidi key and confirm use/rate limits.
+2. Ask provider to confirm exact target mosque identity/alternate record.
+3. Capture actual profile/settings/Salah/Iqamah/day payloads for that exact numeric ID only.
+4. Build reviewed fixtures and a schema-specific adapter.
+5. Introduce canonical mosque IDs with provider aliases.
+6. Add evidence-backed admin verification with server-side identity and scoped authorization; never trust client-supplied `verified` flags.
+7. Require verified schedule state before provider data becomes the active Adhan/Iqamah schedule; unverified candidates remain pending and do not replace active local data.
+8. Route prayer UI, downloads and push scheduling through one canonical schedule source.
+9. Test on desktop and installed mobile clients after approved deployment.
+
+## Release constraints
+No merge/deploy. No production Worker/D1/secrets changes. No API key in frontend or public repository. Do not publish unverified schedules. No Iftar/Taraweeh work.
+
+## RP-182 update — 16 December 2026
+Canonical identity and administrator review schema prototype implemented in `cloudflare/design/rp-182-mosque-identity.sql`, with `tests/rp-182-mosque-identity.test.js` and `docs/RP-182-CANONICAL-MOSQUE-IDENTITY-FOUNDATION.md`. Four synthetic in-memory SQLite regression tests passed locally. No migration, no routes, no production data or UI changes, no provider activation. This is NOT a complete admin security system. Server-side authentication, evidence verification, reviewer provisioning, correction/re-review and publication workflow remain required. Keep PR #67 draft and unmerged, candidate version RP172 unchanged. Next RP-183: server authorization boundary and verified schedule eligibility gate; preserve official Al-Iman, prevent unverified cached Adhan/Iqamah from becoming active, inspect tests before behavior changes. Masjidi dedicated key, identity and payload remain blockers. Never guessed mapping. Continue without merge/deploy or production D1/Worker/secrets changes, Iftar/Taraweeh deferred. Create numbered downloadable restore ZIP and update prompts after each milestone.
+
+## RP-183 update — 16 December 2026
+RP-182 CI passed: https://github.com/gebbazz/Ummatisalah/actions/runs/49892445516
+RP-183 changes: browser v1 cache candidates are inactive regardless of local verification claims, both online/offline. Official embedded Al-Iman unchanged; calculated fallback clearly labelled. Authorization contract prototype in cloudflare/design/rp-183-admin-authorization.mjs enforces authenticated-principal dependency + exact active mosque scope, draft-only, fail closed. Not live authentication or an endpoint. New behavior and authorization tests plus revised browser acceptance; local browser execution blocked by unavailable Chromium binary. Continue RP-184 with identity-service decision and reviewer/claim onboarding design, staging only. Do not activate provider schedules before reviewed identity, payload, authoritative publication and secure offline authenticity. Existing local calculation/offset behavior unchanged. No PR merge or deployment, no production changes, no Iftar/Taraweeh work. Continue numbered ZIPs and updated prompts.
+
+## RP-184 update — 16 December 2026
+RP-183 CI passed: https://github.com/gebbazz/Ummatisalah/actions/runs/49893716949
+RP-184 implements isolated Node/SQLite onboarding reference in cloudflare/design/rp-184-onboarding.sql and .mjs, with tests/rp-184-onboarding.test.js and docs/RP-184-MOSQUE-ONBOARDING.md. Existing exact mosque claims and independent new listing proposals, subject/purpose/target/role-bound expiring evidence, consent version checks, duplicate/replay protection, transaction rollback, owner-only status, no automatic permissions. Six synthetic tests passed locally. New listing resolution, real login (vendor-neutral managed OIDC recommended, specific provider pending approval), evidence issuance and verification, reviewer provisioning, privacy/retention and staging D1 integration are NOT implemented. No live routes, UI, or migrations. RP-185 next: timetable draft submission, strict separate Adhan/Iqamah validation, date and revision/approval design; no publication. Existing constraints unchanged: PR #67 draft/unmerged; no deploy/production changes; official Al-Iman protected; no Iftar/Taraweeh; Masjidi exact ID/key/payload pending. Continue with incrementing downloadable ZIPs and updated prompts.
