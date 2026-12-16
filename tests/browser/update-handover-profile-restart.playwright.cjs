@@ -183,7 +183,7 @@ async function main() {
     const announcement = page.locator('#ummahsalah-update-announcement');
     await announcement.waitFor({ state: 'visible', timeout: 15000 });
     assert.match(await announcement.innerText(), /UmmahSalah has been updated/);
-    assert.match(await announcement.innerText(), /2026\.12\.13-RP162/);
+    assert.match(await announcement.innerText(), new RegExp(NEW_VERSION.replaceAll('.', '\\.')));
 
     const afterUpdate = await page.evaluate(async () => ({
       state: JSON.parse(localStorage.getItem('salam_danmark_state_v1') || '{}'),
