@@ -542,7 +542,7 @@ async function main() {
     assert.equal((await readSavedBookmarks(tabA)).length, 1, 'Quran bookmark survives multi-tab controller handover');
     assert.equal((await readSavedBookmarks(tabB)).length, 1, 'Quran bookmark is shared and retained in the second tab');
     await multiTabContext.close();
-    console.log('PASS multi-tab update: both tabs hand over to RP-162 and exactly one version announcement is shown');
+    console.log('PASS multi-tab update: both tabs hand over to RP-172 and exactly one version announcement is shown');
 
     assert.deepEqual(failures, [], 'No uncaught browser page errors');
   } finally {
