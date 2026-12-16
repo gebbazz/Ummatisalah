@@ -80,3 +80,11 @@ test('RP-190 cross-engine outage fixture forces origin transport failure and unc
   assert.match(fixture, /if \(launched\.config\.engine === 'chromium'\)/);
   assert.match(fixture, /NOT TESTED: browser offline emulation for this engine/);
 });
+
+test('RP-193 outage and recovery require exact active registration plus matching controller', () => {
+  const fixture = fs.readFileSync(path.join(__dirname, 'browser', 'pwa-install-offline.playwright.cjs'), 'utf8');
+  assert.match(fixture, /navigator\.serviceWorker\.getRegistration\(location\.href\)/);
+  assert.match(fixture, /registration\.active\.state === 'activated'/);
+  assert.match(fixture, /navigator\.serviceWorker\.controller\?\.scriptURL === expectedScript/);
+  assert.match(fixture, /Offline worker readiness deadline exceeded/);
+});

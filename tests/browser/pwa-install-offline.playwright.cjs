@@ -156,14 +156,28 @@ async function main() {
     assert.ok(network.failed.has(outageUrl.pathname + outageUrl.search), 'origin transport actually failed for navigation');
     assert.match(await page.title(), /UmmahSalah/i, 'cached app shell opens during origin outage');
     const assertControlled = async () => {
-      const offline = await page.evaluate(async () => {
-        let timer;
-        const ready = await Promise.race([
-          navigator.serviceWorker.ready,
-          new Promise((_, reject) => { timer = setTimeout(() => reject(new Error('Offline worker readiness deadline exceeded')), 20000); })
-        ]).finally(() => clearTimeout(timer));
-        return { controller: !!navigator.serviceWorker.controller, workerReady: !!ready.active, title: document.title };
-      });
+      // Check the concrete active registration and controller together.
+      // RP192 WebKit desktop rendered the cached shell but its ready promise
+      // timed out; an active registration + matching controller is the state
+      // we need, not a second readiness promise settlement on this navigation.
+      try {
+        await page.waitForFunction(async expectedScript => {
+          const registration = await navigator.serviceWorker.getRegistration(location.href);
+          return !!registration?.active && registration.active.state === 'activated' &&
+            registration.active.scriptURL === expectedScript &&
+            navigator.serviceWorker.controller?.scriptURL === expectedScript;
+        }, registration.scriptURL, { timeout: 20000, polling: 250 });
+      } catch (error) {
+        throw new Error('Offline worker readiness deadline exceeded: ' + String(error));
+      }
+      const offline = await page.evaluate(async expectedScript => {
+        const registration = await navigator.serviceWorker.getRegistration(location.href);
+        return {
+          controller: navigator.serviceWorker.controller?.scriptURL === expectedScript,
+          workerReady: registration?.active?.state === 'activated' && registration.active.scriptURL === expectedScript,
+          title: document.title
+        };
+      }, registration.scriptURL);
       assert.equal(offline.controller, true);
       assert.equal(offline.workerReady, true);
       assert.match(offline.title, /UmmahSalah/i);
