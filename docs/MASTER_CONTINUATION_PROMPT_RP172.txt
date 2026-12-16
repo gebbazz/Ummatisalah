@@ -1,0 +1,36 @@
+# MASTER CONTINUATION PROMPT — UMMAHSALAH RP-172
+
+Repository: https://github.com/gebbazz/Ummatisalah
+Branch: rp-172-cross-device-sync-and-layout-fix
+Parent: rp-170-mosque-admin-verification-design
+Draft PR: to be recorded after creation.
+
+## Owner's latest decisions
+1. Defer Iftar and Taraweeh entirely for now. Do not implement, market or notify these features in the current phase. Revisit only with explicit approval.
+2. Prioritise synchronization of verified local mosque prayer timetables.
+3. Fix overlapping/overflowing responsive interface elements.
+4. Resolve cross-device release consistency: public browser and installed home-screen clients must run the same approved build.
+
+## Key deployment finding
+GitHub Pages workflow `.github/workflows/static.yml` runs on pushes to `main` (or manual dispatch), not feature branches/PRs. Default `main` currently identifies app as RP149 (`index.html`, `manifest.json`, `version.json`, `sw.js`). RP-170 branch contains RP162 but is not public. This explains why branch work cannot be seen at the public Pages URL until approved integration to `main` and a successful Pages deployment. The screenshot says last deployment was last week. iPhone screenshot does not prove which controller/build it used; verify its in-app version and version.json after release.
+
+## RP-172 code edits on this branch
+- Bumped app metadata/cache to RP172 in index.html, manifest.json, version.json and sw.js.
+- Added min-width/full-width and wrapping protections to Notifications view grid, alert header, prayer toggle rows and custom reminder controls.
+- No mosque/prayer data, calculations, push backend, Worker, D1 or production settings changed.
+- Visual test is still required on desktop and mobile before approval/merge.
+
+## Next development sequence
+A. Verify canonical mosque identity and timezone before matching provider records.
+B. Maintain per-mosque provenance, authority, freshness/effective dates, method/adjustments, Adhan and Iqamah separately.
+C. Preserve Masjid Al-Iman official 2026 timetable as baseline for that exact mosque until explicitly verified replacement is approved.
+D. Compare Masjidi daily/monthly/yearly outputs against approved mosque timetable samples; mark stale/conflicting/missing data visibly.
+E. Implement authorised mosque administrator submission/update/renew/revoke workflow with evidence and audit history; automation may validate fields but cannot independently prove authority.
+F. Make UI, calendar export and push scheduling consume the same canonical timetable revision.
+G. Cross-device QA after deployment: iOS PWA, Android PWA, Chrome, Safari, Firefox, Edge. Verify mosque identity, timezone, timetable revision and app version.
+H. Release gate: merge to main only after owner approval; confirm Pages Action success; public version.json, index app version, manifest and sw cache all match; then smoke-test browser and installed PWAs.
+
+## Iftar/Taraweeh
+Deferred. RP171's religious safety policy remains a future guardrail, not a current implementation task.
+
+Do not merge, deploy, change production Worker/D1/secrets, alter production timetable or change push scheduling without explicit owner approval. Keep restore ZIP, master prompt and chronology updated at each milestone.
