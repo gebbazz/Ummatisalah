@@ -24,7 +24,7 @@ async function main(){
   const execute=async(args)=>run(CLI,['d1','execute','rp190-synthetic-local-only','--local',
     '--persist-to',path.join(dir,'data'),'--config',config,...args],
     {cwd:dir,env:{PATH:process.env.PATH,HOME:dir,CI:'true',WRANGLER_SEND_METRICS:'false'},timeout:120000,maxBuffer:4*1024*1024});
-  for(const file of ['rp-182-mosque-identity.sql','rp-184-onboarding.sql','rp-185-timetable-revisions.sql','rp-186-schedule-delivery.sql','rp-191-atomic-draft-write.sql','rp-192-draft-request-receipts.sql','rp-193-independent-review.sql']){
+  for(const file of ['rp-182-mosque-identity.sql','rp-184-onboarding.sql','rp-185-timetable-revisions.sql','rp-186-schedule-delivery.sql','rp-191-atomic-draft-write.sql','rp-192-draft-request-receipts.sql','rp-193-independent-review.sql','rp-194-release-readiness.sql']){
    await execute(['--file',path.join(ROOT,'cloudflare/design',file)]);
    console.log('PASS local D1 schema: '+file);
   }
@@ -88,9 +88,23 @@ INSERT INTO mosque_timetable_revision VALUES('synthetic-revision','synthetic-ser
   assert.deepEqual(await query("SELECT COUNT(*) AS total FROM mosque_delivery_release_fixture"),[{total:0}]);
   await assert.rejects(execute(['--command',reviewCommand]),
    error=>/eligible independent evidence and latest pending revision required/.test(String(error.stderr)+' '+String(error.stdout)));
+  // Trusted synthetic provenance and independent attestation fixtures only.
+  // The CLI probe checks actual view joins and quarantine on evidence revoke;
+  // normalized digest/coverage and app semantics are tested in RP194 adapter.
+  await execute(['--command',"INSERT INTO mosque_platform_reviewer VALUES('provenance-verifier',NULL)"]);
+  await execute(['--command',"INSERT INTO mosque_platform_reviewer VALUES('release-authorizer',NULL)"]);
+  await execute(['--command',"INSERT INTO mosque_release_provenance_rp194 VALUES('provenance','00000000-0000-4000-8000-000000000001','receipt-revision','synthetic-editor','provenance-verifier','synthetic-source','synthetic-consent','" + 'c'.repeat(64) + "','2026-12-18','2026-12-18',strftime('%Y-%m-%dT%H:%M:%fZ','now'),'2098-01-01')"]);
+  assert.deepEqual(await query("SELECT COUNT(*) AS total FROM mosque_release_readiness_rp194"),[{total:1}]);
+  await execute(['--command',"INSERT INTO mosque_delivery_release_fixture VALUES('synthetic-release','receipt-revision','synthetic-attestation','synthetic-source','" + 'c'.repeat(64) + "','2026-12-18','2026-12-18',strftime('%Y-%m-%dT%H:%M:%fZ','now'),'2097-01-01')"]);
+  assert.deepEqual(await query("SELECT COUNT(*) AS total FROM mosque_release_fixture_gate_rp194"),[{total:0}]);
+  await execute(['--command',"INSERT INTO mosque_release_attestation_fixture_rp194 SELECT 'synthetic-release','synthetic-attestation','00000000-0000-4000-8000-000000000001','receipt-revision','synthetic-case','provenance','" + 'c'.repeat(64) + "','release-authorizer',released_at,'2098-01-01' FROM mosque_delivery_release_fixture WHERE release_id='synthetic-release'"]);
+  assert.deepEqual(await query("SELECT COUNT(*) AS total FROM mosque_release_fixture_gate_rp194"),[{total:1}]);
   await execute(['--command',"INSERT INTO mosque_review_evidence_revocation_rp193 VALUES('synthetic-case','2000-01-04')"]);
+  assert.deepEqual(await query("SELECT COUNT(*) AS total FROM mosque_release_fixture_gate_rp194"),[{total:0}]);
+  console.log('PASS local D1 release fixture requires provenance and attestation and quarantines revoked evidence');
+
   assert.deepEqual(await query("SELECT COUNT(*) AS total FROM mosque_review_case_rp193"),[{total:0}]);
-  console.log('PASS local D1 independent review guard, immutable decision receipt and evidence revocation; no release');
+  console.log('PASS local D1 independent review guard and immutable decision receipt; synthetic fixture only');
 
   await execute(['--command',"UPDATE mosque_platform_reviewer SET revoked_at='2000-01-03' WHERE subject_id='identity-reviewer'"]);
   assert.deepEqual(await query('SELECT COUNT(*) AS total FROM mosque_draft_write_scope_rp191'),[{total:0}]);
