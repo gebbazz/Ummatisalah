@@ -293,7 +293,7 @@ async function main() {
     await configureRoutes(permissionPage);
     await permissionPage.addInitScript(() => {
       localStorage.setItem('salam_danmark_state_v1', JSON.stringify({ activeTab: 'prayers', lang: 'en' }));
-      localStorage.setItem('ummahsalah_last_seen_app_version', '2026.12.13-RP162');
+      localStorage.setItem('ummahsalah_last_seen_app_version', '2026.12.16-RP172');
       window.__notificationPermissionRequestCalls = 0;
       window.__mockNotificationPermission = 'default';
       Object.defineProperty(Notification, 'permission', {
@@ -333,7 +333,7 @@ async function main() {
     await configureRoutes(iosPage);
     await iosPage.addInitScript(() => {
       localStorage.setItem('salam_danmark_state_v1', JSON.stringify({ activeTab: 'prayers', lang: 'en' }));
-      localStorage.setItem('ummahsalah_last_seen_app_version', '2026.12.13-RP162');
+      localStorage.setItem('ummahsalah_last_seen_app_version', '2026.12.16-RP172');
     });
     await iosPage.goto('http://127.0.0.1:' + PORT + '/index.html', { waitUntil: 'domcontentloaded' });
     await iosPage.locator('button[data-tab="notifications"]').click();
@@ -352,7 +352,7 @@ async function main() {
     await configureRoutes(grantedPage);
     await grantedPage.addInitScript(() => {
       localStorage.setItem('salam_danmark_state_v1', JSON.stringify({ activeTab: 'prayers', lang: 'en' }));
-      localStorage.setItem('ummahsalah_last_seen_app_version', '2026.12.13-RP162');
+      localStorage.setItem('ummahsalah_last_seen_app_version', '2026.12.16-RP172');
       Object.defineProperty(Notification, 'permission', { configurable: true, get: () => 'granted' });
       window.__serviceWorkerNotificationCalls = [];
       const nativeShowNotification = ServiceWorkerRegistration.prototype.showNotification;
@@ -400,7 +400,7 @@ async function main() {
     await configureRoutes(deniedPage);
     await deniedPage.addInitScript(() => {
       localStorage.setItem('salam_danmark_state_v1', JSON.stringify({ activeTab: 'prayers', lang: 'en' }));
-      localStorage.setItem('ummahsalah_last_seen_app_version', '2026.12.13-RP162');
+      localStorage.setItem('ummahsalah_last_seen_app_version', '2026.12.16-RP172');
       window.__deniedPermissionRequestCalls = 0;
       Object.defineProperty(Notification, 'permission', { configurable: true, get: () => 'denied' });
       Object.defineProperty(Notification, 'requestPermission', {
@@ -426,7 +426,7 @@ async function main() {
     await configureRoutes(unsupportedPage);
     await unsupportedPage.addInitScript(() => {
       localStorage.setItem('salam_danmark_state_v1', JSON.stringify({ activeTab: 'prayers', lang: 'en' }));
-      localStorage.setItem('ummahsalah_last_seen_app_version', '2026.12.13-RP162');
+      localStorage.setItem('ummahsalah_last_seen_app_version', '2026.12.16-RP172');
       delete window.Notification;
     });
     await unsupportedPage.goto('http://127.0.0.1:' + PORT + '/index.html', { waitUntil: 'domcontentloaded' });
