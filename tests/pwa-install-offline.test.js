@@ -70,3 +70,13 @@ test('RP-189 first worker claim reload is isolated from manifest and cache asser
   assert.match(fixture, /cacheInfo\.manifestCached, true/);
   assert.match(fixture, /offline\.controller, true/);
 });
+
+test('RP-190 cross-engine outage fixture forces origin transport failure and uncached URL, then real recovery', () => {
+  const fixture = fs.readFileSync(path.join(__dirname, 'browser', 'pwa-install-offline.playwright.cjs'), 'utf8');
+  assert.match(fixture, /req\.socket\.destroy\(\)/);
+  assert.match(fixture, /outage navigation is not already cached by exact URL/);
+  assert.match(fixture, /network\.failed\.has\(outageUrl\.pathname \+ outageUrl\.search\)/);
+  assert.match(fixture, /network\.served\.has\(recoveryUrl\.pathname \+ recoveryUrl\.search\)/);
+  assert.match(fixture, /if \(launched\.config\.engine === 'chromium'\)/);
+  assert.match(fixture, /NOT TESTED: browser offline emulation for this engine/);
+});

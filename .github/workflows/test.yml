@@ -33,6 +33,8 @@ jobs:
         run: npm run types && npx tsc --noEmit && npm run check
       - name: Run local Cloudflare Worker and D1 integration acceptance
         run: node tests/rp-151-local-worker-d1.integration.test.cjs
+      - name: Check isolated reference schemas in temporary local D1
+        run: node tests/rp-190-local-d1-schema.integration.test.cjs
       - name: Run all Node.js regression tests
         run: node --test tests/*.test.js tests/rp-156-mosque-data-layer.test.cjs
       - name: Package complete RP-162 release candidate source snapshot

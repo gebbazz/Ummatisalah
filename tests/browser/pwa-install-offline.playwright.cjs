@@ -17,7 +17,16 @@ const TYPES = {
 };
 
 function startServer() {
+  // Deliberately fail the actual transport rather than returning HTTP 503:
+  // the service worker handles network errors by reading its cached app shell.
+  const network = { unavailable: false, failed: new Set(), served: new Set() };
   const server = http.createServer((req, res) => {
+    if (network.unavailable) {
+      network.failed.add(req.url);
+      req.socket.destroy();
+      return;
+    }
+    network.served.add(req.url);
     const pathname = decodeURIComponent(new URL(req.url, 'http://127.0.0.1').pathname);
     const target = path.resolve(ROOT, '.' + pathname);
     if (!target.startsWith(ROOT + path.sep) && target !== ROOT) {
@@ -39,12 +48,12 @@ function startServer() {
   });
   return new Promise((resolve, reject) => {
     server.once('error', reject);
-    server.listen(0, 'localhost', () => resolve(server));
+    server.listen(0, 'localhost', () => resolve({ server, network }));
   });
 }
 
 async function main() {
-  const server = await startServer();
+  const { server, network } = await startServer();
   const address = server.address();
   const origin = 'http://localhost:' + address.port;
   let browser, context;
@@ -135,27 +144,59 @@ async function main() {
     assert.ok(pwa.cacheNames.some(name => /^ummahsalah-v\d+-\d{8}/.test(name)), 'versioned app-shell cache is installed');
     console.log('PASS PWA online installability smoke: active worker, scoped standalone manifest, icon and versioned cache');
 
-    await context.setOffline(true);
-    await page.goto(pwa.startUrl, { waitUntil: 'domcontentloaded', timeout: 20000 });
-    assert.match(await page.title(), /UmmahSalah/i, 'cached app shell opens while offline');
-    const offline = await page.evaluate(async () => {
-      let timer;
-      const ready = await Promise.race([
-        navigator.serviceWorker.ready,
-        new Promise((_, reject) => { timer = setTimeout(() => reject(new Error('Offline worker readiness deadline exceeded')), 20000); })
-      ]).finally(() => clearTimeout(timer));
-      return { controller: !!navigator.serviceWorker.controller, workerReady: !!ready.active, title: document.title };
-    });
-    assert.equal(offline.controller, true);
-    assert.equal(offline.workerReady, true);
-    assert.match(offline.title, /UmmahSalah/i);
-    console.log('PASS PWA offline navigation: cached app shell opens with active service worker');
+    // All engines: exercise real service-worker fallback during local origin
+    // transport failure. Browser stays online; this is NOT airplane-mode proof.
+    const outageUrl = new URL(pwa.startUrl);
+    outageUrl.searchParams.set('rp190-outage', '1');
+    assert.equal(await page.evaluate(async href => !!(await caches.match(href)), outageUrl.href), false,
+      'outage navigation is not already cached by exact URL');
+    network.unavailable = true;
+    const outage = await page.goto(outageUrl.href, { waitUntil: 'domcontentloaded', timeout: 20000 });
+    assert.ok(outage && outage.ok(), 'worker returns successful cached navigation');
+    assert.ok(network.failed.has(outageUrl.pathname + outageUrl.search), 'origin transport actually failed for navigation');
+    assert.match(await page.title(), /UmmahSalah/i, 'cached app shell opens during origin outage');
+    const assertControlled = async () => {
+      const offline = await page.evaluate(async () => {
+        let timer;
+        const ready = await Promise.race([
+          navigator.serviceWorker.ready,
+          new Promise((_, reject) => { timer = setTimeout(() => reject(new Error('Offline worker readiness deadline exceeded')), 20000); })
+        ]).finally(() => clearTimeout(timer));
+        return { controller: !!navigator.serviceWorker.controller, workerReady: !!ready.active, title: document.title };
+      });
+      assert.equal(offline.controller, true);
+      assert.equal(offline.workerReady, true);
+      assert.match(offline.title, /UmmahSalah/i);
+    };
+    await assertControlled();
+    console.log('PASS PWA origin transport outage: uncached navigation served by cached app shell with active worker');
 
-    await context.setOffline(false);
-    await page.goto(origin + '/index.html', { waitUntil: 'domcontentloaded' });
+    network.unavailable = false;
+    const recoveryUrl = new URL(pwa.startUrl);
+    recoveryUrl.searchParams.set('rp190-recovery', '1');
+    await page.goto(recoveryUrl.href, { waitUntil: 'domcontentloaded', timeout: 20000 });
     assert.match(await page.title(), /UmmahSalah/i);
+    assert.ok(network.served.has(recoveryUrl.pathname + recoveryUrl.search), 'recovery navigation reached restored origin');
+    await assertControlled();
+    console.log('PASS PWA origin recovery: live origin reached and worker remains active');
+
+    // Preserve Chromium's previously passing actual browser offline emulation.
+    // Firefox and WebKit failed at the emulation navigation before reaching the
+    // worker; their origin-outage coverage is reported separately, not as
+    // equivalent to OS/device offline or browser-emulated offline acceptance.
+    if (launched.config.engine === 'chromium') {
+      await context.setOffline(true);
+      await page.goto(pwa.startUrl, { waitUntil: 'domcontentloaded', timeout: 20000 });
+      await assertControlled();
+      console.log('PASS PWA Chromium browser offline emulation');
+      await context.setOffline(false);
+      await page.goto(origin + '/index.html', { waitUntil: 'domcontentloaded' });
+      assert.match(await page.title(), /UmmahSalah/i);
+    } else {
+      console.log('NOT TESTED: browser offline emulation for this engine; RP-189 failed, physical device acceptance required');
+    }
     if (pageErrors.length) throw new Error('Browser page errors: ' + pageErrors.join(' | '));
-    console.log('PASS PWA online recovery after offline navigation');
+    console.log('PASS PWA recovery checks');
   } finally {
     if (context) await context.close();
     if (browser) await browser.close();
