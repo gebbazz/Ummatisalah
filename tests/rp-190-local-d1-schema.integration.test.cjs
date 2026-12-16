@@ -24,7 +24,7 @@ async function main(){
   const execute=async(args)=>run(CLI,['d1','execute','rp190-synthetic-local-only','--local',
     '--persist-to',path.join(dir,'data'),'--config',config,...args],
     {cwd:dir,env:{PATH:process.env.PATH,HOME:dir,CI:'true',WRANGLER_SEND_METRICS:'false'},timeout:120000,maxBuffer:4*1024*1024});
-  for(const file of ['rp-182-mosque-identity.sql','rp-184-onboarding.sql','rp-185-timetable-revisions.sql','rp-186-schedule-delivery.sql','rp-191-atomic-draft-write.sql','rp-192-draft-request-receipts.sql','rp-193-independent-review.sql','rp-194-release-readiness.sql']){
+  for(const file of ['rp-182-mosque-identity.sql','rp-184-onboarding.sql','rp-185-timetable-revisions.sql','rp-186-schedule-delivery.sql','rp-191-atomic-draft-write.sql','rp-192-draft-request-receipts.sql','rp-193-independent-review.sql','rp-194-release-readiness.sql','rp-197-synthetic-reminder-jobs.sql']){
    await execute(['--file',path.join(ROOT,'cloudflare/design',file)]);
    console.log('PASS local D1 schema: '+file);
   }
@@ -55,6 +55,15 @@ INSERT INTO mosque_timetable_series VALUES('synthetic-series','00000000-0000-400
 INSERT INTO mosque_timetable_revision VALUES('synthetic-revision','synthetic-series',1,NULL,'Europe/Copenhagen','2026-12-18','2026-12-18','[]','2000-01-01');
 `);
   await execute(['--file',seed]);
+  await execute(['--command',"INSERT INTO mosque_reminder_installation_rp197 VALUES('synthetic-installation','synthetic-owner','00000000-0000-4000-8000-000000000001')"]);
+  await execute(['--command',"INSERT INTO mosque_reminder_permission_rp197 VALUES('synthetic-installation',1,1,'2000-01-01','2098-01-01')"]);
+  await execute(['--command',"INSERT INTO mosque_reminder_preference_rp197 VALUES('synthetic-installation',1,'fajr','adhan')"]);
+  assert.deepEqual(await query('SELECT COUNT(*) AS total FROM mosque_reminder_current_preference_rp197'),[{total:1}]);
+  await execute(['--command',"INSERT INTO mosque_reminder_permission_rp197 VALUES('synthetic-installation',2,0,'2000-01-01','2098-01-01')"]);
+  assert.deepEqual(await query('SELECT COUNT(*) AS total FROM mosque_reminder_current_preference_rp197'),[{total:0}]);
+  assert.deepEqual(await query('SELECT COUNT(*) AS total FROM mosque_reminder_eligible_job_rp197'),[{total:0}]);
+  console.log('PASS local D1 synthetic permission epoch and job view; latest opt-out suppresses old preference');
+
   assert.deepEqual(await query('SELECT COUNT(*) AS total FROM mosque_draft_write_scope_rp191'),[{total:1}]);
   const createCommand="INSERT INTO mosque_draft_command_rp192 VALUES('synthetic-editor','create-key','00000000-0000-4000-8000-000000000001','create','" + 'a'.repeat(64) + "','receipt-series','receipt-revision','Europe/Copenhagen','2026-12-18','2026-12-18','[]')";
   await execute(['--command',createCommand]);

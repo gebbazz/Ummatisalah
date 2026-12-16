@@ -342,3 +342,87 @@ test('RP-196 exact previously valid candidate is withdrawn after independent att
  assert.equal((await guard.revalidateCandidate('queue',current)).code,'no-eligible-fixture');
  assert.equal((await guard.assessHeldSnapshot(marker(fresh),'online')).disposition,'discard-and-withhold');
 });
+
+async function reminderFixture(t){
+ const f=await revalidationFixture(t);
+ const {createSyntheticReminderJobs}=await import('../cloudflare/design/rp-197-synthetic-reminder-jobs.mjs');
+ const {syntheticSubjectKey}=await import('../cloudflare/design/rp-190-staging-draft-scope.mjs');
+ f.db.exec(fs.readFileSync(path.join(__dirname,'../cloudflare/design/rp-197-synthetic-reminder-jobs.sql'),'utf8'));
+ const issuer='https://auth.example.invalid/';
+ const install='00000000-0000-4000-8000-000000000020',second='00000000-0000-4000-8000-000000000021',other='00000000-0000-4000-8000-000000000022',wrong='00000000-0000-4000-8000-000000000023';
+ const grant=(i,epoch=1,enabled=1,expiry='2098-01-01',prayer='fajr',kind='adhan')=>{
+  f.run('INSERT INTO mosque_reminder_permission_rp197 VALUES(?,?,?,?,?)',i,epoch,enabled,'2000-01-01',expiry);
+  if(enabled)f.run('INSERT INTO mosque_reminder_preference_rp197 VALUES(?,?,?,?)',i,epoch,prayer,kind);
+ };
+ for(const [i,sub,m] of [[install,'viewer',A],[second,'viewer',A],[other,'other',A],[wrong,'viewer',B]]){
+  f.run('INSERT INTO mosque_reminder_installation_rp197 VALUES(?,?,?)',i,syntheticSubjectKey(issuer,sub),m);grant(i);
+ }
+ let hook=null,lost=false;
+ const db={prepare(sql){return {bind(...args){return {
+  async all(){return {success:true,results:f.db.prepare(sql).all(...args)}},
+  async run(){if(hook){const h=hook;hook=null;h()}const changes=Number(f.db.prepare(sql).run(...args).changes);if(lost){lost=false;throw Error('lost acknowledgement')}return {success:true,meta:{changes}}}
+ }}}}};
+ const jobs=createSyntheticReminderJobs({mode:'synthetic-local-reference',db,issuer,runnerSubject:'runner',
+  verifySession:async req=>['viewer','other'].includes(req)?{issuer,subject:req}:null,
+  verifyRunner:async req=>req==='runner'?{issuer,subject:req}:null});
+ const body=(i=install,c=f.candidate)=>({installationId:i,candidate:c});
+ const key=(j,i=install)=>({installationId:i,jobId:j.jobId});
+ return {...f,jobs,grant,install,second,other,wrong,body,key,hook:h=>{hook=h},lose:()=>{lost=true}};
+}
+test('RP-197 installation ownership, exact opt-in, independent job per installation, deduplicated retry',async t=>{
+ const f=await reminderFixture(t),{jobs,body,second,other,wrong}=f;
+ assert.equal((await jobs.admit('other',body())).ok,false);
+ assert.equal((await jobs.admit('viewer',body(other))).ok,false);
+ assert.equal((await jobs.admit('viewer',body(wrong))).ok,false);
+ assert.equal((await jobs.admit('invalid',body())).code,'authentication-required');
+ const [a,b]=await Promise.all([jobs.admit('viewer',body()),jobs.admit('viewer',body())]);
+ assert.equal(a.ok,true);assert.equal(a.jobId,b.jobId);assert.equal(a.queueAuthorized,false);
+ f.lose();const c=await jobs.admit('viewer',body(second));assert.equal(c.ok,true);
+ assert.notEqual(c.jobId,a.jobId);assert.equal(c.eventKey,a.eventKey);
+ assert.equal(f.count('mosque_reminder_job_fixture_rp197'),2);
+ const fresh=await f.read(A,f.date),iqamah=fresh.unsentPushCandidates.find(v=>v.prayer==='fajr'&&v.kind==='iqamah');
+ assert.equal((await jobs.admit('viewer',body(second,iqamah))).ok,false);
+});
+test('RP-197 admission denies atomic opt-out and evidence withdrawal after candidate check',async t=>{
+ const f=await reminderFixture(t);f.hook(()=>f.grant(f.install,2,0));
+ assert.equal((await f.jobs.admit('viewer',f.body())).ok,false);
+ f.hook(()=>f.run('INSERT INTO mosque_release_provenance_revocation_rp194 VALUES(?,?,?)','provenance','synthetic withdrawal','2000-01-04'));
+ assert.equal((await f.jobs.admit('viewer',f.body(f.second))).ok,false);
+ assert.equal(f.count('mosque_reminder_job_fixture_rp197'),0);
+});
+test('RP-197 one rehearsal claim winner and terminal owner cancellation, never dispatch',async t=>{
+ const f=await reminderFixture(t),j=await f.jobs.admit('viewer',f.body()),key=f.key(j);
+ assert.equal(j.ok,true);
+ assert.equal((await f.jobs.claimForRehearsal('viewer',key)).code,'runner-required');
+ const claims=await Promise.all([f.jobs.claimForRehearsal('runner',key),f.jobs.claimForRehearsal('runner',key)]);
+ assert.equal(claims.filter(x=>x.ok).length,1);assert.ok(claims.every(x=>x.dispatchAuthorized===false));
+ assert.equal((await f.jobs.cancelWithdrawn('runner',key)).ok,false);
+ assert.equal((await f.jobs.cancelOwn('other',key)).ok,false);
+ assert.equal((await f.jobs.cancelOwn('viewer',key)).ok,true);
+ assert.equal((await f.jobs.admit('viewer',f.body())).ok,false);
+ assert.throws(()=>f.run("UPDATE mosque_reminder_job_fixture_rp197 SET state='pending',claimed_at=NULL,cancelled_at=NULL WHERE job_id=?",j.jobId));
+});
+test('RP-197 atomic claim race cannot cross latest permission withdrawal',async t=>{
+ const f=await reminderFixture(t),j=await f.jobs.admit('viewer',f.body()),key=f.key(j);
+ f.hook(()=>f.grant(f.install,2,0));
+ assert.equal((await f.jobs.claimForRehearsal('runner',key)).ok,false);
+ assert.equal((await f.jobs.cancelWithdrawn('runner',key)).ok,true);
+ assert.equal((await f.jobs.admit('viewer',f.body())).ok,false);
+});
+test('RP-197 explicit replacement release blocked until obsolete logical slot cancelled',async t=>{
+ const f=await reminderFixture(t),j=await f.jobs.admit('viewer',f.body());
+ f.run('INSERT INTO mosque_delivery_release_revocation VALUES(?,?,?)',f.releaseSeed.releaseId,'synthetic replacement','2000-01-03');
+ f.attest(f.release());
+ const fresh=await f.read(A,f.date),next=fresh.unsentPushCandidates.find(v=>v.prayer==='fajr'&&v.kind==='adhan');
+ assert.equal((await f.jobs.admit('viewer',f.body(f.install,next))).ok,false);
+ assert.equal((await f.jobs.cancelWithdrawn('runner',f.key(j))).ok,true);
+ const current=await f.jobs.admit('viewer',f.body(f.install,next));assert.equal(current.ok,true);assert.notEqual(current.eventKey,j.eventKey);
+});
+test('RP-197 latest permission must extend beyond event and old epochs never return',async t=>{
+ const f=await reminderFixture(t);
+ f.grant(f.install,2,1,f.candidate.utcInstant);
+ assert.equal((await f.jobs.admit('viewer',f.body())).ok,false);
+ f.grant(f.second,2,1,'2001-01-01');
+ assert.equal((await f.jobs.admit('viewer',f.body(f.second))).ok,false);
+ assert.equal(f.count('mosque_reminder_job_fixture_rp197'),0);
+});
