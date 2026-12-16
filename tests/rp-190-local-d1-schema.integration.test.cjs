@@ -24,7 +24,7 @@ async function main(){
   const execute=async(args)=>run(CLI,['d1','execute','rp190-synthetic-local-only','--local',
     '--persist-to',path.join(dir,'data'),'--config',config,...args],
     {cwd:dir,env:{PATH:process.env.PATH,HOME:dir,CI:'true',WRANGLER_SEND_METRICS:'false'},timeout:120000,maxBuffer:4*1024*1024});
-  for(const file of ['rp-182-mosque-identity.sql','rp-184-onboarding.sql','rp-185-timetable-revisions.sql','rp-186-schedule-delivery.sql','rp-191-atomic-draft-write.sql']){
+  for(const file of ['rp-182-mosque-identity.sql','rp-184-onboarding.sql','rp-185-timetable-revisions.sql','rp-186-schedule-delivery.sql','rp-191-atomic-draft-write.sql','rp-192-draft-request-receipts.sql']){
    await execute(['--file',path.join(ROOT,'cloudflare/design',file)]);
    console.log('PASS local D1 schema: '+file);
   }
@@ -56,11 +56,28 @@ INSERT INTO mosque_timetable_revision VALUES('synthetic-revision','synthetic-ser
 `);
   await execute(['--file',seed]);
   assert.deepEqual(await query('SELECT COUNT(*) AS total FROM mosque_draft_write_scope_rp191'),[{total:1}]);
+  const createCommand="INSERT INTO mosque_draft_command_rp192 VALUES('synthetic-editor','create-key','00000000-0000-4000-8000-000000000001','create','" + 'a'.repeat(64) + "','receipt-series','receipt-revision','Europe/Copenhagen','2026-12-18','2026-12-18','[]')";
+  await execute(['--command',createCommand]);
+  assert.deepEqual(await query("SELECT COUNT(*) AS total FROM mosque_timetable_revision WHERE revision_id='receipt-revision' AND revision_no=1"),[{total:1}]);
+  assert.deepEqual(await query("SELECT COUNT(*) AS total FROM mosque_draft_receipt_rp192 WHERE request_id='create-key'"),[{total:1}]);
+  assert.deepEqual(await query("SELECT COUNT(*) AS total FROM mosque_draft_command_rp192"),[{total:0}]);
+  await assert.rejects(execute(['--command',createCommand]),
+   error=>/eligible request and unused receipt key required/.test(String(error.stderr)+' '+String(error.stdout)));
+  const failCommand=createCommand.replace('create-key','rollback-key').replace('receipt-series','rollback-series').replace('receipt-revision','synthetic-revision');
+  await assert.rejects(execute(['--command',failCommand]),
+   error=>/UNIQUE constraint failed/i.test(String(error.stderr)+' '+String(error.stdout)));
+  assert.deepEqual(await query("SELECT COUNT(*) AS total FROM mosque_timetable_series WHERE series_id='rollback-series'"),[{total:0}]);
+  assert.deepEqual(await query("SELECT COUNT(*) AS total FROM mosque_draft_receipt_rp192 WHERE request_id='rollback-key'"),[{total:0}]);
+  await execute(['--command',"INSERT INTO mosque_draft_command_rp192(subject_id,request_id,mosque_id,operation,request_digest,series_id,revision_id) VALUES('synthetic-editor','submit-key','00000000-0000-4000-8000-000000000001','submit','" + 'b'.repeat(64) + "','receipt-series','receipt-revision')"]);
+  assert.deepEqual(await query("SELECT COUNT(*) AS total FROM mosque_timetable_submission WHERE revision_id='receipt-revision'"),[{total:1}]);
+  assert.deepEqual(await query("SELECT COUNT(*) AS total FROM mosque_draft_receipt_rp192"),[{total:2}]);
+  assert.deepEqual(await query("SELECT COUNT(*) AS total FROM mosque_draft_command_rp192"),[{total:0}]);
+  console.log('PASS local D1 atomic creation/submission receipt and constraint rollback');
   await execute(['--command',"UPDATE mosque_platform_reviewer SET revoked_at='2000-01-03' WHERE subject_id='identity-reviewer'"]);
   assert.deepEqual(await query('SELECT COUNT(*) AS total FROM mosque_draft_write_scope_rp191'),[{total:0}]);
   await assert.rejects(execute(['--command',"INSERT INTO mosque_timetable_submission VALUES('synthetic-revision','synthetic-editor','2000-01-03')"]),
    error=>/eligible scope and latest owner revision required/.test(String(error.stderr)+' '+String(error.stdout)));
-  assert.deepEqual(await query('SELECT COUNT(*) AS total FROM mosque_timetable_submission'),[{total:0}]);
+  assert.deepEqual(await query("SELECT COUNT(*) AS total FROM mosque_timetable_submission WHERE revision_id='synthetic-revision'"),[{total:0}]);
   console.log('PASS local D1 overlay revocation and direct insert guard');
  }finally{fs.rmSync(dir,{recursive:true,force:true});}
 }
