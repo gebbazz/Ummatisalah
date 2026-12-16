@@ -64,7 +64,7 @@ test('RP-155 release version is synchronized across app, manifest, service worke
   assert.equal(version.cache, 'ummahsalah-v172-20261216');
   assert.equal(manifest.version, version.version);
   assert.ok(manifest.start_url.includes(version.version));
-  assert.match(app, /<meta name="app-version" content="2026\.12\.13-RP162"\s*\/>/);
-  assert.match(app, /const APP_VERSION = '2026\.12\.13-RP162'/);
+  assert.match(app, /<meta name="app-version" content="2026\.12\.16-RP172"\s*\/>/);
+  assert.match(app, /const APP_VERSION = '2026\.12\.16-RP172'/);
   assert.match(worker, /const CACHE = 'ummahsalah-v172-20261216'/);
 });
