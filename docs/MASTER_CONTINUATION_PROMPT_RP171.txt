@@ -1,0 +1,29 @@
+# MASTER CONTINUATION PROMPT — UMMAHSALAH RP-171
+
+Repository: https://github.com/gebbazz/Ummatisalah
+Branch: rp-171-fasting-time-safety-policy
+Parent: rp-170-mosque-admin-verification-design
+
+Continue with production protected. No merge, deploy, production secret/database/Worker changes or timetable replacement without explicit approval. Preserve restore ZIP, master continuation and chronology updates at milestones.
+
+## New provider response (owner supplied WhatsApp screenshot)
+Masjidi says:
+- Events feature is used to capture Iftar and Taraweeh.
+- Provider can provide specific examples.
+- Downloadable times contain Salah and Iqamah if available.
+- They have a global mosque database but limited Iqamah times.
+
+Public API documentation describes day/week/month/year Salah and Iqamah routes, monthly PDF/PNG calendar endpoints, mosque settings, Salah settings, Iqamah configuration and Events routes. Salah is calculated from mosque location/settings; Iqamah is mosque-maintained. Do not infer event payload schema or data provenance until actual redacted responses are obtained. Confirm canonical API host with provider.
+
+## RP-171 decision
+Read docs/RP-171-FASTING-TIME-SAFETY-POLICY.md. Policy documentation only. UmmahSalah must not present unverified/stale times as authoritative fast-breaking times. No global 100% accuracy claim. Distinguish astronomical sunset, mosque Maghrib/Adhan, communal Iftar event start and Taraweeh. Do not send Iftar notifications from stale/conflicted/unknown data. Initial launch should not send authoritative fasting-end alerts from calculated estimates. Any future optional estimate must be opt-in, explicitly labelled, include method/location details and direct users to local mosque/recognised authority, after product/religious review.
+
+Keep VERIFIED_LOCAL_OFFICIAL, VERIFIED_PROVIDER, CALCULATED_ESTIMATE, STALE_OR_CONFLICTED and UNKNOWN distinct. Provider directory presence is not timetable verification. Never use Iqamah as fasting-time data. Never silently switch source, location, timezone, method or convention. Preserve Masjid Al-Iman local official timetable until identity and replacement data are explicitly verified and approved.
+
+## Next
+1. Request redacted Iftar and Taraweeh Events API examples, event provenance/organiser/timezone/recurrence semantics, and matching calendar PDF/PNG plus JSON examples for one mosque/month.
+2. Ask how Salah manual overrides, effective dates, last-updated timestamps, cache delays and missing Iqamah are represented.
+3. Inspect actual payloads before implementing adapters.
+4. Add fasting-time UI states and notification gates only after owner approval and religious/local authority review.
+5. Pilot with consenting mosques across countries/timezones, comparing app output against current approved local timetables.
+6. Inspect existing auth/admin/data architecture before code implementation.
