@@ -48,3 +48,15 @@ test('RP-127 browser acceptance test exercises real service-worker install and o
   assert.match(browserTest, /manifest\.display/);
   assert.match(browserTest, /versioned app-shell cache is installed/);
 });
+
+
+test('RP-188 PWA fixture uses app-allowed localhost and bounded actual worker readiness', () => {
+  const browserTest = fs.readFileSync(path.join(__dirname, 'browser', 'pwa-install-offline.playwright.cjs'), 'utf8');
+  // index.html intentionally allows HTTP development only on hostname localhost.
+  assert.match(app, /location\.protocol !== 'https:' && location\.hostname !== 'localhost'/);
+  assert.match(browserTest, /server\.listen\(0, 'localhost'/);
+  assert.match(browserTest, /const origin = 'http:\/\/localhost:'/);
+  assert.match(browserTest, /Promise\.race\(\[[\s\S]*?navigator\.serviceWorker\.ready[\s\S]*?setTimeout/);
+  assert.match(browserTest, /Offline worker readiness deadline exceeded/);
+  assert.match(browserTest, /assert\.equal\(offline\.workerReady, true\)/);
+});

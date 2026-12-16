@@ -39,14 +39,14 @@ function startServer() {
   });
   return new Promise((resolve, reject) => {
     server.once('error', reject);
-    server.listen(0, '127.0.0.1', () => resolve(server));
+    server.listen(0, 'localhost', () => resolve(server));
   });
 }
 
 async function main() {
   const server = await startServer();
   const address = server.address();
-  const origin = 'http://127.0.0.1:' + address.port;
+  const origin = 'http://localhost:' + address.port;
   let browser, context;
   try {
     const launched = await launchProfile(playwright);
@@ -66,9 +66,15 @@ async function main() {
 
     await page.goto(origin + '/index.html', { waitUntil: 'domcontentloaded' });
     await page.waitForFunction(() => 'serviceWorker' in navigator, null, { timeout: 10000 });
-    await page.waitForFunction(async () => !!(await navigator.serviceWorker.getRegistration())?.active, null, { timeout: 20000 });
+    // The application permits localhost on HTTP. Wait for actual registration
+    // readiness with a finite deadline, not a potentially absent getRegistration().
     const registration = await page.evaluate(async () => {
-      const reg = await navigator.serviceWorker.getRegistration();
+      let timer;
+      const reg = await Promise.race([
+        navigator.serviceWorker.ready,
+        new Promise((_, reject) => { timer = setTimeout(() => reject(new Error('Service worker readiness deadline exceeded')), 20000); })
+      ]).finally(() => clearTimeout(timer));
+      if (!reg.active) throw new Error('Service worker is not active');
       return {
         scope: reg.scope,
         active: !!reg.active,
@@ -111,11 +117,14 @@ async function main() {
     await context.setOffline(true);
     await page.goto(pwa.startUrl, { waitUntil: 'domcontentloaded', timeout: 20000 });
     assert.match(await page.title(), /UmmahSalah/i, 'cached app shell opens while offline');
-    const offline = await page.evaluate(async () => ({
-      controller: !!navigator.serviceWorker.controller,
-      workerReady: !!(await navigator.serviceWorker.getRegistration())?.active,
-      title: document.title
-    }));
+    const offline = await page.evaluate(async () => {
+      let timer;
+      const ready = await Promise.race([
+        navigator.serviceWorker.ready,
+        new Promise((_, reject) => { timer = setTimeout(() => reject(new Error('Offline worker readiness deadline exceeded')), 20000); })
+      ]).finally(() => clearTimeout(timer));
+      return { controller: !!navigator.serviceWorker.controller, workerReady: !!ready.active, title: document.title };
+    });
     assert.equal(offline.controller, true);
     assert.equal(offline.workerReady, true);
     assert.match(offline.title, /UmmahSalah/i);
