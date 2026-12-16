@@ -367,7 +367,7 @@ async function reminderFixture(t){
   verifyRunner:async req=>req==='runner'?{issuer,subject:req}:null});
  const body=(i=install,c=f.candidate)=>({installationId:i,candidate:c});
  const key=(j,i=install)=>({installationId:i,jobId:j.jobId});
- return {...f,jobs,grant,install,second,other,wrong,body,key,hook:h=>{hook=h},lose:()=>{lost=true}};
+ return {...f,jobs,leaseBinding:db,issuer,grant,install,second,other,wrong,body,key,hook:h=>{hook=h},lose:()=>{lost=true}};
 }
 test('RP-197 installation ownership, exact opt-in, independent job per installation, deduplicated retry',async t=>{
  const f=await reminderFixture(t),{jobs,body,second,other,wrong}=f;
@@ -425,4 +425,81 @@ test('RP-197 latest permission must extend beyond event and old epochs never ret
  f.grant(f.second,2,1,'2001-01-01');
  assert.equal((await f.jobs.admit('viewer',f.body(f.second))).ok,false);
  assert.equal(f.count('mosque_reminder_job_fixture_rp197'),0);
+});
+
+async function leaseFixture(t){
+ const f=await reminderFixture(t);
+ f.db.exec(fs.readFileSync(path.join(__dirname,'../cloudflare/design/rp-198-synthetic-reminder-leases.sql'),'utf8'));
+ const {createSyntheticReminderLeases}=await import('../cloudflare/design/rp-198-synthetic-reminder-leases.mjs');
+ const make=(subject='runner')=>createSyntheticReminderLeases({mode:'synthetic-local-reference',db:f.leaseBinding,issuer:f.issuer,runnerSubject:subject,
+  verifyRunner:async req=>['runner','runner2'].includes(req)?{issuer:f.issuer,subject:req}:null});
+ const leases=make(),runner2=make('runner2');
+ const job=await f.jobs.admit('viewer',f.body());assert.equal(job.ok,true);
+ const key=f.key(job),event=Math.floor(Date.parse(f.candidate.utcInstant)/1000);
+ f.run('INSERT INTO mosque_reminder_clock_rp198 VALUES(1,?)',event-121);
+ const clock=offset=>f.run('UPDATE mosque_reminder_clock_rp198 SET now_s=? WHERE singleton=1',event+offset);
+ return {...f,leases,runner2,key,event,clock,completeKey:l=>({...key,leaseId:l.leaseId})};
+}
+test('RP-198 virtual due window begins at 120s, forbids request-time override and non-runner',async t=>{
+ const f=await leaseFixture(t);
+ assert.equal((await f.leases.claim('runner',f.key)).ok,false);
+ assert.equal((await f.leases.claim('runner',{...f.key,now:f.event-100})).code,'invalid-request');
+ f.clock(-120);
+ assert.equal((await f.leases.claim('viewer',f.key)).code,'runner-required');
+ const lease=await f.leases.claim('runner',f.key);assert.equal(lease.ok,true);
+ assert.equal(lease.attemptNo,1);assert.equal(lease.dispatchAuthorized,false);
+ assert.equal(Date.parse(lease.virtualExpiresAt)/1000,f.event-90);
+ assert.throws(()=>f.clock(-121),/clock cannot move backwards/);
+});
+test('RP-198 simultaneous claims one winner; expiry recovers with new token, fences old runner',async t=>{
+ const f=await leaseFixture(t);f.clock(-120);
+ const claims=await Promise.all([f.leases.claim('runner',f.key),f.leases.claim('runner',f.key)]);
+ assert.equal(claims.filter(x=>x.ok).length,1);
+ const first=claims.find(x=>x.ok);f.clock(-91);
+ assert.equal((await f.runner2.claim('runner2',f.key)).ok,false);
+ f.clock(-90);
+ const next=await f.runner2.claim('runner2',f.key);assert.equal(next.ok,true);assert.equal(next.attemptNo,2);
+ assert.notEqual(next.leaseId,first.leaseId);
+ assert.equal((await f.leases.completeRehearsal('runner',f.completeKey(first))).ok,false);
+ assert.equal((await f.leases.completeRehearsal('runner',f.completeKey(next))).ok,false);
+ assert.equal((await f.runner2.completeRehearsal('runner2',f.completeKey(next))).ok,true);
+ assert.equal((await f.runner2.completeRehearsal('runner2',f.completeKey(next))).ok,false);
+ f.clock(-60);assert.equal((await f.leases.claim('runner',f.key)).ok,false);
+ assert.equal(f.count('mosque_reminder_attempt_rp198'),2);assert.equal(f.count('mosque_reminder_rehearsal_completion_rp198'),1);
+});
+test('RP-198 final lease truncated at event; exact event boundary refuses claim and completion',async t=>{
+ const f=await leaseFixture(t);f.clock(-10);
+ const a=await f.leases.claim('runner',f.key);assert.equal(a.ok,true);
+ assert.equal(Date.parse(a.virtualExpiresAt)/1000,f.event);
+ f.clock(0);
+ assert.equal((await f.leases.completeRehearsal('runner',f.completeKey(a))).ok,false);
+ assert.equal((await f.leases.claim('runner',f.key)).ok,false);
+});
+test('RP-198 permission withdrawal in atomic claim, no attempt recorded',async t=>{
+ const f=await leaseFixture(t);f.clock(-120);
+ f.hook(()=>f.grant(f.install,2,0));
+ assert.equal((await f.leases.claim('runner',f.key)).ok,false);
+ assert.equal(f.count('mosque_reminder_attempt_rp198'),0);
+});
+test('RP-198 evidence withdrawal in atomic completion prevents receipt and future recovery',async t=>{
+ const f=await leaseFixture(t);f.clock(-120);const a=await f.leases.claim('runner',f.key);
+ f.hook(()=>f.run('INSERT INTO mosque_release_provenance_revocation_rp194 VALUES(?,?,?)','provenance','synthetic withdrawal','2000-01-04'));
+ assert.equal((await f.leases.completeRehearsal('runner',f.completeKey(a))).ok,false);
+ assert.equal(f.count('mosque_reminder_rehearsal_completion_rp198'),0);
+ f.clock(-90);assert.equal((await f.leases.claim('runner',f.key)).ok,false);
+ assert.equal((await f.jobs.cancelWithdrawn('runner',f.key)).ok,true);
+});
+test('RP-198 lost claim acknowledgement uses own token; legacy claim cannot mix, owner cancellation fences lease',async t=>{
+ const f=await leaseFixture(t);f.clock(-120);f.lose();
+ const a=await f.leases.claim('runner',f.key);assert.equal(a.ok,true);
+ assert.equal((await f.jobs.claimForRehearsal('runner',f.key)).ok,false);
+ assert.equal((await f.jobs.cancelOwn('viewer',f.key)).ok,true);
+ assert.equal((await f.leases.completeRehearsal('runner',f.completeKey(a))).ok,false);
+ f.clock(-90);assert.equal((await f.leases.claim('runner',f.key)).ok,false);
+});
+test('RP-198 due clock advanced during write and stale lease cannot complete',async t=>{
+ const f=await leaseFixture(t);f.clock(-120);
+ f.hook(()=>f.clock(0));
+ assert.equal((await f.leases.claim('runner',f.key)).ok,false);
+ assert.equal(f.count('mosque_reminder_attempt_rp198'),0);
 });
