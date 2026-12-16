@@ -60,3 +60,13 @@ test('RP-188 PWA fixture uses app-allowed localhost and bounded actual worker re
   assert.match(browserTest, /Offline worker readiness deadline exceeded/);
   assert.match(browserTest, /assert\.equal\(offline\.workerReady, true\)/);
 });
+
+test('RP-189 first worker claim reload is isolated from manifest and cache assertions', () => {
+  const fixture = fs.readFileSync(path.join(__dirname, 'browser', 'pwa-install-offline.playwright.cjs'), 'utf8');
+  assert.match(app, /navigator\.serviceWorker\.addEventListener\('controllerchange', reloadForNewController\)/);
+  assert.match(fixture, /await page\.close\(\);\s*page = await context\.newPage\(\)/);
+  assert.match(fixture, /url\.origin !== origin/);
+  assert.match(fixture, /context\.request\.get\(manifestUrl\.href\)/);
+  assert.match(fixture, /cacheInfo\.manifestCached, true/);
+  assert.match(fixture, /offline\.controller, true/);
+});

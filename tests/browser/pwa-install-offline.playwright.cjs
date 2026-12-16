@@ -52,17 +52,17 @@ async function main() {
     const launched = await launchProfile(playwright);
     browser = launched.browser;
     context = await browser.newContext({ viewport: launched.config.viewport, serviceWorkers: 'allow' });
-    const page = await context.newPage();
+    let page = await context.newPage();
     const pageErrors = [];
     page.on('pageerror', error => pageErrors.push(error.message));
-    await page.route('**/*', route => {
-      const url = new URL(route.request().url());
-      return url.origin === origin ? route.continue() : route.abort();
-    });
-    await page.addInitScript(() => {
+    // Do not intercept same-origin traffic: it must reach the real service
+    // worker, not the engine-specific Playwright routing layer.
+    await context.route(url => /^https?:$/.test(url.protocol) && url.origin !== origin, route => route.abort());
+    const version = JSON.parse(fs.readFileSync(path.join(ROOT, 'version.json'), 'utf8')).version;
+    await context.addInitScript(currentVersion => {
       window.tailwind = window.tailwind || {};
-      localStorage.setItem('ummahsalah_last_seen_app_version', '2026.12.13-RP162');
-    });
+      localStorage.setItem('ummahsalah_last_seen_app_version', currentVersion);
+    }, version);
 
     await page.goto(origin + '/index.html', { waitUntil: 'domcontentloaded' });
     await page.waitForFunction(() => 'serviceWorker' in navigator, null, { timeout: 10000 });
@@ -87,25 +87,46 @@ async function main() {
     assert.ok(registration.scope.startsWith(origin + '/'), 'worker scope is same-origin app scope');
 
     await page.waitForFunction(() => !!navigator.serviceWorker.controller, null, { timeout: 15000 });
-    const pwa = await page.evaluate(async () => {
-      const manifestLink = document.querySelector('link[rel="manifest"]');
-      const manifestUrl = new URL(manifestLink.href);
-      const manifestResponse = await fetch(manifestUrl);
-      const manifest = await manifestResponse.json();
-      const iconUrl = new URL(manifest.icons[0].src, manifestUrl);
-      const iconResponse = await fetch(iconUrl);
-      const cacheNames = await caches.keys();
-      return {
-        manifestStatus: manifestResponse.status,
-        manifestUrl: manifestUrl.href,
-        startUrl: new URL(manifest.start_url, manifestUrl).href,
-        scope: new URL(manifest.scope, manifestUrl).href,
-        display: manifest.display,
-        iconStatus: iconResponse.status,
-        iconType: iconResponse.headers.get('content-type') || '',
-        cacheNames
-      };
-    });
+    // Initial clients.claim() triggers the application's deliberate
+    // controllerchange reload. Use a fresh document after activation so the
+    // installability checks cannot be interrupted by that first reload.
+    await page.close();
+    page = await context.newPage();
+    page.on('pageerror', error => pageErrors.push(error.message));
+    await page.goto(origin + '/index.html', { waitUntil: 'load' });
+    await page.waitForFunction(() => !!navigator.serviceWorker.controller, null, { timeout: 15000 });
+
+    // Verify the actual document manifest link, HTTP metadata, and real
+    // worker-installed cache independently. HTTP metadata checks use the
+    // local fixture server directly, not an in-page fetch racing navigation.
+    const manifestHref = await page.locator('link[rel="manifest"]').getAttribute('href');
+    assert.ok(manifestHref, 'app document declares its manifest');
+    const manifestUrl = new URL(manifestHref, page.url());
+    assert.equal(manifestUrl.origin, origin);
+    const manifestResponse = await context.request.get(manifestUrl.href);
+    assert.equal(manifestResponse.status(), 200);
+    const manifest = await manifestResponse.json();
+    const iconUrl = new URL(manifest.icons[0].src, manifestUrl);
+    assert.equal(iconUrl.origin, origin);
+    const iconResponse = await context.request.get(iconUrl.href);
+    const cacheInfo = await page.evaluate(async href => ({
+      names: await caches.keys(),
+      manifestCached: !!(await caches.match(href)),
+      controller: !!navigator.serviceWorker.controller
+    }), manifestUrl.href);
+    assert.equal(cacheInfo.controller, true);
+    assert.equal(cacheInfo.manifestCached, true, 'worker cached required manifest');
+    const pwa = {
+      manifestStatus: manifestResponse.status(),
+      startUrl: new URL(manifest.start_url, manifestUrl).href,
+      scope: new URL(manifest.scope, manifestUrl).href,
+      display: manifest.display,
+      iconStatus: iconResponse.status(),
+      iconType: iconResponse.headers()['content-type'] || '',
+      cacheNames: cacheInfo.names
+    };
+    assert.equal(new URL(pwa.startUrl).origin, origin);
+    assert.equal(new URL(pwa.scope).origin, origin);
     assert.equal(pwa.manifestStatus, 200);
     assert.equal(pwa.display, 'standalone');
     assert.ok(pwa.startUrl.startsWith(pwa.scope), 'manifest start_url stays inside manifest scope');

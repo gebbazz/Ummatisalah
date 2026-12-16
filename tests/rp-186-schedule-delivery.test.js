@@ -143,3 +143,55 @@ test('RP-186 does not project push candidates beyond explicit release expiry',as
  assert.deepEqual(answer.pushCandidates.map(p=>[p.prayer,p.kind]),[['fajr','adhan'],['fajr','iqamah']]);
  assert.equal(answer.display.prayers.isha.adhan.localTime,'17:30');
 });
+
+const localHandler=import('../cloudflare/design/rp-189-local-schedule-handler.mjs');
+const request=(mosqueId=A,date='2026-12-18',options={})=>
+ new Request('http://localhost/reference/schedule?'+new URLSearchParams({mosqueId,date}),options);
+
+test('RP-189 local synthetic request returns matching canonical, display, export and unsent projections',async t=>{
+ const {db,createRevision,seedRelease}=await fixture(t);
+ const rev=createRevision(),releaseId=seedRelease(rev);
+ const {createLocalScheduleHandler}=await localHandler;
+ const handle=createLocalScheduleHandler({mode:'synthetic-local-reference',db});
+ const res=handle(request());
+ assert.equal(res.status,200);assert.equal(res.headers.get('cache-control'),'no-store');
+ const result=await res.json();
+ assert.equal(result.mode,'synthetic-local-reference');
+ assert.equal(result.canonical.releaseId,releaseId);
+ assert.equal(result.display.prayers.dhuhr.iqamah,null);
+ for(const projection of [result.display,...result.exportRows,...result.unsentPushCandidates]){
+  assert.equal(projection.revisionId,rev.revisionId);assert.equal(projection.releaseId,releaseId);
+ }
+ assert.equal(result.unsentPushCandidates.some(p=>p.prayer==='dhuhr'&&p.kind==='iqamah'),false);
+});
+
+test('RP-189 request boundary denies writes, duplicate and unknown inputs, and nonlocal routes',async t=>{
+ const {db,createRevision,seedRelease}=await fixture(t);
+ const {createLocalScheduleHandler}=await localHandler;
+ assert.throws(()=>createLocalScheduleHandler({db}),/Synthetic local reference/);
+ assert.throws(()=>createLocalScheduleHandler({mode:'production',db}),/Synthetic local reference/);
+ const rev=createRevision();seedRelease(rev);
+ const handle=createLocalScheduleHandler({mode:'synthetic-local-reference',db});
+ assert.equal(handle(request(A,'2026-12-18',{method:'POST'})).status,405);
+ assert.equal(handle(new Request(request().url+'&date=2026-12-19')).status,400);
+ assert.equal(handle(new Request(request().url+'&verified=true')).status,400);
+ assert.equal(handle(new Request(request().url.replace('localhost','remote.invalid'))).status,404);
+ assert.equal(handle(request(A,'2026-02-30')).status,400);
+ assert.equal(handle(request(B)).status,422);
+});
+
+test('RP-189 re-resolves release on every request and never falls back to cached values',async t=>{
+ const {db,run,createRevision,seedRelease}=await fixture(t);
+ const {createLocalScheduleHandler}=await localHandler;
+ const releaseId=seedRelease(createRevision());
+ const handle=createLocalScheduleHandler({mode:'synthetic-local-reference',db});
+ assert.equal(handle(request()).status,200);
+ run('INSERT INTO mosque_delivery_release_revocation VALUES(?,?,?)',releaseId,'synthetic revoke','2000-01-03');
+ const unavailable=handle(request());
+ assert.equal(unavailable.status,422);
+ assert.deepEqual(await unavailable.json(),{mode:'synthetic-local-reference',ok:false,code:'no-authoritative-release'});
+ const broken=createLocalScheduleHandler({mode:'synthetic-local-reference',db:{prepare(){throw Error('private store failure')}}});
+ const error=broken(request());
+ assert.equal(error.status,503);
+ assert.deepEqual(await error.json(),{mode:'synthetic-local-reference',ok:false,code:'unavailable'});
+});
