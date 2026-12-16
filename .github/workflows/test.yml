@@ -84,3 +84,38 @@ jobs:
         run: node tests/browser/multi-profile-isolation.playwright.cjs
       - name: Run push opt-in and opt-out lifecycle acceptance
         run: node tests/browser/push-optin-lifecycle.playwright.cjs
+
+
+  cross-engine-prayer-pwa-reference:
+    name: Prayer and PWA reference (${{ matrix.profile }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - engine: chromium
+            profile: chromium-desktop
+          - engine: firefox
+            profile: firefox-desktop
+          - engine: webkit
+            profile: webkit-mobile
+          - engine: webkit
+            profile: webkit-desktop
+    env:
+      RP187_BROWSER_PROFILE: ${{ matrix.profile }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install pinned Playwright
+        run: npm install --no-save --no-package-lock playwright@1.56.1
+      - name: Install selected engine
+        run: npx playwright install --with-deps ${{ matrix.engine }}
+      - name: Verify official timetable and reject untrusted schedule cache
+        run: node tests/browser/schedule-cache-ui.playwright.cjs
+      - name: Verify service worker, offline app shell and online recovery
+        run: node tests/browser/pwa-install-offline.playwright.cjs

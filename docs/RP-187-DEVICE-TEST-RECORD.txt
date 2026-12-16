@@ -1,0 +1,26 @@
+UMMAHSALAH RP-187 — MANUAL STAGING TEST RECORD
+Blank template; NOT RUN. Complete only on explicitly approved isolated staging.
+Do not use real user data/credentials, publish prayer schedules or send production push.
+
+Tester (non-identifying label):
+UTC date/time:
+Device category and OS version:
+Browser name/version:
+Normal tab / installed PWA:
+Viewport/orientation:
+Staging origin (no query secrets):
+Candidate commit:
+Displayed build/version:
+version.json build:
+Active worker/cache:
+Local timezone:
+Test case C01–C13:
+Expected result:
+Actual result:
+Result: PASS / FAIL / NOT RUN / BLOCKED
+Sanitized evidence filename or link:
+Issue / follow-up:
+Retest after fix:
+Owner approval for staging/release separately recorded: NO / reference
+
+A PASS in headless CI is not physical device evidence. Do not mark a release approved from this form alone.

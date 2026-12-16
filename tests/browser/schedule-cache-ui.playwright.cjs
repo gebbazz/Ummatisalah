@@ -4,7 +4,8 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const http = require('node:http');
 const path = require('node:path');
-const { chromium } = require('playwright');
+const playwright = require('playwright');
+const { launchProfile, profileConfig } = require('./rp187-browser-profile.cjs');
 
 const ROOT = path.resolve(__dirname, '../..');
 const TYPES = {
@@ -47,7 +48,7 @@ function copenhagenDate() {
 
 async function openApp(browser, origin, options = {}) {
   const context = await browser.newContext({
-    viewport: { width: 390, height: 844 },
+    viewport: profileConfig().viewport,
     serviceWorkers: 'block'
   });
   const page = await context.newPage();
@@ -136,9 +137,10 @@ async function openApp(browser, origin, options = {}) {
 async function main() {
   const server = await startServer();
   const origin = 'http://127.0.0.1:' + server.address().port;
-  const browser = await chromium.launch({ headless: true, args: ['--no-sandbox'] });
+  let browser;
   const contexts = [];
   try {
+    ({ browser } = await launchProfile(playwright));
     const official = await openApp(browser, origin, {
       mosqueId: 'al-iman-cphs',
       date: '2026-12-13', seedCache: true, verified: true, sourceType: 'local-official'
@@ -182,7 +184,7 @@ async function main() {
     assert.deepEqual(errors, [], 'No uncaught browser page errors');
   } finally {
     for (const context of contexts) await context.close();
-    await browser.close();
+    if (browser) await browser.close();
     await new Promise(resolve => server.close(resolve));
   }
 }
@@ -197,4 +199,5 @@ if (require.main === module) {
     process.exitCode = 1;
   });
 }
+
 

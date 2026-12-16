@@ -4,7 +4,8 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const http = require('node:http');
 const path = require('node:path');
-const { chromium } = require('playwright');
+const playwright = require('playwright');
+const { launchProfile } = require('./rp187-browser-profile.cjs');
 
 const ROOT = path.resolve(__dirname, '../..');
 const TYPES = {
@@ -38,24 +39,22 @@ function startServer() {
   });
   return new Promise((resolve, reject) => {
     server.once('error', reject);
-    server.listen(0, 'localhost', () => resolve(server));
+    server.listen(0, '127.0.0.1', () => resolve(server));
   });
 }
 
 async function main() {
   const server = await startServer();
   const address = server.address();
-  const origin = 'http://localhost:' + address.port;
-  const browser = await chromium.launch({ headless: true, args: ['--no-sandbox'] });
-  const context = await browser.newContext({
-    viewport: { width: 390, height: 844 },
-    serviceWorkers: 'allow'
-  });
-  const page = await context.newPage();
-  const pageErrors = [];
-  page.on('pageerror', error => pageErrors.push(error.message));
-
+  const origin = 'http://127.0.0.1:' + address.port;
+  let browser, context;
   try {
+    const launched = await launchProfile(playwright);
+    browser = launched.browser;
+    context = await browser.newContext({ viewport: launched.config.viewport, serviceWorkers: 'allow' });
+    const page = await context.newPage();
+    const pageErrors = [];
+    page.on('pageerror', error => pageErrors.push(error.message));
     await page.route('**/*', route => {
       const url = new URL(route.request().url());
       return url.origin === origin ? route.continue() : route.abort();
@@ -67,8 +66,9 @@ async function main() {
 
     await page.goto(origin + '/index.html', { waitUntil: 'domcontentloaded' });
     await page.waitForFunction(() => 'serviceWorker' in navigator, null, { timeout: 10000 });
+    await page.waitForFunction(async () => !!(await navigator.serviceWorker.getRegistration())?.active, null, { timeout: 20000 });
     const registration = await page.evaluate(async () => {
-      const reg = await navigator.serviceWorker.ready;
+      const reg = await navigator.serviceWorker.getRegistration();
       return {
         scope: reg.scope,
         active: !!reg.active,
@@ -113,10 +113,11 @@ async function main() {
     assert.match(await page.title(), /UmmahSalah/i, 'cached app shell opens while offline');
     const offline = await page.evaluate(async () => ({
       controller: !!navigator.serviceWorker.controller,
-      workerReady: !!(await navigator.serviceWorker.ready).active,
+      workerReady: !!(await navigator.serviceWorker.getRegistration())?.active,
       title: document.title
     }));
     assert.equal(offline.controller, true);
+    assert.equal(offline.workerReady, true);
     assert.match(offline.title, /UmmahSalah/i);
     console.log('PASS PWA offline navigation: cached app shell opens with active service worker');
 
@@ -126,8 +127,8 @@ async function main() {
     if (pageErrors.length) throw new Error('Browser page errors: ' + pageErrors.join(' | '));
     console.log('PASS PWA online recovery after offline navigation');
   } finally {
-    await context.close();
-    await browser.close();
+    if (context) await context.close();
+    if (browser) await browser.close();
     await new Promise(resolve => server.close(resolve));
   }
 }
@@ -138,3 +139,4 @@ if (require.main === module) {
     process.exitCode = 1;
   });
 }
+
