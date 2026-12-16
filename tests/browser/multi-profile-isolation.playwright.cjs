@@ -184,7 +184,7 @@ async function main() {
       );
       const announcement = page.locator('#ummahsalah-update-announcement');
       await announcement.waitFor({ state: 'visible', timeout: 15000 });
-      assert.match(await announcement.innerText(), new RegExp(NEW_VERSION.replaceAll('.', '\\\\.')));
+      assert.ok((await announcement.innerText()).includes(NEW_VERSION), 'announcement identifies the new version');
       const saved = await readProfile(page);
       assert.equal(saved.lastSeen, NEW_VERSION);
       assert.deepEqual(saved.state.quranBookmarks, profiles[i].bookmarks,
