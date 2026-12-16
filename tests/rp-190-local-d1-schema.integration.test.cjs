@@ -10,8 +10,10 @@ const {promisify}=require('node:util');
 const run=promisify(execFile);
 const ROOT=path.resolve(__dirname,'..');
 const CLI=path.join(ROOT,'cloudflare/node_modules/.bin/wrangler');
+const depthProbe=process.argv.includes('--sqlite-depth-probe');
+const label=depthProbe?'depth-limited SQLite (not D1)':'local D1';
 async function main(){
- assert.ok(fs.existsSync(CLI),'install Cloudflare dev dependencies before local D1 compatibility probe');
+ if(!depthProbe)assert.ok(fs.existsSync(CLI),'install Cloudflare dev dependencies before local D1 compatibility probe');
  const fixtureDate=new Date(Date.now()+86400000).toISOString().slice(0,10);
  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'ummahsalah-rp190-'));
  const config=path.join(dir,'wrangler.toml');
@@ -22,12 +24,12 @@ async function main(){
    '[[d1_databases]]','binding = "FIXTURE_DB"','database_name = "rp190-synthetic-local-only"',
    'database_id = "00000000-0000-4000-8000-000000000190"',''
   ].join('\n'));
-  const execute=async(args)=>run(CLI,['d1','execute','rp190-synthetic-local-only','--local',
+  const execute=async(args)=>run(depthProbe?'python3':CLI,[...(depthProbe?[path.join(__dirname,'rp-199-sqlite-depth-probe.py')]:[]),'d1','execute','rp190-synthetic-local-only','--local',
     '--persist-to',path.join(dir,'data'),'--config',config,...args],
     {cwd:dir,env:{PATH:process.env.PATH,HOME:dir,CI:'true',WRANGLER_SEND_METRICS:'false'},timeout:120000,maxBuffer:4*1024*1024});
-  for(const file of ['rp-182-mosque-identity.sql','rp-184-onboarding.sql','rp-185-timetable-revisions.sql','rp-186-schedule-delivery.sql','rp-191-atomic-draft-write.sql','rp-192-draft-request-receipts.sql','rp-193-independent-review.sql','rp-194-release-readiness.sql','rp-197-synthetic-reminder-jobs.sql','rp-198-synthetic-reminder-leases.sql']){
+  for(const file of ['rp-182-mosque-identity.sql','rp-184-onboarding.sql','rp-185-timetable-revisions.sql','rp-186-schedule-delivery.sql','rp-191-atomic-draft-write.sql','rp-192-draft-request-receipts.sql','rp-193-independent-review.sql','rp-194-release-readiness.sql','rp-197-synthetic-reminder-jobs.sql','rp-198-synthetic-reminder-leases.sql','rp-199-synthetic-reminder-receipts.sql']){
    await execute(['--file',path.join(ROOT,'cloudflare/design',file)]);
-   console.log('PASS local D1 schema: '+file);
+   console.log('PASS '+label+' schema: '+file);
   }
   const query=async command=>{
    const {stdout}=await execute(['--command',command,'--json']);
@@ -40,7 +42,7 @@ async function main(){
   };
   const rows=await query("SELECT name FROM sqlite_master WHERE type='view' AND name IN ('mosque_active_admin_scope','mosque_delivery_release_candidate','mosque_draft_write_scope_rp191') ORDER BY name");
   assert.deepEqual(rows.map(r=>r.name),['mosque_active_admin_scope','mosque_delivery_release_candidate','mosque_draft_write_scope_rp191']);
-  console.log('PASS local D1 reference views installed in temporary synthetic store');
+  console.log('PASS '+label+' reference views installed in temporary synthetic store');
   // Seed only synthetic identities into the same temporary, local DB. Verify
   // the actual D1 SQL overlay detects a revoked identity reviewer and rejects
   // a direct submission that the older scope view alone would allow.
@@ -63,7 +65,7 @@ INSERT INTO mosque_timetable_revision VALUES('synthetic-revision','synthetic-ser
   await execute(['--command',"INSERT INTO mosque_reminder_permission_rp197 VALUES('synthetic-installation',2,0,'2000-01-01','2098-01-01')"]);
   assert.deepEqual(await query('SELECT COUNT(*) AS total FROM mosque_reminder_current_preference_rp197'),[{total:0}]);
   assert.deepEqual(await query('SELECT COUNT(*) AS total FROM mosque_reminder_eligible_job_rp197'),[{total:0}]);
-  console.log('PASS local D1 synthetic permission epoch and job view; latest opt-out suppresses old preference');
+  console.log('PASS '+label+' synthetic permission epoch and job view; latest opt-out suppresses old preference');
 
   assert.deepEqual(await query('SELECT COUNT(*) AS total FROM mosque_draft_write_scope_rp191'),[{total:1}]);
   const createCommand="INSERT INTO mosque_draft_command_rp192 VALUES('synthetic-editor','create-key','00000000-0000-4000-8000-000000000001','create','" + 'a'.repeat(64) + "','receipt-series','receipt-revision','Europe/Copenhagen','" + fixtureDate + "','" + fixtureDate + "','[]')";
@@ -82,7 +84,7 @@ INSERT INTO mosque_timetable_revision VALUES('synthetic-revision','synthetic-ser
   assert.deepEqual(await query("SELECT COUNT(*) AS total FROM mosque_timetable_submission WHERE revision_id='receipt-revision'"),[{total:1}]);
   assert.deepEqual(await query("SELECT COUNT(*) AS total FROM mosque_draft_receipt_rp192"),[{total:2}]);
   assert.deepEqual(await query("SELECT COUNT(*) AS total FROM mosque_draft_command_rp192"),[{total:0}]);
-  console.log('PASS local D1 atomic creation/submission receipt and constraint rollback');
+  console.log('PASS '+label+' atomic creation/submission receipt and constraint rollback');
   // Synthetic case assignment only; exercise independent reviewer command and
   // no direct review bypass in real local D1. Content-digest checking is
   // exercised by RP193's adapter tests, not this direct fixture seed.
@@ -127,7 +129,7 @@ INSERT INTO mosque_timetable_revision VALUES('synthetic-revision','synthetic-ser
 INSERT INTO mosque_reminder_permission_rp197 VALUES('synthetic-installation',3,1,'2000-01-01','2098-01-01');
 INSERT INTO mosque_reminder_preference_rp197 VALUES('synthetic-installation',3,'fajr','adhan');
 INSERT INTO mosque_reminder_job_fixture_rp197(job_id,installation_id,permission_epoch,event_key,mosque_id,local_date,timezone,release_id,revision_id,revision_no,revision_digest,release_expires_at,prayer,kind,local_time,utc_instant,state,created_at)
-SELECT 'synthetic-job','synthetic-installation',3,'${'e'.repeat(64)}',mosque_id,release_from,timezone,release_id,revision_id,revision_no,revision_digest,expires_at,'fajr','adhan','06:00',release_from||'T05:00:00Z','pending',strftime('%Y-%m-%dT%H:%M:%fZ','now') FROM mosque_release_fixture_gate_rp194;
+SELECT 'synthetic-job',p.installation_id,p.epoch,'${'e'.repeat(64)}',p.mosque_id,'${fixtureDate}','Europe/Copenhagen','synthetic-release','receipt-revision',1,'${'c'.repeat(64)}','2097-01-01',p.prayer,p.kind,'06:00','${fixtureDate}T05:00:00Z','pending',strftime('%Y-%m-%dT%H:%M:%fZ','now') FROM mosque_reminder_current_preference_rp197 p WHERE p.installation_id='synthetic-installation' AND p.owner_subject='synthetic-owner' AND p.prayer='fajr' AND p.kind='adhan';
 INSERT INTO mosque_reminder_clock_rp198 SELECT 1,CAST(strftime('%s',utc_instant) AS INTEGER)-120 FROM mosque_reminder_job_fixture_rp197 WHERE job_id='synthetic-job';
 INSERT INTO mosque_reminder_attempt_rp198 SELECT job_id,next_attempt,'lease-one','runner-one',now_s,MIN(now_s+30,event_s) FROM mosque_reminder_claimable_rp198;
 `);
@@ -139,25 +141,35 @@ INSERT INTO mosque_reminder_attempt_rp198 SELECT job_id,next_attempt,'lease-one'
   assert.deepEqual(await query("SELECT attempt_no FROM mosque_reminder_active_attempt_rp198"),[{attempt_no:2}]);
   await assert.rejects(execute(['--command',"INSERT INTO mosque_reminder_rehearsal_completion_rp198 SELECT 'synthetic-job',1,'lease-one','runner-one',now_s FROM mosque_reminder_clock_rp198"]),
     error=>/current active synthetic attempt required/.test(String(error.stderr)+' '+String(error.stdout)));
-  await execute(['--command',"INSERT INTO mosque_reminder_rehearsal_completion_rp198 SELECT job_id,attempt_no,lease_id,runner_key,now_s FROM mosque_reminder_active_attempt_rp198"]);
+  await execute(['--command',"INSERT INTO mosque_reminder_rehearsal_completion_rp198 SELECT a.job_id,a.attempt_no,a.lease_id,a.runner_key,a.now_s FROM mosque_reminder_active_attempt_rp198 a JOIN mosque_reminder_due_rp198 d USING(job_id) WHERE d.installation_id='synthetic-installation' AND a.job_id='synthetic-job' AND a.lease_id='lease-two' AND a.runner_key='runner-two'"]);
   assert.deepEqual(await query("SELECT attempt_no FROM mosque_reminder_rehearsal_completion_rp198"),[{attempt_no:2}]);
   assert.deepEqual(await query("SELECT COUNT(*) AS total FROM mosque_reminder_claimable_rp198"),[{total:0}]);
-  console.log('PASS local D1 synthetic job admission, lease recovery, stale lease fencing, terminal completion');
+  console.log('PASS '+label+' synthetic job admission, lease recovery, stale lease fencing, terminal completion');
+  assert.deepEqual(await query("SELECT state FROM mosque_reminder_job_fixture_rp197 WHERE job_id='synthetic-job'"),[{state:'rehearsal-claimed'}]);
+  assert.deepEqual(await query("SELECT attempt_no FROM mosque_reminder_completion_receipt_rp199 WHERE job_id='synthetic-job' AND installation_id='synthetic-installation' AND lease_id='lease-two' AND runner_key='runner-two'"),[{attempt_no:2}]);
+  assert.deepEqual(await query("SELECT lifecycle FROM mosque_reminder_lifecycle_rp199 WHERE job_id='synthetic-job'"),[{lifecycle:'rehearsal-completed'}]);
+  await assert.rejects(execute(['--command',"UPDATE mosque_reminder_job_fixture_rp197 SET state='cancelled',cancelled_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE job_id='synthetic-job'"]),
+    error=>/completed synthetic job is terminal/.test(String(error.stderr)+' '+String(error.stdout)));
+  console.log('PASS '+label+' atomic reconciliation, historical receipt and terminal guard');
+
   await execute(['--command',"INSERT INTO mosque_review_evidence_revocation_rp193 VALUES('synthetic-case','2000-01-04')"]);
   assert.deepEqual(await query("SELECT COUNT(*) AS total FROM mosque_release_fixture_gate_rp194"),[{total:0}]);
   assert.deepEqual(await query(snapshotQuery),[]);
-  console.log('PASS local D1 strict snapshot returns no row after evidence revocation');
-  console.log('PASS local D1 release fixture requires provenance and attestation and quarantines revoked evidence');
+  assert.deepEqual(await query("SELECT lifecycle FROM mosque_reminder_lifecycle_rp199 WHERE job_id='synthetic-job'"),[{lifecycle:'rehearsal-completed'}]);
+  assert.deepEqual(await query("SELECT COUNT(*) AS total FROM mosque_reminder_completion_receipt_rp199 WHERE job_id='synthetic-job'"),[{total:1}]);
+
+  console.log('PASS '+label+' strict snapshot returns no row after evidence revocation');
+  console.log('PASS '+label+' release fixture requires provenance and attestation and quarantines revoked evidence');
 
   assert.deepEqual(await query("SELECT COUNT(*) AS total FROM mosque_review_case_rp193"),[{total:0}]);
-  console.log('PASS local D1 independent review guard and immutable decision receipt; synthetic fixture only');
+  console.log('PASS '+label+' independent review guard and immutable decision receipt; synthetic fixture only');
 
   await execute(['--command',"UPDATE mosque_platform_reviewer SET revoked_at='2000-01-03' WHERE subject_id='identity-reviewer'"]);
   assert.deepEqual(await query('SELECT COUNT(*) AS total FROM mosque_draft_write_scope_rp191'),[{total:0}]);
   await assert.rejects(execute(['--command',"INSERT INTO mosque_timetable_submission VALUES('synthetic-revision','synthetic-editor','2000-01-03')"]),
    error=>/eligible scope and latest owner revision required/.test(String(error.stderr)+' '+String(error.stdout)));
   assert.deepEqual(await query("SELECT COUNT(*) AS total FROM mosque_timetable_submission WHERE revision_id='synthetic-revision'"),[{total:0}]);
-  console.log('PASS local D1 overlay revocation and direct insert guard');
+  console.log('PASS '+label+' overlay revocation and direct insert guard');
  }finally{fs.rmSync(dir,{recursive:true,force:true});}
 }
 main().catch(e=>{console.error(e);process.exitCode=1});

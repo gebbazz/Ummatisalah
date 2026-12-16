@@ -32,11 +32,12 @@ BEGIN SELECT RAISE(ABORT,'provenance revocation immutable'); END;
 -- independent provenance checker. Multiple current cases or provenance
 -- records are ambiguous; references do not self-authenticate.
 CREATE VIEW mosque_release_current_trust_rp194 AS
+ WITH current_cases AS MATERIALIZED (SELECT * FROM mosque_review_case_rp193)
  SELECT pr.provenance_ref,pr.source_ref,pr.consent_ref,pr.verifier_subject,pr.owner_subject,
  pr.valid_from AS source_from,pr.valid_through AS source_through,pr.verified_at,pr.expires_at AS provenance_expires_at,
  c.case_ref,c.reviewer_subject,e.expires_at AS review_evidence_expires_at,c.mosque_id,c.revision_id,c.series_id,c.revision_digest,
  c.timezone,c.valid_from,c.valid_through,c.schedule_json,d.reviewed_at
- FROM mosque_review_case_rp193 c
+ FROM current_cases c
  JOIN mosque_review_evidence_rp193 e ON e.case_ref=c.case_ref
  JOIN mosque_timetable_review d ON d.revision_id=c.revision_id AND d.reviewer_subject=c.reviewer_subject AND d.evidence_ref=c.case_ref AND d.outcome='approved'
  JOIN mosque_review_receipt_rp193 rr ON rr.revision_id=c.revision_id AND rr.reviewer_subject=c.reviewer_subject AND rr.case_ref=c.case_ref AND rr.mosque_id=c.mosque_id AND rr.outcome='approved'
@@ -51,7 +52,7 @@ CREATE VIEW mosque_release_current_trust_rp194 AS
  AND datetime(e.issued_at)<=datetime(d.reviewed_at) AND datetime(e.expires_at)>datetime(d.reviewed_at)
  AND datetime(pr.verified_at)>=datetime(d.reviewed_at)
  AND pr.valid_from>=c.valid_from AND pr.valid_through<=c.valid_through
- AND (SELECT COUNT(*) FROM mosque_review_case_rp193 q WHERE q.revision_id=c.revision_id AND q.mosque_id=c.mosque_id AND q.reviewer_subject=c.reviewer_subject AND q.outcome=c.outcome)=1;
+ AND (SELECT COUNT(*) FROM current_cases q WHERE q.revision_id=c.revision_id AND q.mosque_id=c.mosque_id AND q.reviewer_subject=c.reviewer_subject AND q.outcome=c.outcome)=1;
 
 -- Only latest reviewed revision can be considered for NEW release review.
 -- An earlier explicit fixture is separately checked below; newer private
@@ -87,11 +88,15 @@ CREATE TRIGGER mosque_rp194_attestation_revocation_no_update BEFORE UPDATE ON mo
 BEGIN SELECT RAISE(ABORT,'attestation revocation immutable'); END;
 CREATE TRIGGER mosque_rp194_attestation_revocation_no_delete BEFORE DELETE ON mosque_release_attestation_revocation_rp194
 BEGIN SELECT RAISE(ABORT,'attestation revocation immutable'); END;
+-- Statement-local materialization bounds SQLite expression depth without
+-- caching authorization, skipping checks, or changing row semantics.
 CREATE VIEW mosque_release_fixture_gate_rp194 AS
+ WITH current_trust AS MATERIALIZED (SELECT * FROM mosque_release_current_trust_rp194),
+ legacy_candidates AS MATERIALIZED (SELECT * FROM mosque_delivery_release_candidate)
  SELECT l.*,t.provenance_ref,t.case_ref,a.attestation_ref,t.source_from,t.source_through
- FROM mosque_delivery_release_candidate l
+ FROM legacy_candidates l
  JOIN mosque_release_attestation_fixture_rp194 a ON a.release_id=l.release_id AND a.mosque_id=l.mosque_id AND a.revision_id=l.revision_id
- JOIN mosque_release_current_trust_rp194 t ON t.mosque_id=l.mosque_id AND t.revision_id=l.revision_id AND t.case_ref=a.case_ref AND t.provenance_ref=a.provenance_ref
+ JOIN current_trust t ON t.mosque_id=l.mosque_id AND t.revision_id=l.revision_id AND t.case_ref=a.case_ref AND t.provenance_ref=a.provenance_ref
  JOIN mosque_platform_reviewer p ON p.subject_id=a.authorizer_subject
  LEFT JOIN mosque_release_attestation_revocation_rp194 x ON x.release_id=l.release_id
  WHERE a.revision_digest=l.revision_digest AND a.revision_digest=t.revision_digest
@@ -107,4 +112,4 @@ CREATE VIEW mosque_release_fixture_gate_rp194 AS
  AND datetime(l.expires_at)<=datetime(a.expires_at)
  AND datetime(l.expires_at)<=datetime(t.provenance_expires_at)
  AND datetime(l.expires_at)<=datetime(t.review_evidence_expires_at)
- AND (SELECT COUNT(*) FROM mosque_release_current_trust_rp194 q WHERE q.mosque_id=l.mosque_id AND q.revision_id=l.revision_id)=1;
+ AND (SELECT COUNT(*) FROM current_trust q WHERE q.mosque_id=l.mosque_id AND q.revision_id=l.revision_id)=1;

@@ -92,26 +92,36 @@ CREATE VIEW mosque_reminder_eligible_job_rp197 AS
 -- SQL cannot authenticate a DB caller or validate actual timezone projection;
 -- trusted synthetic adapter also revalidates all event fields via RP196.
 CREATE TRIGGER mosque_rp197_job_admit BEFORE INSERT ON mosque_reminder_job_fixture_rp197
-WHEN NEW.state<>'pending' OR NOT EXISTS(
+BEGIN
+ SELECT CASE WHEN NEW.state<>'pending' OR julianday(NEW.utc_instant)<=julianday('now')
+ OR julianday(NEW.utc_instant)>julianday('now')+2 OR julianday(NEW.utc_instant)>=julianday(NEW.release_expires_at)
+ THEN RAISE(ABORT,'current synthetic permission and exact release required') END;
+ SELECT CASE WHEN NOT EXISTS(
  SELECT 1 FROM mosque_reminder_current_preference_rp197 p
- JOIN mosque_release_fixture_gate_rp194 g ON g.mosque_id=p.mosque_id AND g.release_id=NEW.release_id AND g.revision_id=NEW.revision_id
- AND g.revision_no=NEW.revision_no AND g.revision_digest=NEW.revision_digest AND g.timezone=NEW.timezone AND g.expires_at=NEW.release_expires_at
- AND g.release_from<=NEW.local_date AND g.release_through>=NEW.local_date
- WHERE p.installation_id=NEW.installation_id AND p.mosque_id=NEW.mosque_id AND p.epoch=NEW.permission_epoch AND p.prayer=NEW.prayer AND p.kind=NEW.kind
- AND julianday(NEW.utc_instant)>julianday('now') AND julianday(NEW.utc_instant)<=julianday('now')+2
- AND julianday(NEW.utc_instant)<julianday(NEW.release_expires_at) AND julianday(NEW.utc_instant)<julianday(p.permission_expires_at)
- AND (SELECT COUNT(*) FROM mosque_release_fixture_gate_rp194 q WHERE q.mosque_id=NEW.mosque_id AND q.release_from<=NEW.local_date AND q.release_through>=NEW.local_date)=1
-)
-BEGIN SELECT RAISE(ABORT,'current synthetic permission and exact release required'); END;
+ WHERE p.installation_id=NEW.installation_id AND p.mosque_id=NEW.mosque_id
+ AND p.epoch=NEW.permission_epoch AND p.prayer=NEW.prayer AND p.kind=NEW.kind
+ AND julianday(NEW.utc_instant)<julianday(p.permission_expires_at))
+ THEN RAISE(ABORT,'current synthetic permission and exact release required') END;
+ SELECT CASE WHEN NOT EXISTS(
+ SELECT 1 FROM mosque_release_fixture_gate_rp194 g
+ WHERE g.mosque_id=NEW.mosque_id AND g.release_id=NEW.release_id AND g.revision_id=NEW.revision_id
+ AND g.revision_no=NEW.revision_no AND g.revision_digest=NEW.revision_digest AND g.timezone=NEW.timezone
+ AND g.expires_at=NEW.release_expires_at AND g.release_from<=NEW.local_date AND g.release_through>=NEW.local_date)
+ THEN RAISE(ABORT,'current synthetic permission and exact release required') END;
+ SELECT CASE WHEN (SELECT COUNT(*) FROM mosque_release_fixture_gate_rp194 q
+ WHERE q.mosque_id=NEW.mosque_id AND q.release_from<=NEW.local_date AND q.release_through>=NEW.local_date)<>1
+ THEN RAISE(ABORT,'current synthetic permission and exact release required') END;
+END;
 CREATE TRIGGER mosque_rp197_job_identity BEFORE UPDATE ON mosque_reminder_job_fixture_rp197
-WHEN NEW.job_id IS NOT OLD.job_id OR NEW.installation_id IS NOT OLD.installation_id OR NEW.permission_epoch IS NOT OLD.permission_epoch
- OR NEW.event_key IS NOT OLD.event_key OR NEW.mosque_id IS NOT OLD.mosque_id OR NEW.local_date IS NOT OLD.local_date OR NEW.timezone IS NOT OLD.timezone
- OR NEW.release_id IS NOT OLD.release_id OR NEW.revision_id IS NOT OLD.revision_id OR NEW.revision_no IS NOT OLD.revision_no OR NEW.revision_digest IS NOT OLD.revision_digest
- OR NEW.release_expires_at IS NOT OLD.release_expires_at OR NEW.prayer IS NOT OLD.prayer OR NEW.kind IS NOT OLD.kind
- OR NEW.local_time IS NOT OLD.local_time OR NEW.utc_instant IS NOT OLD.utc_instant OR NEW.created_at IS NOT OLD.created_at
- OR NOT ((OLD.state='pending' AND NEW.state='rehearsal-claimed' AND NEW.claimed_at IS NOT NULL AND NEW.cancelled_at IS NULL
-   AND EXISTS(SELECT 1 FROM mosque_reminder_eligible_job_rp197 x WHERE x.job_id=OLD.job_id))
+BEGIN
+ SELECT CASE WHEN (NEW.job_id,NEW.installation_id,NEW.permission_epoch,NEW.event_key,NEW.mosque_id,NEW.local_date,NEW.timezone,NEW.release_id,NEW.revision_id,NEW.revision_no,NEW.revision_digest,NEW.release_expires_at,NEW.prayer,NEW.kind,NEW.local_time,NEW.utc_instant,NEW.created_at) IS NOT (OLD.job_id,OLD.installation_id,OLD.permission_epoch,OLD.event_key,OLD.mosque_id,OLD.local_date,OLD.timezone,OLD.release_id,OLD.revision_id,OLD.revision_no,OLD.revision_digest,OLD.release_expires_at,OLD.prayer,OLD.kind,OLD.local_time,OLD.utc_instant,OLD.created_at)
+ THEN RAISE(ABORT,'immutable event or invalid job transition') END;
+ SELECT CASE WHEN NOT ((OLD.state='pending' AND NEW.state='rehearsal-claimed' AND NEW.claimed_at IS NOT NULL AND NEW.cancelled_at IS NULL)
  OR (OLD.state IN ('pending','rehearsal-claimed') AND NEW.state='cancelled' AND NEW.claimed_at IS OLD.claimed_at AND NEW.cancelled_at IS NOT NULL))
-BEGIN SELECT RAISE(ABORT,'immutable event or invalid job transition'); END;
+ THEN RAISE(ABORT,'immutable event or invalid job transition') END;
+ SELECT CASE WHEN NEW.state='rehearsal-claimed'
+ AND NOT EXISTS(SELECT 1 FROM mosque_reminder_eligible_job_rp197 x WHERE x.job_id=OLD.job_id)
+ THEN RAISE(ABORT,'immutable event or invalid job transition') END;
+END;
 CREATE TRIGGER mosque_rp197_job_no_delete BEFORE DELETE ON mosque_reminder_job_fixture_rp197
 BEGIN SELECT RAISE(ABORT,'fixture job history immutable'); END;

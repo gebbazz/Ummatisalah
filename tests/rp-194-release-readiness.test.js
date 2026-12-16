@@ -503,3 +503,94 @@ test('RP-198 due clock advanced during write and stale lease cannot complete',as
  assert.equal((await f.leases.claim('runner',f.key)).ok,false);
  assert.equal(f.count('mosque_reminder_attempt_rp198'),0);
 });
+
+async function receiptFixture(t){
+ const f=await leaseFixture(t);
+ f.db.exec(fs.readFileSync(path.join(__dirname,'../cloudflare/design/rp-199-synthetic-reminder-receipts.sql'),'utf8'));
+ const {createSyntheticReminderReceipts}=await import('../cloudflare/design/rp-199-synthetic-reminder-receipts.mjs');
+ const make=(subject='runner')=>createSyntheticReminderReceipts({mode:'synthetic-local-reference',db:f.leaseBinding,issuer:f.issuer,runnerSubject:subject,
+  verifyRunner:async req=>['runner','runner2'].includes(req)?{issuer:f.issuer,subject:req}:null,
+  verifySession:async req=>['viewer','other'].includes(req)?{issuer:f.issuer,subject:req}:null});
+ return {...f,receipts:make(),receipts2:make('runner2'),make};
+}
+test('RP-199 exact synthetic completion atomically reconciles parent and persists stable retry receipt',async t=>{
+ const f=await receiptFixture(t);f.clock(-120);
+ const a=await f.leases.claim('runner',f.key),body=f.completeKey(a);
+ const [one,two]=await Promise.all([f.receipts.completeRehearsal('runner',body),f.receipts.completeRehearsal('runner',body)]);
+ assert.equal(one.ok,true);assert.deepEqual(two,one);assert.equal(one.historical,true);
+ assert.equal(one.dispatchAuthorized,false);assert.equal(one.attemptNo,1);
+ assert.equal(f.count('mosque_reminder_rehearsal_completion_rp198'),1);
+ assert.equal(f.db.prepare('SELECT state FROM mosque_reminder_job_fixture_rp197 WHERE job_id=?').get(f.key.jobId).state,'rehearsal-claimed');
+ assert.deepEqual(await f.receipts.getReceipt('runner',body),one);
+ assert.equal((await f.receipts.inspectOwn('viewer',f.key)).lifecycle,'rehearsal-completed');
+ assert.equal((await f.jobs.cancelOwn('viewer',f.key)).ok,false);
+ assert.equal((await f.leases.claim('runner',f.key)).ok,false);
+});
+test('RP-199 lost completion acknowledgement recovered as historical receipt after authority withdrawal and event',async t=>{
+ const f=await receiptFixture(t);f.clock(-120);
+ const a=await f.leases.claim('runner',f.key),body=f.completeKey(a);
+ f.lose();
+ const receipt=await f.receipts.completeRehearsal('runner',body);assert.equal(receipt.ok,true);
+ f.grant(f.install,2,0);f.clock(0);
+ f.run('INSERT INTO mosque_release_provenance_revocation_rp194 VALUES(?,?,?)','provenance','synthetic withdrawal','2000-01-04');
+ assert.deepEqual(await f.receipts.completeRehearsal('runner',body),receipt);
+ assert.equal((await f.jobs.cancelWithdrawn('runner',f.key)).ok,false);
+ assert.equal((await f.receipts.inspectOwn('viewer',f.key)).lifecycle,'rehearsal-completed');
+ assert.equal(f.count('mosque_reminder_rehearsal_completion_rp198'),1);
+});
+test('RP-199 historical receipt is exact runner, lease, job and installation scoped; owner status reveals no token',async t=>{
+ const f=await receiptFixture(t);f.clock(-120);
+ const a=await f.leases.claim('runner',f.key),body=f.completeKey(a);
+ assert.equal((await f.receipts.completeRehearsal('runner',body)).ok,true);
+ for(const bad of [{...body,installationId:f.second},{...body,jobId:randomUUID()},{...body,leaseId:randomUUID()}])
+  assert.equal((await f.receipts.getReceipt('runner',bad)).ok,false);
+ assert.equal((await f.receipts2.getReceipt('runner2',body)).ok,false);
+ assert.equal((await f.receipts.getReceipt('viewer',body)).code,'runner-required');
+ assert.equal((await f.receipts.inspectOwn('other',f.key)).ok,false);
+ const status=await f.receipts.inspectOwn('viewer',f.key);
+ assert.equal(status.lifecycle,'rehearsal-completed');assert.equal(Object.hasOwn(status,'leaseId'),false);
+ assert.equal(Object.hasOwn(status,'utcInstant'),false);
+});
+test('RP-199 owner status tracks due, active, recoverable, withdrawal and consent regrant without old job revival',async t=>{
+ const f=await receiptFixture(t);
+ const status=async()=> (await f.receipts.inspectOwn('viewer',f.key)).lifecycle;
+ assert.equal(await status(),'awaiting-due');f.clock(-120);
+ assert.equal(await status(),'due');const a=await f.leases.claim('runner',f.key);
+ assert.equal(await status(),'leased');f.clock(-90);assert.equal(await status(),'recoverable');
+ const b=await f.runner2.claim('runner2',f.key);assert.equal(b.attemptNo,2);
+ f.grant(f.install,2,0);assert.equal(await status(),'ineligible');
+ f.grant(f.install,3,1);assert.equal(await status(),'ineligible');
+ assert.equal((await f.receipts2.completeRehearsal('runner2',f.completeKey(b))).ok,false);
+ assert.equal((await f.receipts.getReceipt('runner',f.completeKey(a))).ok,false);
+ assert.equal((await f.jobs.cancelOwn('viewer',f.key)).ok,true);assert.equal(await status(),'cancelled');
+ assert.equal((await f.jobs.admit('viewer',f.body())).ok,false);
+});
+test('RP-199 completion rollback leaves no receipt when atomic reconciliation fails',async t=>{
+ const f=await receiptFixture(t);f.clock(-120);
+ const a=await f.leases.claim('runner',f.key),body=f.completeKey(a);
+ f.db.exec("CREATE TRIGGER fixture_failure BEFORE UPDATE ON mosque_reminder_job_fixture_rp197 BEGIN SELECT RAISE(ABORT,'synthetic failure'); END;");
+ assert.equal((await f.receipts.completeRehearsal('runner',body)).ok,false);
+ assert.equal(f.count('mosque_reminder_rehearsal_completion_rp198'),0);
+ assert.equal((await f.receipts.getReceipt('runner',body)).ok,false);
+ assert.equal((await f.receipts.inspectOwn('viewer',f.key)).lifecycle,'leased');
+ f.db.exec('DROP TRIGGER fixture_failure');
+ assert.equal((await f.receipts.completeRehearsal('runner',body)).ok,true);
+});
+test('RP-199 replacement release cannot replay a completed logical reminder slot',async t=>{
+ const f=await receiptFixture(t);f.clock(-120);
+ const a=await f.leases.claim('runner',f.key);assert.equal((await f.receipts.completeRehearsal('runner',f.completeKey(a))).ok,true);
+ f.run('INSERT INTO mosque_delivery_release_revocation VALUES(?,?,?)',f.releaseSeed.releaseId,'synthetic replacement','2000-01-03');
+ f.attest(f.release());
+ const fresh=await f.read(A,f.date),next=fresh.unsentPushCandidates.find(v=>v.prayer==='fajr'&&v.kind==='adhan');
+ assert.equal((await f.jobs.cancelWithdrawn('runner',f.key)).ok,false);
+ assert.equal((await f.jobs.admit('viewer',f.body(f.install,next))).ok,false);
+ assert.equal((await f.receipts.inspectOwn('viewer',f.key)).lifecycle,'rehearsal-completed');
+});
+test('RP-199 owner identifies closed virtual window and legacy claimed job, no completion fabricated',async t=>{
+ const f=await receiptFixture(t);f.clock(0);
+ assert.equal((await f.receipts.inspectOwn('viewer',f.key)).lifecycle,'virtual-window-closed');
+ const legacy=await f.jobs.admit('viewer',f.body(f.second));const key={installationId:f.second,jobId:legacy.jobId};
+ assert.equal((await f.jobs.claimForRehearsal('runner',key)).ok,true);
+ assert.equal((await f.receipts.inspectOwn('viewer',key)).lifecycle,'legacy-rehearsal-claimed');
+ assert.equal(f.count('mosque_reminder_rehearsal_completion_rp198'),0);
+});

@@ -9,6 +9,9 @@ const id=v=>typeof v==='string'&&UUID.test(v);
 const exact=(v,k)=>v&&typeof v==='object'&&!Array.isArray(v)&&Object.keys(v).length===k.length&&k.every(x=>Object.hasOwn(v,x));
 const output=(ok,value)=>Object.freeze({ok,...value,queueAuthorized:false,dispatchAuthorized:false,publicationAuthorized:false});
 const deny=code=>output(false,{code});
+// The mandatory RP197 BEFORE INSERT trigger checks the exact current release,
+// unique release, future window and permission expiry in the same statement.
+// Avoid duplicating the deep trust join here (D1 expression-depth limit).
 const ADMIT=`WITH c AS (SELECT ? AS installation_id,? AS owner_subject,? AS job_id,? AS event_key,
  ? AS mosque_id,? AS local_date,? AS timezone,? AS release_id,? AS revision_id,? AS revision_no,? AS revision_digest,
  ? AS release_expires_at,? AS prayer,? AS kind,? AS local_time,? AS utc_instant)
@@ -16,12 +19,7 @@ const ADMIT=`WITH c AS (SELECT ? AS installation_id,? AS owner_subject,? AS job_
  (job_id,installation_id,permission_epoch,event_key,mosque_id,local_date,timezone,release_id,revision_id,revision_no,revision_digest,release_expires_at,prayer,kind,local_time,utc_instant,state,created_at)
  SELECT c.job_id,c.installation_id,p.epoch,c.event_key,c.mosque_id,c.local_date,c.timezone,c.release_id,c.revision_id,c.revision_no,c.revision_digest,c.release_expires_at,c.prayer,c.kind,c.local_time,c.utc_instant,'pending',strftime('%Y-%m-%dT%H:%M:%fZ','now')
  FROM c JOIN mosque_reminder_current_preference_rp197 p ON p.installation_id=c.installation_id AND p.owner_subject=c.owner_subject AND p.mosque_id=c.mosque_id AND p.prayer=c.prayer AND p.kind=c.kind
- JOIN mosque_release_fixture_gate_rp194 g ON g.mosque_id=c.mosque_id AND g.release_id=c.release_id AND g.revision_id=c.revision_id AND g.revision_no=c.revision_no
- AND g.revision_digest=c.revision_digest AND g.timezone=c.timezone AND g.expires_at=c.release_expires_at AND g.release_from<=c.local_date AND g.release_through>=c.local_date
- WHERE julianday(c.utc_instant)>julianday('now') AND julianday(c.utc_instant)<=julianday('now')+2
- AND julianday(c.utc_instant)<julianday(c.release_expires_at) AND julianday(c.utc_instant)<julianday(p.permission_expires_at)
- AND (SELECT COUNT(*) FROM mosque_release_fixture_gate_rp194 q WHERE q.mosque_id=c.mosque_id AND q.release_from<=c.local_date AND q.release_through>=c.local_date)=1
- AND NOT EXISTS(SELECT 1 FROM mosque_reminder_job_fixture_rp197 j WHERE j.installation_id=c.installation_id AND (j.event_key=c.event_key OR
+ WHERE NOT EXISTS(SELECT 1 FROM mosque_reminder_job_fixture_rp197 j WHERE j.installation_id=c.installation_id AND (j.event_key=c.event_key OR
  (j.mosque_id=c.mosque_id AND j.local_date=c.local_date AND j.prayer=c.prayer AND j.kind=c.kind AND j.state IN ('pending','rehearsal-claimed'))))`;
 const RECEIPT=`SELECT j.job_id,j.state,j.event_key FROM mosque_reminder_eligible_job_rp197 j
  JOIN mosque_reminder_installation_rp197 i ON i.installation_id=j.installation_id
