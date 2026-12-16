@@ -2251,6 +2251,10 @@
     const OFFICIAL_MOSQUE_TIMETABLES = window.__UMMAHSALAH_OFFICIAL_TIMETABLES__ || {};
     const MOSQUE_DATA_LAYER = window.UmmahSalahMosqueData || null;
 
+    // RP-183: v1 browser storage is only an untrusted candidate store.
+    // A locally stored verified flag, verifier name or source type cannot establish
+    // server authorization. No cached times (including offline) are active until
+    // the authoritative publication and offline authenticity path is implemented.
     function readCachedPrayerSchedule(mosque, isoDate) {
       if (!MOSQUE_DATA_LAYER || typeof MOSQUE_DATA_LAYER.loadScheduleSnapshot !== 'function') return null;
       let cached = null;
@@ -2264,57 +2268,8 @@
       const expectedTimezone = mosque.tz || 'Europe/Copenhagen';
       if (snapshot.timezone !== expectedTimezone) return null;
       if (!['local-official', 'mosque-authorized', 'provider'].includes(snapshot.provenance.sourceType)) return null;
-
-      const fields = {
-        Fajr: 'fajr', Sunrise: 'sunrise', Dhuhr: 'dhuhr',
-        Asr: 'asr', Maghrib: 'maghrib', Isha: 'isha'
-      };
-      const adhan = {};
-      const iqamah = {};
-      for (const [prayer, field] of Object.entries(fields)) {
-        const slot = snapshot.times && snapshot.times[field];
-        if (!slot || !MOSQUE_DATA_LAYER.validTime(slot.adhan)) return null;
-        adhan[prayer] = hhmmToMins(slot.adhan);
-        iqamah[prayer] = prayer === 'Sunrise' || !MOSQUE_DATA_LAYER.validTime(slot.iqamah)
-          ? null : hhmmToMins(slot.iqamah);
-      }
-
-      const source = snapshot.provenance;
-      const verified = source.verified === true;
-      const jumuah = snapshot.times.jumuah || {};
-      const schedule = {
-        source: `${source.sourceLabel} · ${snapshot.timezone}`,
-        provenance: {
-          kind: 'cached-schedule-snapshot',
-          status: verified ? 'verified' : 'unverified',
-          provider: source.sourceType,
-          verifiedSource: source.sourceLabel
-        },
-        adhan,
-        iqamah,
-        jumuah: MOSQUE_DATA_LAYER.validTime(jumuah.khutbah) ? jumuah.khutbah : null,
-        jumuahIqamah: MOSQUE_DATA_LAYER.validTime(jumuah.iqamah) ? jumuah.iqamah : null,
-        scheduleMeta: {
-          kind: 'cached-snapshot',
-          sourceType: source.sourceType,
-          sourceLabel: source.sourceLabel,
-          verified,
-          verifiedBy: source.verifiedBy || null,
-          verifiedAt: source.verifiedAt || null,
-          freshness: cached.freshness,
-          savedAt: cached.savedAt || null
-        }
-      };
-      return { schedule, freshness: cached.freshness };
-    }
-
-    function formatScheduleSavedAt(value) {
-      if (!value || !Number.isFinite(Date.parse(value))) return 'unknown time';
-      try {
-        return new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(value));
-      } catch (_) {
-        return value;
-      }
+      // Intentionally return no times, source claims or verifier details.
+      return { reason: 'server-verification-required' };
     }
 
     function renderScheduleSourceStatus(schedule) {
@@ -2330,27 +2285,12 @@
         label = 'Official timetable · available offline';
         description = `Source: ${meta.sourceLabel}. This timetable is embedded in the app.`;
         style = 'border-emerald-300 bg-emerald-50 text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-200';
-      } else if (meta.kind === 'cached-snapshot') {
-        const savedAt = formatScheduleSavedAt(meta.savedAt);
-        if (meta.freshness === 'stale') {
-          label = 'Stale saved schedule · offline fallback';
-          description = `Source: ${meta.sourceLabel}. Last saved ${savedAt}. Confirm these older times with the mosque.`;
-          style = 'border-amber-300 bg-amber-50 text-amber-900 dark:border-amber-800 dark:bg-amber-950/50 dark:text-amber-200';
-        } else if (meta.verified) {
-          label = 'Verified mosque schedule · saved locally';
-          description = `Source: ${meta.sourceLabel}. Verified by ${meta.verifiedBy} on ${meta.verifiedAt}; saved ${savedAt}.`;
-          style = 'border-emerald-300 bg-emerald-50 text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-200';
-        } else {
-          label = 'Unverified saved mosque schedule';
-          description = `Source: ${meta.sourceLabel}. Saved ${savedAt}; verify with the mosque before relying on Iqamah times.`;
-          style = 'border-amber-300 bg-amber-50 text-amber-900 dark:border-amber-800 dark:bg-amber-950/50 dark:text-amber-200';
-        }
       } else if (meta.kind === 'calculated') {
         label = meta.cacheNotice
-          ? (meta.sourceType === 'calculation-api' ? 'Calculation service · older saved data not used' : 'Local calculation · older saved data not used')
+          ? (meta.sourceType === 'calculation-api' ? 'Calculation service · saved timetable not used' : 'Local calculation · saved timetable not used')
           : (meta.sourceType === 'calculation-api' ? 'Calculation service · not mosque-verified' : 'Calculated locally · not mosque-verified');
         description = meta.cacheNotice
-          ? `Saved source ${meta.cacheNotice.sourceLabel} is older than 24 hours; its times were not used while online. ${schedule.source || ''}`
+          ? `Saved mosque timetable requires server verification; its Adhan and Iqamah times were not used. ${schedule.source || ''}`
           : (schedule.source || 'Prayer times are calculated from the selected method and mosque location.');
         style = 'border-slate-300 bg-slate-50 text-slate-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200';
       }
@@ -2394,17 +2334,9 @@
         };
       }
 
-      // A current official local timetable always wins above. A saved provider or
-      // mosque-authorized snapshot is used only when fresh, or as an explicitly
-      // labelled fallback while the browser is offline.
-      const cachedSchedule = readCachedPrayerSchedule(mosque, isoDate);
-      const isOffline = typeof navigator !== 'undefined' && navigator.onLine === false;
-      if (cachedSchedule && (cachedSchedule.freshness === 'fresh' || isOffline)) {
-        return cachedSchedule.schedule;
-      }
-      const staleCacheNotice = cachedSchedule && cachedSchedule.freshness === 'stale'
-        ? { sourceLabel: cachedSchedule.schedule.scheduleMeta.sourceLabel, savedAt: cachedSchedule.schedule.scheduleMeta.savedAt }
-        : null;
+      // Official embedded times win. Until server-authorized publication exists,
+      // even a supposedly verified v1 cache remains a candidate, online or offline.
+      const pendingCacheNotice = readCachedPrayerSchedule(mosque, isoDate);
 
       const cacheKey = `${mosque.id}|${isoDate}|${state.calcMethod}|${state.asrMethod}|${state.highLatRule || 'OneSeventh'}`;
       const base = apiTimesCache[cacheKey] || computePrayerTimes(isoDate, mosque.lat, mosque.lng, state.calcMethod, state.asrMethod, mosque.tz || 'Europe/Copenhagen');
@@ -2427,7 +2359,7 @@
         scheduleMeta: {
           kind: 'calculated',
           sourceType: apiTimesCache[cacheKey] ? 'calculation-api' : 'calculated',
-          cacheNotice: staleCacheNotice
+          cacheNotice: pendingCacheNotice
         },
         source: calculationSource,
         adhan: {

@@ -35,22 +35,22 @@ test('RP-162 checks embedded official timetable data before consulting browser s
   assert.match(source, /kind: 'embedded-official'/);
 });
 
-test('RP-162 only uses cached schedules for the same mosque timezone and supported source types', () => {
-  assert.match(app, /snapshot\.timezone !== expectedTimezone/);
-  assert.match(app, /\['local-official', 'mosque-authorized', 'provider'\]\.includes\(snapshot\.provenance\.sourceType\)/);
-  assert.match(app, /MOSQUE_DATA_LAYER\.validTime\(slot\.adhan\)/);
+test('RP-183 reads matching cached snapshots as pending candidates only', () => {
+  const start = app.indexOf('function readCachedPrayerSchedule(mosque, isoDate)');
+  const end = app.indexOf('function renderScheduleSourceStatus(schedule)', start);
+  const source = app.slice(start, end);
+  assert.match(source, /snapshot\.timezone !== expectedTimezone/);
+  assert.match(source, /return \{ reason: 'server-verification-required' \}/);
+  assert.doesNotMatch(source, /snapshot\.times|source\.verified|return \{ schedule/);
 });
 
-test('RP-162 rejects stale cached schedules while online and clearly labels offline fallback', () => {
-  assert.match(app, /cachedSchedule\.freshness === 'fresh' \|\| isOffline/);
-  assert.match(app, /Stale saved schedule · offline fallback/);
-  assert.match(app, /older than 24 hours; its times were not used while online/);
-  assert.match(app, /Confirm these older times with the mosque/);
-});
-
-test('RP-162 hides Iqamah from cached schedules that lack explicit verification evidence', () => {
-  assert.match(app, /sched\.scheduleMeta\.kind === 'cached-snapshot'[\s\S]*?sched\.scheduleMeta\.verified === true/);
-  assert.match(app, /const dayCongregationVerified = dSched\.scheduleMeta[\s\S]*?dSched\.scheduleMeta\.verified === true/);
+test('RP-183 uses calculated fallback online and offline, never a browser cache verification claim', () => {
+  const start = app.indexOf('function getPrayerScheduleForDate(mosque, isoDate)');
+  const end = app.indexOf('// 4. HIJRI & GREGORIAN DUAL CALENDAR ENGINE', start);
+  const source = app.slice(start, end);
+  assert.match(source, /cacheNotice: pendingCacheNotice/);
+  assert.doesNotMatch(source, /cachedSchedule\.schedule|cachedSchedule\.freshness|navigator\.onLine/);
+  assert.match(app, /its Adhan and Iqamah times were not used/);
 });
 
 test('RP-162 leaves the user-supplied Masjid Al-Iman 13 December 2026 timetable values unchanged', () => {
@@ -71,3 +71,4 @@ test('RP-172 release metadata stays synchronized', () => {
   assert.equal(version.cache, 'ummahsalah-v172-20261216');
   assert.match(app, /<meta name="app-version" content="2026\.12\.16-RP172"/);
 });
+
