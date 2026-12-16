@@ -69,5 +69,5 @@ test('RP-172 release metadata stays synchronized', () => {
   assert.equal(version.version, '2026.12.16-RP172');
   assert.equal(version.restorePoint, 'RP-172');
   assert.equal(version.cache, 'ummahsalah-v172-20261216');
-  assert.match(app, /<meta name="app-version" content="2026\.12\.13-RP162"/);
+  assert.match(app, /<meta name="app-version" content="2026\.12\.16-RP172"/);
 });
