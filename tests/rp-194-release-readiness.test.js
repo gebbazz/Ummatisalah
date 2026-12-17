@@ -594,3 +594,99 @@ test('RP-199 owner identifies closed virtual window and legacy claimed job, no c
  assert.equal((await f.receipts.inspectOwn('viewer',key)).lifecycle,'legacy-rehearsal-claimed');
  assert.equal(f.count('mosque_reminder_rehearsal_completion_rp198'),0);
 });
+
+async function consentFixture(t){
+ const f=await receiptFixture(t);
+ f.db.exec(fs.readFileSync(path.join(__dirname,'../cloudflare/design/rp-200-synthetic-consent-commands.sql'),'utf8'));
+ const {createSyntheticConsentCommands}=await import('../cloudflare/design/rp-200-synthetic-consent-commands.mjs');
+ const consent=createSyntheticConsentCommands({mode:'synthetic-local-reference',db:f.leaseBinding,issuer:f.issuer,
+  verifySession:async req=>['viewer','other'].includes(req)?{issuer:f.issuer,subject:req}:null});
+ const change=(overrides={})=>({installationId:f.install,requestId:randomUUID(),expectedEpoch:1,enabled:true,preferences:[{prayer:'fajr',kind:'adhan'}],...overrides});
+ const inspect=(i=f.install)=>consent.inspectOwn('viewer',{installationId:i});
+ return {...f,consent,change,inspect,createSyntheticConsentCommands};
+}
+test('RP-200 exact owner consent replaces entire preference set, independent installation scope',async t=>{
+ const f=await consentFixture(t);
+ const b=f.change({preferences:[{prayer:'isha',kind:'iqamah'},{prayer:'fajr',kind:'adhan'}]});
+ assert.equal((await f.consent.change('other',b)).ok,false);
+ assert.equal((await f.consent.change('invalid',b)).code,'authentication-required');
+ const r=await f.consent.change('viewer',b);assert.equal(r.ok,true);assert.equal(r.epoch,2);assert.equal(r.dispatchAuthorized,false);
+ assert.equal(r.historical,true);
+ assert.deepEqual(r.preferences,[{prayer:'fajr',kind:'adhan'},{prayer:'isha',kind:'iqamah'}]);
+ assert.equal(Date.parse(r.expiresAt)-Date.parse(r.issuedAt),30*86400000);
+ const s=await f.inspect();assert.equal(s.epoch,2);assert.equal(s.consentState,'enabled');assert.deepEqual(s.preferences,r.preferences);
+ assert.equal((await f.inspect(f.second)).epoch,1);
+ assert.equal((await f.consent.inspectOwn('other',{installationId:f.install})).ok,false);
+ assert.throws(()=>f.run('INSERT INTO mosque_reminder_preference_rp197 VALUES(?,?,?,?)',f.install,2,'dhuhr','adhan'),/sealed/);
+ assert.equal(f.count('mosque_reminder_consent_command_rp200'),0);
+});
+test('RP-200 exact retry, canonical order, request-key conflict and uncertain write rollback recovery',async t=>{
+ const f=await consentFixture(t);
+ const b=f.change({preferences:[{prayer:'isha',kind:'iqamah'},{prayer:'fajr',kind:'adhan'}]});
+ f.lose();const r=await f.consent.change('viewer',b);assert.equal(r.ok,true);
+ assert.deepEqual(await f.consent.change('viewer',{...b,preferences:[...b.preferences].reverse()}),r);
+ assert.equal((await f.consent.change('viewer',{...b,installationId:f.second})).code,'request-key-conflict');
+ assert.equal((await f.consent.change('viewer',{...b,enabled:false,preferences:[]})).code,'request-key-conflict');
+ assert.equal(f.count('mosque_reminder_consent_receipt_rp200'),1);
+});
+test('RP-200 two competing commands with expected epoch: one wins, stale request cannot undo it',async t=>{
+ const f=await consentFixture(t);
+ const a=f.change(),b=f.change({enabled:false,preferences:[]});
+ const rs=await Promise.all([f.consent.change('viewer',a),f.consent.change('viewer',b)]);
+ assert.equal(rs.filter(x=>x.ok).length,1);
+ assert.equal((await f.inspect()).epoch,2);
+ const loser=rs[0].ok?b:a;assert.equal((await f.consent.change('viewer',loser)).ok,false);
+ assert.equal(f.count('mosque_reminder_consent_receipt_rp200'),1);
+});
+test('RP-200 opt-out during lease fences completion, regrant does not revive obsolete event',async t=>{
+ const f=await consentFixture(t);f.clock(-120);
+ const lease=await f.leases.claim('runner',f.key);assert.equal(lease.ok,true);
+ const off=f.change({enabled:false,preferences:[]});
+ const r=await f.consent.change('viewer',off);assert.equal(r.ok,true);assert.equal((await f.inspect()).consentState,'disabled');
+ assert.equal((await f.receipts.completeRehearsal('runner',f.completeKey(lease))).ok,false);
+ assert.equal((await f.receipts.inspectOwn('viewer',f.key)).lifecycle,'ineligible');
+ const on=await f.consent.change('viewer',f.change({expectedEpoch:2}));assert.equal(on.ok,true);
+ assert.deepEqual(await f.consent.change('viewer',off),r); // Historical, never changes current state.
+ assert.equal((await f.inspect()).epoch,3);assert.equal((await f.inspect()).consentState,'enabled');
+ assert.equal((await f.receipts.inspectOwn('viewer',f.key)).lifecycle,'ineligible');
+ assert.equal((await f.jobs.admit('viewer',f.body())).ok,false);
+ assert.equal((await f.jobs.cancelOwn('viewer',f.key)).ok,true);
+});
+test('RP-200 epoch zero is not configured; explicit initial enable and empty disable only',async t=>{
+ const f=await consentFixture(t);
+ const {syntheticSubjectKey}=await import('../cloudflare/design/rp-190-staging-draft-scope.mjs');
+ const i='00000000-0000-4000-8000-000000000099';
+ f.run('INSERT INTO mosque_reminder_installation_rp197 VALUES(?,?,?)',i,syntheticSubjectKey(f.issuer,'viewer'),A);
+ const s=await f.inspect(i);assert.equal(s.epoch,0);assert.equal(s.consentState,'not-configured');assert.deepEqual(s.preferences,[]);
+ const b=f.change({installationId:i,expectedEpoch:0});
+ assert.equal((await f.consent.change('viewer',{...b,preferences:[]})).code,'invalid-request');
+ assert.equal((await f.consent.change('viewer',{...b,enabled:false})).code,'invalid-request');
+ assert.equal((await f.consent.change('viewer',{...b,preferences:[{prayer:'dhuhr',kind:'khutbah'}]})).code,'invalid-request');
+ assert.equal((await f.consent.change('viewer',{...b,preferences:[...b.preferences,...b.preferences]})).code,'invalid-request');
+ assert.equal((await f.consent.change('viewer',{...b,expiresAt:'2099-01-01'})).code,'invalid-request');
+ assert.equal((await f.consent.change('viewer',b)).epoch,1);
+});
+test('RP-200 receipt insertion failure rolls back command, epoch and preference set',async t=>{
+ const f=await consentFixture(t);
+ f.db.exec("CREATE TRIGGER synthetic_failure BEFORE INSERT ON mosque_reminder_consent_receipt_rp200 BEGIN SELECT RAISE(ABORT,'synthetic rollback'); END;");
+ const b=f.change();
+ assert.equal((await f.consent.change('viewer',b)).ok,false);
+ assert.equal((await f.inspect()).epoch,1);
+ assert.equal(f.count('mosque_reminder_consent_command_rp200'),0);assert.equal(f.count('mosque_reminder_consent_receipt_rp200'),0);
+ f.db.exec('DROP TRIGGER synthetic_failure');
+ assert.equal((await f.consent.change('viewer',b)).ok,true);
+ assert.equal((await f.inspect()).epoch,2);
+});
+test('RP-200 database command rejects invalid/duplicate preference, stale epoch and cross-owner write',async t=>{
+ const f=await consentFixture(t);
+ const sql='INSERT INTO mosque_reminder_consent_command_rp200 VALUES(?,?,?,?,?,?,?)';
+ const {syntheticSubjectKey}=await import('../cloudflare/design/rp-190-staging-draft-scope.mjs');
+ const owner=syntheticSubjectKey(f.issuer,'viewer'),other=syntheticSubjectKey(f.issuer,'other');
+ const run=(o,epoch,p)=>f.run(sql,o,randomUUID(),f.install,'a'.repeat(64),epoch,1,JSON.stringify(p));
+ const valid=[{prayer:'fajr',kind:'adhan'}];
+ assert.throws(()=>run(other,1,valid),/owner/);
+ assert.throws(()=>run(owner,0,valid),/stale/);
+ assert.throws(()=>run(owner,1,[{prayer:'fajr',kind:'adhan',extra:true}]),/invalid/);
+ assert.throws(()=>run(owner,1,[...valid,...valid]),/duplicate/);
+ assert.equal((await f.inspect()).epoch,1);
+});

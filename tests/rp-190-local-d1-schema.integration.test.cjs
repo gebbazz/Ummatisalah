@@ -27,7 +27,7 @@ async function main(){
   const execute=async(args)=>run(depthProbe?'python3':CLI,[...(depthProbe?[path.join(__dirname,'rp-199-sqlite-depth-probe.py')]:[]),'d1','execute','rp190-synthetic-local-only','--local',
     '--persist-to',path.join(dir,'data'),'--config',config,...args],
     {cwd:dir,env:{PATH:process.env.PATH,HOME:dir,CI:'true',WRANGLER_SEND_METRICS:'false'},timeout:120000,maxBuffer:4*1024*1024});
-  for(const file of ['rp-182-mosque-identity.sql','rp-184-onboarding.sql','rp-185-timetable-revisions.sql','rp-186-schedule-delivery.sql','rp-191-atomic-draft-write.sql','rp-192-draft-request-receipts.sql','rp-193-independent-review.sql','rp-194-release-readiness.sql','rp-197-synthetic-reminder-jobs.sql','rp-198-synthetic-reminder-leases.sql','rp-199-synthetic-reminder-receipts.sql']){
+  for(const file of ['rp-182-mosque-identity.sql','rp-184-onboarding.sql','rp-185-timetable-revisions.sql','rp-186-schedule-delivery.sql','rp-191-atomic-draft-write.sql','rp-192-draft-request-receipts.sql','rp-193-independent-review.sql','rp-194-release-readiness.sql','rp-197-synthetic-reminder-jobs.sql','rp-198-synthetic-reminder-leases.sql','rp-199-synthetic-reminder-receipts.sql','rp-200-synthetic-consent-commands.sql']){
    await execute(['--file',path.join(ROOT,'cloudflare/design',file)]);
    console.log('PASS '+label+' schema: '+file);
   }
@@ -151,6 +151,27 @@ INSERT INTO mosque_reminder_attempt_rp198 SELECT job_id,next_attempt,'lease-one'
   await assert.rejects(execute(['--command',"UPDATE mosque_reminder_job_fixture_rp197 SET state='cancelled',cancelled_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE job_id='synthetic-job'"]),
     error=>/completed synthetic job is terminal/.test(String(error.stderr)+' '+String(error.stdout)));
   console.log('PASS '+label+' atomic reconciliation, historical receipt and terminal guard');
+  // Explicit full-set consent command, atomic receipt and stale-epoch guard.
+  const disableCommand="INSERT INTO mosque_reminder_consent_command_rp200 VALUES('synthetic-owner','disable-consent','synthetic-installation','" + 'f'.repeat(64) + "',3,0,'[]')";
+  await execute(['--command',disableCommand]);
+  assert.deepEqual(await query("SELECT epoch,consent_state FROM mosque_reminder_consent_current_rp200 WHERE installation_id='synthetic-installation'"),[{epoch:4,consent_state:'disabled'}]);
+  assert.deepEqual(await query("SELECT COUNT(*) AS total FROM mosque_reminder_current_preference_rp197"),[{total:0}]);
+  assert.deepEqual(await query("SELECT epoch,enabled FROM mosque_reminder_consent_receipt_rp200 WHERE request_id='disable-consent'"),[{epoch:4,enabled:0}]);
+  await assert.rejects(execute(['--command',disableCommand]),
+   error=>/unused receipt key required/.test(String(error.stderr)+' '+String(error.stdout)));
+  const enableCommand="INSERT INTO mosque_reminder_consent_command_rp200 VALUES('synthetic-owner','enable-consent','synthetic-installation','" + 'a'.repeat(64) + "',4,1,'[{" + '"prayer":"isha","kind":"iqamah"' + "}]')";
+  await execute(['--command',enableCommand]);
+  assert.deepEqual(await query("SELECT epoch,consent_state FROM mosque_reminder_consent_current_rp200 WHERE installation_id='synthetic-installation'"),[{epoch:5,consent_state:'enabled'}]);
+  assert.deepEqual(await query("SELECT epoch,prayer,kind FROM mosque_reminder_current_preference_rp197"),[{epoch:5,prayer:'isha',kind:'iqamah'}]);
+  await assert.rejects(execute(['--command',"INSERT INTO mosque_reminder_preference_rp197 VALUES('synthetic-installation',5,'fajr','adhan')"]),
+   error=>/preference set sealed/.test(String(error.stderr)+' '+String(error.stdout)));
+  await assert.rejects(execute(['--command',disableCommand.replace('disable-consent','stale-consent')]),
+   error=>/stale synthetic consent epoch/.test(String(error.stderr)+' '+String(error.stdout)));
+  assert.deepEqual(await query("SELECT COUNT(*) AS total FROM mosque_reminder_consent_command_rp200"),[{total:0}]);
+  assert.deepEqual(await query("SELECT COUNT(*) AS total FROM mosque_reminder_consent_receipt_rp200"),[{total:2}]);
+  assert.deepEqual(await query("SELECT lifecycle FROM mosque_reminder_lifecycle_rp199 WHERE job_id='synthetic-job'"),[{lifecycle:'rehearsal-completed'}]);
+  console.log('PASS '+label+' atomic consent epochs, immutable receipts, stale and sealed preference guards');
+
 
   await execute(['--command',"INSERT INTO mosque_review_evidence_revocation_rp193 VALUES('synthetic-case','2000-01-04')"]);
   assert.deepEqual(await query("SELECT COUNT(*) AS total FROM mosque_release_fixture_gate_rp194"),[{total:0}]);
