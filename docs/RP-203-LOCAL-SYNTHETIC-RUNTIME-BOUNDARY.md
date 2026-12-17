@@ -20,7 +20,7 @@ RP201's seven end-to-end scenarios remain the composed acceptance baseline. RP20
 
 ## Validation
 
-Local source/logic checks are pending matching-head CI. CI must run the new Node test and existing temporary Wrangler local D1 schema integration. No claim of passing RP203 tests until that run completes.
+RP203 matching-head GitHub Actions run 49939345593 passed all six jobs: service-worker/backend, temporary Wrangler local D1 schema probe, full Node regression suite (including all eight RP203 tests), Quran browser regression, Chromium desktop, Firefox desktop, WebKit desktop and WebKit mobile. The RP203 eight-test boundary suite also passed an isolated Node 22.16 smoke run against a synthetic fixture config. The full CI suite is the repository-level validation; the isolated smoke used stubbed fixture dependencies.
 
 ## Not done
 

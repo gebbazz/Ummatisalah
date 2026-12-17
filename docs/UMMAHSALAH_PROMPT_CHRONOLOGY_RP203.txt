@@ -160,3 +160,10 @@ RP200 verified draft PR head: 2e8beefc727907405ead5b8374a43fb3f7b5bda6. Matching
 - Added eight boundary tests for production collisions, activation flags, secret-bearing unknown fields, synthetic local DB markers, route filtering, disabled capabilities, static network API denylist and production Worker exclusion.
 - The boundary is a policy guard/in-process adapter, NOT an OS network sandbox, live D1 identity attestation, production authentication or deployed staging. No remote resource, secret or runtime config was changed.
 - Matching-head CI pending; no passing claim until verified. PR #67 remains draft/open/unmerged. RP204 next: CI review and staging template only from owner-confirmed non-secret resource identifiers.
+
+
+# RP-203 validation — 17 December 2026
+- Corrected the Node test file to avoid top-level await in a CommonJS `.test.js` runner; fix commit `446cdeab953d653a1501f3aaa068d469c55fe56b`.
+- Matching-head Actions run 49939345593 passed all six jobs, including temporary Wrangler local D1 schema, full Node regression suite with all eight RP203 tests, Quran browser, Chromium desktop, Firefox desktop, WebKit desktop and WebKit mobile.
+- Eight RP203 tests also passed an isolated Node 22.16 smoke run with synthetic stub fixtures. This is not OS-level network isolation or real staging verification.
+- RP202 docs-only commit CI run 49938800116 passed all six jobs. PR #67 remains draft/open/unmerged; no production or account changes.
