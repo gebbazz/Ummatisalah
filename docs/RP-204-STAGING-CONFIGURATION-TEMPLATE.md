@@ -22,7 +22,10 @@ If no staging resources exist, a separate free-plan staging design can be prepar
 
 ## Validation and release status
 
-RP203 matching-head Actions run 49939345593 passed all six jobs, including the temporary local D1 schema probe and full Node regression suite. RP204 adds a non-deployable example and tests only. No Cloudflare account inspection, provisioning, remote D1 operation, Worker deployment, Pages deployment, secret change, production config edit, timetable change, live push or provider request occurred.
+- RP203 matching-head Actions run 49939345593 passed all six jobs, including the temporary local D1 schema probe and full Node regression suite.
+- RP204's four template guard tests passed a local Node 22.16 smoke run against a synthetic fixture production config and the RP188 plan.
+- RP204 matching-head GitHub Actions run 49940157198 is still in progress at this checkpoint. All five browser/backend jobs except the service-worker job's temporary local D1 schema step have passed; no failure is currently reported.
+- No Cloudflare account inspection, provisioning, remote D1 operation, Worker deployment, Pages deployment, secret change, production config edit, timetable change, live push or provider request occurred.
 
 ## Next
 
