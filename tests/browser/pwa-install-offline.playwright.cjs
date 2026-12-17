@@ -6,6 +6,7 @@ const http = require('node:http');
 const path = require('node:path');
 const playwright = require('playwright');
 const { launchProfile } = require('./rp187-browser-profile.cjs');
+const { waitForControlledSnapshot } = require('./rp209-worker-observation.cjs');
 
 const ROOT = path.resolve(__dirname, '../..');
 const TYPES = {
@@ -156,28 +157,10 @@ async function main() {
     assert.ok(network.failed.has(outageUrl.pathname + outageUrl.search), 'origin transport actually failed for navigation');
     assert.match(await page.title(), /UmmahSalah/i, 'cached app shell opens during origin outage');
     const assertControlled = async () => {
-      // Check the concrete active registration and controller together.
-      // RP192 WebKit desktop rendered the cached shell but its ready promise
-      // timed out; an active registration + matching controller is the state
-      // we need, not a second readiness promise settlement on this navigation.
-      // Return the exact successful observation. RP194 failed when a second
-      // registration lookup disagreed with the preceding successful poll.
-      // Do not weaken the active/controller checks; avoid splitting one
-      // assertion across two separate browser observations.
-      let handle;
-      try {
-        handle = await page.waitForFunction(async expectedScript => {
-          const registration = await navigator.serviceWorker.getRegistration(location.href);
-          const workerReady = !!registration?.active && registration.active.state === 'activated' &&
-            registration.active.scriptURL === expectedScript;
-          const controller = navigator.serviceWorker.controller?.scriptURL === expectedScript;
-          return workerReady && controller ? { workerReady, controller, title: document.title } : false;
-        }, registration.scriptURL, { timeout: 20000, polling: 250 });
-      } catch (error) {
-        throw new Error('Offline worker readiness deadline exceeded: ' + String(error));
-      }
-      const offline = await handle.jsonValue();
-      await handle.dispose();
+      // RP208 WebKit returned an incomplete serialized JSHandle after the
+      // readiness poll succeeded. Poll direct by-value observations instead;
+      // never accept a partial snapshot or skip the actual controller check.
+      const offline = await waitForControlledSnapshot(page, registration.scriptURL);
       assert.equal(offline.controller, true);
       assert.equal(offline.workerReady, true);
       assert.match(offline.title, /UmmahSalah/i);

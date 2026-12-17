@@ -57,7 +57,7 @@ test('RP-188 PWA fixture uses app-allowed localhost and bounded actual worker re
   assert.match(browserTest, /server\.listen\(0, 'localhost'/);
   assert.match(browserTest, /const origin = 'http:\/\/localhost:'/);
   assert.match(browserTest, /Promise\.race\(\[[\s\S]*?navigator\.serviceWorker\.ready[\s\S]*?setTimeout/);
-  assert.match(browserTest, /Offline worker readiness deadline exceeded/);
+  assert.match(browserTest, /waitForControlledSnapshot\(page, registration\.scriptURL\)/);
   assert.match(browserTest, /assert\.equal\(offline\.workerReady, true\)/);
 });
 
@@ -83,16 +83,18 @@ test('RP-190 cross-engine outage fixture forces origin transport failure and unc
 
 test('RP-193 outage and recovery require exact active registration plus matching controller', () => {
   const fixture = fs.readFileSync(path.join(__dirname, 'browser', 'pwa-install-offline.playwright.cjs'), 'utf8');
-  assert.match(fixture, /navigator\.serviceWorker\.getRegistration\(location\.href\)/);
-  assert.match(fixture, /registration\.active\.state === 'activated'/);
-  assert.match(fixture, /navigator\.serviceWorker\.controller\?\.scriptURL === expectedScript/);
-  assert.match(fixture, /Offline worker readiness deadline exceeded/);
+  const observer = fs.readFileSync(path.join(__dirname, 'browser', 'rp209-worker-observation.cjs'), 'utf8');
+  assert.match(observer, /navigator\.serviceWorker\.getRegistration\(location\.href\)/);
+  assert.match(observer, /registration\.active\.state === 'activated'/);
+  assert.match(observer, /navigator\.serviceWorker\.controller\?\.scriptURL === expectedScript/);
+  assert.match(observer, /Offline worker readiness deadline exceeded/);
 });
 
 test('RP-195 active registration and matching controller are asserted from the same successful poll observation', () => {
   const fixture = fs.readFileSync(path.join(__dirname, 'browser', 'pwa-install-offline.playwright.cjs'), 'utf8');
-  assert.match(fixture, /return workerReady && controller \? \{ workerReady, controller, title: document\.title \} : false/);
-  assert.match(fixture, /const offline = await handle\.jsonValue\(\)/);
+  const observer = fs.readFileSync(path.join(__dirname, 'browser', 'rp209-worker-observation.cjs'), 'utf8');
+  assert.match(observer, /JSON\.stringify\(\{ workerReady, controller, title: document\.title \}\)/);
+  assert.match(fixture, /const offline = await waitForControlledSnapshot\(page, registration\.scriptURL\)/);
   assert.match(fixture, /assert\.equal\(offline\.controller, true\)/);
   assert.match(fixture, /assert\.equal\(offline\.workerReady, true\)/);
 });
