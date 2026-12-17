@@ -5,8 +5,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const designDir = path.join(__dirname, '../cloudflare/design');
-const { createRp203SyntheticPlan, validateRp203SyntheticPlan,
-  createRp203LocalSyntheticRuntime } = await import('../cloudflare/design/rp-203-local-runtime-boundary.mjs');
+const apiPromise = import('../cloudflare/design/rp-203-local-runtime-boundary.mjs');
 
 const wrangler = fs.readFileSync(path.join(__dirname, '../cloudflare/wrangler.toml'), 'utf8');
 const capture = (pattern, label) => {
@@ -22,7 +21,8 @@ const production = Object.freeze({
   cronEnabled: /crons\s*=\s*\[\s*"[^"]+"\s*\]/m.test(wrangler),
 });
 
-function fixture() {
+async function fixture() {
+  const { createRp203SyntheticPlan, createRp203LocalSyntheticRuntime } = await apiPromise;
   const plan = createRp203SyntheticPlan();
   const db = { syntheticLocal: true, remote: false, prepare() { throw new Error('stub DB must not be queried'); } };
   let calls = 0;
@@ -38,7 +38,8 @@ function fixture() {
   return { plan, db, runtime, get calls() { return calls; } };
 }
 
-test('RP203 accepts only a distinct localhost synthetic plan against the checked-in production config', () => {
+test('RP203 accepts only a distinct localhost synthetic plan against the checked-in production config', async () => {
+  const { createRp203SyntheticPlan, validateRp203SyntheticPlan } = await apiPromise;
   const plan = createRp203SyntheticPlan();
   const result = validateRp203SyntheticPlan(plan, production);
   assert.equal(result.ok, true);
@@ -51,7 +52,8 @@ test('RP203 accepts only a distinct localhost synthetic plan against the checked
   assert.notEqual(plan.appOrigin, production.appOrigin);
 });
 
-test('RP203 rejects production bindings and every activation flag', () => {
+test('RP203 rejects production bindings and every activation flag', async () => {
+  const { createRp203SyntheticPlan, validateRp203SyntheticPlan } = await apiPromise;
   const cases = [
     ['workerName', production.workerName],
     ['databaseName', production.databaseName],
@@ -75,15 +77,17 @@ test('RP203 rejects production bindings and every activation flag', () => {
   }
 });
 
-test('RP203 rejects unknown fields, including secret-bearing fields', () => {
+test('RP203 rejects unknown fields, including secret-bearing fields', async () => {
+  const { createRp203SyntheticPlan, validateRp203SyntheticPlan } = await apiPromise;
   const plan = { ...createRp203SyntheticPlan(), VAPID_PRIVATE_KEY: 'never-allowed' };
   const result = validateRp203SyntheticPlan(plan, production);
   assert.equal(result.ok, false);
   assert.ok(result.blockers.includes('unexpected-or-missing-plan-fields'));
 });
 
-test('RP203 requires an explicitly marked temporary local DB and in-process handler', () => {
-  const base = fixture();
+test('RP203 requires an explicitly marked temporary local DB and in-process handler', async () => {
+  const { createRp203LocalSyntheticRuntime } = await apiPromise;
+  const base = await fixture();
   assert.throws(() => createRp203LocalSyntheticRuntime({
     mode: 'synthetic-local-reference', plan: base.plan, production,
     db: { prepare() {}, remote: true, syntheticLocal: false },
@@ -100,7 +104,7 @@ test('RP203 requires an explicitly marked temporary local DB and in-process hand
 });
 
 test('RP203 routes only the local strict GET and does not expose write/provider/push paths', async () => {
-  const f = fixture();
+  const f = await fixture();
   const ok = await f.runtime.handle(new Request('http://localhost/reference/strict-schedule?mosqueId=synthetic&date=2099-01-01'));
   assert.equal(ok.status, 200);
   assert.equal(ok.headers.get('cache-control'), 'no-store');
@@ -118,7 +122,7 @@ test('RP203 routes only the local strict GET and does not expose write/provider/
 });
 
 test('RP203 explicitly denies network, cron, push and provider capabilities', async () => {
-  const f = fixture();
+  const f = await fixture();
   for (const capability of ['networkFetch','scheduled','dispatchPush','providerFetch']) {
     await assert.rejects(f.runtime[capability]('https://example.com'), /disabled/);
   }
@@ -145,7 +149,8 @@ test('RP203 synthetic adapter dependency set contains no outbound network APIs',
   }
 });
 
-test('RP203 checked-in production Worker remains outside the synthetic runtime allowlist', () => {
+test('RP203 checked-in production Worker remains outside the synthetic runtime allowlist', async () => {
+  const { createRp203SyntheticPlan } = await apiPromise;
   const worker = fs.readFileSync(path.join(__dirname, '../cloudflare/src/index.ts'), 'utf8');
   assert.match(worker, /async scheduled\s*\(/);
   assert.match(worker, /dispatchOne\(env\)/);
