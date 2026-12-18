@@ -3142,6 +3142,14 @@
     // explicitly approved merge and deployment.
     const PUSH_BACKEND_BASE_URL = 'https://ummahsalah-push-api.gebbaz.workers.dev/api';
     const PUSH_INSTALL_TOKEN_KEY = 'ummahsalah_push_installation_token_v1';
+    // RP-210: the retained installation token is evidence of previous explicit
+    // opt-in, not delivery. A durable, separate opt-out marker takes precedence.
+    const PUSH_OPT_OUT_KEY = 'ummahsalah_push_opt_out_v1';
+    const PUSH_RECOVERY_RETRY_MS = 30000;
+    let __pushRefreshInFlight = null;
+    let __pushRegistrationSignature = '';
+    let __pushRetryAfter = 0;
+    let __pushActionInFlight = false;
     let __pushRefreshTimer = null;
     let __pushLastScheduleSignature = '';
     let __pushScheduleStatusMessage = '';
@@ -3180,6 +3188,31 @@
       }
     }
 
+    function hasRetainedPushConsent(token = getPushInstallationToken()) {
+      try {
+        return !!token && token === getPushInstallationToken() && localStorage.getItem(PUSH_OPT_OUT_KEY) === null;
+      } catch (error) { return false; }
+    }
+
+    function setPushConsent(optedIn) {
+      // Fail closed on storage failure; never report an opt-out as successful
+      // if the tombstone could not be written.
+      if (optedIn) localStorage.removeItem(PUSH_OPT_OUT_KEY);
+      else localStorage.setItem(PUSH_OPT_OUT_KEY, '1');
+    }
+
+    function canRecoverPush(token) {
+      return isPushBackendConfigured() && hasRetainedPushConsent(token) &&
+        window.isSecureContext && getBrowserNotificationState() === 'granted' &&
+        'serviceWorker' in navigator && 'PushManager' in window;
+    }
+
+    function setPushStatus(message) {
+      __pushScheduleStatusMessage = message;
+      const status = document.getElementById('background-push-status');
+      if (status) status.textContent = message;
+    }
+
     function decodeVapidPublicKey(value) {
       const normalized = String(value || '').replace(/-/g, '+').replace(/_/g, '/');
       const padded = normalized + '='.repeat((4 - normalized.length % 4) % 4);
@@ -3192,15 +3225,26 @@
       const headers = {};
       if (method === 'POST') headers['Content-Type'] = 'application/json';
       if (token) headers['x-installation-token'] = token;
-      const response = await fetch(PUSH_BACKEND_BASE_URL + '/' + functionName, {
-        method,
-        headers,
-        body: method === 'POST' ? JSON.stringify(body || {}) : undefined,
-        cache: 'no-store'
-      });
-      const result = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(result.error || ('Push backend returned HTTP ' + response.status));
-      return result;
+      // Bound the network wait so an unreachable backend cannot indefinitely
+      // block the same-page opt-out from cleaning up its browser subscription.
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 12000);
+      try {
+        const response = await fetch(PUSH_BACKEND_BASE_URL + '/' + functionName, {
+          method,
+          headers,
+          body: method === 'POST' ? JSON.stringify(body || {}) : undefined,
+          cache: 'no-store',
+          signal: controller.signal
+        });
+        const result = await response.json().catch(() => ({}));
+        if (!response.ok) {
+          const error = new Error(result.error || ('Push backend returned HTTP ' + response.status));
+          error.status = response.status;
+          throw error;
+        }
+        return result;
+      } finally { clearTimeout(timeout); }
     }
 
     function localPrayerDateTimeToUtc(isoDate, minutes, timezone) {
@@ -3278,16 +3322,69 @@
     }
 
     async function refreshPushReminderScheduleIfSubscribed(force = false) {
-      if (!isPushBackendConfigured() || !('Notification' in window) || Notification.permission !== 'granted' ||
-          !('serviceWorker' in navigator) || !('PushManager' in window)) return;
+      if (__pushActionInFlight || (!force && Date.now() < __pushRetryAfter)) return false;
+      if (__pushRefreshInFlight) return __pushRefreshInFlight;
       const token = getPushInstallationToken();
-      if (!token) return;
+      if (!canRecoverPush(token)) return false;
+      const operation = recoverAndSchedulePush(token, force);
+      __pushRefreshInFlight = operation;
+      try { return await operation; }
+      catch (error) {
+        __pushRetryAfter = Date.now() + PUSH_RECOVERY_RETRY_MS;
+        if (canRecoverPush(token)) setPushStatus('Background push needs attention. Automatic recovery or scheduling could not be completed. Tap Enable Background Push to retry. Delivery is not verified.');
+        throw error;
+      } finally {
+        if (__pushRefreshInFlight === operation) __pushRefreshInFlight = null;
+        await updateBackgroundPushStatus();
+      }
+    }
+
+    async function recoverAndSchedulePush(token, force = false) {
+      if (!canRecoverPush(token)) return false;
       const registration = await navigator.serviceWorker.ready;
-      const subscription = await registration.pushManager.getSubscription();
-      if (!subscription) return;
+      if (!canRecoverPush(token)) return false;
+      let subscription = await registration.pushManager.getSubscription();
+      if (!canRecoverPush(token)) return false;
+      if (!subscription) {
+        // Never request OS permission automatically. Some browsers require a
+        // user gesture even with permission granted; that failure stays visible.
+        setPushStatus('Previously enabled background push is missing its subscription. Attempting recovery…');
+        const config = await callPushBackend('push-config', null, null, 'GET');
+        if (!canRecoverPush(token)) return false;
+        if (!config.vapidPublicKey) throw new Error('Public push key is unavailable.');
+        subscription = await registration.pushManager.subscribe({
+          userVisibleOnly: true,
+          applicationServerKey: decodeVapidPublicKey(config.vapidPublicKey)
+        });
+        if (!canRecoverPush(token)) {
+          // Consent was revoked during asynchronous browser recovery.
+          if (!hasRetainedPushConsent(token)) await subscription.unsubscribe();
+          return false;
+        }
+        __pushLastScheduleSignature = '';
+      }
 
       const mosque = getSelectedMosque();
       const timezone = mosque.tz || 'Europe/Copenhagen';
+      const subscriptionData = subscription.toJSON();
+      // Re-register on a new session or rotated endpoint/keys. The backend
+      // upserts by installation token, preserving the existing installation ID.
+      const registrationSignature = JSON.stringify([token, subscriptionData, timezone]);
+      async function register() {
+        if (!canRecoverPush(token)) return false;
+        const result = await callPushBackend('push-subscriptions', {
+          action: 'subscribe', installationToken: token,
+          subscription: subscriptionData, timezone
+        }, token);
+        if (!canRecoverPush(token)) return false;
+        if (result?.ok !== true || result.subscribed !== true) throw new Error('Server registration was not confirmed.');
+        __pushRegistrationSignature = registrationSignature;
+        __pushLastScheduleSignature = '';
+        return true;
+      }
+      if (registrationSignature !== __pushRegistrationSignature && !await register()) return false;
+      if (!canRecoverPush(token)) return false;
+
       const today = getDenmarkNowParts(timezone).iso;
       const signature = JSON.stringify({
         today,
@@ -3299,33 +3396,36 @@
         alerts: state.prayerAlerts,
         verified: mosque.scheduleVerified !== false
       });
-      if (!force && signature === __pushLastScheduleSignature) return;
+      if (!force && signature === __pushLastScheduleSignature) return true;
 
       const reminders = buildNextPrayerPushReminders();
-      __pushScheduleStatusMessage = 'Background push is enabled. Refreshing upcoming prayer reminders…';
-      const pendingStatus = document.getElementById('background-push-status');
-      if (pendingStatus) pendingStatus.textContent = __pushScheduleStatusMessage;
-      const result = await callPushBackend('schedule-prayer-reminders', {
-        installationToken: token,
-        reminders
-      }, token);
+      setPushStatus('Background push is enabled locally. Refreshing upcoming prayer reminders…');
+      const schedule = () => callPushBackend('schedule-prayer-reminders', { installationToken: token, reminders }, token);
+      let result;
+      try { result = await schedule(); }
+      catch (error) {
+        // A server-side installation may have disappeared after a successful
+        // local subscription. Re-register once, then retry exactly once.
+        if (error.status !== 404 || !canRecoverPush(token) || !await register() || !canRecoverPush(token)) throw error;
+        result = await schedule();
+      }
+      if (!canRecoverPush(token)) return false;
+      if (result?.ok !== true || !Number.isSafeInteger(result.scheduled) || result.scheduled < 0 || result.scheduled > reminders.length) throw new Error('Server scheduling was not confirmed.');
       __pushLastScheduleSignature = signature;
-      __pushScheduleStatusMessage = 'Background push enabled. ' + (result.scheduled || 0) +
-        ' upcoming prayer reminders queued for ' + mosque.name + '.';
-      const status = document.getElementById('background-push-status');
-      if (status) status.textContent = __pushScheduleStatusMessage;
+      __pushRetryAfter = 0;
+      setPushStatus('Background push is enabled. ' + result.scheduled +
+        ' upcoming prayer reminder entries accepted for scheduling for ' + mosque.name + '. Queue completion and delivery are not verified.');
+      return true;
     }
 
     function queuePushReminderRefresh() {
-      if (!isPushBackendConfigured() || !getPushInstallationToken()) return;
+      if (!canRecoverPush(getPushInstallationToken()) || __pushActionInFlight) return;
       if (__pushRefreshTimer) clearTimeout(__pushRefreshTimer);
       __pushRefreshTimer = setTimeout(() => {
         __pushRefreshTimer = null;
-        refreshPushReminderScheduleIfSubscribed().catch(error => {
-          console.warn('Background prayer schedule refresh failed:', error.message);
-          __pushScheduleStatusMessage = 'Push subscription is active, but reminder scheduling failed: ' + (error.message || 'Unknown error');
-          const status = document.getElementById('background-push-status');
-          if (status) status.textContent = __pushScheduleStatusMessage;
+        refreshPushReminderScheduleIfSubscribed().catch(() => {
+          // Error status is set by the recovery function without revealing
+          // subscription details or installation tokens in logs.
         });
       }, 900);
     }
@@ -3357,14 +3457,21 @@
       try {
         const registration = await navigator.serviceWorker.ready;
         const subscription = await registration.pushManager.getSubscription();
-        const enabled = !!subscription && Notification.permission === 'granted' && !!getPushInstallationToken();
-        status.textContent = enabled
-          ? (__pushScheduleStatusMessage || 'Background push is enabled on this installation.')
-          : Notification.permission === 'denied'
-            ? 'Notifications are blocked in browser settings.'
-            : 'Background push is not enabled on this installation.';
-        enableButton.disabled = enabled || Notification.permission === 'denied';
-        disableButton.disabled = !enabled;
+        const token = getPushInstallationToken();
+        const consent = hasRetainedPushConsent(token);
+        const enabled = !!subscription && Notification.permission === 'granted' && consent;
+        const needsAttention = !__pushLastScheduleSignature || __pushRetryAfter > 0;
+        status.textContent = Notification.permission === 'denied'
+          ? 'Notifications are blocked in browser settings. No automatic recovery will run.'
+          : !consent && token
+            ? 'Background push opted out. Server or browser cleanup may still be pending; tap Disable to retry.'
+            : enabled
+              ? (__pushScheduleStatusMessage || 'Background push is enabled locally. Server registration and delivery are not verified.')
+              : consent
+                ? (__pushRetryAfter > 0 ? __pushScheduleStatusMessage : 'Previously enabled background push needs recovery. Tap Enable Background Push to retry; delivery is not verified.')
+                : 'Background push is not enabled on this installation.';
+        enableButton.disabled = __pushActionInFlight || Notification.permission === 'denied' || (enabled && !needsAttention);
+        disableButton.disabled = __pushActionInFlight || (!token && !subscription);
       } catch (error) {
         status.textContent = 'Could not check this installation’s push status.';
         enableButton.disabled = false;
@@ -3373,57 +3480,78 @@
     }
 
     async function enableBackgroundPushAlerts() {
+      if (__pushActionInFlight) return;
       const permissionState = getBrowserNotificationState();
       if (permissionState === 'ios-install') throw new Error('Install UmmahSalah on the iPhone or iPad Home Screen before enabling background push.');
-      if (permissionState === 'unsupported' || permissionState === 'insecure') throw new Error('This browser does not support background push in the current context.');
+      if (permissionState === 'unsupported' || permissionState === 'insecure' || !('PushManager' in window) || !('serviceWorker' in navigator)) throw new Error('This browser does not support background push in the current context.');
       if (permissionState === 'denied') throw new Error('Notifications are blocked in browser settings.');
       if (!isPushBackendConfigured()) throw new Error('The background push backend URL has not been configured yet.');
 
-      let permission = Notification.permission;
-      if (permission !== 'granted') permission = await Notification.requestPermission();
-      if (permission !== 'granted') throw new Error('Notification permission was not granted.');
-
-      const config = await callPushBackend('push-config', null, null, 'GET');
-      if (!config.vapidPublicKey) throw new Error('The push server has not published its VAPID public key.');
-      const registration = await navigator.serviceWorker.ready;
-      let subscription = await registration.pushManager.getSubscription();
-      if (!subscription) {
-        subscription = await registration.pushManager.subscribe({
-          userVisibleOnly: true,
-          applicationServerKey: decodeVapidPublicKey(config.vapidPublicKey)
-        });
+      __pushActionInFlight = true;
+      try {
+        let permission = Notification.permission;
+        if (permission !== 'granted') permission = await Notification.requestPermission();
+        if (permission !== 'granted') throw new Error('Notification permission was not granted.');
+        if (__pushRefreshInFlight) await __pushRefreshInFlight.catch(() => {});
+        const token = getOrCreatePushInstallationToken();
+        setPushConsent(true);
+        __pushRetryAfter = 0;
+        __pushLastScheduleSignature = '';
+        __pushRegistrationSignature = '';
+        __pushScheduleStatusMessage = '';
+        if (!await recoverAndSchedulePush(token, true)) throw new Error('Push recovery did not complete.');
+        showToast('Background Prayer Push Enabled', 'This installation has been registered for supported background prayer reminders. Delivery is not verified.');
+      } catch (error) {
+        if (hasRetainedPushConsent()) {
+          __pushRetryAfter = Date.now() + PUSH_RECOVERY_RETRY_MS;
+          setPushStatus('Background push needs attention. Tap Enable Background Push to retry. Delivery is not verified.');
+        }
+        throw error;
+      } finally {
+        __pushActionInFlight = false;
+        await updateBackgroundPushStatus();
       }
-
-      const token = getOrCreatePushInstallationToken();
-      await callPushBackend('push-subscriptions', {
-        action: 'subscribe',
-        installationToken: token,
-        subscription: subscription.toJSON(),
-        timezone: getSelectedMosque().tz || 'Europe/Copenhagen'
-      }, token);
-      __pushLastScheduleSignature = '';
-      __pushScheduleStatusMessage = '';
-      await refreshPushReminderScheduleIfSubscribed(true);
-      await updateBackgroundPushStatus();
-      showToast('Background Prayer Push Enabled', 'This installation has been registered for supported background prayer reminders.');
     }
 
     async function disableBackgroundPushAlerts() {
-      const token = getPushInstallationToken();
-      const registration = await navigator.serviceWorker.ready;
-      const subscription = await registration.pushManager.getSubscription();
-      if (token && isPushBackendConfigured()) {
-        await callPushBackend('push-subscriptions', {
-          action: 'unsubscribe',
-          installationToken: token
-        }, token);
+      if (__pushActionInFlight) return;
+      __pushActionInFlight = true;
+      try {
+        // Write the opt-out marker before any network/browser await. Preserve
+        // the token until server cleanup succeeds so it can be retried offline.
+        setPushConsent(false);
+        if (__pushRefreshTimer) clearTimeout(__pushRefreshTimer);
+        __pushRefreshTimer = null;
+        __pushLastScheduleSignature = '';
+        __pushRegistrationSignature = '';
+        __pushRetryAfter = 0;
+        __pushScheduleStatusMessage = '';
+        if (__pushRefreshInFlight) await __pushRefreshInFlight.catch(() => {});
+        const token = getPushInstallationToken();
+        let serverClean = !token;
+        let browserClean = false;
+        try {
+          if (token && isPushBackendConfigured()) {
+            const result = await callPushBackend('push-subscriptions', { action: 'unsubscribe', installationToken: token }, token);
+            serverClean = result?.ok === true && result.subscribed === false;
+          }
+        } catch (error) { /* retryable; never reactivate consent */ }
+        try {
+          const registration = await navigator.serviceWorker.ready;
+          const subscription = await registration.pushManager.getSubscription();
+          if (subscription) await subscription.unsubscribe();
+          browserClean = !await registration.pushManager.getSubscription();
+        } catch (error) { /* browser cleanup could not be confirmed */ }
+        if (serverClean && browserClean) {
+          localStorage.removeItem(PUSH_INSTALL_TOKEN_KEY);
+          showToast('Background Prayer Push Disabled', 'The browser subscription and server scheduling registration were removed.');
+        } else {
+          throw new Error('Opt-out saved locally; cleanup could not be confirmed. Tap Disable Background Push again to retry.');
+        }
+      } finally {
+        __pushActionInFlight = false;
+        await updateBackgroundPushStatus();
       }
-      if (subscription) await subscription.unsubscribe();
-      try { localStorage.removeItem(PUSH_INSTALL_TOKEN_KEY); } catch (error) {}
-      __pushLastScheduleSignature = '';
-      __pushScheduleStatusMessage = '';
-      await updateBackgroundPushStatus();
-      showToast('Background Prayer Push Disabled', 'This browser installation will no longer receive scheduled prayer push reminders.');
     }
 
     function getBrowserNotificationState() {

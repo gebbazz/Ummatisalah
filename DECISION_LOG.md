@@ -9,3 +9,5 @@
 | 2026-12-18 | Implement permanent continuity architecture now | Explicit owner request; move RP-211 before pending RP-210 without renumbering |
 | 2026-12-18 | Stable root documents plus exact-head verification, local checker and backup manifest | Portable bootstrap that does not depend on AI memory; current commit resolved from Git history to avoid a self-referential hash |
 | 2026-12-18 | Next RP-212 read-only new-chat rehearsal, then RP-210 | Test continuity before relying on it; alternate accounts/providers remain separate acceptance checks |
+| 2026-12-18 | Confirm RP-212, approve RP-210 and ready-to-confirm GO prompts | Repository-only transfer passed; alternate account/provider pending |
+| 2026-12-18 | Pause hourly development only and publish RP-210 to draft PR 67 for CI | Explicit owner approval; verified hourly paused, other schedules unchanged; no merge or deploy |

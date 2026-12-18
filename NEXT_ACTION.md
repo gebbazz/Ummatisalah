@@ -1,11 +1,12 @@
 # Exact next action
 
-Milestone: RP-212 — Read-only transfer verification
+Milestone: RP-213 — Notification health monitoring and honest status
 
-1. In a new authorized conversation/workspace, the owner pastes the universal prompt from MASTER_CONTINUATION.md without uploading a ZIP.
-2. Resolve draft PR #67, pin its head, fetch the eleven stable root records, run the continuity checker where a checkout is available, and report the checkpoint, source baseline, outstanding notification issue, staging hold, provider blockers, and next milestone independently.
-3. Compare the recovered state with the owner-held RP-211 handoff; report whether repository-only recovery succeeded. Do not claim a cross-account or different-AI result without testing it separately. If repository access fails, use the ZIP and verify integrity before proceeding.
-4. After the owner confirms the transfer check, resume the still-reserved RP-210 notification recovery. Inspect existing subscription/permission and reminder idempotency logic; use local synthetic tests for valid subscription, missing subscription with retained consent, opt-out, revoked permission, repeated retries, queue-vs-delivery distinction, and unchanged official timetable. Device delivery needs separate owner testing.
-5. Keep private staging marker/health contract design queued; provider authorization and verified data are still required before mosque sync. No merge/deploy or real push.
+Gate: First verify the CI run for the exact RP-210 draft PR #67 head, inspect all jobs and reconcile any failure before extending the baseline. Verify the downloadable full restore ZIP and owner confirmation. The hourly development automation is paused; preserve weekly maintenance and monthly compatibility. Do not resume hourly without explicit owner approval.
 
-Completion criteria: the new workspace recovers accurate current state, rules and next action without previous chat context; no repository write or upload of a backup is necessary for the read-only rehearsal.
+1. After RP-210 CI passes, implement source-only, privacy-preserving notification health monitoring: distinguish local consent, OS permission, browser subscription, backend registration, scheduling acceptance and actual delivery evidence. Never claim delivery from a request count or queue result.
+2. Use synthetic tests only, including missing subscription, denied permission, interrupted registration, opted-out installation and stale/unknown status. No actual test push or production API invocation. Preserve idempotency and official Masjid Al-Iman timetable.
+3. Prepare clear owner-guided device acceptance criteria for RP-214 (cross-platform and physical devices); do not claim device delivery until separately tested. Keep version metadata aligned with the release candidate at the separate release gate.
+4. Keep private staging marker/health contract design queued; provider authorization, exact mosque identity and verified prayer data remain mandatory before integration. No merge/deploy or real push.
+
+RP-212 repository-only transfer passed and was owner-confirmed; cross-account/provider verification is still separate. RP-210 source candidate is published for draft validation only, not a production fix.
