@@ -1,0 +1,51 @@
+# RP-181 chronology — 16 December 2026
+
+- RP179 moved Rafiki AI launcher into header flow and added responsive overlap assertions.
+- Actions run 49889901934 passed both jobs.
+- RP181 performed a read-only audit of `cloudflare/src/index.ts`, `assets/js/mosque-data-layer.js`, `index.html`, RP-156/RP-162 tests and RP-169B provider notes.
+- Confirmed Masjidi GET proxy exists server-side, but no frontend calls to its routes were found.
+- Confirmed the app reads cached schedule snapshots but no `saveScheduleSnapshot` call exists in `index.html`.
+- Confirmed no mosque-admin verification/submission endpoints exist in the Worker router.
+- Confirmed provider adapter and canonical cross-provider mosque ID mapping are incomplete.
+- Confirmed target Masjid Al-Iman (Amager) has no validated Masjidi numeric ID in the recorded search tests.
+- Documented risk: fresh unverified provider snapshots can supply displayed Adhan values, even though Iqamah is hidden. This needs a stricter gate before provider sync is enabled.
+- Iftar/Taraweeh remain deferred. No source or production data changes made in this audit.
+
+# RP-182 — 16 December 2026
+- Reopened attached RP-181 audit and verified PR #67 open/draft/unmerged, previous CI success at baseline d121e6fa.
+- Built isolated schema prototype for canonical identities, exact aliases, independent review, claims, expiring mosque scopes and revocation.
+- Four synthetic SQLite tests passed locally; no migration or runtime integration.
+- Next: RP-183 server-side authorization and verified schedule eligibility; wait for exact Masjidi identity/payload/key before activating provider synchronization.
+
+# RP-183 — 16 December 2026
+- Confirmed successful RP-182 GitHub Actions, PR #67 draft/open/unmerged.
+- Implemented fail-closed browser cache candidate gate for online and offline; embedded Al-Iman unchanged.
+- Added draft-only authorization boundary prototype using server-owned authentication and active scope lookup dependencies; no live authentication or routes.
+- New behavior and authorization tests and revised browser acceptance; local Chromium unavailable.
+- Next RP-184 identity service/reviewer provisioning and administrator onboarding design. Masjidi waits for verified identity and payload; no production changes.
+
+# RP-184 — 16 December 2026
+- RP-183 GitHub Actions passed; verified PR #67 draft/open/unmerged.
+- Prepared isolated administrator onboarding and independent listing proposals, evidence binding, consent gating, scoped claims, private status, replay and transaction rollback.
+- Six synthetic SQLite tests passed locally. No live authentication, reviewer routes, public UI, migrations, or real data collection.
+- Identity service recommendation: vendor-neutral managed OIDC; actual selection, free-tier terms, MFA, evidence verification, reviewer provisioning and retention pending.
+- Next RP-185 timetable draft and validation workflow, no publication/deployment.
+
+# RP-185 — 16 December 2026
+- RP-184 GitHub Actions successful; PR #67 draft/open/unmerged.
+- Implemented isolated timetable draft, strict Adhan/Iqamah and date coverage, timezone, owner-only immutable revision chain, latest-only submission, independent review with evidence dependency and unpublished approval status.
+- Seven synthetic tests passed locally, including rollback, malformed coverage, missing Iqamah, stale revisions and revocation during review.
+- No runtime integration/real evidence/authentication/live publication; overnight and DST ambiguity require future reviewed modeling.
+- Next RP-186 unified canonical schedule read contract while keeping existing official data and provider activation gates.
+
+# RP-186 — 16 December 2026
+- RP-185 GitHub Actions passed; PR #67 draft/open/unmerged.
+- Added isolated authoritative timetable read and consistent display, export and unsent push projections. Exact synthetic release required; reviewed draft alone remains inactive. Conflict, expiry, revocation, digest mismatch, protection and DST ambiguity fail closed.
+- Eight local synthetic tests passed. No runtime integration or real notification. Official Al-Iman and RP-183 cache candidate gate unchanged.
+- Next RP-187 cross-device acceptance/test matrix and staging gates; no live deployment.
+
+# RP-187 — 16 December 2026
+- RP-186 CI passed both jobs; PR #67 draft/open/unmerged.
+- Extended automated schedule/cache and PWA offline fixtures to independent Chromium desktop, Firefox desktop, WebKit mobile/desktop viewport matrix; retained existing Chromium mobile coverage. Three local profile tests, syntax and YAML checks passed; local browsers missing.
+- Manual device acceptance matrix and evidence template prepared. No real iOS/Android/desktop testing, production notifications or operational RP182–186 integration; these remain release blockers.
+- RP-188 next staging status audit and runtime integration readiness with explicit approval gates.

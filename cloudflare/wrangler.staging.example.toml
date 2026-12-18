@@ -1,0 +1,20 @@
+# NON-DEPLOYABLE EXAMPLE — do not deploy this file.
+# It is deliberately invalid until the account owner confirms distinct staging resources
+# and a separate staging Worker entry point is implemented and approved.
+
+name = "REPLACE_WITH_STAGING_WORKER_NAME"
+main = "src/RP204_STAGING_ENTRYPOINT_NOT_CREATED.ts"
+compatibility_date = "2026-12-01"
+workers_dev = false
+
+[vars]
+APP_ORIGIN = "https://REPLACE_WITH_STAGING_FRONTEND_ORIGIN.invalid"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "REPLACE_WITH_STAGING_D1_DATABASE_NAME"
+database_id = "REPLACE_WITH_STAGING_D1_UUID"
+migrations_dir = "migrations"
+
+[triggers]
+crons = []

@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "repository": "gebbazz/Ummatisalah",
+  "development_branch": "rp-172-cross-device-sync-and-layout-fix",
+  "pull_request": 67,
+  "checkpoint": "RP-210",
+  "checkpoint_scope": "source-only prayer push recovery; draft CI acceptance pending",
+  "checkpoint_commit_resolution": "Resolve the latest commit updating CURRENT_STATUS.json for this checkpoint; compare with current pinned PR head. Exact SHA is recorded in external restore manifest after publication.",
+  "source_baseline": {
+    "checkpoint": "RP-211",
+    "sha": "4cfa5bb654bec9bce9b1b3ff532043708e37e3f7",
+    "ci_run": 50367335516,
+    "ci_result": "success",
+    "candidate_version": "2026.12.16-RP172"
+  },
+  "updated_date": "2026-12-18",
+  "next_action": {
+    "id": "RP-213",
+    "title": "Notification health monitoring and honest status",
+    "file": "NEXT_ACTION.md"
+  },
+  "pending_milestones": [
+    "RP-213",
+    "RP-214"
+  ],
+  "transfer_verified": true,
+  "notification_delivery_verified": false,
+  "provider_authorized": false,
+  "staging_runtime_verified": false,
+  "production_change_authorized": false,
+  "merge_authorized": false,
+  "deployment_authorized": false,
+  "real_push_authorized": false,
+  "latest_checkpoint_validation": {
+    "command": "node --test tests/*.test.js tests/rp-156-mosque-data-layer.test.cjs",
+    "status": "Full local Node regression suite: 328/328 passed (including 12 new RP-210 recovery tests and 8 continuity tests); local browser launch unavailable",
+    "new_ci": "verify matching PR-head CI independently; not attested in this commit",
+    "browser": "local Chromium launch unavailable; cross-platform and physical device acceptance pending"
+  },
+  "backup_scope": "full tracked source tree for exact published commit plus manifest and master/chronology TXT; verify external delivery",
+  "required_records": [
+    "MASTER_CONTINUATION.md",
+    "OWNER_INSTRUCTIONS.md",
+    "CURRENT_STATUS.json",
+    "NEXT_ACTION.md",
+    "DEVELOPMENT_ROADMAP.md",
+    "PROMPT_CHRONOLOGY.md",
+    "RESTORE_POINT_INDEX.md",
+    "KNOWN_ISSUES.md",
+    "DECISION_LOG.md",
+    "DEPLOYMENT_STATUS.md",
+    "AUTOMATION_CONFIG.md"
+  ],
+  "hourly_development_paused": true,
+  "rp212_transfer_verification_scope": "repository-only owner-confirmed; cross-account/provider testing not performed"
+}
