@@ -1,0 +1,11 @@
+# Decision log
+
+| Date | Decision | Reason / qualification |
+| --- | --- | --- |
+| 2026-12-16 | Defer Iftar/Taraweeh; protect official Al-Iman schedule and verified integration | Owner priorities; provider authorization and exact identity required |
+| 2026-12-17 | Separate free staging, synthetic-only and fail closed | Owner-provisioned resources; no app activation or migration |
+| 2026-12-17 | Hourly development under Protocol 2.1 | Owner approved continuing safe milestones within a session; subsequent runs repeatedly blocked |
+| 2026-12-18 | Prefer supervised interactive development during mosque cooperation | Discussed and recommended; actual scheduling pause not separately authorized |
+| 2026-12-18 | Implement permanent continuity architecture now | Explicit owner request; move RP-211 before pending RP-210 without renumbering |
+| 2026-12-18 | Stable root documents plus exact-head verification, local checker and backup manifest | Portable bootstrap that does not depend on AI memory; current commit resolved from Git history to avoid a self-referential hash |
+| 2026-12-18 | Next RP-212 read-only new-chat rehearsal, then RP-210 | Test continuity before relying on it; alternate accounts/providers remain separate acceptance checks |

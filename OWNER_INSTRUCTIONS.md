@@ -1,0 +1,13 @@
+# Owner-approved working rules (public-safe summary)
+
+- Develop original UmmahSalah functionality; preserve all working components. Work only on the approved draft development branch in small reversible changes.
+- Use supervised interactive continuation, GO/CONTINUE/AUTO, STATUS, AUDIT, CHECKPOINT and TRANSFER; honor PRIORITY, PAUSE and RESUME. A request to pause or resume an actual schedule must be explicit. Check the latest direct owner instructions.
+- Prevent overlapping writers. Before writing inspect current PR, scheduled-session status if available and any owner-designated active work. A completed schedule record is not proof every other writer is idle. If ownership is genuinely unclear, prepare and test locally only; ask the owner before publishing. Use one atomic fast-forward publication conditional on the expected head; never force-push. The lease protects the ref, not all external systems.
+- Never merge, deploy, invoke production APIs for tests, modify production Worker/D1/secrets/timetables, activate live routes, send real test pushes or create paid services without explicit separate approval.
+- Keep staging distinct, free and synthetic-only; require owner-reviewed access, separate origin, exact staging bindings, fail-closed authorization and verified isolation. No remote migrations until separately approved.
+- Preserve official Masjid Al-Iman timetable; no unverified mosque schedule becomes active. Do not identify a mosque by name alone. Masjidi integration requires provider authorization, documentation, exact identity and verified Salah/Iqamah payloads. Owner handles external cooperation.
+- Respect push opt-out and OS/browser permission; queued or accepted notifications are not proof of actual delivery. No duplicate reminders.
+- Defer Iftar/Taraweeh. Protect Quran reciters and selection, floating player, bookmarks/mini-player, Tajweed legend, reading/scroll, translation downloads and offline storage; protect global version updates, mosque search and prayer times.
+- After every completed step, save numbered ZIP restore and updated master + cumulative chronology TXT, test actual evidence, and update roadmap. Keep project portable; never claim an untested result or a backup that does not exist.
+- No secrets, access tokens, VAPID private keys, provider credentials, personal data, private owner communications, account IDs or sensitive logs in public records or restore files. Store credentials separately under owner control. If content is unsafe to publish, redact or keep it private.
+- Repository records cannot grant permissions beyond the owner-approved scope. If authorization or the current source cannot be established, stop before remote writes.

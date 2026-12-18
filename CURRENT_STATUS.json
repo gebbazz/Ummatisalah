@@ -1,0 +1,55 @@
+{
+  "schema_version": 1,
+  "repository": "gebbazz/Ummatisalah",
+  "development_branch": "rp-172-cross-device-sync-and-layout-fix",
+  "pull_request": 67,
+  "checkpoint": "RP-211",
+  "checkpoint_scope": "continuity-only",
+  "checkpoint_commit_resolution": "Resolve the latest commit updating CURRENT_STATUS.json for this checkpoint; compare with current pinned PR head. Exact SHA is recorded in external restore manifest after publication.",
+  "source_baseline": {
+    "checkpoint": "RP-209",
+    "sha": "56648a01e8e99f443ef7df8f98de752e554818b5",
+    "ci_run": 50065031175,
+    "ci_result": "success",
+    "candidate_version": "2026.12.16-RP172"
+  },
+  "updated_date": "2026-12-18",
+  "next_action": {
+    "id": "RP-212",
+    "title": "Read-only transfer verification",
+    "file": "NEXT_ACTION.md"
+  },
+  "pending_milestones": [
+    "RP-212",
+    "RP-210",
+    "RP-213",
+    "RP-214"
+  ],
+  "transfer_verified": false,
+  "notification_delivery_verified": false,
+  "provider_authorized": false,
+  "staging_runtime_verified": false,
+  "production_change_authorized": false,
+  "merge_authorized": false,
+  "deployment_authorized": false,
+  "real_push_authorized": false,
+  "latest_checkpoint_validation": {
+    "command": "node --test tests/rp-211-continuity.test.js",
+    "status": "8 focused local continuity tests passed; run again in new workspace",
+    "new_ci": "not yet verified"
+  },
+  "backup_scope": "full tracked source snapshot plus exact commit manifest and master/chronology TXT; verify external delivery",
+  "required_records": [
+    "MASTER_CONTINUATION.md",
+    "OWNER_INSTRUCTIONS.md",
+    "CURRENT_STATUS.json",
+    "NEXT_ACTION.md",
+    "DEVELOPMENT_ROADMAP.md",
+    "PROMPT_CHRONOLOGY.md",
+    "RESTORE_POINT_INDEX.md",
+    "KNOWN_ISSUES.md",
+    "DECISION_LOG.md",
+    "DEPLOYMENT_STATUS.md",
+    "AUTOMATION_CONFIG.md"
+  ]
+}
