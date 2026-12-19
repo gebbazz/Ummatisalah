@@ -16,3 +16,7 @@
 - RP-215 matching-head CI Run 387 passed. RP-216 is an unpublished local design reference; unchanged production/app/Worker/migrations/CI config. No network, deployment, remote DB, real push or provider activation. No staging runtime authorization.
 
 - RP-217 owner authorized only draft-branch publication of design reference, tests and continuity. No actual staging entrypoint, authentication, database migration or activation. No production app, Worker, migration or workflow changes.
+
+- RP-218 unpublished local design only. No change to application runtime, production Worker, staging Wrangler template, workflows or registered migrations. No deployment, Access activation, remote SQL, provider, real push or production probe.
+
+- RP-219 authorized draft-only source publication; production and runtime unchanged, no Access-policy activation or remote SQL. Actual staging remains held.

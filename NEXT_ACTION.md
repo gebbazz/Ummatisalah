@@ -1,10 +1,10 @@
 # Exact next action
 
-Milestone: RP-218 — Private staging entrypoint, authentication and migration design review
+Milestone: RP-220 — Owner-reviewed private staging readiness and activation gate checklist
 
-Gate: verify RP-217 exact-head CI completed green (six jobs), exact published full-source restore and owner instructions. If CI failed or changed, reconcile before proceeding. Owner approval for RP-218 required. This is design and local synthetic testing only: no Worker deployment, activation of routes or Access policies, remote migration, provider activation, production probes, real pushes or production changes.
+Gate: verify RP-219 exact-head CI six jobs green and full numbered restore. Owner GO required. Owner-guided readiness checklist and local review only; no actual Access-policy activation, Worker deployment, remote SQL/migration, provider activation, real push, production changes or production probes.
 
-1. Review the existing non-deployable staging template and RP-216 local reference; distinguish signed authentication and physical database identity from fixture evidence. Prepare separate staging-only entrypoint and authentication contract design with fail-closed verification, route coverage, bounded timeouts and redacted evidence.
-2. Prepare a separate synthetic-only staging migration design and owner checklist; do not execute SQL remotely. Exact staging binding, distinct HTTPS origin and owner authorization must be established before any runtime or migration action. No production imports, provider or push capabilities.
-3. Preserve official Masjid Al-Iman and all existing app functions; actual provider and physical-device acceptance remain held.
-4. Run local synthetic regression, update all continuation records and produce next numbered full-source restore. Publication requires explicit owner authorization. Hourly development remains paused, weekly/monthly reviews unchanged.
+1. Review RP-208 historical staging inventory and RP-216/RP-218 local references. Prepare actionable owner checklist for confirming exact staging Worker, DB main/preview binding/UUID and free-plan limits; separate approved HTTPS origin; no public fallback, production credentials, triggers or Git deployments. Do not collect secrets in chat or repository; record only redacted evidence.
+2. Identify actual Access issuer/application audience and trusted key/rotation approach, owner-only policy, route coverage and denial acceptance, bounded timeouts/rate limits, distinct staging-only migration configuration and preflight/rollback requirements. Owner approves each activation separately; do not modify dashboard or run remote SQL.
+3. Record blockers and next specific owner decision, including physical-device matrix and verified Masjid Al-Iman and Masjidi cooperation gates. No unverified schedules or provider calls.
+4. Update continuation and create numbered full-source restore. Hourly paused; weekly/monthly reviews unchanged.

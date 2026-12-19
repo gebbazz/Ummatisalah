@@ -20,3 +20,7 @@
 | 2026-12-20 | RP-216 local-only synthetic marker and health contract | Node in-memory fixture, reserved .invalid origin, strict plan and verified fixture claims; no live auth or binding attestation. Previous RP-215 CI green. |
 
 | 2026-12-20 | Owner-approved RP-217 draft-only publication | Atomic expected-head update; keep synthetic local fixture isolated from runtime; exact CI evidence externally recorded. |
+
+| 2026-12-20 | RP-218 local-only staging entrypoint/auth/migration review | Signed synthetic JWT with pinned ephemeral public key; isolated transaction rehearsal; no live Worker/auth/migration or production imports. |
+
+| 2026-12-20 | Owner-authorized RP-219 draft publication only | Conditional fast-forward; local synthetic design not live Access or D1; actual matching CI recorded externally. |
