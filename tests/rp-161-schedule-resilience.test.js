@@ -194,11 +194,11 @@ test('RP-161 legacy mosque-record merge retains verified scheduleStatus even wit
 });
 
 test('RP-161 aligns version metadata and keeps the official Al-Iman timetable in the offline app shell', () => {
-  assert.equal(version.restorePoint, 'RP-162');
+  assert.equal(version.restorePoint, 'RP-172');
   assert.equal(version.version, manifest.version);
-  assert.equal(version.cache, 'ummahsalah-v162-20261213');
-  assert.match(app, /2026\.12\.13-RP162/);
+  assert.equal(version.cache, 'ummahsalah-v172-20261216');
+  assert.match(app, /2026\.12\.16-RP172/);
   assert.match(app, /window\.__UMMAHSALAH_OFFICIAL_TIMETABLES__/);
-  assert.match(worker, /ummahsalah-v162-20261213/);
+  assert.match(worker, /ummahsalah-v172-20261216/);
   assert.match(worker, /assets\/js\/mosque-data-layer\.js/);
 });

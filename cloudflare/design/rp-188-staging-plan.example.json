@@ -1,0 +1,13 @@
+{
+  "workerName": "ummahsalah-push-api-staging",
+  "workerOrigin": null,
+  "appOrigin": null,
+  "databaseName": "ummahsalah-push-staging",
+  "databaseId": null,
+  "cronEnabled": false,
+  "pushMode": "disabled",
+  "providerMode": "disabled",
+  "vapidMode": "separate-unconfigured",
+  "dataMode": "synthetic-only",
+  "approvedForDeployment": false
+}

@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="UmmahSalah" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="theme-color" content="#064e3b" />
-  <meta name="app-version" content="2026.12.13-RP162" />
+  <meta name="app-version" content="2026.12.16-RP172" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/jpeg" href="./icon-512.jpg" />
   <link rel="apple-touch-icon" sizes="180x180" href="./icon-512.jpg" />
@@ -27,12 +27,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="preconnect" href="https://cdn.tailwindcss.com" />
   <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
-  <!-- Rafiki AI Floating Assistant Button & Multilingual Chat Panel -->
-  <button id="rafiki-fab" type="button" class="fixed bottom-5 left-5 z-40 flex items-center gap-2 px-4 py-3 rounded-full bg-gradient-to-r from-emerald-700 to-teal-700 hover:from-emerald-800 hover:to-teal-800 text-white shadow-xl border border-amber-300/40 transition-transform hover:scale-105" title="Ask Rafiki AI">
-    <span class="text-lg">&#x1F916;</span>
-    <span class="text-xs sm:text-sm font-bold tracking-wide">Rafiki AI</span>
-  </button>
-
+  <!-- Rafiki AI Multilingual Chat Panel; its launcher lives in the header flow to avoid covering page controls. -->
   <div id="rafiki-panel" class="fixed bottom-20 left-5 right-5 sm:right-auto sm:w-96 z-50 hidden flex-col rounded-2xl bg-white/95 dark:bg-stone-900/95 backdrop-blur-xl border border-stone-200 dark:border-stone-700 shadow-2xl overflow-hidden max-h-[72vh]">
     <div class="px-4 py-3 bg-gradient-to-r from-emerald-800 to-teal-900 text-white flex items-center justify-between gap-2">
       <div class="flex items-center gap-2 min-w-0">
@@ -650,7 +645,7 @@
               <span class="hidden sm:inline font-calligraphy text-sm text-amber-700 dark:text-amber-300" dir="rtl">السلام عليكم</span>
             </div>
             <p class="text-[11px] sm:text-xs text-stone-500 dark:text-stone-400 truncate" id="header-date-line">Loading local time...</p>
-            <button id="app-version-badge" type="button" class="mt-0.5 inline-flex items-center rounded-full border border-emerald-200 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950/40 px-2 py-0.5 text-[9px] sm:text-[10px] font-semibold text-emerald-800 dark:text-emerald-300" aria-label="Show UmmahSalah version and update information" title="Show current app version">Version 2026.12.13-RP162</button>
+            <button id="app-version-badge" type="button" class="mt-0.5 inline-flex items-center rounded-full border border-emerald-200 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950/40 px-2 py-0.5 text-[9px] sm:text-[10px] font-semibold text-emerald-800 dark:text-emerald-300" aria-label="Show UmmahSalah version and update information" title="Show current app version">Version 2026.12.16-RP172</button>
           </div>
         </div>
 
@@ -695,6 +690,10 @@
             <svg id="theme-icon-light" class="w-4 h-4 block dark:hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
               <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
             </svg>
+          </button>
+          <button id="rafiki-fab" type="button" class="inline-flex items-center gap-1 px-2 py-1.5 rounded-lg text-[11px] font-semibold bg-emerald-50 text-emerald-800 hover:bg-emerald-100 dark:bg-emerald-950/60 dark:text-emerald-300 dark:hover:bg-emerald-900/60 border border-emerald-200 dark:border-emerald-800 transition-colors" title="Ask Rafiki AI">
+            <span class="text-sm">&#x1F916;</span>
+            <span class="hidden sm:inline">Rafiki AI</span>
           </button>
         </div>
       </div>
@@ -1245,11 +1244,11 @@
 
     <!-- TAB 5: NOTIFICATIONS & ISLAMIC EVENTS -->
     <section id="view-notifications" class="tab-view hidden space-y-6">
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start min-w-0">
         <!-- Prayer Alert Preferences -->
-        <div class="lg:col-span-5 min-w-0 bg-white dark:bg-stone-900 rounded-2xl border border-stone-200 dark:border-stone-800 p-5 shadow-sm space-y-4">
-          <div class="flex items-center justify-between">
-            <div>
+        <div class="lg:col-span-5 min-w-0 w-full bg-white dark:bg-stone-900 rounded-2xl border border-stone-200 dark:border-stone-800 p-5 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3 min-w-0">
+            <div class="min-w-0">
               <h2 class="text-lg font-bold">Prayer & Adhan Alerts</h2>
               <p data-i18n="alertsSub" class="text-xs text-stone-500 dark:text-stone-400">Choose which daily prayers trigger notifications.</p>
             </div>
@@ -1268,6 +1267,7 @@
               <span class="text-[10px] font-semibold text-emerald-700 dark:text-emerald-300">Optional</span>
             </div>
             <p id="background-push-status" class="text-[11px] text-stone-600 dark:text-stone-300" role="status" aria-live="polite">Checking background push availability…</p>
+            <p id="background-push-health" class="text-[11px] text-stone-600 dark:text-stone-300 break-words" aria-live="polite">Consent, permission, subscription, server registration and scheduling: not yet checked. Device delivery: not verified.</p>
             <div class="flex flex-wrap gap-2">
               <button id="enable-background-push-btn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-700 hover:bg-emerald-800 text-white disabled:opacity-50 disabled:cursor-not-allowed">Enable Background Push</button>
               <button id="disable-background-push-btn" type="button" disabled class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-stone-200 dark:bg-stone-800 text-stone-700 dark:text-stone-300 disabled:opacity-50 disabled:cursor-not-allowed">Disable</button>
@@ -1298,21 +1298,21 @@
             <button id="test-kahf-popup-btn" type="button" class="px-3 py-1 rounded-lg text-xs font-semibold bg-emerald-700 hover:bg-emerald-800 text-white transition-colors">Preview</button>
           </div>
 
-          <div id="prayer-alert-toggles" class="space-y-2"></div>
+          <div id="prayer-alert-toggles" class="space-y-2 w-full min-w-0"></div>
 
           <!-- Custom Event Reminder -->
           <form id="custom-reminder-form" class="pt-4 border-t border-stone-200 dark:border-stone-800 space-y-2.5">
             <h3 data-i18n="addCustomRem" class="text-sm font-bold">Add Custom Mosque / Event Reminder</h3>
             <input type="text" id="custom-rem-title" required placeholder="e.g., Taraweeh at Vingelodden / Quran Circle" class="w-full px-3 py-2 rounded-xl border border-stone-300 dark:border-stone-700 bg-stone-50 dark:bg-stone-800 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-600" />
-            <div class="flex gap-2">
-              <input type="date" id="custom-rem-date" required class="flex-1 px-3 py-2 rounded-xl border border-stone-300 dark:border-stone-700 bg-stone-50 dark:bg-stone-800 text-xs" />
+            <div class="flex flex-wrap sm:flex-nowrap gap-2 min-w-0">
+              <input type="date" id="custom-rem-date" required class="flex-1 min-w-0 px-3 py-2 rounded-xl border border-stone-300 dark:border-stone-700 bg-stone-50 dark:bg-stone-800 text-xs" />
               <button type="submit" data-i18n="addBtn" class="px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold transition-colors">Add</button>
             </div>
           </form>
         </div>
 
         <!-- Islamic Events Notification List -->
-        <div class="lg:col-span-7 min-w-0 bg-white dark:bg-stone-900 rounded-2xl border border-stone-200 dark:border-stone-800 p-5 shadow-sm space-y-4">
+        <div class="lg:col-span-7 min-w-0 w-full bg-white dark:bg-stone-900 rounded-2xl border border-stone-200 dark:border-stone-800 p-5 shadow-sm space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h2 data-i18n="eventsTitle" class="text-lg font-bold">Islamic Events & Notifications (1448–1449 AH)</h2>
@@ -2252,6 +2252,10 @@
     const OFFICIAL_MOSQUE_TIMETABLES = window.__UMMAHSALAH_OFFICIAL_TIMETABLES__ || {};
     const MOSQUE_DATA_LAYER = window.UmmahSalahMosqueData || null;
 
+    // RP-183: v1 browser storage is only an untrusted candidate store.
+    // A locally stored verified flag, verifier name or source type cannot establish
+    // server authorization. No cached times (including offline) are active until
+    // the authoritative publication and offline authenticity path is implemented.
     function readCachedPrayerSchedule(mosque, isoDate) {
       if (!MOSQUE_DATA_LAYER || typeof MOSQUE_DATA_LAYER.loadScheduleSnapshot !== 'function') return null;
       let cached = null;
@@ -2265,57 +2269,8 @@
       const expectedTimezone = mosque.tz || 'Europe/Copenhagen';
       if (snapshot.timezone !== expectedTimezone) return null;
       if (!['local-official', 'mosque-authorized', 'provider'].includes(snapshot.provenance.sourceType)) return null;
-
-      const fields = {
-        Fajr: 'fajr', Sunrise: 'sunrise', Dhuhr: 'dhuhr',
-        Asr: 'asr', Maghrib: 'maghrib', Isha: 'isha'
-      };
-      const adhan = {};
-      const iqamah = {};
-      for (const [prayer, field] of Object.entries(fields)) {
-        const slot = snapshot.times && snapshot.times[field];
-        if (!slot || !MOSQUE_DATA_LAYER.validTime(slot.adhan)) return null;
-        adhan[prayer] = hhmmToMins(slot.adhan);
-        iqamah[prayer] = prayer === 'Sunrise' || !MOSQUE_DATA_LAYER.validTime(slot.iqamah)
-          ? null : hhmmToMins(slot.iqamah);
-      }
-
-      const source = snapshot.provenance;
-      const verified = source.verified === true;
-      const jumuah = snapshot.times.jumuah || {};
-      const schedule = {
-        source: `${source.sourceLabel} · ${snapshot.timezone}`,
-        provenance: {
-          kind: 'cached-schedule-snapshot',
-          status: verified ? 'verified' : 'unverified',
-          provider: source.sourceType,
-          verifiedSource: source.sourceLabel
-        },
-        adhan,
-        iqamah,
-        jumuah: MOSQUE_DATA_LAYER.validTime(jumuah.khutbah) ? jumuah.khutbah : null,
-        jumuahIqamah: MOSQUE_DATA_LAYER.validTime(jumuah.iqamah) ? jumuah.iqamah : null,
-        scheduleMeta: {
-          kind: 'cached-snapshot',
-          sourceType: source.sourceType,
-          sourceLabel: source.sourceLabel,
-          verified,
-          verifiedBy: source.verifiedBy || null,
-          verifiedAt: source.verifiedAt || null,
-          freshness: cached.freshness,
-          savedAt: cached.savedAt || null
-        }
-      };
-      return { schedule, freshness: cached.freshness };
-    }
-
-    function formatScheduleSavedAt(value) {
-      if (!value || !Number.isFinite(Date.parse(value))) return 'unknown time';
-      try {
-        return new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(value));
-      } catch (_) {
-        return value;
-      }
+      // Intentionally return no times, source claims or verifier details.
+      return { reason: 'server-verification-required' };
     }
 
     function renderScheduleSourceStatus(schedule) {
@@ -2331,27 +2286,12 @@
         label = 'Official timetable · available offline';
         description = `Source: ${meta.sourceLabel}. This timetable is embedded in the app.`;
         style = 'border-emerald-300 bg-emerald-50 text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-200';
-      } else if (meta.kind === 'cached-snapshot') {
-        const savedAt = formatScheduleSavedAt(meta.savedAt);
-        if (meta.freshness === 'stale') {
-          label = 'Stale saved schedule · offline fallback';
-          description = `Source: ${meta.sourceLabel}. Last saved ${savedAt}. Confirm these older times with the mosque.`;
-          style = 'border-amber-300 bg-amber-50 text-amber-900 dark:border-amber-800 dark:bg-amber-950/50 dark:text-amber-200';
-        } else if (meta.verified) {
-          label = 'Verified mosque schedule · saved locally';
-          description = `Source: ${meta.sourceLabel}. Verified by ${meta.verifiedBy} on ${meta.verifiedAt}; saved ${savedAt}.`;
-          style = 'border-emerald-300 bg-emerald-50 text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-200';
-        } else {
-          label = 'Unverified saved mosque schedule';
-          description = `Source: ${meta.sourceLabel}. Saved ${savedAt}; verify with the mosque before relying on Iqamah times.`;
-          style = 'border-amber-300 bg-amber-50 text-amber-900 dark:border-amber-800 dark:bg-amber-950/50 dark:text-amber-200';
-        }
       } else if (meta.kind === 'calculated') {
         label = meta.cacheNotice
-          ? (meta.sourceType === 'calculation-api' ? 'Calculation service · older saved data not used' : 'Local calculation · older saved data not used')
+          ? (meta.sourceType === 'calculation-api' ? 'Calculation service · saved timetable not used' : 'Local calculation · saved timetable not used')
           : (meta.sourceType === 'calculation-api' ? 'Calculation service · not mosque-verified' : 'Calculated locally · not mosque-verified');
         description = meta.cacheNotice
-          ? `Saved source ${meta.cacheNotice.sourceLabel} is older than 24 hours; its times were not used while online. ${schedule.source || ''}`
+          ? `Saved mosque timetable requires server verification; its Adhan and Iqamah times were not used. ${schedule.source || ''}`
           : (schedule.source || 'Prayer times are calculated from the selected method and mosque location.');
         style = 'border-slate-300 bg-slate-50 text-slate-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200';
       }
@@ -2395,17 +2335,9 @@
         };
       }
 
-      // A current official local timetable always wins above. A saved provider or
-      // mosque-authorized snapshot is used only when fresh, or as an explicitly
-      // labelled fallback while the browser is offline.
-      const cachedSchedule = readCachedPrayerSchedule(mosque, isoDate);
-      const isOffline = typeof navigator !== 'undefined' && navigator.onLine === false;
-      if (cachedSchedule && (cachedSchedule.freshness === 'fresh' || isOffline)) {
-        return cachedSchedule.schedule;
-      }
-      const staleCacheNotice = cachedSchedule && cachedSchedule.freshness === 'stale'
-        ? { sourceLabel: cachedSchedule.schedule.scheduleMeta.sourceLabel, savedAt: cachedSchedule.schedule.scheduleMeta.savedAt }
-        : null;
+      // Official embedded times win. Until server-authorized publication exists,
+      // even a supposedly verified v1 cache remains a candidate, online or offline.
+      const pendingCacheNotice = readCachedPrayerSchedule(mosque, isoDate);
 
       const cacheKey = `${mosque.id}|${isoDate}|${state.calcMethod}|${state.asrMethod}|${state.highLatRule || 'OneSeventh'}`;
       const base = apiTimesCache[cacheKey] || computePrayerTimes(isoDate, mosque.lat, mosque.lng, state.calcMethod, state.asrMethod, mosque.tz || 'Europe/Copenhagen');
@@ -2428,7 +2360,7 @@
         scheduleMeta: {
           kind: 'calculated',
           sourceType: apiTimesCache[cacheKey] ? 'calculation-api' : 'calculated',
-          cacheNotice: staleCacheNotice
+          cacheNotice: pendingCacheNotice
         },
         source: calculationSource,
         adhan: {
@@ -3211,9 +3143,79 @@
     // explicitly approved merge and deployment.
     const PUSH_BACKEND_BASE_URL = 'https://ummahsalah-push-api.gebbaz.workers.dev/api';
     const PUSH_INSTALL_TOKEN_KEY = 'ummahsalah_push_installation_token_v1';
+    // RP-210: the retained installation token is evidence of previous explicit
+    // opt-in, not delivery. A durable, separate opt-out marker takes precedence.
+    const PUSH_OPT_OUT_KEY = 'ummahsalah_push_opt_out_v1';
+    const PUSH_RECOVERY_RETRY_MS = 30000;
+    let __pushRefreshInFlight = null;
+    let __pushRegistrationSignature = '';
+    let __pushRetryAfter = 0;
+    let __pushActionInFlight = false;
     let __pushRefreshTimer = null;
     let __pushLastScheduleSignature = '';
     let __pushScheduleStatusMessage = '';
+    // RP-213: only in-memory, session-scoped acknowledgements. No telemetry,
+    // new requests, endpoint/credential display, or delivery inference.
+    const PUSH_HEALTH_MAX_AGE = 24 * 60 * 60 * 1000;
+    let __pushRegisteredAt = null;
+    let __pushAcceptedAt = null;
+    let __pushAcceptedCount = null;
+    let __pushHealthObservation = 0;
+
+    function pushConsentHealth() {
+      try {
+        if (localStorage.getItem(PUSH_OPT_OUT_KEY) !== null) return 'opted out';
+        return hasRetainedPushConsent() ? 'retained opt-in' : 'not enabled';
+      } catch { return 'unknown'; }
+    }
+
+    function pushEvidenceFresh(value, now = Date.now()) {
+      return Number.isFinite(value) && value <= now && now - value < PUSH_HEALTH_MAX_AGE;
+    }
+
+    function currentPushScheduleSignature(mosque, timezone) {
+      return JSON.stringify({
+        today: getDenmarkNowParts(timezone).iso,
+        mosque: mosque.id,
+        method: state.calcMethod,
+        asr: state.asrMethod,
+        highLat: state.highLatRule,
+        lead: state.alertLead,
+        alerts: state.prayerAlerts,
+        verified: mosque.scheduleVerified !== false
+      });
+    }
+
+    function renderPushHealth(subscription, permission, checked = true) {
+      const node = document.getElementById('background-push-health');
+      if (!node) return;
+      const consent = pushConsentHealth();
+      const browser = !checked ? 'unknown' : subscription ? 'present' : 'missing';
+      let registered = 'not verified', scheduled = 'not verified';
+      if (consent === 'retained opt-in' && permission === 'granted' && checked && subscription) {
+        try {
+          const mosque = getSelectedMosque(), timezone = mosque.tz || 'Europe/Copenhagen';
+          const identity = JSON.stringify([getPushInstallationToken(), subscription.toJSON(), timezone]);
+          const matched = identity === __pushRegistrationSignature;
+          const fresh = matched && pushEvidenceFresh(__pushRegisteredAt);
+          if (fresh) registered = 'acknowledged this session';
+          else if (matched && __pushRegisteredAt !== null) registered = 'stale; recheck required';
+          if (fresh && __pushLastScheduleSignature === currentPushScheduleSignature(mosque, timezone) &&
+              pushEvidenceFresh(__pushAcceptedAt) && Number.isSafeInteger(__pushAcceptedCount) && !__pushRetryAfter) {
+            scheduled = __pushAcceptedCount + ' entries accepted; queue completion unverified';
+          } else if (__pushAcceptedAt !== null) scheduled = 'stale or changed; recheck required';
+        } catch { /* unknown evidence must never be promoted to confirmed */ }
+      }
+      node.textContent = 'Consent: ' + consent + '. Browser permission: ' + permission +
+        '. Subscription: ' + browser + '. Server registration: ' + registered +
+        '. Scheduling: ' + scheduled + '. Device delivery: not verified.';
+    }
+
+    function clearPushSchedulingEvidence() {
+      __pushLastScheduleSignature = '';
+      __pushAcceptedAt = null;
+      __pushAcceptedCount = null;
+    }
 
     function isPushBackendConfigured() {
       try {
@@ -3249,6 +3251,33 @@
       }
     }
 
+    function hasRetainedPushConsent(token = getPushInstallationToken()) {
+      try {
+        return !!token && token === getPushInstallationToken() && localStorage.getItem(PUSH_OPT_OUT_KEY) === null;
+      } catch (error) { return false; }
+    }
+
+    function setPushConsent(optedIn) {
+      // Fail closed on storage failure; never report an opt-out as successful
+      // if the tombstone could not be written.
+      if (optedIn) localStorage.removeItem(PUSH_OPT_OUT_KEY);
+      else localStorage.setItem(PUSH_OPT_OUT_KEY, '1');
+    }
+
+    function canRecoverPush(token) {
+      return isPushBackendConfigured() && hasRetainedPushConsent(token) &&
+        window.isSecureContext && getBrowserNotificationState() === 'granted' &&
+        'serviceWorker' in navigator && 'PushManager' in window;
+    }
+
+    function setPushStatus(message) {
+      __pushScheduleStatusMessage = message;
+      ++__pushHealthObservation;
+      renderPushHealth(null, getBrowserNotificationState(), false);
+      const status = document.getElementById('background-push-status');
+      if (status) status.textContent = message;
+    }
+
     function decodeVapidPublicKey(value) {
       const normalized = String(value || '').replace(/-/g, '+').replace(/_/g, '/');
       const padded = normalized + '='.repeat((4 - normalized.length % 4) % 4);
@@ -3261,15 +3290,26 @@
       const headers = {};
       if (method === 'POST') headers['Content-Type'] = 'application/json';
       if (token) headers['x-installation-token'] = token;
-      const response = await fetch(PUSH_BACKEND_BASE_URL + '/' + functionName, {
-        method,
-        headers,
-        body: method === 'POST' ? JSON.stringify(body || {}) : undefined,
-        cache: 'no-store'
-      });
-      const result = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(result.error || ('Push backend returned HTTP ' + response.status));
-      return result;
+      // Bound the network wait so an unreachable backend cannot indefinitely
+      // block the same-page opt-out from cleaning up its browser subscription.
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 12000);
+      try {
+        const response = await fetch(PUSH_BACKEND_BASE_URL + '/' + functionName, {
+          method,
+          headers,
+          body: method === 'POST' ? JSON.stringify(body || {}) : undefined,
+          cache: 'no-store',
+          signal: controller.signal
+        });
+        const result = await response.json().catch(() => ({}));
+        if (!response.ok) {
+          const error = new Error(result.error || ('Push backend returned HTTP ' + response.status));
+          error.status = response.status;
+          throw error;
+        }
+        return result;
+      } finally { clearTimeout(timeout); }
     }
 
     function localPrayerDateTimeToUtc(isoDate, minutes, timezone) {
@@ -3347,54 +3387,109 @@
     }
 
     async function refreshPushReminderScheduleIfSubscribed(force = false) {
-      if (!isPushBackendConfigured() || !('Notification' in window) || Notification.permission !== 'granted' ||
-          !('serviceWorker' in navigator) || !('PushManager' in window)) return;
+      if (__pushActionInFlight || (!force && Date.now() < __pushRetryAfter)) return false;
+      if (__pushRefreshInFlight) return __pushRefreshInFlight;
       const token = getPushInstallationToken();
-      if (!token) return;
+      if (!canRecoverPush(token)) return false;
+      const operation = recoverAndSchedulePush(token, force);
+      __pushRefreshInFlight = operation;
+      try { return await operation; }
+      catch (error) {
+        __pushRetryAfter = Date.now() + PUSH_RECOVERY_RETRY_MS;
+        if (canRecoverPush(token)) setPushStatus('Background push needs attention. Automatic recovery or scheduling could not be completed. Tap Enable Background Push to retry. Delivery is not verified.');
+        throw error;
+      } finally {
+        if (__pushRefreshInFlight === operation) __pushRefreshInFlight = null;
+        await updateBackgroundPushStatus();
+      }
+    }
+
+    async function recoverAndSchedulePush(token, force = false) {
+      if (!canRecoverPush(token)) return false;
       const registration = await navigator.serviceWorker.ready;
-      const subscription = await registration.pushManager.getSubscription();
-      if (!subscription) return;
+      if (!canRecoverPush(token)) return false;
+      let subscription = await registration.pushManager.getSubscription();
+      if (!canRecoverPush(token)) return false;
+      if (!subscription) {
+        // Never request OS permission automatically. Some browsers require a
+        // user gesture even with permission granted; that failure stays visible.
+        setPushStatus('Previously enabled background push is missing its subscription. Attempting recovery…');
+        const config = await callPushBackend('push-config', null, null, 'GET');
+        if (!canRecoverPush(token)) return false;
+        if (!config.vapidPublicKey) throw new Error('Public push key is unavailable.');
+        subscription = await registration.pushManager.subscribe({
+          userVisibleOnly: true,
+          applicationServerKey: decodeVapidPublicKey(config.vapidPublicKey)
+        });
+        if (!canRecoverPush(token)) {
+          // Consent was revoked during asynchronous browser recovery.
+          if (!hasRetainedPushConsent(token)) await subscription.unsubscribe();
+          return false;
+        }
+        __pushLastScheduleSignature = '';
+      }
 
       const mosque = getSelectedMosque();
       const timezone = mosque.tz || 'Europe/Copenhagen';
-      const today = getDenmarkNowParts(timezone).iso;
-      const signature = JSON.stringify({
-        today,
-        mosque: mosque.id,
-        method: state.calcMethod,
-        asr: state.asrMethod,
-        highLat: state.highLatRule,
-        lead: state.alertLead,
-        alerts: state.prayerAlerts,
-        verified: mosque.scheduleVerified !== false
-      });
-      if (!force && signature === __pushLastScheduleSignature) return;
+      const subscriptionData = subscription.toJSON();
+      // Re-register on a new session or rotated endpoint/keys. The backend
+      // upserts by installation token, preserving the existing installation ID.
+      const registrationSignature = JSON.stringify([token, subscriptionData, timezone]);
+      async function register() {
+        if (!canRecoverPush(token)) return false;
+        __pushRegistrationSignature = '';
+        __pushRegisteredAt = null;
+        clearPushSchedulingEvidence();
+        ++__pushHealthObservation;
+        renderPushHealth(null, getBrowserNotificationState(), false);
+        const result = await callPushBackend('push-subscriptions', {
+          action: 'subscribe', installationToken: token,
+          subscription: subscriptionData, timezone
+        }, token);
+        if (!canRecoverPush(token)) return false;
+        if (result?.ok !== true || result.subscribed !== true) throw new Error('Server registration was not confirmed.');
+        __pushRegistrationSignature = registrationSignature;
+        __pushRegisteredAt = Date.now();
+        clearPushSchedulingEvidence();
+        return true;
+      }
+      if ((registrationSignature !== __pushRegistrationSignature || !pushEvidenceFresh(__pushRegisteredAt)) && !await register()) return false;
+      if (!canRecoverPush(token)) return false;
 
+      const signature = currentPushScheduleSignature(mosque, timezone);
+      if (!force && signature === __pushLastScheduleSignature && pushEvidenceFresh(__pushAcceptedAt)) return true;
+
+      clearPushSchedulingEvidence();
       const reminders = buildNextPrayerPushReminders();
-      __pushScheduleStatusMessage = 'Background push is enabled. Refreshing upcoming prayer reminders…';
-      const pendingStatus = document.getElementById('background-push-status');
-      if (pendingStatus) pendingStatus.textContent = __pushScheduleStatusMessage;
-      const result = await callPushBackend('schedule-prayer-reminders', {
-        installationToken: token,
-        reminders
-      }, token);
+      setPushStatus('Background push is enabled locally. Refreshing upcoming prayer reminders…');
+      const schedule = () => callPushBackend('schedule-prayer-reminders', { installationToken: token, reminders }, token);
+      let result;
+      try { result = await schedule(); }
+      catch (error) {
+        // A server-side installation may have disappeared after a successful
+        // local subscription. Re-register once, then retry exactly once.
+        if (error.status !== 404 || !canRecoverPush(token) || !await register() || !canRecoverPush(token)) throw error;
+        result = await schedule();
+      }
+      if (!canRecoverPush(token)) return false;
+      if (result?.ok !== true || !Number.isSafeInteger(result.scheduled) || result.scheduled < 0 || result.scheduled > reminders.length) throw new Error('Server scheduling was not confirmed.');
       __pushLastScheduleSignature = signature;
-      __pushScheduleStatusMessage = 'Background push enabled. ' + (result.scheduled || 0) +
-        ' upcoming prayer reminders queued for ' + mosque.name + '.';
-      const status = document.getElementById('background-push-status');
-      if (status) status.textContent = __pushScheduleStatusMessage;
+      __pushAcceptedAt = Date.now();
+      __pushAcceptedCount = result.scheduled;
+      __pushRetryAfter = 0;
+      setPushStatus('Background push is enabled. ' + result.scheduled +
+        ' upcoming prayer reminder entries accepted for scheduling for ' + mosque.name + '. Queue completion and delivery are not verified.');
+      return true;
     }
 
     function queuePushReminderRefresh() {
-      if (!isPushBackendConfigured() || !getPushInstallationToken()) return;
+      if (!canRecoverPush(getPushInstallationToken()) || __pushActionInFlight) return;
       if (__pushRefreshTimer) clearTimeout(__pushRefreshTimer);
       __pushRefreshTimer = setTimeout(() => {
         __pushRefreshTimer = null;
-        refreshPushReminderScheduleIfSubscribed().catch(error => {
-          console.warn('Background prayer schedule refresh failed:', error.message);
-          __pushScheduleStatusMessage = 'Push subscription is active, but reminder scheduling failed: ' + (error.message || 'Unknown error');
-          const status = document.getElementById('background-push-status');
-          if (status) status.textContent = __pushScheduleStatusMessage;
+        refreshPushReminderScheduleIfSubscribed().catch(() => {
+          // Error status is set by the recovery function without revealing
+          // subscription details or installation tokens in logs.
         });
       }, 900);
     }
@@ -3404,6 +3499,9 @@
       const enableButton = document.getElementById('enable-background-push-btn');
       const disableButton = document.getElementById('disable-background-push-btn');
       if (!status || !enableButton || !disableButton) return;
+      const observation = ++__pushHealthObservation;
+      const permission = getBrowserNotificationState();
+      renderPushHealth(null, permission, false);
 
       if (!isPushBackendConfigured()) {
         status.textContent = 'Backend setup is pending. No background push service is connected yet.';
@@ -3426,15 +3524,33 @@
       try {
         const registration = await navigator.serviceWorker.ready;
         const subscription = await registration.pushManager.getSubscription();
-        const enabled = !!subscription && Notification.permission === 'granted' && !!getPushInstallationToken();
-        status.textContent = enabled
-          ? (__pushScheduleStatusMessage || 'Background push is enabled on this installation.')
-          : Notification.permission === 'denied'
-            ? 'Notifications are blocked in browser settings.'
-            : 'Background push is not enabled on this installation.';
-        enableButton.disabled = enabled || Notification.permission === 'denied';
-        disableButton.disabled = !enabled;
+        if (observation !== __pushHealthObservation) return;
+        renderPushHealth(subscription, getBrowserNotificationState());
+        const token = getPushInstallationToken();
+        const consent = hasRetainedPushConsent(token);
+        const enabled = !!subscription && Notification.permission === 'granted' && consent;
+        const mosque = getSelectedMosque(), timezone = mosque.tz || 'Europe/Copenhagen';
+        const evidenceCurrent = enabled &&
+          JSON.stringify([token, subscription.toJSON(), timezone]) === __pushRegistrationSignature &&
+          pushEvidenceFresh(__pushRegisteredAt) && pushEvidenceFresh(__pushAcceptedAt) &&
+          __pushLastScheduleSignature === currentPushScheduleSignature(mosque, timezone);
+        const needsAttention = !evidenceCurrent || __pushRetryAfter > 0;
+        status.textContent = Notification.permission === 'denied'
+          ? 'Notifications are blocked in browser settings. No automatic recovery will run.'
+          : !consent && token
+            ? 'Background push opted out. Server or browser cleanup may still be pending; tap Disable to retry.'
+            : enabled
+              ? (evidenceCurrent || __pushRetryAfter > 0
+                ? (__pushScheduleStatusMessage || 'Background push is enabled locally. Server registration and delivery are not verified.')
+                : 'Background push is enabled locally. Current server registration or scheduling is not verified. Tap Enable Background Push to retry.')
+              : consent
+                ? (__pushRetryAfter > 0 ? __pushScheduleStatusMessage : 'Previously enabled background push needs recovery. Tap Enable Background Push to retry; delivery is not verified.')
+                : 'Background push is not enabled on this installation.';
+        enableButton.disabled = __pushActionInFlight || Notification.permission === 'denied' || (enabled && !needsAttention);
+        disableButton.disabled = __pushActionInFlight || (!token && !subscription);
       } catch (error) {
+        if (observation !== __pushHealthObservation) return;
+        renderPushHealth(null, getBrowserNotificationState(), false);
         status.textContent = 'Could not check this installation’s push status.';
         enableButton.disabled = false;
         disableButton.disabled = true;
@@ -3442,57 +3558,82 @@
     }
 
     async function enableBackgroundPushAlerts() {
+      if (__pushActionInFlight) return;
       const permissionState = getBrowserNotificationState();
       if (permissionState === 'ios-install') throw new Error('Install UmmahSalah on the iPhone or iPad Home Screen before enabling background push.');
-      if (permissionState === 'unsupported' || permissionState === 'insecure') throw new Error('This browser does not support background push in the current context.');
+      if (permissionState === 'unsupported' || permissionState === 'insecure' || !('PushManager' in window) || !('serviceWorker' in navigator)) throw new Error('This browser does not support background push in the current context.');
       if (permissionState === 'denied') throw new Error('Notifications are blocked in browser settings.');
       if (!isPushBackendConfigured()) throw new Error('The background push backend URL has not been configured yet.');
 
-      let permission = Notification.permission;
-      if (permission !== 'granted') permission = await Notification.requestPermission();
-      if (permission !== 'granted') throw new Error('Notification permission was not granted.');
-
-      const config = await callPushBackend('push-config', null, null, 'GET');
-      if (!config.vapidPublicKey) throw new Error('The push server has not published its VAPID public key.');
-      const registration = await navigator.serviceWorker.ready;
-      let subscription = await registration.pushManager.getSubscription();
-      if (!subscription) {
-        subscription = await registration.pushManager.subscribe({
-          userVisibleOnly: true,
-          applicationServerKey: decodeVapidPublicKey(config.vapidPublicKey)
-        });
+      __pushActionInFlight = true;
+      try {
+        let permission = Notification.permission;
+        if (permission !== 'granted') permission = await Notification.requestPermission();
+        if (permission !== 'granted') throw new Error('Notification permission was not granted.');
+        if (__pushRefreshInFlight) await __pushRefreshInFlight.catch(() => {});
+        const token = getOrCreatePushInstallationToken();
+        setPushConsent(true);
+        __pushRetryAfter = 0;
+        clearPushSchedulingEvidence();
+        __pushRegistrationSignature = '';
+        __pushRegisteredAt = null;
+        __pushScheduleStatusMessage = '';
+        if (!await recoverAndSchedulePush(token, true)) throw new Error('Push recovery did not complete.');
+        showToast('Background Prayer Push Enabled', 'This installation has been registered for supported background prayer reminders. Delivery is not verified.');
+      } catch (error) {
+        if (hasRetainedPushConsent()) {
+          __pushRetryAfter = Date.now() + PUSH_RECOVERY_RETRY_MS;
+          setPushStatus('Background push needs attention. Tap Enable Background Push to retry. Delivery is not verified.');
+        }
+        throw error;
+      } finally {
+        __pushActionInFlight = false;
+        await updateBackgroundPushStatus();
       }
-
-      const token = getOrCreatePushInstallationToken();
-      await callPushBackend('push-subscriptions', {
-        action: 'subscribe',
-        installationToken: token,
-        subscription: subscription.toJSON(),
-        timezone: getSelectedMosque().tz || 'Europe/Copenhagen'
-      }, token);
-      __pushLastScheduleSignature = '';
-      __pushScheduleStatusMessage = '';
-      await refreshPushReminderScheduleIfSubscribed(true);
-      await updateBackgroundPushStatus();
-      showToast('Background Prayer Push Enabled', 'This installation has been registered for supported background prayer reminders.');
     }
 
     async function disableBackgroundPushAlerts() {
-      const token = getPushInstallationToken();
-      const registration = await navigator.serviceWorker.ready;
-      const subscription = await registration.pushManager.getSubscription();
-      if (token && isPushBackendConfigured()) {
-        await callPushBackend('push-subscriptions', {
-          action: 'unsubscribe',
-          installationToken: token
-        }, token);
+      if (__pushActionInFlight) return;
+      __pushActionInFlight = true;
+      try {
+        // Write the opt-out marker before any network/browser await. Preserve
+        // the token until server cleanup succeeds so it can be retried offline.
+        setPushConsent(false);
+        ++__pushHealthObservation;
+        renderPushHealth(null, getBrowserNotificationState(), false);
+        if (__pushRefreshTimer) clearTimeout(__pushRefreshTimer);
+        __pushRefreshTimer = null;
+        clearPushSchedulingEvidence();
+        __pushRegistrationSignature = '';
+        __pushRegisteredAt = null;
+        __pushRetryAfter = 0;
+        __pushScheduleStatusMessage = '';
+        if (__pushRefreshInFlight) await __pushRefreshInFlight.catch(() => {});
+        const token = getPushInstallationToken();
+        let serverClean = !token;
+        let browserClean = false;
+        try {
+          if (token && isPushBackendConfigured()) {
+            const result = await callPushBackend('push-subscriptions', { action: 'unsubscribe', installationToken: token }, token);
+            serverClean = result?.ok === true && result.subscribed === false;
+          }
+        } catch (error) { /* retryable; never reactivate consent */ }
+        try {
+          const registration = await navigator.serviceWorker.ready;
+          const subscription = await registration.pushManager.getSubscription();
+          if (subscription) await subscription.unsubscribe();
+          browserClean = !await registration.pushManager.getSubscription();
+        } catch (error) { /* browser cleanup could not be confirmed */ }
+        if (serverClean && browserClean) {
+          localStorage.removeItem(PUSH_INSTALL_TOKEN_KEY);
+          showToast('Background Prayer Push Disabled', 'The browser subscription and server scheduling registration were removed.');
+        } else {
+          throw new Error('Opt-out saved locally; cleanup could not be confirmed. Tap Disable Background Push again to retry.');
+        }
+      } finally {
+        __pushActionInFlight = false;
+        await updateBackgroundPushStatus();
       }
-      if (subscription) await subscription.unsubscribe();
-      try { localStorage.removeItem(PUSH_INSTALL_TOKEN_KEY); } catch (error) {}
-      __pushLastScheduleSignature = '';
-      __pushScheduleStatusMessage = '';
-      await updateBackgroundPushStatus();
-      showToast('Background Prayer Push Disabled', 'This browser installation will no longer receive scheduled prayer push reminders.');
     }
 
     function getBrowserNotificationState() {
@@ -3538,9 +3679,9 @@
       prayerContainer.innerHTML = prayers.map(p => {
         const on = !!state.prayerAlerts[p];
         return `
-          <div class="flex items-center justify-between p-2.5 rounded-xl border border-stone-200 dark:border-stone-800">
-            <span class="text-sm font-medium">${p === 'Jumuah' ? "Jumu'ah (Friday)" : p}</span>
-            <button data-prayer-toggle="${p}" class="px-3 py-1 rounded-lg text-xs font-semibold transition-colors ${on ? 'bg-emerald-700 text-white' : 'bg-stone-200 dark:bg-stone-800 text-stone-600 dark:text-stone-400'}">
+          <div class="flex flex-wrap items-center justify-between gap-2 min-w-0 w-full p-2.5 rounded-xl border border-stone-200 dark:border-stone-800">
+            <span class="text-sm font-medium min-w-0 break-words">${p === 'Jumuah' ? "Jumu'ah (Friday)" : p}</span>
+            <button data-prayer-toggle="${p}" class="shrink-0 whitespace-nowrap px-3 py-1 rounded-lg text-xs font-semibold transition-colors ${on ? 'bg-emerald-700 text-white' : 'bg-stone-200 dark:bg-stone-800 text-stone-600 dark:text-stone-400'}">
               ${on ? tr('enabledLbl') : tr('offLbl')}
             </button>
           </div>
@@ -5495,7 +5636,7 @@ if (congregationVerified) for (const k of order) {
       }
     }
 
-    const APP_VERSION = '2026.12.13-RP162';
+    const APP_VERSION = '2026.12.16-RP172';
     const APP_VERSION_STORAGE_KEY = 'ummahsalah_last_seen_app_version';
 
     function showAppUpdateAnnouncement(version, isUpdate = true) {
@@ -5546,8 +5687,11 @@ if (congregationVerified) for (const k of order) {
         } catch (e) {}
       };
       if (navigator.locks && typeof navigator.locks.request === 'function') {
-        navigator.locks.request('ummahsalah-version-announcement', rememberAndAnnounceVersion)
-          .catch(rememberAndAnnounceVersion);
+        // Only the tab that acquires the lock announces; competing tabs skip
+        // instead of queueing behind the winner and repeating the announcement.
+        navigator.locks.request('ummahsalah-version-announcement', { mode: 'exclusive', ifAvailable: true }, (lock) => {
+          if (lock) rememberAndAnnounceVersion();
+        }).catch(rememberAndAnnounceVersion);
       } else {
         rememberAndAnnounceVersion();
       }
@@ -7550,6 +7694,7 @@ ${summary}.`
         if (document.visibilityState === 'hidden') return;
         __prayerResumeCatchup = true;
         try { tick(); } finally { __prayerResumeCatchup = false; }
+        if (typeof updateBackgroundPushStatus === 'function') updateBackgroundPushStatus();
       };
       document.addEventListener('visibilitychange', () => {
         if (document.visibilityState === 'visible') {

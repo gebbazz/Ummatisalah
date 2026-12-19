@@ -1,0 +1,15 @@
+# RP-189 — Local schedule request reference and PWA fixture correction
+16 December 2026. Parent 79b4bb68c173b293f74fc392f58897e3721dbf41. Draft PR #67 only.
+
+## CI diagnosis
+RP-188 Actions run 49898793382 failed overall. Existing service-worker tests and original Chromium mobile browser job passed; new Chromium desktop profile passed. All four new schedule/cache checks passed. Firefox desktop failed with a destroyed execution context after worker activation; both WebKit profiles failed with TypeError: Load failed in the same in-page manifest/icon fetch probe. The application deliberately reloads on first service-worker controllerchange; Firefox navigation error is consistent with that race. WebKit cause is not proven.
+RP-189 separates the activation page from a newly opened controlled page, uses external-only routing, seeds the current version (separate update-handover test unchanged), checks manifest/icon HTTP metadata against the real local server, and checks actual browser cache presence and control. Online/offline navigation and recovery, active worker, scope, standalone manifest, image response and versioned shell/cache assertions remain. This is a test correction only; no app/worker runtime edits. Local Chromium launcher exists but its executable is missing, so browser acceptance remains pending matching-head CI. Do not claim cross-engine or physical-device success.
+
+## Local request boundary
+An in-process WHATWG Request/Response adapter invokes the RP-186 canonical SQLite read for an exact canonical UUID and date. Synthetic fixture mode is explicitly required, unknown or repeated query parameters and nonlocal origins/routes rejected, GET only, no-store, no release fallback. Success includes canonical and display/export/unsent push projections from one revision, never sends a notification. Revocation is re-resolved on each request. No network listener, public endpoint, Worker/D1 integration, actual authentication, publication, real mosque data or remote resources. Mode and URL checks are test guardrails, not credentials or authorization. The existing Al-Iman timetable/cache quarantine remain unchanged. RP-186 minute-scan performance remains reference-only.
+
+## Validation
+15 schedule + staging tests and 6 PWA static tests passed locally (three new request tests, one new static guard). Node syntax passed. No deployable runtime adapter. GitHub Actions rerun is required.
+
+## RP-190 gates
+Check matching-head CI and remaining cross-engine issues. Obtain sanitized owner confirmation of distinct staging Worker, D1 name/ID and independent HTTPS frontend origin; no secrets. If absent, explicit owner approval before free-only provisioning. Stage actual D1 compatibility, managed-login decision, secure reviewer/evidence handling and dry-run release/auth integration before any remote test. No physical device acceptance completed. Masjidi exact identity/key/reviewed data pending; never activate guessed mappings. Keep PR draft, no merge or deploy, no production Worker/D1/secrets, Iftar/Taraweeh deferred.

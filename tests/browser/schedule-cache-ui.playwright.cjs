@@ -4,7 +4,8 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const http = require('node:http');
 const path = require('node:path');
-const { chromium } = require('playwright');
+const playwright = require('playwright');
+const { launchProfile, profileConfig } = require('./rp187-browser-profile.cjs');
 
 const ROOT = path.resolve(__dirname, '../..');
 const TYPES = {
@@ -47,7 +48,7 @@ function copenhagenDate() {
 
 async function openApp(browser, origin, options = {}) {
   const context = await browser.newContext({
-    viewport: { width: 390, height: 844 },
+    viewport: profileConfig().viewport,
     serviceWorkers: 'block'
   });
   const page = await context.newPage();
@@ -74,7 +75,8 @@ async function openApp(browser, origin, options = {}) {
     offline: options.offline === true,
     cacheAgeMs: options.cacheAgeMs,
     seedCache: options.seedCache === true,
-    verified: options.verified !== false
+    verified: options.verified !== false,
+    sourceType: options.sourceType || 'mosque-authorized'
   };
   await page.addInitScript(config => {
     if (config.offline) {
@@ -93,9 +95,9 @@ async function openApp(browser, origin, options = {}) {
         savedAt: new Date(Date.now() - (config.cacheAgeMs || 0)).toISOString(),
         snapshot: {
           schemaVersion: 1,
-          mosqueId: 'uk-bham-greenlane',
+          mosqueId: config.mosqueId,
           date: config.date,
-          timezone: 'Europe/London',
+          timezone: config.mosqueId === 'al-iman-cphs' ? 'Europe/Copenhagen' : 'Europe/London',
           times: {
             fajr: { adhan: '04:50', iqamah: '05:10' },
             sunrise: { adhan: '06:15' },
@@ -106,7 +108,7 @@ async function openApp(browser, origin, options = {}) {
             jumuah: { khutbah: '13:00', iqamah: '13:30' }
           },
           provenance: {
-            sourceType: 'mosque-authorized',
+            sourceType: config.sourceType,
             sourceId: 'green-lane-test-fixture',
             sourceLabel: 'Green Lane authorized test schedule',
             sourceUrl: 'https://greenlanemasjid.org/',
@@ -119,7 +121,7 @@ async function openApp(browser, origin, options = {}) {
           }
         }
       };
-      const key = 'ummahsalah:schedule:v1:uk-bham-greenlane:' + config.date;
+      const key = 'ummahsalah:schedule:v1:' + config.mosqueId + ':' + config.date;
       localStorage.setItem(key, JSON.stringify(cached));
     }
   }, init);
@@ -135,61 +137,54 @@ async function openApp(browser, origin, options = {}) {
 async function main() {
   const server = await startServer();
   const origin = 'http://127.0.0.1:' + server.address().port;
-  const browser = await chromium.launch({ headless: true, args: ['--no-sandbox'] });
+  let browser;
   const contexts = [];
   try {
+    ({ browser } = await launchProfile(playwright));
     const official = await openApp(browser, origin, {
       mosqueId: 'al-iman-cphs',
-      date: '2026-12-13'
+      date: '2026-12-13', seedCache: true, verified: true, sourceType: 'local-official'
     });
     contexts.push(official.context);
     assert.match(await official.page.locator('#schedule-source-badge').innerText(), /Official timetable.*available offline/);
     assert.equal(await official.page.locator('#prayer-cards-grid > div').first().locator('.text-2xl').innerText(), '06:10');
     console.log('PASS official Al-Iman timetable remains first priority and displays its original 13 Dec 2026 Fajr time');
 
-    const fresh = await openApp(browser, origin, { seedCache: true, verified: true });
-    contexts.push(fresh.context);
-    assert.match(await fresh.page.locator('#schedule-source-badge').innerText(), /Verified mosque schedule.*saved locally/);
-    assert.match(await fresh.page.locator('#schedule-source-detail').innerText(), /Green Lane authorized test schedule.*Test verifier/);
-    assert.equal(await fresh.page.locator('#prayer-cards-grid > div').first().locator('.text-2xl').innerText(), '04:50');
-    console.log('PASS fresh verified mosque-authorized cache is used and its source/verifier are shown');
+    const date = '2026-12-13';
+    const calculated = await openApp(browser, origin, { date });
+    contexts.push(calculated.context);
+    const cardTimes = page => page.locator('#prayer-cards-grid > div .text-2xl, #prayer-cards-grid > div strong.tabular-nums').allInnerTexts();
+    const expectedCards = await cardTimes(calculated.page);
+    const expectedWeek = await calculated.page.locator('#seven-day-tbody').innerText();
+    const expectedJumuah = await calculated.page.locator('#jumuah-khutbah-time, #jumuah-iqamah-time').allInnerTexts();
+    const expectedFajr = await calculated.page.locator('#prayer-cards-grid > div').first().locator('.text-2xl').innerText();
+    assert.notEqual(expectedFajr, '04:50', 'synthetic cache time must differ from calculated control');
 
-    const unverified = await openApp(browser, origin, { seedCache: true, verified: false });
-    contexts.push(unverified.context);
-    assert.match(await unverified.page.locator('#schedule-source-badge').innerText(), /Unverified saved mosque schedule/);
-    assert.match(await unverified.page.locator('#schedule-source-detail').innerText(), /verify with the mosque/i);
-    assert.match(await unverified.page.locator('#prayer-cards-grid').innerText(), /not verified/i);
-    console.log('PASS unverified cached schedule is explicitly labelled and does not present Iqamah as verified');
-
-    const staleOnline = await openApp(browser, origin, {
-      seedCache: true,
-      cacheAgeMs: 48 * 60 * 60 * 1000,
-      verified: true,
-      offline: false
-    });
-    contexts.push(staleOnline.context);
-    assert.match(await staleOnline.page.locator('#schedule-source-badge').innerText(), /Local calculation.*older saved data not used/);
-    assert.match(await staleOnline.page.locator('#schedule-source-detail').innerText(), /older than 24 hours.*not used while online/i);
-    assert.notEqual(await staleOnline.page.locator('#prayer-cards-grid > div').first().locator('.text-2xl').innerText(), '04:50');
-    console.log('PASS stale cached provider data is rejected while online and local calculation is shown');
-
-    const staleOffline = await openApp(browser, origin, {
-      seedCache: true,
-      cacheAgeMs: 48 * 60 * 60 * 1000,
-      verified: true,
-      offline: true
-    });
-    contexts.push(staleOffline.context);
-    assert.match(await staleOffline.page.locator('#schedule-source-badge').innerText(), /Stale saved schedule.*offline fallback/);
-    assert.match(await staleOffline.page.locator('#schedule-source-detail').innerText(), /Confirm these older times with the mosque/i);
-    assert.equal(await staleOffline.page.locator('#prayer-cards-grid > div').first().locator('.text-2xl').innerText(), '04:50');
-    console.log('PASS stale verified schedule is retained only as an explicitly labelled offline fallback');
+    for (const options of [
+      { verified: false, sourceType: 'provider' },
+      { verified: true, sourceType: 'provider' },
+      { verified: true, sourceType: 'mosque-authorized' },
+      { verified: true, sourceType: 'local-official' },
+      { verified: true, cacheAgeMs: 48 * 60 * 60 * 1000 },
+      { verified: true, offline: true },
+      { verified: false, offline: true, cacheAgeMs: 48 * 60 * 60 * 1000 }
+    ]) {
+      const candidate = await openApp(browser, origin, { date, seedCache: true, ...options });
+      contexts.push(candidate.context);
+      assert.match(await candidate.page.locator('#schedule-source-badge').innerText(), /Local calculation.*saved timetable not used/);
+      assert.match(await candidate.page.locator('#schedule-source-detail').innerText(), /requires server verification.*Adhan and Iqamah times were not used/i);
+      assert.deepEqual(await cardTimes(candidate.page), expectedCards);
+      assert.equal(await candidate.page.locator('#seven-day-tbody').innerText(), expectedWeek);
+      assert.deepEqual(await candidate.page.locator('#jumuah-khutbah-time, #jumuah-iqamah-time').allInnerTexts(), expectedJumuah);
+      assert.equal(await candidate.page.locator('#prayer-cards-grid > div').first().locator('.text-2xl').innerText(), expectedFajr);
+      console.log('PASS candidate ignored:', JSON.stringify(options));
+    }
 
     const errors = contexts.flatMap(context => context.pages().flatMap(page => pageErrorsFor(page)));
     assert.deepEqual(errors, [], 'No uncaught browser page errors');
   } finally {
     for (const context of contexts) await context.close();
-    await browser.close();
+    if (browser) await browser.close();
     await new Promise(resolve => server.close(resolve));
   }
 }
@@ -204,3 +199,5 @@ if (require.main === module) {
     process.exitCode = 1;
   });
 }
+
+

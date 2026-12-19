@@ -1,0 +1,55 @@
+{
+  "schema_version": 1,
+  "repository": "gebbazz/Ummatisalah",
+  "development_branch": "rp-172-cross-device-sync-and-layout-fix",
+  "pull_request": 67,
+  "checkpoint": "RP-219",
+  "checkpoint_scope": "Owner-authorized draft-only publication of RP-218 local signed synthetic authentication and migration design; no live runtime, Access or D1",
+  "checkpoint_commit_resolution": "Resolve commit updating CURRENT_STATUS.json for RP-219, compare exact draft head; final matching CI and source tree in external manifest.",
+  "source_baseline": {
+    "checkpoint": "RP-217",
+    "sha": "b739abcda3d7e899d4af7abbc91cfc172b14040d",
+    "ci_run": 50553204978,
+    "ci_result": "success",
+    "candidate_version": "2026.12.16-RP172"
+  },
+  "updated_date": "2026-12-20",
+  "next_action": {
+    "id": "RP-220",
+    "title": "Owner-reviewed private staging readiness and activation gate checklist",
+    "file": "NEXT_ACTION.md"
+  },
+  "pending_milestones": [
+    "RP-220"
+  ],
+  "transfer_verified": true,
+  "notification_delivery_verified": false,
+  "provider_authorized": false,
+  "staging_runtime_verified": false,
+  "production_change_authorized": false,
+  "merge_authorized": false,
+  "deployment_authorized": false,
+  "real_push_authorized": false,
+  "latest_checkpoint_validation": {
+    "command": "node --test tests/*.test.js tests/rp-156-mosque-data-layer.test.cjs",
+    "status": "RP-218 16/16 targeted and local/restored full Node 370/370; verify final RP-219 matching CI independently",
+    "new_ci": "RP-217 Run 388 green; verify RP-219 matching-head CI before RP-220",
+    "browser": "No changes to runtime/browser source; actual staging, live Access, physical D1 identity and device acceptance unverified"
+  },
+  "backup_scope": "Full tracked exact published draft source archive, SHA256, Git tree, matching CI, master and cumulative chronology; no credentials, database or deployment.",
+  "required_records": [
+    "MASTER_CONTINUATION.md",
+    "OWNER_INSTRUCTIONS.md",
+    "CURRENT_STATUS.json",
+    "NEXT_ACTION.md",
+    "DEVELOPMENT_ROADMAP.md",
+    "PROMPT_CHRONOLOGY.md",
+    "RESTORE_POINT_INDEX.md",
+    "KNOWN_ISSUES.md",
+    "DECISION_LOG.md",
+    "DEPLOYMENT_STATUS.md",
+    "AUTOMATION_CONFIG.md"
+  ],
+  "hourly_development_paused": true,
+  "rp212_transfer_verification_scope": "repository-only owner-confirmed; cross-account/provider testing not performed"
+}

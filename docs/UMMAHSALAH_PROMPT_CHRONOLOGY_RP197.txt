@@ -1,0 +1,114 @@
+# RP-181 chronology — 16 December 2026
+
+- RP179 moved Rafiki AI launcher into header flow and added responsive overlap assertions.
+- Actions run 49889901934 passed both jobs.
+- RP181 performed a read-only audit of `cloudflare/src/index.ts`, `assets/js/mosque-data-layer.js`, `index.html`, RP-156/RP-162 tests and RP-169B provider notes.
+- Confirmed Masjidi GET proxy exists server-side, but no frontend calls to its routes were found.
+- Confirmed the app reads cached schedule snapshots but no `saveScheduleSnapshot` call exists in `index.html`.
+- Confirmed no mosque-admin verification/submission endpoints exist in the Worker router.
+- Confirmed provider adapter and canonical cross-provider mosque ID mapping are incomplete.
+- Confirmed target Masjid Al-Iman (Amager) has no validated Masjidi numeric ID in the recorded search tests.
+- Documented risk: fresh unverified provider snapshots can supply displayed Adhan values, even though Iqamah is hidden. This needs a stricter gate before provider sync is enabled.
+- Iftar/Taraweeh remain deferred. No source or production data changes made in this audit.
+
+# RP-182 — 16 December 2026
+- Reopened attached RP-181 audit and verified PR #67 open/draft/unmerged, previous CI success at baseline d121e6fa.
+- Built isolated schema prototype for canonical identities, exact aliases, independent review, claims, expiring mosque scopes and revocation.
+- Four synthetic SQLite tests passed locally; no migration or runtime integration.
+- Next: RP-183 server-side authorization and verified schedule eligibility; wait for exact Masjidi identity/payload/key before activating provider synchronization.
+
+# RP-183 — 16 December 2026
+- Confirmed successful RP-182 GitHub Actions, PR #67 draft/open/unmerged.
+- Implemented fail-closed browser cache candidate gate for online and offline; embedded Al-Iman unchanged.
+- Added draft-only authorization boundary prototype using server-owned authentication and active scope lookup dependencies; no live authentication or routes.
+- New behavior and authorization tests and revised browser acceptance; local Chromium unavailable.
+- Next RP-184 identity service/reviewer provisioning and administrator onboarding design. Masjidi waits for verified identity and payload; no production changes.
+
+# RP-184 — 16 December 2026
+- RP-183 GitHub Actions passed; verified PR #67 draft/open/unmerged.
+- Prepared isolated administrator onboarding and independent listing proposals, evidence binding, consent gating, scoped claims, private status, replay and transaction rollback.
+- Six synthetic SQLite tests passed locally. No live authentication, reviewer routes, public UI, migrations, or real data collection.
+- Identity service recommendation: vendor-neutral managed OIDC; actual selection, free-tier terms, MFA, evidence verification, reviewer provisioning and retention pending.
+- Next RP-185 timetable draft and validation workflow, no publication/deployment.
+
+# RP-185 — 16 December 2026
+- RP-184 GitHub Actions successful; PR #67 draft/open/unmerged.
+- Implemented isolated timetable draft, strict Adhan/Iqamah and date coverage, timezone, owner-only immutable revision chain, latest-only submission, independent review with evidence dependency and unpublished approval status.
+- Seven synthetic tests passed locally, including rollback, malformed coverage, missing Iqamah, stale revisions and revocation during review.
+- No runtime integration/real evidence/authentication/live publication; overnight and DST ambiguity require future reviewed modeling.
+- Next RP-186 unified canonical schedule read contract while keeping existing official data and provider activation gates.
+
+# RP-186 — 16 December 2026
+- RP-185 GitHub Actions passed; PR #67 draft/open/unmerged.
+- Added isolated authoritative timetable read and consistent display, export and unsent push projections. Exact synthetic release required; reviewed draft alone remains inactive. Conflict, expiry, revocation, digest mismatch, protection and DST ambiguity fail closed.
+- Eight local synthetic tests passed. No runtime integration or real notification. Official Al-Iman and RP-183 cache candidate gate unchanged.
+- Next RP-187 cross-device acceptance/test matrix and staging gates; no live deployment.
+
+# RP-187 — 16 December 2026
+- RP-186 CI passed both jobs; PR #67 draft/open/unmerged.
+- Extended automated schedule/cache and PWA offline fixtures to independent Chromium desktop, Firefox desktop, WebKit mobile/desktop viewport matrix; retained existing Chromium mobile coverage. Three local profile tests, syntax and YAML checks passed; local browsers missing.
+- Manual device acceptance matrix and evidence template prepared. No real iOS/Android/desktop testing, production notifications or operational RP182–186 integration; these remain release blockers.
+- RP-188 next staging status audit and runtime integration readiness with explicit approval gates.
+
+# RP-188 — 16 December 2026
+- RP187 CI failed (new cross-engine timetable/cache steps passed; PWA tests and older static guard failed).
+- Restored HTTP localhost test host, bounded actual service-worker readiness; retained assertions. Two focused checks passed.
+- Read-only check confirms checked-in Wrangler/Worker/D1/Pages config targets production; separate deployed staging not verified. No Cloudflare account connector.
+- Added incomplete non-deployable staging plan + structural isolation guard, four tests passed. No live provisioning or deploy authorization.
+- RP189 next owner-confirmed staging resource audit and local runtime integration planning. Actual staging/device tests remain blocked.
+
+# RP-189 — 16 December 2026
+- RP188 CI failed in Firefox and WebKit PWA smoke only; existing Chromium and service-worker jobs and new Chromium desktop passed. All four schedule/cache checks passed.
+- Separated first controller reload from manifest/icon/actual cache checks; online/offline/recovery assertions retained. No runtime edit; matching-head engine CI required.
+- Implemented isolated in-process synthetic schedule Request/Response adapter, verified fail-closed exact read, shared projections, no-store and revocation. 15 schedule/staging and 6 PWA static tests passed; real browser unavailable locally.
+- RP190 next CI and owner-confirmed staging isolation and D1/auth readiness. No real remote resources verified, no merge/deploy or production changes.
+
+# RP-190 — 17 December 2026
+- RP189 CI: all five online PWA profiles passed; Firefox and both WebKit profiles failed browser-emulated offline navigation. Chromium and service-worker jobs passed.
+- Introduced all-engine real local origin outage and recovery fixture; retained Chromium offline emulation and explicitly disclosed Firefox/WebKit emulation not tested in RP190. Physical-device offline tests still required.
+- Added synthetic issuer-bound asynchronous D1-shaped scope query with exact mosque, current grant and reviewer status; no real auth or write route. 27 local focused tests passed.
+- Added CI-only local D1 schema compatibility probe with temporary synthetic config and explicit local-only flag. Actual D1 and browser CI pending, no remote staging verified.
+- RP191 next CI/actual staging verification and atomic authorized draft-write design. No merge/deploy or production change.
+
+# RP-191 — 17 December 2026
+- RP190 local Wrangler D1 schema/job and both Chromium, Firefox desktop and WebKit desktop jobs passed; WebKit mobile engine install still running. Physical device and Firefox/WebKit actual offline emulation remain unresolved.
+- Added synthetic atomic conditional-write adapter and eligible scope/owner/latest-revision SQL overlay; existing series append and latest draft submission, no publication. Replay/stale requests do not create duplicates; no replay receipt yet.
+- Seven new tests, 34 focused local tests passed; extended temporary CI-only D1 schema and revocation/direct-write probe. Matching-head CI pending, local Node SQLite proof is not distributed D1.
+- RP192 next CI, atomic initial series creation, reliable replay receipt and review design; staging/auth owner decision still required. No merge/deploy or production edits.
+
+# RP-192 — 17 December 2026
+- RP191 matching-head CI passed all six jobs, including revised cross-engine origin-outage matrix and temporary local D1 overlay probe. Actual Firefox/WebKit offline emulation and physical devices remain unresolved.
+- Added atomic first-series/first-draft and exact latest submission + receipt reference; same authenticated subject, stable request ID, normalized payload digest and current scope required for historical receipt recovery. No duplicate effect on exact retries; changed payload rejected. Append receipts/retention/real auth remain future.
+- Eight new tests, 42 focused tests passed locally, including lost response, rollback and revocation. Extended CI-only local D1 trigger probe, matching-head CI pending.
+- Next RP193 independent evidence-bound review with retry semantics, no publication. No merge, deploy, production changes or provider activation.
+
+# RP-193 — 17 December 2026
+- RP192 actual temporary D1 receipt/backend and four browser jobs passed; WebKit desktop cached navigation succeeded but readiness promise timed out. RP193 bounded concrete active registration + matching controller test, no runtime change.
+- Added synthetic independent evidence-bound review command and receipt; denies self/same-mosque administrator, invalid/revoked evidence and stale or already decided revisions. Approval remains unpublished.
+- Eight new review tests and one static PWA guard, 51 local tests passed; seven schema sequence checked and extended temporary local Wrangler probe pending CI.
+- RP194 next release readiness/revocation design, not publication; actual authentication/consent/evidence and stage verification still required. No merge/deploy or production changes.
+
+# RP-194 — 17 December 2026
+- RP193 matching-head CI passed all six jobs including WebKit desktop and actual local D1 review probe. Revised origin-outage checks passed; full engine offline emulation and physical-device testing still pending.
+- Added synthetic read-only release readiness and fixture quarantine gate requiring current review/evidence/owner, source and consent provenance, exact scope/digest/coverage/expiry and independent release attestation. No publication or timing outputs; older private drafts do not silently replace explicit fixture.
+- Nine new tests, 60 local focused tests passed; eight schemas load in order. Extended CI-only temporary local D1 probe pending matching-head validation.
+- RP195 strict reference read/projection integration across one trusted snapshot, not live activation. Existing RP186 legacy reader stays isolated; no merge/deploy/production change, no Masjidi activation.
+
+# RP-195 — 17 December 2026
+- RP194 backend/actual temporary D1 probe and four browser jobs passed; WebKit desktop post-outage second active registration observation failed after successful polling. RP195 asserts same successful observation, no runtime edits.
+- Added one strict RP194 gate snapshot read; shared immutable canonical/display/export/unsent future notification candidates, exact revision/release/digest, no legacy fallback, no-store synthetic Request/Response only.
+- Seven new strict tests plus one static PWA guard: 68 focused local pass. Expanded CI-only local D1 strict row and revocation-empty probe; fresh CI pending.
+- RP196 next candidate revalidation and cache/expiry/withdrawal policy, not real dispatch or publication. Staging/real auth/evidence/provider pending; no merge/deploy or production edit.
+
+# RP-196 — 17 December 2026
+- RP195 matching-head CI passed all six jobs, including WebKit desktop and actual temporary local D1 strict snapshot/revocation probe.
+- Added synthetic exact candidate re-read with queue/pre-dispatch future-window guards, stable nonpersistent event key, rejection on stale/revoked/replaced/ambiguous evidence. No queue/send authorization.
+- Added held snapshot marker policy; never use cached timings, offline/unavailable discard/withhold, online exact match fresh-strict refresh only. No live cache change.
+- Eight new tests, 76 focused local pass; no schema changes, matching-head CI pending. RP197 next fixture job admission/claim/idempotence/cancellation and authorized installation preference boundary, no actual sends.
+- Staging/real auth/consent/provider pending; no merge/deploy/production edits.
+
+# RP-197 — 17 December 2026
+- RP196 matching-head CI passed all six jobs.
+- Synthetic installation-specific current permission, exact prayer/kind preference, conditional strict release/permission admission and rehearsal claim, per-install event and active logical slot dedupe, stable retry receipt, terminal owner/withdrawn-job cancellation.
+- Six additional tests; 82 focused local pass. Actual D1 schema/permission probe added, matching-head CI pending. No actual send, no due window/lease recovery or distributed concurrency evidence.
+- Next RP198 synthetic due-window and recoverable lease/claim design, actual local D1 lifecycle validation. No merge/deploy/production changes or Masjidi activation.

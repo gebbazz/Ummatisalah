@@ -39,6 +39,22 @@ const server = http.createServer((req, res) => {
     for (const width of [1440, 1024, 768, 390]) {
       await page.setViewportSize({ width, height: 1000 });
       await page.waitForTimeout(150);
+      const launcherLayout = await page.locator('#rafiki-fab').evaluate(button => {
+        const header = button.closest('header');
+        const rect = button.getBoundingClientRect();
+        const overlapsHeaderControl = Array.from(header.querySelectorAll('button,select'))
+          .filter(other => other !== button)
+          .some(other => {
+            const r = other.getBoundingClientRect();
+            return rect.left < r.right && rect.right > r.left && rect.top < r.bottom && rect.bottom > r.top;
+          });
+        return {
+          inHeaderFlow: !!header && getComputedStyle(button).position !== 'fixed',
+          overlapsHeaderControl
+        };
+      });
+      assert.equal(launcherLayout.inHeaderFlow, true, 'Rafiki launcher must remain in normal header layout at ' + width);
+      assert.equal(launcherLayout.overlapsHeaderControl, false, 'Rafiki launcher must not overlap header controls at ' + width);
       const result = await section.evaluate(el => {
         const grid = el.querySelector(':scope > .grid');
         const cards = Array.from(grid.children).slice(0, 2);

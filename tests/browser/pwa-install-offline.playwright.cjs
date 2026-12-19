@@ -4,7 +4,9 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const http = require('node:http');
 const path = require('node:path');
-const { chromium } = require('playwright');
+const playwright = require('playwright');
+const { launchProfile } = require('./rp187-browser-profile.cjs');
+const { waitForControlledSnapshot } = require('./rp209-worker-observation.cjs');
 
 const ROOT = path.resolve(__dirname, '../..');
 const TYPES = {
@@ -16,7 +18,16 @@ const TYPES = {
 };
 
 function startServer() {
+  // Deliberately fail the actual transport rather than returning HTTP 503:
+  // the service worker handles network errors by reading its cached app shell.
+  const network = { unavailable: false, failed: new Set(), served: new Set() };
   const server = http.createServer((req, res) => {
+    if (network.unavailable) {
+      network.failed.add(req.url);
+      req.socket.destroy();
+      return;
+    }
+    network.served.add(req.url);
     const pathname = decodeURIComponent(new URL(req.url, 'http://127.0.0.1').pathname);
     const target = path.resolve(ROOT, '.' + pathname);
     if (!target.startsWith(ROOT + path.sep) && target !== ROOT) {
@@ -38,37 +49,42 @@ function startServer() {
   });
   return new Promise((resolve, reject) => {
     server.once('error', reject);
-    server.listen(0, 'localhost', () => resolve(server));
+    server.listen(0, 'localhost', () => resolve({ server, network }));
   });
 }
 
 async function main() {
-  const server = await startServer();
+  const { server, network } = await startServer();
   const address = server.address();
   const origin = 'http://localhost:' + address.port;
-  const browser = await chromium.launch({ headless: true, args: ['--no-sandbox'] });
-  const context = await browser.newContext({
-    viewport: { width: 390, height: 844 },
-    serviceWorkers: 'allow'
-  });
-  const page = await context.newPage();
-  const pageErrors = [];
-  page.on('pageerror', error => pageErrors.push(error.message));
-
+  let browser, context;
   try {
-    await page.route('**/*', route => {
-      const url = new URL(route.request().url());
-      return url.origin === origin ? route.continue() : route.abort();
-    });
-    await page.addInitScript(() => {
+    const launched = await launchProfile(playwright);
+    browser = launched.browser;
+    context = await browser.newContext({ viewport: launched.config.viewport, serviceWorkers: 'allow' });
+    let page = await context.newPage();
+    const pageErrors = [];
+    page.on('pageerror', error => pageErrors.push(error.message));
+    // Do not intercept same-origin traffic: it must reach the real service
+    // worker, not the engine-specific Playwright routing layer.
+    await context.route(url => /^https?:$/.test(url.protocol) && url.origin !== origin, route => route.abort());
+    const version = JSON.parse(fs.readFileSync(path.join(ROOT, 'version.json'), 'utf8')).version;
+    await context.addInitScript(currentVersion => {
       window.tailwind = window.tailwind || {};
-      localStorage.setItem('ummahsalah_last_seen_app_version', '2026.12.13-RP162');
-    });
+      localStorage.setItem('ummahsalah_last_seen_app_version', currentVersion);
+    }, version);
 
     await page.goto(origin + '/index.html', { waitUntil: 'domcontentloaded' });
     await page.waitForFunction(() => 'serviceWorker' in navigator, null, { timeout: 10000 });
+    // The application permits localhost on HTTP. Wait for actual registration
+    // readiness with a finite deadline, not a potentially absent getRegistration().
     const registration = await page.evaluate(async () => {
-      const reg = await navigator.serviceWorker.ready;
+      let timer;
+      const reg = await Promise.race([
+        navigator.serviceWorker.ready,
+        new Promise((_, reject) => { timer = setTimeout(() => reject(new Error('Service worker readiness deadline exceeded')), 20000); })
+      ]).finally(() => clearTimeout(timer));
+      if (!reg.active) throw new Error('Service worker is not active');
       return {
         scope: reg.scope,
         active: !!reg.active,
@@ -81,25 +97,46 @@ async function main() {
     assert.ok(registration.scope.startsWith(origin + '/'), 'worker scope is same-origin app scope');
 
     await page.waitForFunction(() => !!navigator.serviceWorker.controller, null, { timeout: 15000 });
-    const pwa = await page.evaluate(async () => {
-      const manifestLink = document.querySelector('link[rel="manifest"]');
-      const manifestUrl = new URL(manifestLink.href);
-      const manifestResponse = await fetch(manifestUrl);
-      const manifest = await manifestResponse.json();
-      const iconUrl = new URL(manifest.icons[0].src, manifestUrl);
-      const iconResponse = await fetch(iconUrl);
-      const cacheNames = await caches.keys();
-      return {
-        manifestStatus: manifestResponse.status,
-        manifestUrl: manifestUrl.href,
-        startUrl: new URL(manifest.start_url, manifestUrl).href,
-        scope: new URL(manifest.scope, manifestUrl).href,
-        display: manifest.display,
-        iconStatus: iconResponse.status,
-        iconType: iconResponse.headers.get('content-type') || '',
-        cacheNames
-      };
-    });
+    // Initial clients.claim() triggers the application's deliberate
+    // controllerchange reload. Use a fresh document after activation so the
+    // installability checks cannot be interrupted by that first reload.
+    await page.close();
+    page = await context.newPage();
+    page.on('pageerror', error => pageErrors.push(error.message));
+    await page.goto(origin + '/index.html', { waitUntil: 'load' });
+    await page.waitForFunction(() => !!navigator.serviceWorker.controller, null, { timeout: 15000 });
+
+    // Verify the actual document manifest link, HTTP metadata, and real
+    // worker-installed cache independently. HTTP metadata checks use the
+    // local fixture server directly, not an in-page fetch racing navigation.
+    const manifestHref = await page.locator('link[rel="manifest"]').getAttribute('href');
+    assert.ok(manifestHref, 'app document declares its manifest');
+    const manifestUrl = new URL(manifestHref, page.url());
+    assert.equal(manifestUrl.origin, origin);
+    const manifestResponse = await context.request.get(manifestUrl.href);
+    assert.equal(manifestResponse.status(), 200);
+    const manifest = await manifestResponse.json();
+    const iconUrl = new URL(manifest.icons[0].src, manifestUrl);
+    assert.equal(iconUrl.origin, origin);
+    const iconResponse = await context.request.get(iconUrl.href);
+    const cacheInfo = await page.evaluate(async href => ({
+      names: await caches.keys(),
+      manifestCached: !!(await caches.match(href)),
+      controller: !!navigator.serviceWorker.controller
+    }), manifestUrl.href);
+    assert.equal(cacheInfo.controller, true);
+    assert.equal(cacheInfo.manifestCached, true, 'worker cached required manifest');
+    const pwa = {
+      manifestStatus: manifestResponse.status(),
+      startUrl: new URL(manifest.start_url, manifestUrl).href,
+      scope: new URL(manifest.scope, manifestUrl).href,
+      display: manifest.display,
+      iconStatus: iconResponse.status(),
+      iconType: iconResponse.headers()['content-type'] || '',
+      cacheNames: cacheInfo.names
+    };
+    assert.equal(new URL(pwa.startUrl).origin, origin);
+    assert.equal(new URL(pwa.scope).origin, origin);
     assert.equal(pwa.manifestStatus, 200);
     assert.equal(pwa.display, 'standalone');
     assert.ok(pwa.startUrl.startsWith(pwa.scope), 'manifest start_url stays inside manifest scope');
@@ -108,26 +145,58 @@ async function main() {
     assert.ok(pwa.cacheNames.some(name => /^ummahsalah-v\d+-\d{8}/.test(name)), 'versioned app-shell cache is installed');
     console.log('PASS PWA online installability smoke: active worker, scoped standalone manifest, icon and versioned cache');
 
-    await context.setOffline(true);
-    await page.goto(pwa.startUrl, { waitUntil: 'domcontentloaded', timeout: 20000 });
-    assert.match(await page.title(), /UmmahSalah/i, 'cached app shell opens while offline');
-    const offline = await page.evaluate(async () => ({
-      controller: !!navigator.serviceWorker.controller,
-      workerReady: !!(await navigator.serviceWorker.ready).active,
-      title: document.title
-    }));
-    assert.equal(offline.controller, true);
-    assert.match(offline.title, /UmmahSalah/i);
-    console.log('PASS PWA offline navigation: cached app shell opens with active service worker');
+    // All engines: exercise real service-worker fallback during local origin
+    // transport failure. Browser stays online; this is NOT airplane-mode proof.
+    const outageUrl = new URL(pwa.startUrl);
+    outageUrl.searchParams.set('rp190-outage', '1');
+    assert.equal(await page.evaluate(async href => !!(await caches.match(href)), outageUrl.href), false,
+      'outage navigation is not already cached by exact URL');
+    network.unavailable = true;
+    const outage = await page.goto(outageUrl.href, { waitUntil: 'domcontentloaded', timeout: 20000 });
+    assert.ok(outage && outage.ok(), 'worker returns successful cached navigation');
+    assert.ok(network.failed.has(outageUrl.pathname + outageUrl.search), 'origin transport actually failed for navigation');
+    assert.match(await page.title(), /UmmahSalah/i, 'cached app shell opens during origin outage');
+    const assertControlled = async () => {
+      // RP208 WebKit returned an incomplete serialized JSHandle after the
+      // readiness poll succeeded. Poll direct by-value observations instead;
+      // never accept a partial snapshot or skip the actual controller check.
+      const offline = await waitForControlledSnapshot(page, registration.scriptURL);
+      assert.equal(offline.controller, true);
+      assert.equal(offline.workerReady, true);
+      assert.match(offline.title, /UmmahSalah/i);
+    };
+    await assertControlled();
+    console.log('PASS PWA origin transport outage: uncached navigation served by cached app shell with active worker');
 
-    await context.setOffline(false);
-    await page.goto(origin + '/index.html', { waitUntil: 'domcontentloaded' });
+    network.unavailable = false;
+    const recoveryUrl = new URL(pwa.startUrl);
+    recoveryUrl.searchParams.set('rp190-recovery', '1');
+    await page.goto(recoveryUrl.href, { waitUntil: 'domcontentloaded', timeout: 20000 });
     assert.match(await page.title(), /UmmahSalah/i);
+    assert.ok(network.served.has(recoveryUrl.pathname + recoveryUrl.search), 'recovery navigation reached restored origin');
+    await assertControlled();
+    console.log('PASS PWA origin recovery: live origin reached and worker remains active');
+
+    // Preserve Chromium's previously passing actual browser offline emulation.
+    // Firefox and WebKit failed at the emulation navigation before reaching the
+    // worker; their origin-outage coverage is reported separately, not as
+    // equivalent to OS/device offline or browser-emulated offline acceptance.
+    if (launched.config.engine === 'chromium') {
+      await context.setOffline(true);
+      await page.goto(pwa.startUrl, { waitUntil: 'domcontentloaded', timeout: 20000 });
+      await assertControlled();
+      console.log('PASS PWA Chromium browser offline emulation');
+      await context.setOffline(false);
+      await page.goto(origin + '/index.html', { waitUntil: 'domcontentloaded' });
+      assert.match(await page.title(), /UmmahSalah/i);
+    } else {
+      console.log('NOT TESTED: browser offline emulation for this engine; RP-189 failed, physical device acceptance required');
+    }
     if (pageErrors.length) throw new Error('Browser page errors: ' + pageErrors.join(' | '));
-    console.log('PASS PWA online recovery after offline navigation');
+    console.log('PASS PWA recovery checks');
   } finally {
-    await context.close();
-    await browser.close();
+    if (context) await context.close();
+    if (browser) await browser.close();
     await new Promise(resolve => server.close(resolve));
   }
 }
@@ -138,3 +207,4 @@ if (require.main === module) {
     process.exitCode = 1;
   });
 }
+
