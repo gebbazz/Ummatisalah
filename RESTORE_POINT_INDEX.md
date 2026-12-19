@@ -12,5 +12,7 @@
 | RP-212 | RP-211 exact head (read-only, no new commit) | Repository-only transfer passed; owner confirmed; alternate account/provider pending. |
 | RP-214 | Published baseline f34b0a90e7973ea861f1d710ce5f763e3c2ba2d7; unpublished local candidate | Dual full-source archives and external manifest; Run 386 failed, local tests passed; not a published milestone. |
 | RP-215 | Commit updating CURRENT_STATUS.json for RP-215 | Exact published commit, tree and CI evidence in verified external full-source manifest; no runtime changes relative to RP-214 published baseline. |
+| RP-216 | RP-215 baseline 0c1e594ba3a5ad909d2ffe01ea2ff0b6307b5404; unpublished candidate | Both full source archives and local tests in external restore manifest, RP-215 CI green; actual staging not verified. |
+| RP-217 | Commit updating CURRENT_STATUS.json for RP-217 | Exact published source tree and matching CI to be verified from external restore manifest; live staging unverified. |
 
 Historical records are preserved in repository numbered documentation and the owner's earlier snapshots. Future entries must record actual commit SHA, explicit scope, validation evidence, artifact name and checksum in external manifest (never embed a commit's own hash in itself). Do not label a delta as a full snapshot.

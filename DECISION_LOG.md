@@ -16,3 +16,7 @@
 | 2026-12-19 | RP-214 local preparation only | Run 386 red due to one formatting-sensitive assertion; correct local test without changing runtime, preserve exact remote head separately; explicit publication approval before further CI. |
 
 | 2026-12-20 | Owner-approved RP-215 draft-only publication | Exact-head lease, no forced ref, no merge/deploy/notification/production change; external manifest records matching CI. |
+
+| 2026-12-20 | RP-216 local-only synthetic marker and health contract | Node in-memory fixture, reserved .invalid origin, strict plan and verified fixture claims; no live auth or binding attestation. Previous RP-215 CI green. |
+
+| 2026-12-20 | Owner-approved RP-217 draft-only publication | Atomic expected-head update; keep synthetic local fixture isolated from runtime; exact CI evidence externally recorded. |

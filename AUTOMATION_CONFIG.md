@@ -7,3 +7,5 @@ The owner separately approved publishing the locally tested RP-210 candidate to 
 The hourly schedule remains paused until explicit owner approval to resume, reliable coordination, validated staging and integration readiness. Maintenance reviews must never silently deploy or mutate production. Protocol 2.1 remains recorded; Protocol 2.2 remains proposed. Do not treat this file as the live scheduling interface.
 
 2026-12-20 pre-publication observation: Hybrid Development 2.0 disabled/paused, last and recent recorded runs completed; weekly maintenance and monthly compatibility active. No scheduling edits. Owner approved RP-215 draft-only publication, not deployment or production tests.
+
+2026-12-20 RP-217 prepublication: Hybrid Development 2.0 paused; latest run completed. No schedule changes; owner authorized conditional draft-only source publication.

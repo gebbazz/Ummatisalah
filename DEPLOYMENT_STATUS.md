@@ -12,3 +12,7 @@
 - RP214 is unpublished: Run 386 at f34b0a90e7973ea861f1d710ce5f763e3c2ba2d7 failed one Node assertion; five browser jobs succeeded. Local correction touches test/continuity docs only relative to that exact head. No remote writes, production checks, deploy or actual push in this continuation. Runtime version remains RP172.
 
 - RP-215 owner authorized draft-only publication of the assertion and continuity/acceptance records. No runtime, service worker, release version or deployment workflow changes. Independently verify current PR and exact-head CI; no physical-device evidence.
+
+- RP-215 matching-head CI Run 387 passed. RP-216 is an unpublished local design reference; unchanged production/app/Worker/migrations/CI config. No network, deployment, remote DB, real push or provider activation. No staging runtime authorization.
+
+- RP-217 owner authorized only draft-branch publication of design reference, tests and continuity. No actual staging entrypoint, authentication, database migration or activation. No production app, Worker, migration or workflow changes.

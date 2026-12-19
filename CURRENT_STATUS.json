@@ -3,24 +3,24 @@
   "repository": "gebbazz/Ummatisalah",
   "development_branch": "rp-172-cross-device-sync-and-layout-fix",
   "pull_request": 67,
-  "checkpoint": "RP-215",
-  "checkpoint_scope": "Owner-authorized draft-branch publication of the RP-214 assertion repair and continuity/acceptance preparation; exact-head CI must be independently verified",
-  "checkpoint_commit_resolution": "Resolve the commit updating CURRENT_STATUS.json for RP-215, compare with current draft PR head; exact SHA, tree and CI evidence in external restore manifest.",
+  "checkpoint": "RP-217",
+  "checkpoint_scope": "Owner-authorized draft publication of RP-216 synthetic local health reference, tests and continuity; live auth/runtime not implemented",
+  "checkpoint_commit_resolution": "Resolve commit updating CURRENT_STATUS.json for RP-217 and compare to current draft head. Exact tree, SHA and final matching CI in external restore manifest.",
   "source_baseline": {
-    "checkpoint": "RP-213",
-    "sha": "f34b0a90e7973ea861f1d710ce5f763e3c2ba2d7",
-    "ci_run": 50550678922,
-    "ci_result": "failure",
+    "checkpoint": "RP-215",
+    "sha": "0c1e594ba3a5ad909d2ffe01ea2ff0b6307b5404",
+    "ci_run": 50551763517,
+    "ci_result": "success",
     "candidate_version": "2026.12.16-RP172"
   },
   "updated_date": "2026-12-20",
   "next_action": {
-    "id": "RP-216",
-    "title": "Private staging synthetic marker and health-contract preparation",
+    "id": "RP-218",
+    "title": "Private staging entrypoint, authentication and migration design review",
     "file": "NEXT_ACTION.md"
   },
   "pending_milestones": [
-    "RP-216"
+    "RP-218"
   ],
   "transfer_verified": true,
   "notification_delivery_verified": false,
@@ -32,11 +32,11 @@
   "real_push_authorized": false,
   "latest_checkpoint_validation": {
     "command": "node --test tests/*.test.js tests/rp-156-mosque-data-layer.test.cjs",
-    "status": "RP-215 final local source full Node 337/337 passed; RP-214 targeted 54/54 passed",
-    "new_ci": "Independently verify exact RP-215 PR-head CI; external restore manifest records final result, not this self-referential commit.",
-    "browser": "Run 386 browser jobs passed; local Chromium unavailable; physical-device acceptance remains unverified"
+    "status": "RP-216 targeted 17/17 and local and restored full Node 354/354; verify final RP-217 matching CI in external manifest",
+    "new_ci": "RP-215 Run 387 green; independently verify RP-217 matching-head CI and all six jobs before RP-218",
+    "browser": "No changes to app/runtime; real staging, D1 identity, signed authentication and physical-device delivery unverified"
   },
-  "backup_scope": "Complete tracked source of exact published commit, SHA256 and Git tree, matching-head CI evidence, master and chronology; separate from any runtime or credentials.",
+  "backup_scope": "Full tracked source of exact published draft commit and external manifest, matching CI, cumulative master and chronology; no secrets, databases or deployment.",
   "required_records": [
     "MASTER_CONTINUATION.md",
     "OWNER_INSTRUCTIONS.md",

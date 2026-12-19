@@ -15,3 +15,7 @@
 RP-213 uses in-memory current-session acknowledgements only, expires them after 24 hours and invalidates on identity/settings/consent changes. No delivery telemetry or real notification evidence. Automated browser regressions passed on the published runtime; physical acceptance pending. Local Chromium unavailable; no device delivery evidence.
 
 RP-215 draft-only correction authorized; CI acceptance must be verified from matching run. Physical delivery and staging/provider gates remain open.
+
+RP-215 Run 387 completed green. RP-216 synthetic local health contract is not real staging auth or physical D1 attestation; fixture check has no deployed entrypoint. Runtime verification, staging access policy, marker creation, provider and physical device gates remain held.
+
+RP-217 authorized for draft-only CI; local marker reference remains not a real staging health/auth mechanism. Exact matching-head CI must be checked before RP-218.
