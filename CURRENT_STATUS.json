@@ -3,24 +3,23 @@
   "repository": "gebbazz/Ummatisalah",
   "development_branch": "rp-172-cross-device-sync-and-layout-fix",
   "pull_request": 67,
-  "checkpoint": "RP-210",
-  "checkpoint_scope": "source-only prayer push recovery; draft CI acceptance pending",
+  "checkpoint": "RP-213",
+  "checkpoint_scope": "source-only notification health display; draft CI acceptance pending",
   "checkpoint_commit_resolution": "Resolve the latest commit updating CURRENT_STATUS.json for this checkpoint; compare with current pinned PR head. Exact SHA is recorded in external restore manifest after publication.",
   "source_baseline": {
-    "checkpoint": "RP-211",
-    "sha": "4cfa5bb654bec9bce9b1b3ff532043708e37e3f7",
-    "ci_run": 50367335516,
+    "checkpoint": "RP-210",
+    "sha": "435b1e780a5d076f5159f2d9bceddcc0498adb09",
+    "ci_run": 50373265507,
     "ci_result": "success",
     "candidate_version": "2026.12.16-RP172"
   },
-  "updated_date": "2026-12-18",
+  "updated_date": "2026-12-19",
   "next_action": {
-    "id": "RP-213",
-    "title": "Notification health monitoring and honest status",
+    "id": "RP-214",
+    "title": "Cross-platform regression and physical-device acceptance preparation",
     "file": "NEXT_ACTION.md"
   },
   "pending_milestones": [
-    "RP-213",
     "RP-214"
   ],
   "transfer_verified": true,
@@ -33,9 +32,9 @@
   "real_push_authorized": false,
   "latest_checkpoint_validation": {
     "command": "node --test tests/*.test.js tests/rp-156-mosque-data-layer.test.cjs",
-    "status": "Full local Node regression suite: 328/328 passed (including 12 new RP-210 recovery tests and 8 continuity tests); local browser launch unavailable",
+    "status": "Full local Node regression suite 337/337 passed, including 9 new RP-213 synthetic health tests and existing RP-210/continuity checks",
     "new_ci": "verify matching PR-head CI independently; not attested in this commit",
-    "browser": "local Chromium launch unavailable; cross-platform and physical device acceptance pending"
+    "browser": "physical-device acceptance remains pending"
   },
   "backup_scope": "full tracked source tree for exact published commit plus manifest and master/chronology TXT; verify external delivery",
   "required_records": [

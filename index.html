@@ -1267,6 +1267,7 @@
               <span class="text-[10px] font-semibold text-emerald-700 dark:text-emerald-300">Optional</span>
             </div>
             <p id="background-push-status" class="text-[11px] text-stone-600 dark:text-stone-300" role="status" aria-live="polite">Checking background push availability…</p>
+            <p id="background-push-health" class="text-[11px] text-stone-600 dark:text-stone-300 break-words" aria-live="polite">Consent, permission, subscription, server registration and scheduling: not yet checked. Device delivery: not verified.</p>
             <div class="flex flex-wrap gap-2">
               <button id="enable-background-push-btn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-700 hover:bg-emerald-800 text-white disabled:opacity-50 disabled:cursor-not-allowed">Enable Background Push</button>
               <button id="disable-background-push-btn" type="button" disabled class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-stone-200 dark:bg-stone-800 text-stone-700 dark:text-stone-300 disabled:opacity-50 disabled:cursor-not-allowed">Disable</button>
@@ -3153,6 +3154,68 @@
     let __pushRefreshTimer = null;
     let __pushLastScheduleSignature = '';
     let __pushScheduleStatusMessage = '';
+    // RP-213: only in-memory, session-scoped acknowledgements. No telemetry,
+    // new requests, endpoint/credential display, or delivery inference.
+    const PUSH_HEALTH_MAX_AGE = 24 * 60 * 60 * 1000;
+    let __pushRegisteredAt = null;
+    let __pushAcceptedAt = null;
+    let __pushAcceptedCount = null;
+    let __pushHealthObservation = 0;
+
+    function pushConsentHealth() {
+      try {
+        if (localStorage.getItem(PUSH_OPT_OUT_KEY) !== null) return 'opted out';
+        return hasRetainedPushConsent() ? 'retained opt-in' : 'not enabled';
+      } catch { return 'unknown'; }
+    }
+
+    function pushEvidenceFresh(value, now = Date.now()) {
+      return Number.isFinite(value) && value <= now && now - value < PUSH_HEALTH_MAX_AGE;
+    }
+
+    function currentPushScheduleSignature(mosque, timezone) {
+      return JSON.stringify({
+        today: getDenmarkNowParts(timezone).iso,
+        mosque: mosque.id,
+        method: state.calcMethod,
+        asr: state.asrMethod,
+        highLat: state.highLatRule,
+        lead: state.alertLead,
+        alerts: state.prayerAlerts,
+        verified: mosque.scheduleVerified !== false
+      });
+    }
+
+    function renderPushHealth(subscription, permission, checked = true) {
+      const node = document.getElementById('background-push-health');
+      if (!node) return;
+      const consent = pushConsentHealth();
+      const browser = !checked ? 'unknown' : subscription ? 'present' : 'missing';
+      let registered = 'not verified', scheduled = 'not verified';
+      if (consent === 'retained opt-in' && permission === 'granted' && checked && subscription) {
+        try {
+          const mosque = getSelectedMosque(), timezone = mosque.tz || 'Europe/Copenhagen';
+          const identity = JSON.stringify([getPushInstallationToken(), subscription.toJSON(), timezone]);
+          const matched = identity === __pushRegistrationSignature;
+          const fresh = matched && pushEvidenceFresh(__pushRegisteredAt);
+          if (fresh) registered = 'acknowledged this session';
+          else if (matched && __pushRegisteredAt !== null) registered = 'stale; recheck required';
+          if (fresh && __pushLastScheduleSignature === currentPushScheduleSignature(mosque, timezone) &&
+              pushEvidenceFresh(__pushAcceptedAt) && Number.isSafeInteger(__pushAcceptedCount) && !__pushRetryAfter) {
+            scheduled = __pushAcceptedCount + ' entries accepted; queue completion unverified';
+          } else if (__pushAcceptedAt !== null) scheduled = 'stale or changed; recheck required';
+        } catch { /* unknown evidence must never be promoted to confirmed */ }
+      }
+      node.textContent = 'Consent: ' + consent + '. Browser permission: ' + permission +
+        '. Subscription: ' + browser + '. Server registration: ' + registered +
+        '. Scheduling: ' + scheduled + '. Device delivery: not verified.';
+    }
+
+    function clearPushSchedulingEvidence() {
+      __pushLastScheduleSignature = '';
+      __pushAcceptedAt = null;
+      __pushAcceptedCount = null;
+    }
 
     function isPushBackendConfigured() {
       try {
@@ -3209,6 +3272,8 @@
 
     function setPushStatus(message) {
       __pushScheduleStatusMessage = message;
+      ++__pushHealthObservation;
+      renderPushHealth(null, getBrowserNotificationState(), false);
       const status = document.getElementById('background-push-status');
       if (status) status.textContent = message;
     }
@@ -3372,6 +3437,11 @@
       const registrationSignature = JSON.stringify([token, subscriptionData, timezone]);
       async function register() {
         if (!canRecoverPush(token)) return false;
+        __pushRegistrationSignature = '';
+        __pushRegisteredAt = null;
+        clearPushSchedulingEvidence();
+        ++__pushHealthObservation;
+        renderPushHealth(null, getBrowserNotificationState(), false);
         const result = await callPushBackend('push-subscriptions', {
           action: 'subscribe', installationToken: token,
           subscription: subscriptionData, timezone
@@ -3379,25 +3449,17 @@
         if (!canRecoverPush(token)) return false;
         if (result?.ok !== true || result.subscribed !== true) throw new Error('Server registration was not confirmed.');
         __pushRegistrationSignature = registrationSignature;
-        __pushLastScheduleSignature = '';
+        __pushRegisteredAt = Date.now();
+        clearPushSchedulingEvidence();
         return true;
       }
-      if (registrationSignature !== __pushRegistrationSignature && !await register()) return false;
+      if ((registrationSignature !== __pushRegistrationSignature || !pushEvidenceFresh(__pushRegisteredAt)) && !await register()) return false;
       if (!canRecoverPush(token)) return false;
 
-      const today = getDenmarkNowParts(timezone).iso;
-      const signature = JSON.stringify({
-        today,
-        mosque: mosque.id,
-        method: state.calcMethod,
-        asr: state.asrMethod,
-        highLat: state.highLatRule,
-        lead: state.alertLead,
-        alerts: state.prayerAlerts,
-        verified: mosque.scheduleVerified !== false
-      });
-      if (!force && signature === __pushLastScheduleSignature) return true;
+      const signature = currentPushScheduleSignature(mosque, timezone);
+      if (!force && signature === __pushLastScheduleSignature && pushEvidenceFresh(__pushAcceptedAt)) return true;
 
+      clearPushSchedulingEvidence();
       const reminders = buildNextPrayerPushReminders();
       setPushStatus('Background push is enabled locally. Refreshing upcoming prayer reminders…');
       const schedule = () => callPushBackend('schedule-prayer-reminders', { installationToken: token, reminders }, token);
@@ -3412,6 +3474,8 @@
       if (!canRecoverPush(token)) return false;
       if (result?.ok !== true || !Number.isSafeInteger(result.scheduled) || result.scheduled < 0 || result.scheduled > reminders.length) throw new Error('Server scheduling was not confirmed.');
       __pushLastScheduleSignature = signature;
+      __pushAcceptedAt = Date.now();
+      __pushAcceptedCount = result.scheduled;
       __pushRetryAfter = 0;
       setPushStatus('Background push is enabled. ' + result.scheduled +
         ' upcoming prayer reminder entries accepted for scheduling for ' + mosque.name + '. Queue completion and delivery are not verified.');
@@ -3435,6 +3499,9 @@
       const enableButton = document.getElementById('enable-background-push-btn');
       const disableButton = document.getElementById('disable-background-push-btn');
       if (!status || !enableButton || !disableButton) return;
+      const observation = ++__pushHealthObservation;
+      const permission = getBrowserNotificationState();
+      renderPushHealth(null, permission, false);
 
       if (!isPushBackendConfigured()) {
         status.textContent = 'Backend setup is pending. No background push service is connected yet.';
@@ -3457,22 +3524,33 @@
       try {
         const registration = await navigator.serviceWorker.ready;
         const subscription = await registration.pushManager.getSubscription();
+        if (observation !== __pushHealthObservation) return;
+        renderPushHealth(subscription, getBrowserNotificationState());
         const token = getPushInstallationToken();
         const consent = hasRetainedPushConsent(token);
         const enabled = !!subscription && Notification.permission === 'granted' && consent;
-        const needsAttention = !__pushLastScheduleSignature || __pushRetryAfter > 0;
+        const mosque = getSelectedMosque(), timezone = mosque.tz || 'Europe/Copenhagen';
+        const evidenceCurrent = enabled &&
+          JSON.stringify([token, subscription.toJSON(), timezone]) === __pushRegistrationSignature &&
+          pushEvidenceFresh(__pushRegisteredAt) && pushEvidenceFresh(__pushAcceptedAt) &&
+          __pushLastScheduleSignature === currentPushScheduleSignature(mosque, timezone);
+        const needsAttention = !evidenceCurrent || __pushRetryAfter > 0;
         status.textContent = Notification.permission === 'denied'
           ? 'Notifications are blocked in browser settings. No automatic recovery will run.'
           : !consent && token
             ? 'Background push opted out. Server or browser cleanup may still be pending; tap Disable to retry.'
             : enabled
-              ? (__pushScheduleStatusMessage || 'Background push is enabled locally. Server registration and delivery are not verified.')
+              ? (evidenceCurrent || __pushRetryAfter > 0
+                ? (__pushScheduleStatusMessage || 'Background push is enabled locally. Server registration and delivery are not verified.')
+                : 'Background push is enabled locally. Current server registration or scheduling is not verified. Tap Enable Background Push to retry.')
               : consent
                 ? (__pushRetryAfter > 0 ? __pushScheduleStatusMessage : 'Previously enabled background push needs recovery. Tap Enable Background Push to retry; delivery is not verified.')
                 : 'Background push is not enabled on this installation.';
         enableButton.disabled = __pushActionInFlight || Notification.permission === 'denied' || (enabled && !needsAttention);
         disableButton.disabled = __pushActionInFlight || (!token && !subscription);
       } catch (error) {
+        if (observation !== __pushHealthObservation) return;
+        renderPushHealth(null, getBrowserNotificationState(), false);
         status.textContent = 'Could not check this installation’s push status.';
         enableButton.disabled = false;
         disableButton.disabled = true;
@@ -3496,8 +3574,9 @@
         const token = getOrCreatePushInstallationToken();
         setPushConsent(true);
         __pushRetryAfter = 0;
-        __pushLastScheduleSignature = '';
+        clearPushSchedulingEvidence();
         __pushRegistrationSignature = '';
+        __pushRegisteredAt = null;
         __pushScheduleStatusMessage = '';
         if (!await recoverAndSchedulePush(token, true)) throw new Error('Push recovery did not complete.');
         showToast('Background Prayer Push Enabled', 'This installation has been registered for supported background prayer reminders. Delivery is not verified.');
@@ -3520,10 +3599,13 @@
         // Write the opt-out marker before any network/browser await. Preserve
         // the token until server cleanup succeeds so it can be retried offline.
         setPushConsent(false);
+        ++__pushHealthObservation;
+        renderPushHealth(null, getBrowserNotificationState(), false);
         if (__pushRefreshTimer) clearTimeout(__pushRefreshTimer);
         __pushRefreshTimer = null;
-        __pushLastScheduleSignature = '';
+        clearPushSchedulingEvidence();
         __pushRegistrationSignature = '';
+        __pushRegisteredAt = null;
         __pushRetryAfter = 0;
         __pushScheduleStatusMessage = '';
         if (__pushRefreshInFlight) await __pushRefreshInFlight.catch(() => {});
@@ -7609,6 +7691,7 @@ ${summary}.`
         if (document.visibilityState === 'hidden') return;
         __prayerResumeCatchup = true;
         try { tick(); } finally { __prayerResumeCatchup = false; }
+        if (typeof updateBackgroundPushStatus === 'function') updateBackgroundPushStatus();
       };
       document.addEventListener('visibilitychange', () => {
         if (document.visibilityState === 'visible') {

@@ -11,3 +11,4 @@
 | 2026-12-18 | Next RP-212 read-only new-chat rehearsal, then RP-210 | Test continuity before relying on it; alternate accounts/providers remain separate acceptance checks |
 | 2026-12-18 | Confirm RP-212, approve RP-210 and ready-to-confirm GO prompts | Repository-only transfer passed; alternate account/provider pending |
 | 2026-12-18 | Pause hourly development only and publish RP-210 to draft PR 67 for CI | Explicit owner approval; verified hourly paused, other schedules unchanged; no merge or deploy |
+| 2026-12-19 | Implement RP-213 after passing RP-210 CI and restore check | Session-only observation, no delivery claims, no new health API or telemetry; physical-device gate separate |

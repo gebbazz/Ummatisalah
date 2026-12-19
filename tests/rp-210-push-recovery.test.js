@@ -10,12 +10,12 @@ const tokenKey = 'ummahsalah_push_installation_token_v1';
 const optOutKey = 'ummahsalah_push_opt_out_v1';
 const token = 'A'.repeat(43);
 const source = app.slice(app.indexOf('    const PUSH_BACKEND_BASE_URL'), app.indexOf('    function updateBrowserNotificationStatus()'));
-function fixture({ retained = true, subscribed = true, permission = 'granted', optedOut = false, configFailure = false, scheduleMissing = false, subscribeFailure = false, unsubscribeFailure = false, registrationGate = null } = {}) {
+function fixture({ retained = true, subscribed = true, permission = 'granted', optedOut = false, configFailure = false, scheduleMissing = false, scheduleFailure = false, scheduleZero = false, subscribeFailure = false, unsubscribeFailure = false, registrationGate = null } = {}) {
   const data = new Map();
   if (retained) data.set(tokenKey, token);
   if (optedOut) data.set(optOutKey, '1');
   const calls = [];
-  const dom = new Map(['background-push-status','enable-background-push-btn','disable-background-push-btn'].map(id=>[id,{textContent:'',disabled:false}]));
+  const dom = new Map(['background-push-status','background-push-health','enable-background-push-btn','disable-background-push-btn'].map(id=>[id,{textContent:'',disabled:false}]));
   const counts = { subscribe:0, unsubscribe:0, permission:0 };
   const notification = { permission, requestPermission: async () => { counts.permission++; notification.permission='granted'; return 'granted'; } };
   let current = null, serial = 0;
@@ -34,7 +34,7 @@ function fixture({ retained = true, subscribed = true, permission = 'granted', o
     }
     if (route==='schedule-prayer-reminders') {
       if (scheduleMissing) {scheduleMissing=false;return response({error:'Installation is not subscribed'},404);}
-      return response({ok:true,scheduled:body.reminders.length});
+      return scheduleFailure?response({error:'offline'},503):response({ok:true,scheduled:scheduleZero?0:body.reminders.length});
     }
     throw new Error('Unexpected mocked route');
   };
@@ -94,4 +94,56 @@ test('opt-out during a delayed server registration waits for it then cleans up w
  while(!f.calls.some(c=>c.body?.action==='subscribe')) await new Promise(resolve=>setImmediate(resolve));
  const disabling=f.c.disableBackgroundPushAlerts();assert.equal(f.data.get(optOutKey),'1');release();
  await Promise.all([recovering,disabling]);assert.equal(f.calls.filter(c=>c.body?.action==='unsubscribe').length,1);assert.equal(routeCount(f,'schedule-prayer-reminders'),0);assert.equal(f.data.has(tokenKey),false);
+});
+
+test('RP-213 distinguishes local subscription from server evidence before any network request',async()=>{
+ const f=fixture();await f.c.updateBackgroundPushStatus();
+ const h=f.dom.get('background-push-health').textContent;
+ assert.match(h,/Consent: retained opt-in.*Browser permission: granted.*Subscription: present.*Server registration: not verified.*Scheduling: not verified.*Device delivery: not verified/);
+ assert.equal(f.calls.length,0);
+});
+test('RP-213 renders existing acknowledgements honestly without exposing subscription data',async()=>{
+ const f=fixture();await f.c.refreshPushReminderScheduleIfSubscribed();
+ const h=f.dom.get('background-push-health').textContent;
+ assert.match(h,/Server registration: acknowledged this session.*entries accepted; queue completion unverified.*Device delivery: not verified/);
+ assert.ok(!h.includes(token));assert.ok(!h.includes('example.invalid'));
+ const before=f.calls.length;await f.c.updateBackgroundPushStatus();assert.equal(f.calls.length,before);
+});
+test('RP-213 does not claim backend state for missing subscription or denied permission',async()=>{
+ for(const options of [{subscribed:false},{permission:'denied'},{optedOut:true}]){
+  const f=fixture(options);await f.c.updateBackgroundPushStatus();
+  assert.match(f.dom.get('background-push-health').textContent,/Server registration: not verified.*Scheduling: not verified.*Device delivery: not verified/);
+  assert.equal(f.calls.length,0);
+ }
+});
+test('RP-213 subscription loss and changed prayer settings invalidate scheduling evidence',async()=>{
+ const f=fixture();await f.c.refreshPushReminderScheduleIfSubscribed();
+ f.c.state.alertLead='10';await f.c.updateBackgroundPushStatus();assert.match(f.dom.get('background-push-health').textContent,/Scheduling: stale or changed/);
+ f.lose();await f.c.updateBackgroundPushStatus();assert.match(f.dom.get('background-push-health').textContent,/Subscription: missing.*Server registration: not verified/);
+});
+test('RP-213 stale and future acknowledgement timestamps are not current evidence',async()=>{
+ const f=fixture();await f.c.refreshPushReminderScheduleIfSubscribed();
+ vm.runInContext('__pushRegisteredAt=Date.now()-PUSH_HEALTH_MAX_AGE; __pushAcceptedAt=Date.now()+10000;',f.c);
+ await f.c.updateBackgroundPushStatus();assert.match(f.dom.get('background-push-health').textContent,/Server registration: stale.*Scheduling: stale or changed/);
+ assert.equal(f.dom.get('enable-background-push-btn').disabled,false);
+});
+test('RP-213 interrupted registration cannot manufacture acknowledgement or acceptance',async()=>{
+ let release;const gate=new Promise(resolve=>{release=resolve;});const f=fixture({registrationGate:gate});
+ const work=f.c.refreshPushReminderScheduleIfSubscribed();
+ while(!f.calls.some(x=>x.body?.action==='subscribe'))await new Promise(resolve=>setImmediate(resolve));
+ await f.c.updateBackgroundPushStatus();assert.match(f.dom.get('background-push-health').textContent,/Server registration: not verified.*Scheduling: not verified/);
+ release();await work;
+});
+test('RP-213 opt-out remains explicit after successful cleanup and clears health evidence',async()=>{
+ const f=fixture();await f.c.refreshPushReminderScheduleIfSubscribed();await f.c.disableBackgroundPushAlerts();
+ assert.match(f.dom.get('background-push-health').textContent,/Consent: opted out.*Subscription: missing.*Server registration: not verified.*Scheduling: not verified/);
+});
+
+test('RP-213 a failed scheduling request shows registration acknowledgement but no scheduling confirmation',async()=>{
+ const f=fixture({scheduleFailure:true});await assert.rejects(f.c.refreshPushReminderScheduleIfSubscribed());
+ assert.match(f.dom.get('background-push-health').textContent,/Server registration: acknowledged this session.*Scheduling: not verified.*Device delivery: not verified/);
+});
+test('RP-213 a zero acceptance count is explicit and never implies delivery',async()=>{
+ const f=fixture({scheduleZero:true});await f.c.refreshPushReminderScheduleIfSubscribed();
+ assert.match(f.dom.get('background-push-health').textContent,/Scheduling: 0 entries accepted; queue completion unverified.*Device delivery: not verified/);
 });
