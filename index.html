@@ -5687,8 +5687,11 @@ if (congregationVerified) for (const k of order) {
         } catch (e) {}
       };
       if (navigator.locks && typeof navigator.locks.request === 'function') {
-        navigator.locks.request('ummahsalah-version-announcement', rememberAndAnnounceVersion)
-          .catch(rememberAndAnnounceVersion);
+        // Only the tab that acquires the lock announces; competing tabs skip
+        // instead of queueing behind the winner and repeating the announcement.
+        navigator.locks.request('ummahsalah-version-announcement', { mode: 'exclusive', ifAvailable: true }, (lock) => {
+          if (lock) rememberAndAnnounceVersion();
+        }).catch(rememberAndAnnounceVersion);
       } else {
         rememberAndAnnounceVersion();
       }
