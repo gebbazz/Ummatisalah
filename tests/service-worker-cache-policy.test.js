@@ -505,7 +505,7 @@ test('RP-111 app metadata and user-owned state storage survive service-worker re
 
 test('RP-111 update announcements are serialized across tabs with the Web Locks API', () => {
   assert.match(appSource, /navigator\.locks && typeof navigator\.locks\.request === 'function'/);
-  assert.match(appSource, /navigator\.locks\.request\('ummahsalah-version-announcement', \{ mode: 'exclusive', ifAvailable: true \}, \(lock\) => \{ if \(lock\) rememberAndAnnounceVersion\(\); \}\)/);
+  assert.match(appSource, /navigator\.locks\.request\('ummahsalah-version-announcement',\s*\{\s*mode:\s*'exclusive',\s*ifAvailable:\s*true\s*\},\s*\(lock\)\s*=>\s*\{\s*if\s*\(lock\)\s*rememberAndAnnounceVersion\(\);\s*\}\)/);
   assert.match(appSource, /\.catch\(rememberAndAnnounceVersion\)/);
   assert.match(appSource, /rememberAndAnnounceVersion\(\);/);
   assert.equal((appSource.match(/navigator\.serviceWorker\.register\('\.\/sw\.js'/g) || []).length, 1);

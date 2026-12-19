@@ -12,3 +12,7 @@
 | 2026-12-18 | Confirm RP-212, approve RP-210 and ready-to-confirm GO prompts | Repository-only transfer passed; alternate account/provider pending |
 | 2026-12-18 | Pause hourly development only and publish RP-210 to draft PR 67 for CI | Explicit owner approval; verified hourly paused, other schedules unchanged; no merge or deploy |
 | 2026-12-19 | Implement RP-213 after passing RP-210 CI and restore check | Session-only observation, no delivery claims, no new health API or telemetry; physical-device gate separate |
+
+| 2026-12-19 | RP-214 local preparation only | Run 386 red due to one formatting-sensitive assertion; correct local test without changing runtime, preserve exact remote head separately; explicit publication approval before further CI. |
+
+| 2026-12-20 | Owner-approved RP-215 draft-only publication | Exact-head lease, no forced ref, no merge/deploy/notification/production change; external manifest records matching CI. |

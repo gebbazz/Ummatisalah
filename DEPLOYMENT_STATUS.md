@@ -8,3 +8,7 @@
 - Owner previously provisioned isolated staging D1 and default Hello World Worker. Earlier dashboard observations show separate binding and disabled public/preview routes, but runtime access, data isolation, separate HTTPS origin, auth, synthetic marker and health checks still require owner review. Existing RP204 template deliberately non-deployable; RP208 plan authorization false. See docs/RP-209-PRIVATE-STAGING-ACCESS.md.
 
 - RP213 changes only browser health status and recovery evidence freshness, synthetic tests and continuity records; no runtime version bump, backend route, migration, provider schedule, service worker or production changes.
+
+- RP214 is unpublished: Run 386 at f34b0a90e7973ea861f1d710ce5f763e3c2ba2d7 failed one Node assertion; five browser jobs succeeded. Local correction touches test/continuity docs only relative to that exact head. No remote writes, production checks, deploy or actual push in this continuation. Runtime version remains RP172.
+
+- RP-215 owner authorized draft-only publication of the assertion and continuity/acceptance records. No runtime, service worker, release version or deployment workflow changes. Independently verify current PR and exact-head CI; no physical-device evidence.

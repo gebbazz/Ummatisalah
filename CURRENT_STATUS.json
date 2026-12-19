@@ -3,24 +3,24 @@
   "repository": "gebbazz/Ummatisalah",
   "development_branch": "rp-172-cross-device-sync-and-layout-fix",
   "pull_request": 67,
-  "checkpoint": "RP-213",
-  "checkpoint_scope": "source-only notification health display; draft CI acceptance pending",
-  "checkpoint_commit_resolution": "Resolve the latest commit updating CURRENT_STATUS.json for this checkpoint; compare with current pinned PR head. Exact SHA is recorded in external restore manifest after publication.",
+  "checkpoint": "RP-215",
+  "checkpoint_scope": "Owner-authorized draft-branch publication of the RP-214 assertion repair and continuity/acceptance preparation; exact-head CI must be independently verified",
+  "checkpoint_commit_resolution": "Resolve the commit updating CURRENT_STATUS.json for RP-215, compare with current draft PR head; exact SHA, tree and CI evidence in external restore manifest.",
   "source_baseline": {
-    "checkpoint": "RP-210",
-    "sha": "435b1e780a5d076f5159f2d9bceddcc0498adb09",
-    "ci_run": 50373265507,
-    "ci_result": "success",
+    "checkpoint": "RP-213",
+    "sha": "f34b0a90e7973ea861f1d710ce5f763e3c2ba2d7",
+    "ci_run": 50550678922,
+    "ci_result": "failure",
     "candidate_version": "2026.12.16-RP172"
   },
-  "updated_date": "2026-12-19",
+  "updated_date": "2026-12-20",
   "next_action": {
-    "id": "RP-214",
-    "title": "Cross-platform regression and physical-device acceptance preparation",
+    "id": "RP-216",
+    "title": "Private staging synthetic marker and health-contract preparation",
     "file": "NEXT_ACTION.md"
   },
   "pending_milestones": [
-    "RP-214"
+    "RP-216"
   ],
   "transfer_verified": true,
   "notification_delivery_verified": false,
@@ -32,11 +32,11 @@
   "real_push_authorized": false,
   "latest_checkpoint_validation": {
     "command": "node --test tests/*.test.js tests/rp-156-mosque-data-layer.test.cjs",
-    "status": "Full local Node regression suite 337/337 passed, including 9 new RP-213 synthetic health tests and existing RP-210/continuity checks",
-    "new_ci": "verify matching PR-head CI independently; not attested in this commit",
-    "browser": "physical-device acceptance remains pending"
+    "status": "RP-215 final local source full Node 337/337 passed; RP-214 targeted 54/54 passed",
+    "new_ci": "Independently verify exact RP-215 PR-head CI; external restore manifest records final result, not this self-referential commit.",
+    "browser": "Run 386 browser jobs passed; local Chromium unavailable; physical-device acceptance remains unverified"
   },
-  "backup_scope": "full tracked source tree for exact published commit plus manifest and master/chronology TXT; verify external delivery",
+  "backup_scope": "Complete tracked source of exact published commit, SHA256 and Git tree, matching-head CI evidence, master and chronology; separate from any runtime or credentials.",
   "required_records": [
     "MASTER_CONTINUATION.md",
     "OWNER_INSTRUCTIONS.md",
